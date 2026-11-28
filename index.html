@@ -887,9 +887,18 @@
       <div class="panel" id="recentPanel">
         <div class="panel-head"><h3>Recently completed</h3><span class="hint">latest 5</span></div>
         <div class="tscroll"><table id="recentTable">
-          <thead><tr><th>Date</th><th>Student</th><th>Topic</th><th class="r">Billed</th><th>Material</th></tr></thead>
+          <thead><tr><th style="width:30px"><input type="checkbox" id="rcPickAll" aria-label="Select all classes shown"></th><th>Date</th><th>Student</th><th>Topic</th><th class="r">Billed</th><th>Material</th><th></th></tr></thead>
           <tbody></tbody>
         </table></div>
+        <div id="rcBar" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 16px 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)">
+          <div id="rcTotalText" style="font-size:.88rem"></div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="tiny" style="color:var(--muted)">Mark material for selected:</span>
+            <button type="button" class="btn tiny" id="rcBulkSent" title="Mark material as sent for every selected class">&#9834; Sent</button>
+            <button type="button" class="btn tiny" id="rcBulkNa" title="Mark material as not required for every selected class">&#8211; Not required</button>
+            <button type="button" class="btn tiny" id="rcPickClear">Clear selection</button>
+          </div>
+        </div>
         <div class="empty" id="recentEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.4 2.4 4.6-5.3"/></svg>Nothing completed yet — completed classes will appear here.</div>
         <div style="padding:10px 20px 4px"><a href="#" class="foot-link" id="lnkViewAllCompleted">View all completed classes →</a></div>
       </div>
@@ -5383,6 +5392,7 @@ function renderUpcoming(){
   });
   tb.querySelectorAll('[data-manage]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); openClassModal(b.dataset.manage); }));
 }
+let rcShown=[];   // 'cid|studentId' of the rows in the Dashboard list
 function renderRecent(){
   const tb=$('#recentTable tbody'); tb.innerHTML='';
   const items=[];
@@ -5392,19 +5402,27 @@ function renderRecent(){
   items.sort((a,b)=> a.date===b.date ? toMin(b.time)-toMin(a.time) : (a.date<b.date?1:-1));
   $('#recentEmpty').style.display = items.length?'none':'';
   $('#recentTable').style.display = items.length?'':'none';
+  rcShown=items.slice(0,5).map(it=>it.c.cid+'|'+it.sid);
   items.slice(0,5).forEach(it=>{
     const st=sById(it.sid);
-    const rowId='rc'+it.c.cid+'-'+it.sid;
-    tb.insertAdjacentHTML('beforeend','<tr><td class="muted">'+fmtD(it.date)+'</td>'+
+    const rowId='rc'+it.c.cid+'-'+it.sid, pk=it.c.cid+'|'+it.sid;
+    tb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-rcpick="'+pk+'" aria-label="Select this class"'+(acPicked.has(pk)?' checked':'')+'></td><td class="muted">'+fmtD(it.date)+'</td>'+
       '<td>'+esc(st?st.name:'?')+'</td><td class="muted">'+esc(it.topic||'—')+'</td>'+
       '<td class="r">'+(st&&st.cat==='Personal'
         ? (isUSD(st)
             ? (classINR(it.c,st.id)!=null?'<span class="num">'+RUPEE.format(classINR(it.c,st.id))+'</span>':'<span class="badge hold">₹ pending</span>')
             : '<span class="num">'+RUPEE.format(classAmount(st,it.c))+'</span>')
         : '<span class="badge raga">RAGA</span>')+'</td>'+
-      '<td id="'+rowId+'">'+matCellHTML(it.c, it.sid)+'</td></tr>');
+      '<td id="'+rowId+'">'+matCellHTML(it.c, it.sid)+'</td>'+
+      '<td class="r"><button class="btn tiny" data-rcm="'+it.c.cid+'">Manage</button></td></tr>');
     wireMatQuick($('#'+rowId), it.c.cid, it.sid);
   });
+  tb.querySelectorAll('[data-rcm]').forEach(b=>b.addEventListener('click',()=>openClassModal(b.dataset.rcm)));
+  tb.querySelectorAll('[data-rcpick]').forEach(c=>c.addEventListener('change',()=>{
+    if(c.checked) acPicked.add(c.dataset.rcpick); else acPicked.delete(c.dataset.rcpick);
+    rcUpdateBar();
+  }));
+  rcUpdateBar();
 }
 let acSelectedMonths=new Set();
 let acAllTime=false;
@@ -5518,18 +5536,22 @@ function renderAllCompletedList(){
 let acShown=[];
 // Total fee for the ticked classes. Uses the same per-class amount as billing (a fee override on a
 // class counts; a USD class whose ₹ hasn't been entered yet counts as nothing and is flagged).
-function acUpdateTotals(){
+function acSummary(shown){
   let n=0, total=0, personal=0, raga=0, usdPending=0, hidden=0;
   [...acPicked].forEach(pk=>{
     const [cid,sid]=pk.split('|');
     const c=S.classes.find(x=>x.cid===cid), st=sById(sid);
     if(!c || !st || c.att[sid]!=='Completed'){ acPicked.delete(pk); return; }   // no longer a completed class
     n++;
-    if(!acShown.includes(pk)) hidden++;
+    if(!shown.includes(pk)) hidden++;
     if(isUSD(st) && classINR(c,sid)==null){ usdPending++; return; }
     const amt=classAmount(st,c);
     total+=amt; if(st.cat==='RAGA') raga+=amt; else personal+=amt;
   });
+  return {n,total,personal,raga,usdPending,hidden};
+}
+function acUpdateTotals(){
+  const {n,total,personal,raga,usdPending,hidden}=acSummary(acShown);
   const el=$('#acTotalText');
   if(!n){ el.innerHTML='<span style="color:var(--muted)">Tick classes to see the total fees for just those.</span>'; }
   else{
@@ -5546,6 +5568,7 @@ function acUpdateTotals(){
   const shownPicked=acShown.filter(k=>acPicked.has(k)).length;
   all.checked = acShown.length>0 && shownPicked===acShown.length;
   all.indeterminate = shownPicked>0 && shownPicked<acShown.length;
+  rcRefresh();      // keep the Dashboard list's ticks and bar in step
 }
 $('#acPickAll').addEventListener('change',e=>{
   acShown.forEach(k=>{ if(e.target.checked) acPicked.add(k); else acPicked.delete(k); });
@@ -5564,6 +5587,36 @@ function acBulkMaterial(val){
   renderAll(); renderAllCompletedList();
   toast(n+' class'+(n===1?'':'es')+' marked '+(val==='sent'?'material sent':'material not required'));
 }
+// The Dashboard's "Recently completed" list uses the same ticked set and the same total / bulk-material rules as the full list.
+// (Opening "View all" starts a fresh selection, as it always has, and the Dashboard ticks follow.)
+function rcUpdateBar(){
+  const bar=$('#rcBar'); if(!bar) return;
+  const {n,total,personal,raga,usdPending,hidden}=acSummary(rcShown);
+  bar.style.display = n ? 'flex' : 'none';
+  if(n){
+    let h='<b>'+n+'</b> class'+(n===1?'':'es')+' selected \u2014 Total <b class="num">'+RUPEE.format(total)+'</b>';
+    const bits=[];
+    if(personal && raga){ bits.push('Personal '+RUPEE.format(personal)); bits.push('RAGA '+RUPEE.format(raga)); }
+    if(usdPending) bits.push(usdPending+' \u20B9 pending, not counted');
+    if(hidden) bits.push(hidden+' not in this list (open \u201cView all\u201d)');
+    if(bits.length) h+='<div class="tiny" style="color:var(--muted);margin-top:2px">'+bits.join(' \u00b7 ')+'</div>';
+    $('#rcTotalText').innerHTML=h;
+  }
+  const all=$('#rcPickAll'), got=rcShown.filter(k=>acPicked.has(k)).length;
+  all.checked = rcShown.length>0 && got===rcShown.length;
+  all.indeterminate = got>0 && got<rcShown.length;
+}
+function rcRefresh(){
+  document.querySelectorAll('#recentTable [data-rcpick]').forEach(c=>{ c.checked=acPicked.has(c.dataset.rcpick); });
+  rcUpdateBar();
+}
+$('#rcPickAll').addEventListener('change',e=>{
+  rcShown.forEach(k=>{ if(e.target.checked) acPicked.add(k); else acPicked.delete(k); });
+  rcRefresh(); if(typeof acUpdateTotals==='function') acUpdateTotals();
+});
+$('#rcPickClear').addEventListener('click',()=>{ acPicked.clear(); rcRefresh(); acUpdateTotals(); });
+$('#rcBulkSent').addEventListener('click',()=>acBulkMaterial('sent'));
+$('#rcBulkNa').addEventListener('click',()=>acBulkMaterial('na'));
 $('#acBulkSent').addEventListener('click',()=>acBulkMaterial('sent'));
 $('#acBulkNa').addEventListener('click',()=>acBulkMaterial('na'));
 $('#acPickClear').addEventListener('click',()=>{
