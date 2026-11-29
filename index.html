@@ -5180,10 +5180,24 @@ function exportForecastWorkings(){
   rcNote('Only classes completed this month are listed.');
   rcNote('Withdrawals are not recorded against individual classes. Each withdrawal is applied, by the date it was made, to the oldest completed classes up to that date \u2014 a class on the withdrawal date counts as withdrawn.');
 
-  // --- RAGA: this month's withdrawals and what is still on its way to the bank ---
-  const wd=[['S.No','Date','Mode','Withdrawn (\u20B9)','Received in bank (\u20B9)','In transit (\u20B9)']];
-  wThis.forEach((w,i)=>wd.push([i+1,fmtDMY(w.date),w.mode||'',w.amount,w.amount-wdOutstanding(w),{f:'D{rr}-E{rr}',v:wdOutstanding(w)}]));
-  wd.push(['','Total','',sumOf(wThis,'amount'),wThis.reduce((t,w)=>t+(w.amount-wdOutstanding(w)),0),wThis.reduce((t,w)=>t+wdOutstanding(w),0)]);
+  // --- RAGA: this month's withdrawals, each followed by the bank receipts entered against it ---
+  // Withdrawals are listed by the date they were MADE. Under each one sit its bank entries (date + amount); what is still
+  // in transit is the withdrawal less those receipts. (Receipts are shown even if the money reached the bank in a later month.)
+  const wd=[['S.No','Date','Entry','Mode','Withdrawn (\u20B9)','Received in bank (\u20B9)','In transit (\u20B9)']];
+  let wdRow=4, wdRec=0;                       // Excel row of the next line (data starts on row 4)
+  wThis.forEach((w,i)=>{
+    const recs=wdReceipts(w).slice().sort((x,y)=>x.date<y.date?-1:(x.date>y.date?1:0));
+    const r0=wdRow, k=recs.length, left=wdOutstanding(w);
+    wd.push([i+1,fmtDMY(w.date),'Raga withdrawal',w.mode||'',w.amount,'',
+      {f: k ? 'MAX(0,E'+r0+'-SUM(F'+(r0+1)+':F'+(r0+k)+'))' : 'E'+r0, v:left}]);
+    wdRow++;
+    recs.forEach(r=>{ wd.push(['',fmtDMY(r.date),'Bank receipt','','',r.amount,'']); wdRec+=r.amount; wdRow++; });
+    if(!k){ wd.push(['','','No bank receipt entered yet','','','','']); wdRow++; }
+  });
+  wd.push(['','Total','','',sumOf(wThis,'amount'),wdRec,wThis.reduce((t,w)=>t+wdOutstanding(w),0)]);
+  wd.push(['','','','','','','']);
+  wd.push(['','Withdrawals are listed by the date they were made; each bank receipt sits under its withdrawal with the date it reached the bank.','','','','','']);
+  const wdTotalRow=wdRow;                     // row of the Total line
   const transit=wThis.reduce((t,w)=>t+wdOutstanding(w),0);
 
   // --- Expected from upcoming classes (this month) ---
@@ -5195,7 +5209,7 @@ function exportForecastWorkings(){
   const sm=[['S.No','Component','Amount (\u20B9)','Where it comes from'],
     ['1','Personal students \u2014 this month\u2019s fees still to collect',{f:"'Personal classes'!I"+(4+pItems.length),v:pBal},'Sheet: Personal classes'],
     ['2','Raga Shiksha \u2014 this month\u2019s earnings still withdrawable',{f:"'RAGA classes'!I"+(4+rItems.length),v:rBal},'Sheet: RAGA classes'],
-    ['3','Raga Shiksha \u2014 withdrawn this month, in transit to bank',{f:"'RAGA withdrawals'!F"+(4+wThis.length),v:transit},'Sheet: RAGA withdrawals'],
+    ['3','Raga Shiksha \u2014 withdrawn this month, in transit to bank',{f:"'RAGA withdrawals'!G"+wdTotalRow,v:transit},'Sheet: RAGA withdrawals'],
     ['4','Expected from upcoming classes \u2014 Personal',upRef('Personal'),'Sheet: Upcoming classes'],
     ['5','Expected from upcoming classes \u2014 RAGA',upRef('RAGA'),'Sheet: Upcoming classes'],
     ['','Total income forecast for the month',total,''],
@@ -5206,7 +5220,7 @@ function exportForecastWorkings(){
     {name:'Forecast',aoa:sm,money:[3]},
     {name:'Personal classes',aoa:pc,money:[7,8,9]},
     {name:'RAGA classes',aoa:rc,money:[7,8,9]},
-    {name:'RAGA withdrawals',aoa:wd,money:[4,5,6]},
+    {name:'RAGA withdrawals',aoa:wd,money:[5,6,7]},
     up]);
 }
 // capture phase: the box itself is clickable (it opens another page), so the download symbol must win
