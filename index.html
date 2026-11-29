@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-10-18 -->
+<!-- Build: 2026-10-19 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -8649,7 +8649,7 @@ function renderPendingSyncBadge(){
 function gisReady(cb, tries){
   tries = tries===undefined ? 15 : tries;
   if(window.google && google.accounts && google.accounts.oauth2) return cb();
-  if(tries<=0){ setDriveStatus('Offline — check your connection', 'var(--red)'); return; }
+  if(tries<=0){ setDriveStatus('Offline — check your connection', 'var(--red)'); finishStartupSync(); return; }
   setTimeout(()=>gisReady(cb, tries-1), 500);
 }
 function initTokenClient(){
@@ -8661,12 +8661,13 @@ function initTokenClient(){
       silentRefreshInFlight=false;
       interactiveConnectInFlight=false;
       if(resp && resp.access_token){
-        gToken=resp.access_token; setDriveStatus('Connected'); initialSync(); driveEnsureFileStorageFolders(); flushPendingDriveDeletes();
+        gToken=resp.access_token; setDriveStatus('Connected'); initialSync().finally(()=>{ if(!pendingRemote) finishStartupSync(); }); driveEnsureFileStorageFolders(); flushPendingDriveDeletes();
         runCleanupSerially(cleanDriveGhosts, 'Drive ghost cleanup');
         scheduleProactiveTokenRefresh(resp.expires_in);
         tokenWaiters.forEach(w=>w.resolve(true)); tokenWaiters=[];
       } else {
         setDriveStatus('Sign-in failed — tap to retry', 'var(--red)');
+        finishStartupSync();
         tokenWaiters.forEach(w=>w.resolve(false)); tokenWaiters=[];
       }
     },
@@ -8674,6 +8675,7 @@ function initTokenClient(){
       silentRefreshInFlight=false;
       interactiveConnectInFlight=false;
       setDriveStatus('Tap Reconnect to sign in');
+      finishStartupSync();
       tokenWaiters.forEach(w=>w.resolve(false)); tokenWaiters=[];
     }
   });
@@ -8692,6 +8694,24 @@ function requestSilentTokenRefresh(){
   });
 }
 let interactiveConnectInFlight = false;
+/* ---------- Startup: sync with Drive FIRST, then the Heads Up ----------
+   The Heads Up describes what's pending, so it has to be built from your LATEST data. When this device syncs with
+   Drive, opening the app now holds the Heads Up until that first sync has finished — including any Merge / Keep this
+   device / Use Drive copy decision — and only then shows it. If Drive can't be reached (offline, sign-in needed) or
+   takes too long, it shows anyway rather than leaving you waiting. */
+var startupHeadsUpPending=false, startupHeadsUpTimer=null;
+function startupSyncGate(){
+  startupHeadsUpPending=true;
+  startupHeadsUpTimer=setTimeout(()=>{
+    const conflictOpen=$('#m-conflict') && $('#m-conflict').classList.contains('open');
+    if(!conflictOpen) finishStartupSync();       // while you're deciding a conflict, keep waiting for the decision
+  }, 12000);
+}
+function finishStartupSync(){
+  if(!startupHeadsUpPending) return;
+  startupHeadsUpPending=false; clearTimeout(startupHeadsUpTimer);
+  setTimeout(()=>{ if(!$('#m-reminder').classList.contains('open')) maybeShowReminder(); }, 300);
+}
 function connectDrive(interactive){
   if(interactive && interactiveConnectInFlight) return; // already mid sign-in — a second tap
   // while Google's popup is still loading shouldn't fire a second, competing one.
@@ -9208,6 +9228,7 @@ $('#conflictMerge').addEventListener('click',()=>{
   toast('Merged — '+st.added+' added, '+st.updated+' updated; saving to Drive');
   renderAll();
   pushToDrive();
+  finishStartupSync();
 });
 $('#conflictKeepLocal').addEventListener('click',()=>{
   if(!pendingRemote) return;
@@ -9216,6 +9237,7 @@ $('#conflictKeepLocal').addEventListener('click',()=>{
   closeModal('m-conflict');
   renderAll();
   pushToDrive();
+  finishStartupSync();
 });
 $('#conflictUseRemote').addEventListener('click',()=>{
   if(!pendingRemote) return;
@@ -9227,6 +9249,7 @@ $('#conflictUseRemote').addEventListener('click',()=>{
   lastPushedJSON=JSON.stringify(S);
   markSyncClean();
   setDriveStatus('Synced — using Drive copy');
+  finishStartupSync();
 });
 async function listSnapshots(){
   const q=encodeURIComponent("name contains 'raga-snapshot-'");
@@ -13878,7 +13901,9 @@ if(!navigator.share){
   if($('#talaExportShareBtn')) $('#talaExportShareBtn').textContent = 'Download video';
   if($('#talaVideoShareBtn')) $('#talaVideoShareBtn').textContent = 'Download video';
 }
-maybeShowReminder();
+// The Heads Up must reflect your latest data: if this device syncs with Drive, wait for that first sync
+// (and any Merge / Keep decision) before showing it — see startupSyncGate().
+if(driveCfg() && S.meta && S.meta.driveModified && navigator.onLine!==false) startupSyncGate(); else maybeShowReminder();
 // Only attempt the automatic reconnect if this device has genuinely completed a successful
 // Drive connection before (S.meta.driveModified only ever gets set after a real sync) — not
 // merely because a client ID is configured. A silent request that's never actually going to
