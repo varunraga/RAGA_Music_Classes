@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-10-31 -->
+<!-- Build: 2026-11-01 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1977,6 +1977,20 @@
             <input type="range" id="recMetroBpm" min="30" max="240" value="80" step="1" style="flex:1 1 auto">
             <button type="button" class="btn small" id="recMetroBpmUp" aria-label="Faster" style="width:32px;padding:0;flex:0 0 auto">+</button>
           </div>
+        </div>
+        <div class="field"><label for="recMetroSound">Metronome sound</label>
+          <select id="recMetroSound">
+            <option value="low" selected>Classic — low tick (the clap sound)</option>
+            <option value="high">Classic — high tick (the finger-count sound)</option>
+          </select>
+        </div>
+        <div class="field"><label for="recMetroSync">Sync correction — <b id="recMetroSyncLabel">auto</b></label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" class="btn small" id="recMetroSyncDown" aria-label="Less delay" style="width:32px;padding:0;flex:0 0 auto">−</button>
+            <input type="range" id="recMetroSync" min="0" max="500" value="0" step="5" style="flex:1 1 auto">
+            <button type="button" class="btn small" id="recMetroSyncUp" aria-label="More delay" style="width:32px;padding:0;flex:0 0 auto">+</button>
+          </div>
+          <div class="tiny" style="color:var(--muted);margin-top:4px">Phones and Bluetooth earphones play the tick a fraction of a second late, so your voice lands behind it in the recording. The app measures this and shifts the recorded ticks to match what you heard; if it still sounds late or early on playback, nudge this up (ticks later) in small steps.</div>
         </div>
         <div class="field"><label for="recMetroVol">Mix volume (what's recorded)</label>
           <div style="display:flex;align-items:center;gap:8px">
@@ -12090,12 +12104,25 @@ function recStartSynthForMix(){
   tpRunScheduler(recMixSynthState, tpCtx, recMixBus, cfg);
   recMixSynthTimer = setInterval(()=> tpRunScheduler(recMixSynthState, tpCtx, recMixBus, cfg), TP_SCHED_INTERVAL);
 }
-var recMetroTimer=null, recMetroNext=0, recMetroMix=null, recMetroMon=null;
+var recMetroTimer=null, recMetroNext=0, recMetroMix=null, recMetroMon=null, recMetroDelay=null;
+// What you hear comes out of the device late (output latency), and your voice then reaches the mic a little later still (input latency).
+// The recorded copy of each tick is therefore delayed by that same amount, so it sits where you actually sang against it.
+function recMetroAutoLatency(){
+  let out=0, inp=0;
+  try{ out=(tpCtx.outputLatency||0)+(tpCtx.baseLatency||0); }catch(e){}
+  try{ const tr=recStream && recStream.getAudioTracks()[0]; const l=tr && tr.getSettings && tr.getSettings().latency; if(l) inp=l; }catch(e){}
+  return Math.min(0.6, out+inp);
+}
+function recMetroApplySync(){
+  const manual=(+$('#recMetroSync').value||0)/1000, auto=recMetroAutoLatency();
+  if(recMetroDelay) recMetroDelay.delayTime.value = Math.min(0.95, auto+manual);
+  const lbl=$('#recMetroSyncLabel'); if(lbl) lbl.textContent = (manual? '+'+Math.round(manual*1000)+' ms · ' : '')+'auto'+(recMetroDelay? ' '+Math.round(auto*1000)+' ms':'');
+}
 function recMetroMonVolEff(){ if($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked) return 0; return (+$('#recMetroMonVol').value)/100; }
 function recMetroClick(t){
   const o=tpCtx.createOscillator(), g=tpCtx.createGain();
-  o.type='triangle'; o.frequency.setValueAtTime(1600,t); o.frequency.exponentialRampToValueAtTime(900,t+0.03);
-  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.9,t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+  o.type='triangle'; o.frequency.value = ($('#recMetroSound') && $('#recMetroSound').value==='high') ? 1650 : 950;   // same two tones as Tala → Classic
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.9,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
   o.connect(g); g.connect(recMetroMix); g.connect(recMetroMon);
   o.start(t); o.stop(t+0.06);
 }
@@ -12108,7 +12135,9 @@ function recMetroSchedule(){
 function recStartMetronome(){
   recMetroMix = tpCtx.createGain(); recMetroMix.gain.value = (+$('#recMetroVol').value)/100;
   recMetroMon = tpCtx.createGain(); recMetroMon.gain.value = recMetroMonVolEff();
-  recMetroMix.connect(recMixDest);          // captured into the take
+  recMetroDelay = tpCtx.createDelay(1);
+  recMetroApplySync();
+  recMetroMix.connect(recMetroDelay); recMetroDelay.connect(recMixDest);   // captured into the take, lined up with when you heard it
   recMetroMon.connect(tpCtx.destination);   // what you hear (speaker / earphones only)
   recMetroNext = tpCtx.currentTime+0.1;
   recMetroSchedule();
@@ -12118,6 +12147,7 @@ function recStopMetronome(){
   if(recMetroTimer){ clearInterval(recMetroTimer); recMetroTimer=null; }
   if(recMetroMix){ try{ recMetroMix.disconnect(); }catch(e){} recMetroMix=null; }
   if(recMetroMon){ try{ recMetroMon.disconnect(); }catch(e){} recMetroMon=null; }
+  if(recMetroDelay){ try{ recMetroDelay.disconnect(); }catch(e){} recMetroDelay=null; }
 }
 function recStopTanpuraMix(){
   recStopMetronome();
@@ -12301,6 +12331,9 @@ $('#recTanpuraToggle').addEventListener('change', ()=>{
 });
 $('#recMetroToggle').addEventListener('change',()=>{ recSyncMetroUI(); if(recRecorder && recRecorder.state==='recording' && recMetroMix){ recMetroMix.gain.value = $('#recMetroToggle').checked ? (+$('#recMetroVol').value)/100 : 0; if(recMetroMon) recMetroMon.gain.value = $('#recMetroToggle').checked ? recMetroMonVolEff() : 0; } });
 $('#recMetroBpm').addEventListener('input', recSyncMetroUI);
+$('#recMetroSync').addEventListener('input', recMetroApplySync);
+$('#recMetroSyncDown').addEventListener('click',()=>{ const el=$('#recMetroSync'); el.value=Math.max(0,+el.value-5); recMetroApplySync(); });
+$('#recMetroSyncUp').addEventListener('click',()=>{ const el=$('#recMetroSync'); el.value=Math.min(500,+el.value+5); recMetroApplySync(); });
 $('#recMetroVol').addEventListener('input',()=>{ if(recMetroMix) recMetroMix.gain.value=(+$('#recMetroVol').value)/100; });
 $('#recMetroMonVol').addEventListener('input',()=>{ if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); });
 $('#recMetroMuteSpk').addEventListener('change',()=>{ recSyncMetroUI(); if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); });
