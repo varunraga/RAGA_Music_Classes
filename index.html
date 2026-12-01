@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-10-19 -->
+<!-- Build: 2026-10-20 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -7436,6 +7436,7 @@ function unupdatedMarkSeen(ids){ try{ sessionStorage.setItem(KEY+'.unupdSeen', J
 // it (unless another dialog is open — then it waits for the next tick), and keep the badge fresh.
 function checkUnupdatedPopup(){
   renderNavBadge();
+  if(startupHeadsUpPending) return;
   const un=unupdatedClasses(); const seen=new Set(unupdatedSeen());
   if(!un.some(c=>!seen.has(c.cid))) return;
   if(modalOpenCount>0) return;
@@ -7667,6 +7668,8 @@ function fillReminder(manual){
     '<span class="badge '+(c.mode==='Online'?'online':'offline')+'" style="margin-left:auto">'+c.mode+'</span>'+
     (c.mode==='Online' && (c.link||'').trim() ? c.studentIds.map(sid=>sById(sid)).filter(st=>st && st.cat==='Personal').map(st=>'<button type="button" class="btn tiny" data-sendcls="'+c.cid+'|'+st.id+'" title="Send the class link on WhatsApp">&#128172; '+(c.studentIds.length>1?esc(firstName(st.id)):'Send link')+'</button>').join('') : '')+'</div>';
   let html='';
+  if(driveCfg() && !driveSyncedThisSession && !startupHeadsUpPending)
+    html += '<div class="rem-item" style="border-color:var(--gold)"><span class="t">&#9888;</span><span><b>Not synced with Drive yet</b> \u2014 these entries may be out of date.</span><button type="button" class="btn tiny" id="remSyncNow" style="margin-left:auto">Sync now</button></div>';
   if(manual && !un.length && !bOver && !needCount && !matP.today && !matP.overdue && !rsTodo.length && !rsNo.length)
     html += '<div class="rem-item" style="border-color:var(--green)"><span class="t">&#10003;</span><span><b>All clear</b> \u2014 nothing pending right now.</span></div>';
   // Order: what is happening soonest first, then housekeeping, then website scheduling, then the occasional extras.
@@ -7716,6 +7719,7 @@ function fillReminder(manual){
     unupdatedMarkSeen(un.map(c=>c.cid));
   }
   const rb=$('#remBody');
+  const sn=$('#remSyncNow'); if(sn) sn.addEventListener('click',()=>{ sn.disabled=true; sn.textContent='Syncing\u2026'; connectDrive(true); });
   rb.querySelectorAll('[data-sendcls]').forEach(b=>b.addEventListener('click',()=>{
     const [cid,sid]=b.dataset.sendcls.split('|'), c=S.classes.find(x=>x.cid===cid); if(c) sendClassLink(sid,c.date,c.time,(c.link||'').trim());
   }));
@@ -8644,7 +8648,10 @@ function updateDriveBtn(){
   b.textContent = gToken ? 'Sync now' : ((S.meta && S.meta.driveModified) ? 'Reconnect Drive' : 'Connect Google Drive');
   const row=$('#driveAccountRow'); if(row) row.style.display = gToken ? '' : 'none';
 }
+var driveSyncedThisSession=false;
+function refreshHeadsUpIfOpen(){ const m=$('#m-reminder'); if(m && m.classList.contains('open')) fillReminder(true); }
 function setDriveStatus(t, color){
+  if(/^Synced/.test(t) && !driveSyncedThisSession){ driveSyncedThisSession=true; setTimeout(refreshHeadsUpIfOpen,0); }
   const el=$('#driveStatus'); if(el){ el.textContent='Drive: '+t; el.style.color=color||''; }
   updateDriveBtn();
   renderBackupStatus();
@@ -9242,6 +9249,7 @@ $('#conflictMerge').addEventListener('click',()=>{
   toast('Merged — '+st.added+' added, '+st.updated+' updated; saving to Drive');
   renderAll();
   pushToDrive();
+  refreshHeadsUpIfOpen();
   finishStartupSync();
 });
 $('#conflictKeepLocal').addEventListener('click',()=>{
@@ -9263,6 +9271,7 @@ $('#conflictUseRemote').addEventListener('click',()=>{
   lastPushedJSON=JSON.stringify(S);
   markSyncClean();
   setDriveStatus('Synced — using Drive copy');
+  refreshHeadsUpIfOpen();
   finishStartupSync();
 });
 async function listSnapshots(){
@@ -9506,7 +9515,7 @@ function checkDayRollover(){
   if(dayRollDismissed) return;
   if(dstr(new Date())!==TODAY){ $('#dayRollBar').style.display='flex'; updateDaybarStacking(); }
 }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkDayRollover(); if(tpPlaying && tpCtx && tpCtx.state==='suspended') tpCtx.resume(); if(talaPlaying && talaCtx && talaCtx.state==='suspended') talaCtx.resume(); } });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkDayRollover(); if(gToken && navigator.onLine!==false && typeof scheduleSync==='function') scheduleSync(); if(tpPlaying && tpCtx && tpCtx.state==='suspended') tpCtx.resume(); if(talaPlaying && talaCtx && talaCtx.state==='suspended') talaCtx.resume(); } });
 setInterval(checkDayRollover, 5*60*1000);
 $('#dayRollRefresh').addEventListener('click',()=>location.reload());
 $('#dayRollDismiss').addEventListener('click',()=>{ dayRollDismissed=true; $('#dayRollBar').style.display='none'; updateDaybarStacking(); });
