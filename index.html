@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-10-27 -->
+<!-- Build: 2026-10-29 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -953,7 +953,7 @@
       </div>
       <div class="mini-stats" id="profileStats"></div>
       <div class="two-col">
-        <div class="panel">
+        <div class="panel" id="profClassPanel">
           <div class="panel-head"><h3>Class history</h3><span class="hint" id="profClassHint"></span></div>
           <div class="heat" id="profHeat"></div>
           <div class="tscroll"><table id="profClasses"><thead><tr><th style="width:30px"><input type="checkbox" id="profClassAll" aria-label="Select all classes shown"></th><th>Date</th><th>Time</th><th>Status</th><th>Topic</th><th>Material</th><th class="r">Action</th></tr></thead><tbody></tbody></table></div>
@@ -5952,7 +5952,7 @@ function renderBilling(){
   const m=$('#billMonth').value;
   const bAll = m==='all';
   const tb=$('#billingTable tbody'); tb.innerHTML='';
-  const personal = S.students.filter(s=>s.cat==='Personal');
+  const personal = S.students.filter(s=>s.cat==='Personal' && !s.archived);
   $('#billingEmpty').style.display = personal.length?'none':'';
   $('#billingTable').style.display = personal.length?'':'none';
   billStats={}; billShown=personal.map(s=>s.id);
@@ -6507,7 +6507,7 @@ function renderRaga(){
   const m=$('#ragaMonth').value;
   const rAll = m==='all';
   const etb=$('#ragaEarnTable tbody'); etb.innerHTML='';
-  const rs=ragaStudents();
+  const rs=ragaStudents().filter(s=>!s.archived);
   $('#ragaEarnEmpty').style.display = rs.length?'none':'';
   $('#ragaEarnTable').style.display = rs.length?'':'none';
   let mTotal=0, mWithdrawn=0;
@@ -7556,7 +7556,7 @@ function renderRsPanel(){
   rsTrkVisible=Array.from(vis); rsTrkPick.forEach(k=>{ if(!vis.has(k)) rsTrkPick.delete(k); });
   if(vis.size){
     const n=rsTrkPick.size;
-    html+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px">'+
+    html+='<div class="msel-trkbar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px">'+
       '<label style="display:flex;align-items:center;gap:6px;font-size:.84rem;font-weight:600;cursor:pointer"><input type="checkbox" data-trkall'+(n===vis.size?' checked':'')+'> Select all ('+vis.size+')</label>'+
       (n ? '<span class="tiny" style="color:var(--muted)">'+n+' selected \u2014 set to:</span>'+
            '<button type="button" class="mat-btn" data-trkbulk="done">&#10003; Scheduled</button>'+
@@ -14010,6 +14010,63 @@ function updateOfflineBar(){ const b=$('#offlineBar'); if(b) b.style.display=nav
 window.addEventListener('online', updateOfflineBar);
 window.addEventListener('offline', updateOfflineBar);
 updateOfflineBar();
+
+/* ---------- Select-multiple on demand ----------
+   The tick-boxes (and their total / bulk bars) stay out of sight until you long-press a row —
+   press and hold with the mouse on a PC, or touch and hold on a phone. That row is ticked and the
+   boxes appear for the whole list. "Done selecting" (or Esc) puts everything away again. */
+(function(){
+  const COL1='th:has(>input[type=checkbox]):first-child, td:has(>input[type=checkbox]):first-child';
+  const tableCols=t=>[t+' '+COL1.split(', ').join(', '+t+' ')];
+  const G=[
+    {root:'#recentPanel', rows:'#recentTable tbody tr', hide:[...tableCols('#recentTable'),'#rcBar'], clear:()=>{ acPicked.clear(); rcRefresh(); acUpdateTotals(); }},
+    {root:'#m-allcompleted', rows:'#acTable tbody tr', hide:[...tableCols('#acTable'),'#acTotalBar'], clear:()=>{ acPicked.clear(); document.querySelectorAll('#acTable [data-acpick]').forEach(c=>{c.checked=false;}); acUpdateTotals(); }},
+    {root:'#profClassPanel', rows:'#profClasses tbody tr', hide:[...tableCols('#profClasses'),'#profClassSel'], clear:()=>{ profSelClasses.clear(); document.querySelectorAll('#profClasses [data-pcsel]').forEach(c=>{c.checked=false;}); profUpdateTotals(); }},
+    {root:'#profPayPanel', rows:'#profPays tbody tr', hide:[...tableCols('#profPays'),'#profPaySel'], clear:()=>{ profSelPays.clear(); document.querySelectorAll('#profPays [data-ppsel]').forEach(c=>{c.checked=false;}); profUpdateTotals(); }},
+    {root:'#view-earnings', rows:'#billingTable tbody tr', hide:[...tableCols('#billingTable'),'#billSelBar'], clear:()=>{ billPicked.clear(); document.querySelectorAll('#billingTable [data-billpick]').forEach(c=>{c.checked=false;}); billUpdateTotals(); }},
+    {root:'#m-raga-site', rows:'[data-rs-cid]', hide:['[data-trkpick]','.msel-trkbar'], clear:()=>{ rsTrkPick.clear(); renderRsPanel(); }},
+    {root:'#m-unupdated', rows:'[data-unupd]', hide:['[data-unupdchk]','#unupdBulkBar'], clear:()=>{ unupdPicked.clear(); document.querySelectorAll('#unupdList [data-unupdchk]').forEach(c=>{c.checked=false;}); updateUnupdatedBar(); }}
+  ];
+  const css=G.map(g=>g.hide.map(h=>g.root+':not(.msel-on) '+h).join(',\n')+'{display:none!important}').join('\n')+
+    '\n.msel-pressing{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}'+
+    '\n#mselDone{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100000;display:none;box-shadow:0 6px 22px rgba(0,0,0,.28)}'+
+    '\n#mselDone.on{display:inline-flex}';
+  const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+  const done=document.createElement('button'); done.type='button'; done.id='mselDone'; done.className='btn gold'; done.textContent='✓ Done selecting';
+  document.body.appendChild(done);
+  const rootOf=g=>document.querySelector(g.root);
+  function sync(){ done.classList.toggle('on', G.some(g=>{ const r=rootOf(g); return r && r.classList.contains('msel-on'); })); }
+  function exitAll(){ G.forEach(g=>{ const r=rootOf(g); if(r && r.classList.contains('msel-on')){ try{ g.clear(); }catch(e){} r.classList.remove('msel-on'); } }); sync(); }
+  done.addEventListener('click',exitAll);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && done.classList.contains('on')){ exitAll(); } });
+  let timer=null, sx=0, sy=0, swallowUntil=0;
+  function cancel(){ if(timer){ clearTimeout(timer); timer=null; } }
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    if(e.target.closest('button,a,select,input,label,textarea,[contenteditable]')) return;
+    for(const g of G){
+      const row=e.target.closest(g.rows), r=row && rootOf(g);
+      if(!row || !r || !r.contains(row)) continue;
+      const box=row.querySelector('input[type=checkbox]'); if(!box) continue;
+      sx=e.clientX; sy=e.clientY; cancel();
+      row.classList.add('msel-pressing');
+      timer=setTimeout(()=>{
+        timer=null; row.classList.remove('msel-pressing');
+        swallowUntil=Date.now()+700;
+        const wasOn=r.classList.contains('msel-on');
+        r.classList.add('msel-on'); sync();
+        if(!wasOn && !box.checked) box.click();
+        if(navigator.vibrate){ try{ navigator.vibrate(25); }catch(_){} }
+      },550);
+      return;
+    }
+  },true);
+  ['pointerup','pointercancel','pointerleave','scroll','touchmove','wheel'].forEach(t=>document.addEventListener(t,e=>{ cancel(); document.querySelectorAll('.msel-pressing').forEach(n=>n.classList.remove('msel-pressing')); },true));
+  document.addEventListener('pointermove',e=>{ if(timer && Math.hypot(e.clientX-sx,e.clientY-sy)>8){ cancel(); document.querySelectorAll('.msel-pressing').forEach(n=>n.classList.remove('msel-pressing')); } },true);
+  // the release after a long press must not also open / activate the row
+  document.addEventListener('click',e=>{ if(Date.now()<swallowUntil && !e.target.closest('#mselDone')){ e.stopPropagation(); e.preventDefault(); } },true);
+  document.addEventListener('contextmenu',e=>{ if(timer || Date.now()<swallowUntil+400){ if(e.target.closest(G.map(g=>g.rows).join(','))) e.preventDefault(); } },true);
+})();
 </script>
 <script>
 /* PWA: register the service worker, and PROMPT (never silently force) when a new version is ready */
