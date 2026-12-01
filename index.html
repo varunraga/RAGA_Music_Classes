@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-11 -->
+<!-- Build: 2026-12-13 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -863,7 +863,6 @@
       <input type="file" id="importFile" accept="application/json" style="display:none">
       <input type="file" id="fullRestoreFile" accept=".zip,application/zip" style="display:none">
       <div class="tiny" id="backupStatus">Data is stored in this browser.</div>
-      <div class="tiny" id="appBuildLabel" style="color:var(--muted);opacity:.75;margin-top:4px"></div>
     </div>
   </aside>
 
@@ -896,6 +895,7 @@
         <button type="button" class="btn" id="btnRagaTracker" title="All upcoming Raga Shiksha classes by student. The number shows classes not yet scheduled on the website, including those waiting on student credits.">&#127760; Raga Shiksha tracker <span class="badge hold" id="ragaTrackerCount" style="display:none;margin-left:4px"></span></button>
         <button type="button" class="btn" id="btnHeadsUp" title="Reopen the Heads Up pop-up: today, tomorrow, pending status, material, backup and unscheduled students">&#128276; Heads Up <span class="badge hold" id="headsUpCount" style="display:none;margin-left:4px"></span></button>
       </div>
+      <div id="syncAlert"></div>
       <div id="earlyCard"></div>
       <div class="month-head" id="monthHeading">Month of</div>
       <div class="stat-row">
@@ -2450,6 +2450,10 @@
         <div class="field"><label for="eaLead">Alarm (min before class)</label><input id="eaLead" type="number" min="5" max="240" value="45"></div>
         <div class="field"><label for="eaEve">Reminder the evening before</label><input id="eaEve" type="time" value="22:00"></div>
       </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:4px">
+        <div class="field"><label for="eaAlerts">Calendar alerts — all classes (min before)</label><input id="eaAlerts" inputmode="numeric" placeholder="60, 30"></div>
+        <div class="field"><label for="eaEarlyAlerts">Calendar alerts — early classes (min before)</label><input id="eaEarlyAlerts" inputmode="numeric" placeholder="45, 30"></div>
+      </div>
       <div class="tiny" style="color:var(--muted)">The Dashboard and Heads Up show a "set your alarm" card for these classes from 6 PM the evening before.</div>
     </div></div>
     <div class="panel" style="margin:0 0 12px"><div class="panel-body">
@@ -2461,16 +2465,7 @@
         <button type="button" class="btn small" id="gcalOff" style="display:none">Stop syncing</button>
         <a class="btn small" id="gcalOpen" href="https://calendar.google.com/" target="_blank" rel="noopener" style="display:none;text-decoration:none">Open Google Calendar</a>
       </div>
-      <div class="tiny" style="color:var(--muted);margin-top:8px">Your classes for the next 60 days go into a separate calendar called <b>RAGA Classes</b>, with a reminder 60 min before each class. Early classes get two: the evening before and at your alarm time. Reschedules and cancellations update it automatically while this app is open. The app can only touch that one calendar.</div>
-      <details style="margin-top:10px"><summary class="tiny" style="cursor:pointer;font-weight:700">One-time setup in Google Cloud (do this before connecting)</summary>
-        <ol class="gcal-steps">
-          <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> and pick the project you use for this app's Drive sign-in.</li>
-          <li><b>APIs &amp; Services &rarr; Library</b>, search <b>Google Calendar API</b>, tap <b>Enable</b>.</li>
-          <li><b>Google Auth Platform</b> (OAuth consent screen) &rarr; <b>Data access</b> &rarr; <b>Add or remove scopes</b>. Paste <code style="word-break:break-all">https://www.googleapis.com/auth/calendar.app.created</code> under "Manually add scopes", tap <b>Add to table</b>, then <b>Update</b> and <b>Save</b>.</li>
-          <li>Come back here and tap <b>Connect Google Calendar</b>. Approve the permission Google shows.</li>
-        </ol>
-        <div class="tiny" style="color:var(--muted)">In the Google Calendar app on your phone: Settings &rarr; RAGA Classes &rarr; set notifications on; in Android settings you can give Calendar notifications a loud tone.</div>
-      </details>
+      <div class="tiny" style="color:var(--muted);margin-top:8px">Your classes for the next 60 days go into a separate calendar called <b>RAGA Classes</b>, with the alerts set above. Changes you make here update it automatically. The app can only touch that one calendar.</div>
     </div></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-gcal">Close</button></div></div>
   </div>
@@ -6930,12 +6925,11 @@ function renderReports(){
 
 
 
-// Shows which version is running (read from the Build comment at the top of this file), so an old cached copy is easy to spot.
-(function(){ try{ const n=[...document.childNodes].find(x=>x.nodeType===8 && /Build:/.test(x.data)), m=n && n.data.match(/Build: (\d{4}-\d{2}-\d{2})/); const el=document.getElementById('appBuildLabel'); if(el && m) el.textContent='Version '+m[1]; }catch(e){} })();
 /* =====================================================
    EARLY CLASSES — "set your alarm" card + Google Calendar sync
    ===================================================== */
-function earlyCfg(){ const e=(S.meta && S.meta.early)||{}; return {cutoff:e.cutoff||'08:00', lead:(e.lead>0?e.lead:45), eve:e.eve||'22:00'}; }
+function earlyCfg(){ const e=(S.meta && S.meta.early)||{}; return {cutoff:e.cutoff||'08:00', lead:(e.lead>0?e.lead:45), eve:e.eve||'22:00', alerts:(Array.isArray(e.alerts)&&e.alerts.length?e.alerts:[60,30]), earlyAlerts:(Array.isArray(e.earlyAlerts)&&e.earlyAlerts.length?e.earlyAlerts:[45,30])}; }
+const parseMins = v => [...new Set(String(v||'').split(/[^0-9]+/).map(x=>parseInt(x,10)).filter(n=>n>=1&&n<=1440))].sort((a,b)=>b-a).slice(0,4);
 function earlyClasses(){
   const now=new Date(), today=dstr(now), tmr=addDaysS(today,1), cfg=earlyCfg(), nowMin=now.getHours()*60+now.getMinutes();
   return S.classes.filter(c=>{
@@ -6967,7 +6961,7 @@ function earlyCardHTML(inHeadsUp){
   const pending=list.filter(c=>!c.alarmAck).length;
   return '<div class="early-card"'+(inHeadsUp?' style="margin:0 0 12px"':'')+'><h4>\u23F0 '+(pending?'Early class \u2014 set your alarm':'Early class \u2014 alarm set')+'</h4>'+rows+
     (pending?'<div class="early-help">Open your Clock app, set the alarm, then tap \u201cAlarm set \u2713\u201d. (Phones don\u2019t let a web app set alarms by itself.)'+
-      (gcalOn()?' Google Calendar will also alert you at '+fmtTime12(earlyCfg().eve)+' tonight and at the alarm time.':'')+'</div>':'')+'</div>';
+      (gcalOn()?' Google Calendar will also alert you at '+fmtTime12(earlyCfg().eve)+' tonight and '+earlyCfg().earlyAlerts.join(' & ')+' min before.':'')+'</div>':'')+'</div>';
 }
 function renderEarlyCard(){ const el=$('#earlyCard'); if(el) el.innerHTML=earlyCardHTML(false); }
 function earlyAck(cid,on){ const c=S.classes.find(x=>x.cid===cid); if(!c) return; if(on) c.alarmAck=true; else delete c.alarmAck; c.updatedAt=Date.now(); renderAll(); refreshHeadsUpIfOpen(); }
@@ -6985,12 +6979,17 @@ function gcalOn(){ try{ return localStorage.getItem('raga.gcalOn')==='1'; }catch
 function gcalSetOn(v){ try{ if(v) localStorage.setItem('raga.gcalOn','1'); else localStorage.removeItem('raga.gcalOn'); }catch(e){} }
 function gcalSent(){ try{ return JSON.parse(localStorage.getItem('raga.gcalSent')||'{}')||{}; }catch(e){ return {}; } }
 function gcalSaveSent(m){ try{ localStorage.setItem('raga.gcalSent',JSON.stringify(m)); }catch(e){} }
+var gCalState='';
 function gcalStatus(t,color){
   gCalStatusTxt=t;
-  const el=$('#gcalStatus'); if(el){ el.textContent=t; el.style.color=color||'var(--muted)'; }
+  const prev=gCalState;
+  gCalState = /Sign-in needed|refused|not given/i.test(t) ? 'auth' : (/fail|error/i.test(t) ? 'error' : (/^Synced/.test(t) ? 'ok' : gCalState));
+  if(prev!==gCalState) setTimeout(syncAttentionChanged,0);
+  const el=$('#gcalStatus'); if(el){ el.textContent=t; el.style.color=color||({auth:'var(--gold-ink)',error:'var(--red)',ok:'var(--green-ink)'}[/^Synced/.test(t)||/Sign-in needed|refused|not given|fail|error/i.test(t)?gCalState:'']||'var(--muted)'); }
   const sd=$('#gcalSideStatus'); if(sd) sd.textContent = gcalOn() ? '\u00b7 '+(/^Synced/.test(t)?'synced':(/fail|Tap|error|setup/i.test(t)?'needs attention':'on')) : '';
   const on=gcalOn();
-  if($('#gcalConnect')) $('#gcalConnect').textContent = on ? (gCalToken?'Reconnect':'Reconnect Google Calendar') : 'Connect Google Calendar';
+  const needAuth = on && /Sign-in needed|refused|not given/i.test(t);
+  if($('#gcalConnect')){ $('#gcalConnect').textContent = on ? 'Reconnect Google Calendar' : 'Connect Google Calendar'; $('#gcalConnect').style.display = (!on || needAuth) ? '' : 'none'; }
   ['gcalSyncNow','gcalOff','gcalOpen'].forEach(id=>{ const b=$('#'+id); if(b) b.style.display=on?'':'none'; });
 }
 function gcalInitClient(){
@@ -7035,9 +7034,9 @@ function gcalBody(c){
   const cfg=earlyCfg(), st=toMin(c.time), dur=c.dur||60, tz=gcalTZ();
   const reminders=[];
   if(st<toMin(cfg.cutoff)){
-    reminders.push({method:'popup',minutes:cfg.lead});                                   // at the alarm time
-    const before=st+1440-toMin(cfg.eve); if(before>cfg.lead && before<40320) reminders.push({method:'popup',minutes:before});   // the evening before
-  } else reminders.push({method:'popup',minutes:60});
+    cfg.earlyAlerts.forEach(m=>reminders.push({method:'popup',minutes:m}));
+    const before=st+1440-toMin(cfg.eve); if(before>Math.max(...cfg.earlyAlerts) && before<40320) reminders.push({method:'popup',minutes:before});   // the evening before
+  } else cfg.alerts.forEach(m=>reminders.push({method:'popup',minutes:m}));
   const own=c.kind==='own-lesson';
   const desc=['RAGA Music Classes'+(own?' \u2014 my lesson':''), c.topic?'Topic: '+c.topic:'', (c.mode==='Online' && (c.link||'').trim())?'Link: '+c.link.trim():'',
     st<toMin(cfg.cutoff)?'Early class \u2014 alarm '+cfg.lead+' min before ('+fmtTime12(hmOf(((st-cfg.lead)%1440+1440)%1440))+').':''].filter(Boolean).join('\n');
@@ -7092,16 +7091,18 @@ async function gcalSync(interactive){
   }
 }
 function openGcalSettings(){
-  const c=earlyCfg(); $('#eaCutoff').value=c.cutoff; $('#eaLead').value=c.lead; $('#eaEve').value=c.eve;
+  const c=earlyCfg(); $('#eaCutoff').value=c.cutoff; $('#eaLead').value=c.lead; $('#eaEve').value=c.eve; $('#eaAlerts').value=c.alerts.join(', '); $('#eaEarlyAlerts').value=c.earlyAlerts.join(', ');
   gcalStatus(gcalOn()?gCalStatusTxt:'Not connected');
   openModal('m-gcal');
 }
 $('#lnkGcal').addEventListener('click',e=>{ e.preventDefault(); openGcalSettings(); });
-['eaCutoff','eaLead','eaEve'].forEach(id=>$('#'+id).addEventListener('change',()=>{
+['eaCutoff','eaLead','eaEve','eaAlerts','eaEarlyAlerts'].forEach(id=>$('#'+id).addEventListener('change',()=>{
   const cut=$('#eaCutoff').value||'08:00', lead=Math.max(5,Math.min(240,parseInt($('#eaLead').value,10)||45)), eve=$('#eaEve').value||'22:00';
-  S.meta.early={cutoff:cut,lead,eve}; S.meta.updatedAt=Date.now(); renderAll(); toast('Saved');
+  const al=parseMins($('#eaAlerts').value), ea=parseMins($('#eaEarlyAlerts').value);
+  S.meta.early={cutoff:cut,lead,eve,alerts:al.length?al:[60,30],earlyAlerts:ea.length?ea:[45,30]};
+  $('#eaAlerts').value=S.meta.early.alerts.join(', '); $('#eaEarlyAlerts').value=S.meta.early.earlyAlerts.join(', '); S.meta.updatedAt=Date.now(); renderAll(); toast('Saved');
 }));
-$('#gcalConnect').addEventListener('click',()=>{
+function gcalConnectTap(){
   if(!(window.google && google.accounts && google.accounts.oauth2)){ gcalStatus('Google sign-in is still loading \u2014 tap again in a moment','var(--gold-ink)'); return; }
   gcalStatus('Waiting for Google\u2026');
   if(!gCalClient) gcalInitClient();
@@ -7110,7 +7111,8 @@ $('#gcalConnect').addEventListener('click',()=>{
     else gcalStatus('Google Calendar permission was not given. Check the one-time setup below and try again.','var(--red)');
   });
   if(gCalWaiters.length===1) gCalClient.requestAccessToken({});      // directly inside the tap, so the popup isn't blocked
-});
+}
+$('#gcalConnect').addEventListener('click',gcalConnectTap);
 $('#gcalSyncNow').addEventListener('click',()=>{ gcalSaveSent({}); gcalSync(true); });   // full resend
 $('#gcalOff').addEventListener('click',()=>{
   if(!confirm('Stop syncing classes to Google Calendar on this device? The RAGA Classes calendar stays in Google Calendar; delete it there if you no longer want it.')) return;
@@ -7120,6 +7122,30 @@ window.addEventListener('online',()=>gcalSchedule());
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ renderEarlyCard(); gcalSchedule(); } });
 setInterval(()=>{ if(gcalOn() && !document.hidden) gcalSync(false); }, 15*60*1000);
 if(gcalOn()){ gcalStatus('Connecting\u2026'); (function wait(n){ if(window.google && google.accounts && google.accounts.oauth2) gcalSchedule(); else if(n>0) setTimeout(()=>wait(n-1),1000); else gcalStatus('Sign-in needed \u2014 tap Reconnect','var(--gold-ink)'); })(20); }
+
+/* ---------- Sync needs attention (Drive / Google Calendar) — shown in Heads Up and on the Dashboard ---------- */
+function driveNeedsReconnect(){ return !gToken && !!(S.meta && S.meta.driveModified) && /Reconnect|expired|failed|sign in/i.test(driveStatusTxt||''); }
+function syncAlerts(){
+  const out=[];
+  if(driveNeedsReconnect()) out.push({k:'drive', title:'Google Drive needs you to sign in again', sub:'Your changes are not being saved to Drive until you reconnect.', btn:'Reconnect Drive'});
+  if(gcalOn() && gCalState==='auth') out.push({k:'gcalauth', title:'Google Calendar needs you to sign in again', sub:'Class changes are not reaching Google Calendar until you reconnect.', btn:'Reconnect Calendar'});
+  else if(gcalOn() && gCalState==='error') out.push({k:'gcalsync', title:'Google Calendar sync failed', sub:gCalStatusTxt, btn:'Sync again'});
+  return out;
+}
+function syncAlertsHTML(){
+  const a=syncAlerts(); if(!a.length) return '';
+  return a.map(x=>'<div class="rem-item" style="border-color:var(--red)"><span class="t">&#9888;</span><span><b>'+esc(x.title)+'</b><br><span class="muted" style="font-size:.82rem">'+esc(x.sub)+'</span></span>'+
+    '<button type="button" class="btn tiny gold" data-syncfix="'+x.k+'" style="margin-left:auto">'+x.btn+'</button></div>').join('');
+}
+function renderSyncAlert(){ const el=$('#syncAlert'); if(el) el.innerHTML = syncAlerts().length ? '<div class="rem-list" style="margin:0 0 14px">'+syncAlertsHTML()+'</div>' : ''; }
+function syncAttentionChanged(){ renderSyncAlert(); if(typeof renderHeadsUpBtn==='function') renderHeadsUpBtn(); refreshHeadsUpIfOpen(); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-syncfix]'); if(!b) return;
+  const k=b.dataset.syncfix;
+  if(k==='drive') connectDrive(true);
+  else if(k==='gcalauth') gcalConnectTap();
+  else if(k==='gcalsync'){ gcalSaveSent({}); gcalSync(true); }
+});
 /* =====================================================
    MONTHLY INCOME REVIEW — earned in the chosen months, and when it was received
    ===================================================== */
@@ -8327,7 +8353,7 @@ function reminderState(){
 function renderHeadsUpBtn(){
   const b=$('#headsUpCount'); if(!b) return;
   const r=reminderState();
-  const n=(r.un.length?1:0)+(r.bOver?1:0)+(r.needCount?1:0)+((r.matP.overdue||r.matP.today)?1:0)+((r.rsTodo.length||r.rsNo.length)?1:0);
+  const n=(syncAlerts().length?1:0)+(earlyClasses().some(c=>!c.alarmAck)?1:0)+(r.un.length?1:0)+(r.bOver?1:0)+(r.needCount?1:0)+((r.matP.overdue||r.matP.today)?1:0)+((r.rsTodo.length||r.rsNo.length)?1:0);
   b.style.display = n ? '' : 'none';
   b.textContent = n;
 }
@@ -8344,7 +8370,7 @@ function maybeShowReminder(manual){
 // Builds the pop-up body. Returns false when there is nothing to show (and it wasn't opened manually).
 function fillReminder(manual){
   const {t,tm,un,bOver,needCount,needUrgent,matP,rsTodo,rsNo} = reminderState();
-  const nothing = !earlyClasses().length && !t.length && !tm.length && !bOver && !needCount && !matP.today && !matP.overdue && !un.length && !rsTodo.length && !rsNo.length;
+  const nothing = !syncAlerts().length && !earlyClasses().length && !t.length && !tm.length && !bOver && !needCount && !matP.today && !matP.overdue && !un.length && !rsTodo.length && !rsNo.length;
   if(nothing && !manual) return false;
   $('#remSub').textContent = fmtDFull(TODAY);
   const item = c => '<div class="rem-item"><span class="t num">'+fmtTime12(c.time)+'</span>'+
@@ -8357,6 +8383,7 @@ function fillReminder(manual){
   if(manual && !un.length && !bOver && !needCount && !matP.today && !matP.overdue && !rsTodo.length && !rsNo.length)
     html += '<div class="rem-item" style="border-color:var(--green)"><span class="t">&#10003;</span><span><b>All clear</b> \u2014 nothing pending right now.</span></div>';
   // Order: what is happening soonest first, then housekeeping, then website scheduling, then the occasional extras.
+  if(syncAlerts().length) html += remHead('Sync needs attention','var(--red)')+'<div class="rem-list">'+syncAlertsHTML()+'</div>';
   if(earlyClasses().length) html += earlyCardHTML(true);
   html += remHead('Today\u2019s classes \u2014 '+t.length,'var(--green)');
   html += t.length ? '<div class="rem-list">'+t.map(item).join('')+'</div>' : '<div class="muted" style="font-size:.85rem">Nothing scheduled today.</div>';
@@ -9335,7 +9362,9 @@ function updateDriveBtn(){
 }
 var driveSyncedThisSession=false;
 function refreshHeadsUpIfOpen(){ const m=$('#m-reminder'); if(m && m.classList.contains('open')) fillReminder(true); }
+var driveStatusTxt='';
 function setDriveStatus(t, color){
+  const prevNeed=driveNeedsReconnect(); driveStatusTxt=t; if(prevNeed!==driveNeedsReconnect()) setTimeout(syncAttentionChanged,0);
   if(/^Synced/.test(t) && !driveSyncedThisSession){ driveSyncedThisSession=true; setTimeout(refreshHeadsUpIfOpen,0); }
   const el=$('#driveStatus'); if(el){ el.textContent='Drive: '+t; el.style.color=color||''; }
   updateDriveBtn();
@@ -14776,7 +14805,7 @@ function renderAll(force){
   renderStudents(); renderCalendar(); renderBilling(); renderPersonalCards(); renderPayments(); renderRaga(); renderMyLessons(); renderReports(); renderInsights(); renderWeekCheck(); renderNavBadge(); renderBackupStatus();
   renderNotationFilters(); renderNotationList(); renderRecordingsFilters(); renderRecordingsList(); renderTalaSavedRow(); renderTalaVideoList();
   scheduleSync();
-  renderEarlyCard(); gcalSchedule();
+  renderEarlyCard(); renderSyncAlert(); gcalSchedule();
   const pv=document.getElementById('view-student');
   if(pv && pv.classList.contains('active') && profileId) renderProfile();
 }
