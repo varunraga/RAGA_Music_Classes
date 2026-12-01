@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-10-29 -->
+<!-- Build: 2026-10-30 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -14017,7 +14017,7 @@ updateOfflineBar();
    boxes appear for the whole list. "Done selecting" (or Esc) puts everything away again. */
 (function(){
   const COL1='th:has(>input[type=checkbox]):first-child, td:has(>input[type=checkbox]):first-child';
-  const tableCols=t=>[t+' '+COL1.split(', ').join(', '+t+' ')];
+  const tableCols=t=>COL1.split(', ').map(c=>t+' '+c);
   const G=[
     {root:'#recentPanel', rows:'#recentTable tbody tr', hide:[...tableCols('#recentTable'),'#rcBar'], clear:()=>{ acPicked.clear(); rcRefresh(); acUpdateTotals(); }},
     {root:'#m-allcompleted', rows:'#acTable tbody tr', hide:[...tableCols('#acTable'),'#acTotalBar'], clear:()=>{ acPicked.clear(); document.querySelectorAll('#acTable [data-acpick]').forEach(c=>{c.checked=false;}); acUpdateTotals(); }},
