@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-10-30 -->
+<!-- Build: 2026-10-31 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1967,6 +1967,34 @@
         <div class="tiny" id="recMonitorVolNote" style="color:var(--muted);margin-top:4px">Kept low by default — quieter through the speaker means less for the phone to fight when cancelling that echo. The recording itself always gets the fuller Mix volume above, unaffected by this.</div>
       </div>
       <div class="hint" id="recTanpuraSrcHint"></div>
+    </div>
+    <div class="rec-metro-mix" style="display:flex;flex-direction:column;gap:8px;padding:0 0 10px;border-bottom:1px solid var(--line,#eee);margin-bottom:10px">
+      <label class="check"><input type="checkbox" id="recMetroToggle"> Metronome ticks in background</label>
+      <div id="recMetroFields" style="display:none;flex-direction:column;gap:8px">
+        <div class="field"><label for="recMetroBpm">Tempo — <b id="recMetroBpmLabel">80 BPM</b></label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" class="btn small" id="recMetroBpmDown" aria-label="Slower" style="width:32px;padding:0;flex:0 0 auto">−</button>
+            <input type="range" id="recMetroBpm" min="30" max="240" value="80" step="1" style="flex:1 1 auto">
+            <button type="button" class="btn small" id="recMetroBpmUp" aria-label="Faster" style="width:32px;padding:0;flex:0 0 auto">+</button>
+          </div>
+        </div>
+        <div class="field"><label for="recMetroVol">Mix volume (what's recorded)</label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" class="btn small" id="recMetroVolDown" aria-label="Decrease metronome mix volume" style="width:32px;padding:0;flex:0 0 auto">−</button>
+            <input type="range" id="recMetroVol" min="0" max="100" value="35" step="1" style="flex:1 1 auto">
+            <button type="button" class="btn small" id="recMetroVolUp" aria-label="Increase metronome mix volume" style="width:32px;padding:0;flex:0 0 auto">+</button>
+          </div>
+        </div>
+        <div class="field"><label for="recMetroMonVol">Monitor volume (what you hear now)</label>
+          <div id="recMetroMonRow" style="display:flex;align-items:center;gap:8px">
+            <button type="button" class="btn small" id="recMetroMonDown" aria-label="Decrease metronome monitor volume" style="width:32px;padding:0;flex:0 0 auto">−</button>
+            <input type="range" id="recMetroMonVol" min="0" max="100" value="40" step="1" style="flex:1 1 auto">
+            <button type="button" class="btn small" id="recMetroMonUp" aria-label="Increase metronome monitor volume" style="width:32px;padding:0;flex:0 0 auto">+</button>
+          </div>
+          <label class="check" style="font-weight:400;margin:8px 0 0;white-space:normal"><input type="checkbox" id="recMetroMuteSpk"> Mute metronome from speaker entirely (zero bleed into the mic)</label>
+          <div class="tiny" id="recMetroNote" style="color:var(--muted);margin-top:4px">Plain ticks only, no tala pattern. With wired earphones you can keep the monitor volume up; on the phone speaker, keep it low or mute it and use the mix volume.</div>
+        </div>
+      </div>
     </div>
     <div class="rec-capture-body">
       <div id="recReadyBlock">
@@ -11983,15 +12011,23 @@ function recSyncMuteSpeakerUI(){
     ? 'Speaker fully muted — you won\'t hear Tanpura while recording, but nothing can bleed into the mic either. Uncheck to bring the speaker back.'
     : 'Kept low by default — quieter through the speaker means less for the phone to fight when cancelling that echo. The recording itself always gets the fuller Mix volume above, unaffected by this.';
 }
+function recSyncMetroUI(){
+  const m=$('#recMetroToggle') ? $('#recMetroToggle').checked : false, t=$('#recTanpuraToggle') ? $('#recTanpuraToggle').checked : false;
+  if($('#recMetroFields')) $('#recMetroFields').style.display = m ? 'flex' : 'none';
+  if($('#recHeadphonesField')) $('#recHeadphonesField').style.display = (m||t) ? '' : 'none'; // only matters when something is going to play out loud
+  if($('#recMetroMonRow')) $('#recMetroMonRow').style.display = ($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked) ? 'none' : 'flex';
+  if($('#recMetroBpmLabel')) $('#recMetroBpmLabel').textContent = $('#recMetroBpm').value+' BPM';
+}
 function recSyncTanpuraControls(){
   recUpdateTanpuraHint();
   const on = $('#recTanpuraToggle') ? $('#recTanpuraToggle').checked : true;
   if($('#recTanpuraVolField')) $('#recTanpuraVolField').style.display = on ? '' : 'none';
   if($('#recMonitorVolField')) $('#recMonitorVolField').style.display = on ? '' : 'none';
-  if($('#recHeadphonesField')) $('#recHeadphonesField').style.display = on ? '' : 'none'; // only matters when Tanpura is actually going to play out loud
+  recSyncMetroUI();
   recSyncMuteSpeakerUI();
 }
-async function recStartTanpuraMix(){
+async function recStartTanpuraMix(withTanpura){
+  if(withTanpura===undefined) withTanpura=true;
   if(!tpCtx){
     // same mobile/Bluetooth-friendly settings as the live Tanpura tab — see tpStart for the full reasoning
     tpCtx = getSharedAudioCtx();
@@ -12009,6 +12045,7 @@ async function recStartTanpuraMix(){
   if(tpPlaying) tpStop(); // avoid a doubled-up drone if the live Tanpura tab was already playing
 
   recMixDest = tpCtx.createMediaStreamDestination();
+  if(!withTanpura) return;   // metronome-only take: the mix destination is ready, no drone to start
   recMixBus = tpCtx.createGain();
   recMixBus.gain.value = 1; // pure routing/fan-out node — this is the quick mute point for the on/off switch
   recMonitorGain = tpCtx.createGain();
@@ -12053,7 +12090,37 @@ function recStartSynthForMix(){
   tpRunScheduler(recMixSynthState, tpCtx, recMixBus, cfg);
   recMixSynthTimer = setInterval(()=> tpRunScheduler(recMixSynthState, tpCtx, recMixBus, cfg), TP_SCHED_INTERVAL);
 }
+var recMetroTimer=null, recMetroNext=0, recMetroMix=null, recMetroMon=null;
+function recMetroMonVolEff(){ if($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked) return 0; return (+$('#recMetroMonVol').value)/100; }
+function recMetroClick(t){
+  const o=tpCtx.createOscillator(), g=tpCtx.createGain();
+  o.type='triangle'; o.frequency.setValueAtTime(1600,t); o.frequency.exponentialRampToValueAtTime(900,t+0.03);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.9,t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+  o.connect(g); g.connect(recMetroMix); g.connect(recMetroMon);
+  o.start(t); o.stop(t+0.06);
+}
+function recMetroSchedule(){
+  if(!recMetroMix || !tpCtx) return;
+  const spb=60/Math.max(30,Math.min(240,+$('#recMetroBpm').value||80));
+  if(recMetroNext < tpCtx.currentTime) recMetroNext = tpCtx.currentTime+0.05;   // caught up after an interruption
+  while(recMetroNext < tpCtx.currentTime+0.6){ recMetroClick(recMetroNext); recMetroNext += spb; }
+}
+function recStartMetronome(){
+  recMetroMix = tpCtx.createGain(); recMetroMix.gain.value = (+$('#recMetroVol').value)/100;
+  recMetroMon = tpCtx.createGain(); recMetroMon.gain.value = recMetroMonVolEff();
+  recMetroMix.connect(recMixDest);          // captured into the take
+  recMetroMon.connect(tpCtx.destination);   // what you hear (speaker / earphones only)
+  recMetroNext = tpCtx.currentTime+0.1;
+  recMetroSchedule();
+  recMetroTimer = setInterval(recMetroSchedule, 100);
+}
+function recStopMetronome(){
+  if(recMetroTimer){ clearInterval(recMetroTimer); recMetroTimer=null; }
+  if(recMetroMix){ try{ recMetroMix.disconnect(); }catch(e){} recMetroMix=null; }
+  if(recMetroMon){ try{ recMetroMon.disconnect(); }catch(e){} recMetroMon=null; }
+}
 function recStopTanpuraMix(){
+  recStopMetronome();
   if(recMixSynthTimer){ clearInterval(recMixSynthTimer); recMixSynthTimer=null; }
   if(recMixStudioSrc){ try{ recMixStudioSrc.stop(); }catch(e){} recMixStudioSrc=null; }
   recMixStudioGain = null;
@@ -12067,6 +12134,8 @@ async function startRecording(){
   }
   // decided before requesting the mic, since it changes what we ask for
   const wantTanpura = $('#recTanpuraToggle') ? $('#recTanpuraToggle').checked : false;
+  const wantMetro = $('#recMetroToggle') ? $('#recMetroToggle').checked : false;
+  const wantMix = wantTanpura || wantMetro;
   // Wired headphones/earphones mean there's no speaker-to-mic bleed path for Tanpura to leak
   // through in the first place — nothing for echo cancellation to catch, so it's skipped
   // entirely and the mic captures exactly as untouched as a Tanpura-free recording. Bluetooth
@@ -12076,7 +12145,7 @@ async function startRecording(){
   // together, not just losing noise cancellation. The checkbox is worded "wired" specifically
   // so a Bluetooth user leaves it unchecked and keeps the existing (still-necessary) behavior.
   const usingWiredHeadphones = $('#recHeadphonesToggle') ? $('#recHeadphonesToggle').checked : false;
-  const needsEchoCancellation = wantTanpura && !usingWiredHeadphones;
+  const needsEchoCancellation = wantMix && !usingWiredHeadphones;
   try{
     const audioConstraints = {
       // echoCancellation is now ONLY switched on when the Tanpura mix is actually going to
@@ -12107,14 +12176,15 @@ async function startRecording(){
 
   let captureStream = recStream;
   try{
-  if(wantTanpura){
+  if(wantMix){
     try{
-      await recStartTanpuraMix();
+      await recStartTanpuraMix(wantTanpura);
+      if(wantMetro) recStartMetronome();
       recMixMicSrc = tpCtx.createMediaStreamSource(recStream);
       recMixMicSrc.connect(recMixDest); // mic goes to the recording only — not to speakers, to avoid feedback
       captureStream = recMixDest.stream;
     }catch(e){
-      toast('Could not mix in the tanpura — recording mic only');
+      toast('Could not mix in the background sound — recording mic only');
       recStopTanpuraMix();
       captureStream = recStream;
     }
@@ -12128,7 +12198,7 @@ async function startRecording(){
   recRecorder.onstop = onRecordingStopped;
   recRecorder.start(1000); // timeslice: data is flushed every second so a long take is never held only in memory
   recInterrupted=false; recBackupRecorder=null; recBackupChunks=[]; recBackupDone=null;
-  if(wantTanpura && captureStream!==recStream){
+  if(wantMix && captureStream!==recStream){
     try{
       recBackupRecorder = mime ? new MediaRecorder(recStream,{mimeType:mime}) : new MediaRecorder(recStream);
       recBackupRecorder.ondataavailable = e=>{ if(e.data && e.data.size) recBackupChunks.push(e.data); };
@@ -12225,9 +12295,19 @@ $('#recTanpuraToggle').addEventListener('change', ()=>{
   const on = $('#recTanpuraToggle').checked;
   if($('#recTanpuraVolField')) $('#recTanpuraVolField').style.display = on ? '' : 'none';
   if($('#recMonitorVolField')) $('#recMonitorVolField').style.display = on ? '' : 'none';
-  if($('#recHeadphonesField')) $('#recHeadphonesField').style.display = on ? '' : 'none';
+  recSyncMetroUI();
   // quick off-switch: if a recording is already in progress and the mix engine is running, mute/unmute it live
   if(recRecorder && recRecorder.state==='recording' && recMixBus) recMixBus.gain.value = on ? 1 : 0;
+});
+$('#recMetroToggle').addEventListener('change',()=>{ recSyncMetroUI(); if(recRecorder && recRecorder.state==='recording' && recMetroMix){ recMetroMix.gain.value = $('#recMetroToggle').checked ? (+$('#recMetroVol').value)/100 : 0; if(recMetroMon) recMetroMon.gain.value = $('#recMetroToggle').checked ? recMetroMonVolEff() : 0; } });
+$('#recMetroBpm').addEventListener('input', recSyncMetroUI);
+$('#recMetroVol').addEventListener('input',()=>{ if(recMetroMix) recMetroMix.gain.value=(+$('#recMetroVol').value)/100; });
+$('#recMetroMonVol').addEventListener('input',()=>{ if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); });
+$('#recMetroMuteSpk').addEventListener('change',()=>{ recSyncMetroUI(); if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); });
+[['recMetroBpm',5,'recMetroBpmDown','recMetroBpmUp'],['recMetroVol',5,'recMetroVolDown','recMetroVolUp'],['recMetroMonVol',5,'recMetroMonDown','recMetroMonUp']].forEach(([id,st,dn,up])=>{
+  const bump=d=>{ const el=$('#'+id); el.value=Math.min(+el.max,Math.max(+el.min,(+el.value)+d)); el.dispatchEvent(new Event('input')); };
+  $('#'+dn).addEventListener('click',()=>bump(id==='recMetroBpm'?-1:-st));
+  $('#'+up).addEventListener('click',()=>bump(id==='recMetroBpm'?1:st));
 });
 $('#recTpScale').addEventListener('change', recUpdateTanpuraHint);
 $('#recTpTuning').addEventListener('change', recUpdateTanpuraHint);
