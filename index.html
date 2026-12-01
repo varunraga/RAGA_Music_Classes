@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-11-01 -->
+<!-- Build: 2026-11-02 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1936,7 +1936,7 @@
     <div class="rec-tanpura-mix" style="display:flex;flex-direction:column;gap:8px;padding:10px 0;border-bottom:1px solid var(--line,#eee);margin-bottom:10px">
       <label class="check"><input type="checkbox" id="recTanpuraToggle" checked> Tanpura drone in background</label>
       <label class="check" id="recHeadphonesField"><input type="checkbox" id="recHeadphonesToggle"> Recording with wired headphones/earphones</label>
-      <div class="field"><label for="recTpScale">Tanpura scale</label>
+      <div class="field" id="recTpScaleField"><label for="recTpScale">Tanpura scale</label>
         <select id="recTpScale">
           <option value="A#">A#</option><option value="B">B</option><option value="C" selected>C</option>
           <option value="C#">C#</option><option value="D">D</option><option value="D#">D#</option>
@@ -1944,7 +1944,7 @@
           <option value="G">G</option><option value="G#">G#</option><option value="A">A</option>
         </select>
       </div>
-      <div class="field"><label for="recTpTuning">First string</label>
+      <div class="field" id="recTpTuningField"><label for="recTpTuning">First string</label>
         <select id="recTpTuning">
           <option value="pa">Pa</option>
           <option value="ma">Ma</option>
@@ -12025,7 +12025,12 @@ function recSyncMuteSpeakerUI(){
     ? 'Speaker fully muted — you won\'t hear Tanpura while recording, but nothing can bleed into the mic either. Uncheck to bring the speaker back.'
     : 'Kept low by default — quieter through the speaker means less for the phone to fight when cancelling that echo. The recording itself always gets the fuller Mix volume above, unaffected by this.';
 }
+function recSyncTanpuraOpts(){
+  const on = $('#recTanpuraToggle') ? $('#recTanpuraToggle').checked : true;
+  ['recTpScaleField','recTpTuningField','recTanpuraVolField','recMonitorVolField','recTanpuraSrcHint'].forEach(id=>{ const el=$('#'+id); if(el) el.style.display = on ? '' : 'none'; });
+}
 function recSyncMetroUI(){
+  recSyncTanpuraOpts();
   const m=$('#recMetroToggle') ? $('#recMetroToggle').checked : false, t=$('#recTanpuraToggle') ? $('#recTanpuraToggle').checked : false;
   if($('#recMetroFields')) $('#recMetroFields').style.display = m ? 'flex' : 'none';
   if($('#recHeadphonesField')) $('#recHeadphonesField').style.display = (m||t) ? '' : 'none'; // only matters when something is going to play out loud
