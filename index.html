@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-13 -->
+<!-- Build: 2026-12-15 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -7023,6 +7023,11 @@ function gcalTZ(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone|
 async function gcalEnsureCalendar(){
   let id=S.meta.gcalCalId;
   if(id){ const r=await gFetch('/calendars/'+encodeURIComponent(id)); if(r.ok) return id; if(r.status!==404 && r.status!==403 && r.status!==410) throw new Error('calendar check '+r.status); }
+  // Belt and braces: reuse an existing "RAGA Classes" calendar in the account instead of making a second one.
+  try{
+    const l=await gFetch('/users/me/calendarList?minAccessRole=owner&maxResults=250');
+    if(l.ok){ const hit=((await l.json()).items||[]).find(x=>x.summary==='RAGA Classes'); if(hit){ S.meta.gcalCalId=hit.id; S.meta.updatedAt=Date.now(); persist(); gcalSaveSent({}); return hit.id; } }
+  }catch(e){}
   const r=await gFetch('/calendars',{method:'POST',body:JSON.stringify({summary:'RAGA Classes',description:'Classes from the RAGA Music Classes app. Updated by the app \u2014 edit classes there, not here.',timeZone:gcalTZ()})});
   if(!r.ok) throw new Error('create calendar '+r.status);
   id=(await r.json()).id; S.meta.gcalCalId=id; S.meta.updatedAt=Date.now(); persist(); gcalSaveSent({});
@@ -7052,14 +7057,22 @@ async function gcalSync(interactive){
   gCalBusy=true;
   try{
     if(!gCalToken && !(await gcalGetToken(!!interactive))){ gcalStatus('Sign-in needed \u2014 tap Reconnect', 'var(--gold-ink)'); return; }
+    // Another device may already have made the calendar or changed classes: let this device's Drive sync land first.
+    if(driveCfg() && S.meta.driveModified && !driveSyncedThisSession) throw new Error('waiting for Drive sync');
     gcalStatus('Syncing\u2026');
-    const cal=await gcalEnsureCalendar(), sent=gcalSent(), today=dstr(new Date()), until=addDaysS(today,60);
+    const cal=await gcalEnsureCalendar(), today=dstr(new Date()), until=addDaysS(today,60);
+    let sent=gcalSent();
+    if(sent.__cal!==cal){ sent={__cal:cal}; }                      // different calendar than last time: send everything to it
+    // If this device had been using a different "RAGA Classes" calendar (made before the devices agreed on one), remove that duplicate.
+    let mine=null; try{ mine=localStorage.getItem('raga.gcalMine'); }catch(e){}
+    if(mine && mine!==cal){ try{ const d=await gFetch('/calendars/'+encodeURIComponent(mine),{method:'DELETE'}); if(d.ok||d.status===404||d.status===410) toast('Removed a duplicate RAGA Classes calendar'); }catch(e){} }
+    try{ localStorage.setItem('raga.gcalMine',cal); }catch(e){}
     const want={};
     S.classes.forEach(c=>{ if(c.date>=today && c.date<=until && c.time && /^\d\d:\d\d$/.test(c.time) && sessionScheduled(c)) want[c.cid]=c; });
     const jobs=[];
     Object.values(want).forEach(c=>{ const b=gcalBody(c), h=JSON.stringify(b); if(!sent[c.cid] || sent[c.cid].h!==h) jobs.push({kind:'put',c,b,h}); });
     Object.keys(sent).forEach(cid=>{
-      if(want[cid]) return;
+      if(cid==='__cal' || want[cid]) return;
       const c=S.classes.find(x=>x.cid===cid);
       const gone = !c || (c.kind!=='own-lesson' ? (sessionStatus(c)==='cancelled' || isAbsentClass(c)) : c.ownStatus==='Cancelled') || c.date>until;
       if(gone) jobs.push({kind:'del',cid}); else delete sent[cid];        // past or completed: keep the event as a record, stop tracking it
@@ -7084,6 +7097,7 @@ async function gcalSync(interactive){
     gcalStatus(fails ? ('Synced with '+fails+' error'+(fails===1?'':'s')+' \u2014 will retry') : ('Synced \u00b7 '+n+' upcoming class'+(n===1?'':'es')+' in RAGA Classes \u00b7 '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})), fails?'var(--gold-ink)':'var(--green-ink)');
   }catch(e){
     const m=String(e&&e.message||e);
+    if(m==='waiting for Drive sync'){ gcalStatus('Waiting for Drive sync\u2026'); setTimeout(()=>gcalSchedule(),8000); return; }
     gcalStatus(/40[13]/.test(m) ? 'Google refused access ('+m+') \u2014 check the one-time setup below, then tap Reconnect' : 'Sync failed ('+m+') \u2014 will retry', 'var(--red)');
   }finally{
     gCalBusy=false;
@@ -7099,7 +7113,7 @@ $('#lnkGcal').addEventListener('click',e=>{ e.preventDefault(); openGcalSettings
 ['eaCutoff','eaLead','eaEve','eaAlerts','eaEarlyAlerts'].forEach(id=>$('#'+id).addEventListener('change',()=>{
   const cut=$('#eaCutoff').value||'08:00', lead=Math.max(5,Math.min(240,parseInt($('#eaLead').value,10)||45)), eve=$('#eaEve').value||'22:00';
   const al=parseMins($('#eaAlerts').value), ea=parseMins($('#eaEarlyAlerts').value);
-  S.meta.early={cutoff:cut,lead,eve,alerts:al.length?al:[60,30],earlyAlerts:ea.length?ea:[45,30]};
+  S.meta.early={cutoff:cut,lead,eve,alerts:al.length?al:[60,30],earlyAlerts:ea.length?ea:[45,30],at:Date.now()};
   $('#eaAlerts').value=S.meta.early.alerts.join(', '); $('#eaEarlyAlerts').value=S.meta.early.earlyAlerts.join(', '); S.meta.updatedAt=Date.now(); renderAll(); toast('Saved');
 }));
 function gcalConnectTap(){
@@ -9224,6 +9238,9 @@ function mergeData(inc){
   // instead of ignoring them, so a skip made on either device survives a merge on the other.
   S.meta.weekSkip = mergeIdSetDict(S.meta.weekSkip, incMeta.weekSkip);
   S.meta.tanpuraStudioLoops = mergeTimestampedDict(S.meta.tanpuraStudioLoops, incMeta.tanpuraStudioLoops, 'addedAt');
+  // Google Calendar: every device must use the SAME "RAGA Classes" calendar, and the alarm/alert settings follow the newest edit.
+  if(incMeta.gcalCalId && (!S.meta.gcalCalId || incMeta.gcalCalId < S.meta.gcalCalId)) S.meta.gcalCalId = incMeta.gcalCalId;   // two devices that each made one: both settle on the same one
+  if(incMeta.early && (!S.meta.early || (incMeta.early.at||0) > (S.meta.early.at||0))) S.meta.early = incMeta.early;
   resyncPartners();
   return stats;
 }
