@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-10-20 -->
+<!-- Build: 2026-10-26 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -582,6 +582,18 @@
   .cs-label{font-size:.66rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
   .cs-val{font-size:1.5rem;font-weight:800;line-height:1.25;color:var(--ink)}
   .cs-sub{font-size:.76rem;color:var(--muted);line-height:1.4}
+  /* week/month summary tiles — copied from the dashboard boxes: plain card with a coloured figure; the two highlighted ones use the dashboard's exact gold / green recipe */
+  .cs-tile{border-radius:13px;box-shadow:var(--shadow);padding:16px 18px}
+  .cs-tile .cs-label{font-size:.72rem;letter-spacing:.12em}
+  .cs-tile .cs-val{font-size:1.75rem;margin-top:8px;line-height:1}
+  .cs-tile .cs-sub{margin-top:8px;font-size:.8rem}
+  .cs-tile .cs-sub b{color:var(--ink)}
+  .cs-tile .cs-val{color:var(--tc,var(--ink))}
+  .cs-tile.t-stu{--tc:var(--purple)} .cs-tile.t-cls{--tc:var(--blue)}
+  .cs-tile.t-hrs{border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(214,158,32,.09),transparent 55%),var(--card)}
+  .cs-tile.t-hrs .cs-val{color:var(--gold-ink)}
+  .cs-tile.t-inc{border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
+  .cs-tile.t-inc .cs-val{color:var(--green)}
   .cal-ghost{position:fixed!important;right:auto!important;bottom:auto!important;z-index:9999;pointer-events:none;opacity:.93;margin:0;box-shadow:0 10px 26px rgba(0,0,0,.28)}
   .cal-drop{position:fixed;z-index:9998;pointer-events:none;box-sizing:border-box;border:2px dashed var(--gold);background:rgba(200,150,40,.15);border-radius:7px;font-size:.68rem;font-weight:800;color:var(--gold-ink);padding:2px 6px;overflow:hidden;line-height:1.2}
   .cal-drop.bad{border-color:var(--red);background:rgba(201,76,76,.13);color:var(--red)}
@@ -3325,6 +3337,13 @@ $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>{
   else go(dest);
 }));
 
+$('#qaPay').addEventListener('click',e=>{
+  e.stopImmediatePropagation();
+  goEarnings('personal');
+  setTimeout(()=>{ const f=$('#payFormTitle'); if(f && f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'start'});
+    const st=$('#payStudent'); if(st){ try{ st.focus({preventScroll:true}); }catch(_){ st.focus(); } } },250);
+},true);
+
 let themePref='light';
 try{ themePref = localStorage.getItem(KEY+'.theme') || 'light'; }catch(e){}
 if(!['light','dark','auto'].includes(themePref)) themePref='light';
@@ -5821,13 +5840,13 @@ function renderCalSummary(){
   el.innerHTML=
     '<div class="cs-title">'+esc(per.label)+(filt?' \u00b7 filtered by the legend':'')+'</div>'+
     (()=>{ const act=S.students.filter(s=>!s.archived), nP=act.filter(s=>s.cat==='Personal').length, nR=act.filter(s=>s.cat==='RAGA').length;
-      return '<div class="cs-tile" title="Students who are not archived"><div class="cs-label">Active students</div><div class="cs-val num">'+act.length+'</div>'+
+      return '<div class="cs-tile t-stu" title="Students who are not archived"><div class="cs-label">Active students</div><div class="cs-val num">'+act.length+'</div>'+
         '<div class="cs-sub"><span class="dot" style="background:var(--green)"></span>'+nP+' Personal \u00b7 <span class="dot" style="background:var(--purple)"></span>'+nR+' RAGA<br>'+x.stu.size+' with classes '+(calMode==='week'?'this week':'this month')+'</div></div>'; })()+
-    '<div class="cs-tile"><div class="cs-label">Classes</div><div class="cs-val num">'+(x.done+x.left)+'</div>'+
+    '<div class="cs-tile t-cls"><div class="cs-label">Classes</div><div class="cs-val num">'+(x.done+x.left)+'</div>'+
       '<div class="cs-sub">'+x.done+' done \u00b7 '+x.left+' to go'+(x.off?' \u00b7 '+x.off+' cancelled / absent':'')+'</div></div>'+
-    '<div class="cs-tile"><div class="cs-label">Hours taught</div><div class="cs-val num">'+fmtHrs(x.minDone)+'</div>'+
+    '<div class="cs-tile t-hrs"><div class="cs-label">Hours taught</div><div class="cs-val num">'+fmtHrs(x.minDone)+'</div>'+
       '<div class="cs-sub">+ '+fmtHrs(x.minLeft)+' still to teach</div></div>'+
-    '<div class="cs-tile has-export" title="Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga)+'"><div class="cs-label">Expected income</div><div class="cs-val num">'+RUPEE.format(earned+toCome)+'</div>'+
+    '<div class="cs-tile t-inc has-export" title="Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga)+'"><div class="cs-label">Expected income</div><div class="cs-val num">'+RUPEE.format(earned+toCome)+'</div>'+
       '<div class="cs-sub">'+RUPEE.format(earned)+' earned \u00b7 '+RUPEE.format(toCome)+' to come'+
       (raga ? '<br>Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga) : '')+
       (x.est ? '<br>'+x.est+' USD class'+(x.est===1?'':'es')+' estimated at the last class\u2019s rupee amount' : '')+(x.usd ? '<br>'+x.usd+' USD class'+(x.usd===1?'':'es')+' not counted (no earlier class)' : '')+'</div>'+
@@ -9629,7 +9648,8 @@ function getSharedAudioCtx(){
 // handler alone), silently resume it. This is what turns "close both and restart" into "it just
 // keeps playing" — the fix happens within a couple of seconds, with no user action needed.
 setInterval(()=>{
-  if((tpPlaying || talaPlaying) && sharedAudioCtx && sharedAudioCtx.state==='suspended'){
+  if((tpPlaying || talaPlaying || recIsActive()) && sharedAudioCtx && sharedAudioCtx.state==='suspended'){
+    if(recIsActive()) recInterrupted=true;
     sharedAudioCtx.resume().catch(()=>{});
   }
 }, 2000);
@@ -11914,6 +11934,15 @@ function resetCaptureUI(){
   if(recTimerHandle){ clearInterval(recTimerHandle); recTimerHandle = null; }
   recChunks = []; recBlob = null; recDurationSec = 0;
 }
+var recInterrupted=false, recBackupRecorder=null, recBackupChunks=[], recBackupDone=null, recWakeHeld=false;
+function recIsActive(){ return !!(recRecorder && recRecorder.state==='recording'); }
+function recHoldWake(){ if(!recWakeHeld){ recWakeHeld=true; acquireWakeLock(); } }
+function recDropWake(){ if(recWakeHeld){ recWakeHeld=false; releaseWakeLock(); } }
+// Phone calls, notifications, screen-lock or another app grabbing audio can suspend the shared audio context.
+// While recording, the tanpura mix and the voice both flow through that context, so bring it back at once and
+// remember it happened (the mic-only backup take is then used if the mixed take lost the voice).
+function recCtxGuard(){ if(!recIsActive()) return; if(tpCtx && tpCtx.state!=='running'){ recInterrupted=true; try{ tpCtx.resume(); }catch(e){} } }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) recCtxGuard(); });
 function stopMicStream(){
   if(recStream){ recStream.getTracks().forEach(t=>t.stop()); recStream = null; }
 }
@@ -12097,7 +12126,19 @@ async function startRecording(){
   recChunks = [];
   recRecorder.ondataavailable = e=>{ if(e.data && e.data.size) recChunks.push(e.data); };
   recRecorder.onstop = onRecordingStopped;
-  recRecorder.start();
+  recRecorder.start(1000); // timeslice: data is flushed every second so a long take is never held only in memory
+  recInterrupted=false; recBackupRecorder=null; recBackupChunks=[]; recBackupDone=null;
+  if(wantTanpura && captureStream!==recStream){
+    try{
+      recBackupRecorder = mime ? new MediaRecorder(recStream,{mimeType:mime}) : new MediaRecorder(recStream);
+      recBackupRecorder.ondataavailable = e=>{ if(e.data && e.data.size) recBackupChunks.push(e.data); };
+      recBackupDone = new Promise(res=>{ recBackupRecorder.onstop=res; });
+      recBackupRecorder.start(1000);
+    }catch(e){ recBackupRecorder=null; recBackupDone=null; }
+    if(tpCtx) tpCtx.onstatechange = ()=>{ recCtxGuard(); };
+  }
+  recStream.getAudioTracks().forEach(t=>{ t.onmute=()=>{ recInterrupted=true; }; t.onended=()=>{ recInterrupted=true; }; });
+  recHoldWake();
   }catch(e){
     // If anything after getUserMedia fails (MediaRecorder creation, .start(), etc.), the mic
     // stream is already open — stop it immediately so the red recording indicator doesn't stay
@@ -12117,6 +12158,9 @@ async function startRecording(){
   }, 250);
 }
 function stopRecording(){
+  if(recBackupRecorder && recBackupRecorder.state!=='inactive'){ try{ recBackupRecorder.stop(); }catch(e){} }
+  recDropWake();
+  if(tpCtx) tpCtx.onstatechange=null;
   if(recRecorder && recRecorder.state !== 'inactive') recRecorder.stop();
   if(recTimerHandle){ clearInterval(recTimerHandle); recTimerHandle = null; }
   recStopTanpuraMix();
@@ -12126,7 +12170,15 @@ async function onRecordingStopped(){
   recDurationSec = Math.round((Date.now()-recStartMs)/1000);
   stopMicStream();
   const mime = (recRecorder && recRecorder.mimeType) || 'audio/webm';
-  const rawBlob = new Blob(recChunks, {type: mime});
+  let rawBlob = new Blob(recChunks, {type: mime});
+  if(recBackupDone){ try{ await recBackupDone; }catch(e){} }
+  if(recInterrupted && recBackupChunks.length){
+    // The audio engine was interrupted mid-take, so the mixed recording may be missing the voice from that point.
+    // The mic-only backup ran separately and kept capturing, so keep that one — the full voice is preserved.
+    rawBlob = new Blob(recBackupChunks, {type: (recBackupRecorder && recBackupRecorder.mimeType) || mime});
+    toast('Audio was interrupted during recording — saved your full voice take (without the tanpura)');
+  }
+  recBackupRecorder=null; recBackupChunks=[]; recBackupDone=null; recInterrupted=false;
   $('#recActiveBlock').style.display = 'none';
   $('#recReviewBlock').style.display = '';
   // Nothing here is actually usable until conversion finishes — hide the audio player and title
@@ -12168,7 +12220,7 @@ async function onRecordingStopped(){
 $('#recMicBtn').addEventListener('click', startRecording);
 $('#recStopBtn').addEventListener('click', stopRecording);
 $('#recReRecordBtn').addEventListener('click', ()=>{ resetCaptureUI(); });
-$('#recCaptureCancelBtn').addEventListener('click', ()=>{ stopMicStream(); recStopTanpuraMix(); if(recTimerHandle) clearInterval(recTimerHandle); });
+$('#recCaptureCancelBtn').addEventListener('click', ()=>{ recDropWake(); if(recBackupRecorder && recBackupRecorder.state!=='inactive'){ try{ recBackupRecorder.stop(); }catch(e){} } stopMicStream(); recStopTanpuraMix(); if(recTimerHandle) clearInterval(recTimerHandle); });
 $('#recTanpuraToggle').addEventListener('change', ()=>{
   const on = $('#recTanpuraToggle').checked;
   if($('#recTanpuraVolField')) $('#recTanpuraVolField').style.display = on ? '' : 'none';
