@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-16 -->
+<!-- Build: 2026-12-17 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -6992,12 +6992,19 @@ function gcalStatus(t,color){
   if($('#gcalConnect')){ $('#gcalConnect').textContent = on ? 'Reconnect Google Calendar' : 'Connect Google Calendar'; $('#gcalConnect').style.display = (!on || needAuth) ? '' : 'none'; }
   ['gcalSyncNow','gcalOff','gcalOpen'].forEach(id=>{ const b=$('#'+id); if(b) b.style.display=on?'':'none'; });
 }
+function gcalAdoptToken(resp){
+  gCalToken=resp.access_token; tokCacheSave('gcal',resp);
+  if(gCalRefreshTimer) clearTimeout(gCalRefreshTimer);
+  gCalRefreshTimer=setTimeout(()=>{ gCalToken=null; }, Math.max(60,(+resp.expires_in||3600)-120)*1000);
+  if(gCalState==='auth'){ gcalStatus('Connected \u2014 syncing\u2026'); }
+  gcalSchedule();
+}
 function gcalInitClient(){
   gCalClient=google.accounts.oauth2.initTokenClient({
     client_id: driveCfg(), scope: GCAL_SCOPE,
     callback: resp=>{
       const ok=!!(resp && resp.access_token && google.accounts.oauth2.hasGrantedAllScopes(resp, GCAL_SCOPE));
-      if(ok){ gCalToken=resp.access_token; if(gCalRefreshTimer) clearTimeout(gCalRefreshTimer); gCalRefreshTimer=setTimeout(()=>{ gCalToken=null; }, Math.max(60,(resp.expires_in||3600)-120)*1000); }
+      if(ok) gcalAdoptToken(resp);
       const w=gCalWaiters; gCalWaiters=[]; w.forEach(f=>f(ok));
     },
     error_callback: ()=>{ const w=gCalWaiters; gCalWaiters=[]; w.forEach(f=>f(false)); }
@@ -7005,6 +7012,7 @@ function gcalInitClient(){
 }
 function gcalGetToken(interactive){
   return new Promise(res=>{
+    if(!interactive){ const tc=tokCacheGet('gcal'); if(tc){ gCalToken=tc.t; res(true); return; } }
     if(!(window.google && google.accounts && google.accounts.oauth2)){ res(false); return; }
     if(!gCalClient) gcalInitClient();
     gCalWaiters.push(res);
@@ -7015,7 +7023,7 @@ function gcalGetToken(interactive){
 async function gFetch(path, opts, retried){
   const o=Object.assign({},opts||{}); o.headers=Object.assign({'Content-Type':'application/json'},o.headers||{},{Authorization:'Bearer '+gCalToken});
   const r=await fetch(GCAL_API+path,o);
-  if(r.status===401 && !retried){ gCalToken=null; if(await gcalGetToken(false)) return gFetch(path,opts,true); }
+  if(r.status===401 && !retried){ gCalToken=null; tokCacheClear('gcal'); if(await gcalGetToken(false)) return gFetch(path,opts,true); }
   if((r.status===429 || r.status>=500) && (retried||0)<3){ await new Promise(z=>setTimeout(z,800*((retried||0)+1))); return gFetch(path,opts,(retried||0)+1); }
   return r;
 }
@@ -7067,7 +7075,7 @@ async function gcalSync(interactive){
   if(navigator.onLine===false){ gcalStatus('Offline \u2014 will sync when back online'); return; }
   gCalBusy=true;
   try{
-    if(!gCalToken && !(await gcalGetToken(!!interactive))){ gcalStatus('Sign-in needed \u2014 tap Reconnect', 'var(--gold-ink)'); return; }
+    if(!gCalToken && !(await gcalGetToken(!!interactive))){ gcalStatus('Sign-in needed \u2014 tap Reconnect', 'var(--gold-ink)'); armTapReconnect(); return; }
     // Another device may already have made the calendar or changed classes: let this device's Drive sync land first.
     if(driveCfg() && S.meta.driveModified && !driveSyncedThisSession) throw new Error('waiting for Drive sync');
     gcalStatus('Syncing\u2026');
@@ -7130,7 +7138,7 @@ function gcalConnectTap(){
   gcalStatus('Waiting for Google\u2026');
   if(!gCalClient) gcalInitClient();
   gCalWaiters.push(ok=>{
-    if(ok){ gcalSetOn(true); gcalStatus('Connected \u2014 syncing\u2026'); gcalSync(false); }
+    if(ok){ gcalSetOn(true); gTokenClient=null; gcalStatus('Connected \u2014 syncing\u2026'); gcalSync(false); }
     else gcalStatus('Google Calendar permission was not given. Check the one-time setup below and try again.','var(--red)');
   });
   if(gCalWaiters.length===1) gCalClient.requestAccessToken({});      // directly inside the tap, so the popup isn't blocked
@@ -7139,19 +7147,20 @@ $('#gcalConnect').addEventListener('click',gcalConnectTap);
 $('#gcalSyncNow').addEventListener('click',()=>{ gcalSaveSent({}); gcalSync(true); });   // full resend
 $('#gcalOff').addEventListener('click',()=>{
   if(!confirm('Stop syncing classes to Google Calendar on this device? The RAGA Music Classes calendar stays in Google Calendar; delete it there if you no longer want it.')) return;
-  gcalSetOn(false); gCalToken=null; gcalStatus('Not connected');
+  gcalSetOn(false); gCalToken=null; tokCacheClear('gcal'); gTokenClient=null; gcalStatus('Not connected');
 });
 window.addEventListener('online',()=>gcalSchedule());
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ renderEarlyCard(); gcalSchedule(); } });
 setInterval(()=>{ if(gcalOn() && !document.hidden) gcalSync(false); }, 15*60*1000);
-if(gcalOn()){ gcalStatus('Connecting\u2026'); (function wait(n){ if(window.google && google.accounts && google.accounts.oauth2) gcalSchedule(); else if(n>0) setTimeout(()=>wait(n-1),1000); else gcalStatus('Sign-in needed \u2014 tap Reconnect','var(--gold-ink)'); })(20); }
+if(gcalOn() && tokCacheGet('gcal')){ gcalStatus('Connecting\u2026'); gcalSchedule(); }
+else if(gcalOn()){ gcalStatus('Connecting\u2026'); (function wait(n){ if(window.google && google.accounts && google.accounts.oauth2) gcalSchedule(); else if(n>0) setTimeout(()=>wait(n-1),1000); else gcalStatus('Sign-in needed \u2014 tap Reconnect','var(--gold-ink)'); })(20); }
 
 /* ---------- Sync needs attention (Drive / Google Calendar) — shown in Heads Up and on the Dashboard ---------- */
 function driveNeedsReconnect(){ return !gToken && !!(S.meta && S.meta.driveModified) && /Reconnect|expired|failed|sign in/i.test(driveStatusTxt||''); }
 function syncAlerts(){
   const out=[];
-  if(driveNeedsReconnect()) out.push({k:'drive', title:'Google Drive needs you to sign in again', sub:'Your changes are not being saved to Drive until you reconnect.', btn:'Reconnect Drive'});
-  if(gcalOn() && gCalState==='auth') out.push({k:'gcalauth', title:'Google Calendar needs you to sign in again', sub:'Class changes are not reaching Google Calendar until you reconnect.', btn:'Reconnect Calendar'});
+  if(driveNeedsReconnect()) out.push({k:'drive', title:'Google Drive needs you to sign in again', sub:'Tap anywhere in the app (or this button) to reconnect \u2014 changes are saved to Drive once it does.', btn:'Reconnect Drive'});
+  if(gcalOn() && gCalState==='auth') out.push({k:'gcalauth', title:'Google Calendar needs you to sign in again', sub:'Tap anywhere in the app (or this button) to reconnect.', btn:'Reconnect Calendar'});
   else if(gcalOn() && gCalState==='error') out.push({k:'gcalsync', title:'Google Calendar sync failed', sub:gCalStatusTxt, btn:'Sync again'});
   return out;
 }
@@ -9414,20 +9423,48 @@ function gisReady(cb, tries){
   if(tries<=0){ setDriveStatus('Offline — check your connection', 'var(--red)'); finishStartupSync(); return; }
   setTimeout(()=>gisReady(cb, tries-1), 500);
 }
+/* ---------- Fewer "Reconnect" prompts ----------
+   Google's browser sign-in hands out a pass (access token) that lasts about an hour, and getting a new one needs a tiny Google
+   pop-up — which phones only allow straight after a tap. So: (1) the pass is kept on this device and reused when the app is
+   reopened within the hour; (2) Drive and Google Calendar share ONE pass, so one pop-up covers both; (3) when a new pass is
+   needed, your next tap anywhere in the app fetches it silently — no need to look for a Reconnect button. */
+function tokCacheSave(k,resp){ try{ localStorage.setItem('raga.tok.'+k, JSON.stringify({t:resp.access_token, exp:Date.now()+Math.max(60,(+resp.expires_in||3600)-120)*1000, scope:resp.scope||''})); }catch(e){} }
+function tokCacheGet(k){ try{ const o=JSON.parse(localStorage.getItem('raga.tok.'+k)||'null'); return (o && o.t && o.exp>Date.now()+60000) ? o : null; }catch(e){ return null; } }
+function tokCacheClear(k){ try{ localStorage.removeItem('raga.tok.'+k); }catch(e){} }
+var driveCombinedOff=false;                // set if asking for Drive+Calendar together ever fails, so Drive alone still works
+function driveScopes(){ const d='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file'; return (gcalOn() && !driveCombinedOff) ? d+' '+GCAL_SCOPE : d; }
+var tapReconnectArmed=false;
+function armTapReconnect(){
+  if(tapReconnectArmed) return; tapReconnectArmed=true;
+  document.addEventListener('click', tapReconnectHandler, true);
+}
+function tapReconnectHandler(e){
+  if(e.target.closest && e.target.closest('[data-syncfix],#btnDrive,#gcalConnect,#lnkDriveSignOut,#lnkDriveSwitch')) return;   // those buttons do it themselves
+  const needDrive = !gToken && driveCfg() && S.meta && S.meta.driveModified;
+  const needCal = gcalOn() && !gCalToken;
+  document.removeEventListener('click', tapReconnectHandler, true); tapReconnectArmed=false;
+  if(!(window.google && google.accounts && google.accounts.oauth2)) return;
+  if(needDrive){ if(!gTokenClient) initTokenClient(); setDriveStatus('Connecting…'); gTokenClient.requestAccessToken({prompt:''}); }
+  else if(needCal){ if(!gCalClient) gcalInitClient(); gCalClient.requestAccessToken({prompt:''}); }
+}
 function initTokenClient(){
   const idInUse = driveCfg();
   gTokenClient = google.accounts.oauth2.initTokenClient({
     client_id: idInUse,
-    scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file',
+    scope: driveScopes(),
     callback: resp=>{
       silentRefreshInFlight=false;
       interactiveConnectInFlight=false;
+      if(resp && resp.access_token && !google.accounts.oauth2.hasGrantedAllScopes(resp,'https://www.googleapis.com/auth/drive.file')){ resp={}; }
       if(resp && resp.access_token){
+        tokCacheSave('drive',resp);
+        if(gcalOn() && google.accounts.oauth2.hasGrantedAllScopes(resp, GCAL_SCOPE)) gcalAdoptToken(resp);   // same pass works for Calendar
         gToken=resp.access_token; setDriveStatus('Connected'); initialSync().finally(()=>{ if(!pendingRemote) finishStartupSync(); }); driveEnsureFileStorageFolders(); flushPendingDriveDeletes();
         runCleanupSerially(cleanDriveGhosts, 'Drive ghost cleanup');
         scheduleProactiveTokenRefresh(resp.expires_in);
         tokenWaiters.forEach(w=>w.resolve(true)); tokenWaiters=[];
       } else {
+        if(gcalOn() && !driveCombinedOff){ driveCombinedOff=true; gTokenClient=null; }   // try Drive on its own next time
         setDriveStatus('Sign-in failed — tap to retry', 'var(--red)');
         finishStartupSync();
         tokenWaiters.forEach(w=>w.resolve(false)); tokenWaiters=[];
@@ -9437,10 +9474,17 @@ function initTokenClient(){
       silentRefreshInFlight=false;
       interactiveConnectInFlight=false;
       setDriveStatus('Tap Reconnect to sign in');
+      armTapReconnect();
       finishStartupSync();
       tokenWaiters.forEach(w=>w.resolve(false)); tokenWaiters=[];
     }
   });
+}
+function driveUseCachedToken(tc){
+  gToken=tc.t; setDriveStatus('Connected'); initialSync().finally(()=>{ if(!pendingRemote) finishStartupSync(); }); driveEnsureFileStorageFolders(); flushPendingDriveDeletes();
+  runCleanupSerially(cleanDriveGhosts, 'Drive ghost cleanup');
+  scheduleProactiveTokenRefresh((tc.exp-Date.now())/1000+120);
+  if(gcalOn() && tc.scope && tc.scope.indexOf(GCAL_SCOPE)>=0) gcalAdoptToken({access_token:tc.t, expires_in:(tc.exp-Date.now())/1000+120, scope:tc.scope});
 }
 // A quiet, in-the-background attempt to get a fresh token without ever showing the user anything —
 // used when an access token has expired mid-session (they last ~1hr). Only if this genuinely fails
@@ -9514,7 +9558,7 @@ async function dFetch(url, opts, _retried, _backoffAttempt){
       const refreshed=await requestSilentTokenRefresh();
       if(refreshed) return dFetch(url, opts, true, _backoffAttempt); // rebuilds headers fresh with the new gToken
     }
-    gToken=null; setDriveStatus('Session expired — tap Reconnect', 'var(--gold-ink)'); throw new Error('auth');
+    gToken=null; tokCacheClear('drive'); setDriveStatus('Session expired — tap Reconnect', 'var(--gold-ink)'); armTapReconnect(); throw new Error('auth');
   }
   // Rate-limited (429) or a transient server-side hiccup (5xx) — these are exactly the errors
   // real Drive traffic produces under load, and they're worth retrying rather than failing
@@ -10121,20 +10165,20 @@ $('#driveForget').addEventListener('click',e=>{
   if(!hasCustomDriveCfg()){ toast('Already using the built-in Client ID — nothing to reset'); return; }
   if(!confirm('Reset to the built-in Client ID on this device?\n\nYour data here and on Drive stays untouched.')) return;
   try{ localStorage.removeItem(KEY+'.gclient'); }catch(e2){}
-  gToken=null; gTokenClient=null;
+  gToken=null; gTokenClient=null; tokCacheClear('drive'); tokCacheClear('gcal');
   closeModal('m-drive');
   setDriveStatus('Not connected');
   toast('Reset to the built-in Client ID — connect again to continue syncing');
 });
 $('#lnkDriveSignOut').addEventListener('click', e=>{
   e.preventDefault();
-  gToken=null; gTokenClient=null;
+  gToken=null; gTokenClient=null; tokCacheClear('drive');
   setDriveStatus('Not connected');
   toast('Signed out of Google Drive on this device');
 });
 $('#lnkDriveSwitch').addEventListener('click', e=>{
   e.preventDefault();
-  gToken=null; gTokenClient=null; // start clean so the account picker reflects the new choice, not a cached client
+  gToken=null; gTokenClient=null; tokCacheClear('drive'); tokCacheClear('gcal'); // start clean so the account picker reflects the new choice, not a cached client
   setDriveStatus('Connecting…');
   gisReady(()=>{
     initTokenClient();
@@ -14891,7 +14935,11 @@ if(driveCfg() && S.meta && S.meta.driveModified && navigator.onLine!==false) sta
 // succeed is still a request Google's own sign-in library might visibly surface on some mobile
 // browsers, so skipping it entirely for anyone who's never actually connected avoids an
 // unexpected prompt on a fresh install, rather than relying only on it failing quietly.
-if(driveCfg() && S.meta && S.meta.driveModified){ connectDrive(false); } else { setDriveStatus('Not connected'); }
+if(driveCfg() && S.meta && S.meta.driveModified){
+  const tc=tokCacheGet('drive');
+  if(tc) driveUseCachedToken(tc);   // reopened within the hour: no pop-up needed
+  else connectDrive(false);
+} else { setDriveStatus('Not connected'); }
 if(!storageOK) toast('Heads up: this browser is blocking storage, so data will not persist. Use Export to save your work.');
 // Clean up any ghost entries left behind by interrupted delete operations — runs silently on
 // every startup, only removes entries whose binary data is truly gone from both local cache
