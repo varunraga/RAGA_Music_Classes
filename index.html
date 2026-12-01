@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-03 -->
+<!-- Build: 2026-12-06 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -597,6 +597,24 @@
   .cs-tile.t-hrs .cs-val{color:var(--gold-ink)}
   .cs-tile.t-inc{border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
   .cs-tile.t-inc .cs-val{color:var(--green)}
+  /* ---------- Monthly income review (Reports) ---------- */
+  .mir-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .mir-years{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .mir-year{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .mir-year b{font-size:.78rem;color:var(--muted);min-width:40px}
+  .mir-chip{font:inherit;font-size:.78rem;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .mir-chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
+  [data-theme="dark"] .mir-chip.on{color:#14181B}
+  .mir-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  @media (max-width:1000px){ .mir-tiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:560px){ .mir-tiles{grid-template-columns:1fr} }
+  .cs-tile.t-due{border-left:3px solid var(--red);background:linear-gradient(135deg,rgba(255,59,48,.07),transparent 55%),var(--card)}
+  .cs-tile.t-due .cs-val{color:var(--red-ink)}
+  #mirMonthTable td,#mirMonthTable th,.mir-det td,.mir-det th{white-space:nowrap}
+  .mir-det{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .mir-det summary{cursor:pointer;padding:11px 14px;font-weight:700;background:var(--paper)}
+  .mir-det .tiny{padding:6px 14px 10px}
+  .mir-ok{color:var(--green-ink);font-weight:600} .mir-wait{color:var(--gold-ink);font-weight:600} .mir-no{color:var(--red-ink);font-weight:600}
   .cal-ghost{position:fixed!important;right:auto!important;bottom:auto!important;z-index:9999;pointer-events:none;opacity:.93;margin:0;box-shadow:0 10px 26px rgba(0,0,0,.28)}
   .cal-drop{position:fixed;z-index:9998;pointer-events:none;box-sizing:border-box;border:2px dashed var(--gold);background:rgba(200,150,40,.15);border-radius:7px;font-size:.68rem;font-weight:800;color:var(--gold-ink);padding:2px 6px;overflow:hidden;line-height:1.2}
   .cal-drop.bad{border-color:var(--red);background:rgba(201,76,76,.13);color:var(--red)}
@@ -1204,6 +1222,12 @@
           <button class="btn small gold" data-report="statement">Download</button>
         </div>
         <div class="report-row">
+          <span class="ricon"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 16V9M10 16V5M14 16v-6M18 16V8"/></svg></span>
+          <div class="rinfo"><b>Monthly income review</b><span>Earned from classes completed in the months chosen, and when it was received &mdash; Personal payments, RAGA withdrawals and bank receipts together</span></div>
+          <div class="rfilters"><select id="rMirFrom" title="From month"></select><select id="rMirTo" title="To month"></select></div>
+          <button class="btn small gold" data-report="monthlyreview">Download</button>
+        </div>
+        <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span>
           <div class="rinfo"><b>Financial Year summary</b><span>Total Personal + RAGA income, April to March, with a month-by-month breakdown — ready for your own filing</span></div>
           <div class="rfilters"><select id="rFYSel"></select></div>
@@ -1230,6 +1254,23 @@
       <div class="panel">
         <div class="panel-head"><h3>Earnings trend</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint"><span class="dot" style="background:var(--green)"></span> Personal · <span class="dot" style="background:var(--purple)"></span> RAGA · work done per month</span></div></div>
         <div class="panel-body" id="insTrend"></div>
+      </div>
+      <div class="panel" id="mirPanel">
+        <div class="panel-head"><h3>Monthly income review</h3>
+          <button class="btn small gold" id="mirDownload">&#11015; Download Excel</button></div>
+        <div class="panel-body">
+          <div class="tiny" style="color:var(--muted);margin-bottom:10px">Classes completed in the months you pick, and when their fees came in &mdash; Personal payments, and RAGA withdrawals with bank receipts.</div>
+          <div class="mir-quick">
+            <button type="button" class="btn tiny" data-mirq="last">Last month</button>
+            <button type="button" class="btn tiny" data-mirq="this">This month</button>
+            <button type="button" class="btn tiny" data-mirq="3">Last 3 months</button>
+            <button type="button" class="btn tiny" data-mirq="fy">This FY</button>
+            <button type="button" class="btn tiny" data-mirq="lfy">Last FY</button>
+            <button type="button" class="btn tiny" data-mirq="clear">Clear</button>
+          </div>
+          <div class="mir-years" id="mirYears"></div>
+          <div id="mirOut"></div>
+        </div>
       </div>
       <div class="note">Income counts money on the date it reached you; earnings count classes in the month they were taught. The two telling different stories is normal — it's the gap between work done and money collected.</div>
     </section>
@@ -1948,7 +1989,7 @@
     <h3 id="recCapTitle">New recording</h3>
     <div class="sub" id="recCapSub">Tap the mic to start.</div>
     <div class="rec-tanpura-mix" style="display:flex;flex-direction:column;gap:8px;padding:10px 0;border-bottom:1px solid var(--line,#eee);margin-bottom:10px">
-      <label class="check"><input type="checkbox" id="recTanpuraToggle" checked> Tanpura in background</label>
+      <label class="check"><input type="checkbox" id="recTanpuraToggle"> Tanpura in background</label>
       <label class="check" id="recHeadphonesField"><input type="checkbox" id="recHeadphonesToggle"> Using wired earphones</label>
       <div class="field" id="recTpScaleField"><label for="recTpScale">Tanpura scale</label>
         <select id="recTpScale">
@@ -6823,8 +6864,226 @@ function renderReports(){
   fillStudentOpts($('#rClsStudent'), false, true);
   fillStudentOpts($('#rPayStudent'), true, true);
   fillStudentOpts($('#rStmtStudent'), false, false);
+  fillMirRange();
   $('#xlsxStatus').textContent = window.ExcelJS ? 'Excel engine ready' : 'Excel engine loading… (CSV fallback available)';
 }
+
+/* =====================================================
+   MONTHLY INCOME REVIEW — earned in the chosen months, and when it was received
+   ===================================================== */
+// Personal: each completed class (and any conveyance) of a month is matched, oldest first, with the payments
+// recorded FOR that billing month — whatever date they were paid on. RAGA: withdrawals are not tied to classes,
+// so each one is applied (by its withdrawal date) to the oldest completed RAGA classes up to that date, then any
+// excess to the next ones — the same rule as the Forecast workbook — and its bank receipts follow it, oldest first.
+const mirByTime=(a,b)=> a.c.date===b.c.date ? (toMin(a.c.time)-toMin(b.c.time) || a.stu.name.localeCompare(b.stu.name)) : (a.c.date<b.c.date?-1:1);
+function mirPersonal(months){
+  const set=new Set(months), items=[], pays=[], rows={};
+  S.students.filter(s=>s.cat==='Personal').forEach(stu=>{
+    months.forEach(m=>{
+      const its=[];
+      S.classes.forEach(c=>{ if(c.kind!=='own-lesson' && c.att[stu.id]==='Completed' && monthKey(c.date)===m) its.push({c,sid:stu.id,stu,m,amt:classAmount(stu,c),kind:'class',rec:0,recs:[]}); });
+      its.sort(mirByTime);
+      const cv=convState(stu,m);
+      if(cv && cv.earned){
+        const q=its.filter(x=>x.c.mode==='Offline'), at=q[cv.min-1];
+        const it={c:at.c,sid:stu.id,stu,m,amt:cv.rate,kind:'conv',n:cv.done,rec:0,recs:[]};
+        its.splice(its.indexOf(at)+1,0,it);
+      }
+      const ps=S.payments.filter(p=>p.studentId===stu.id && p.month===m).sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:0));
+      if(!its.length && !ps.length) return;
+      let k=0;
+      ps.forEach(p=>{
+        let left=p.amount, used=0;
+        while(left>0.005 && k<its.length){
+          const it=its[k], need=it.amt-it.rec;
+          if(need<=0.005){ k++; continue; }
+          const u=Math.min(need,left); it.rec+=u; it.recs.push({date:p.date,amt:u,mode:p.mode}); left-=u; used+=u;
+          if(it.amt-it.rec<=0.005) k++;
+        }
+        pays.push({p,stu,m,applied:used,advance:left});
+      });
+      const earned=its.reduce((t,x)=>t+x.amt,0), paid=ps.reduce((t,p)=>t+p.amount,0);
+      rows[stu.id+'|'+m]={stu,m,earned,paid,due:Math.max(0,earned-paid),adv:Math.max(0,paid-earned),n:its.filter(x=>x.kind==='class').length};
+      its.forEach(x=>items.push(x));
+    });
+  });
+  items.sort((a,b)=> a.m===b.m ? mirByTime(a,b) || (a.kind==='conv'?1:-1) : (a.m<b.m?-1:1));
+  pays.sort((a,b)=> a.p.date<b.p.date?-1:(a.p.date>b.p.date?1:0));
+  return {items,pays,rows:Object.values(rows)};
+}
+function mirRaga(months){
+  const set=new Set(months), all=[];
+  S.classes.forEach(c=>{
+    if(c.kind==='own-lesson') return;
+    c.studentIds.forEach(sid=>{ const stu=sById(sid); if(!stu || stu.cat!=='RAGA' || c.att[sid]!=='Completed') return; all.push({c,sid,stu,m:monthKey(c.date),amt:classAmount(stu,c),wd:0,alloc:[],bank:[]}); });
+  });
+  all.sort(mirByTime);
+  const wAll=S.withdrawals.slice().sort((x,y)=>x.date<y.date?-1:(x.date>y.date?1:0));
+  wAll.forEach(w=>{
+    let left=w.amount; const mine=[];
+    const take=it=>{ if(left<=0.005) return; const u=Math.min(it.amt-it.wd,left); if(u<=0.005) return; it.wd+=u; left-=u; const a={w,it,amt:u,got:0}; it.alloc.push(a); mine.push(a); };
+    all.forEach(it=>{ if(it.c.date<=w.date) take(it); });
+    if(left>0.005) all.forEach(it=>{ if(it.c.date>w.date) take(it); });
+    // its bank credits follow the same order
+    const recs=wdReceipts(w).slice().sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:0));
+    let ai=0;
+    recs.forEach(r=>{
+      let rl=r.amount;
+      while(rl>0.005 && ai<mine.length){
+        const a=mine[ai], need=a.amt-a.got;
+        if(need<=0.005){ ai++; continue; }
+        const u=Math.min(need,rl); a.got+=u; rl-=u; a.it.bank.push({date:r.date,amt:u,w});
+        if(a.amt-a.got<=0.005) ai++;
+      }
+    });
+  });
+  const items=all.filter(it=>set.has(it.m));
+  items.forEach(it=>{
+    it.recv=it.bank.reduce((t,b)=>t+b.amt,0); it.transit=Math.max(0,it.wd-it.recv); it.notWd=Math.max(0,it.amt-it.wd);
+    it.status = it.amt<=0.005 ? (isUSD(it.stu)?'Rupee amount not entered':'No fee') :
+      (it.notWd<=0.005 ? (it.transit<=0.005?'Received in bank':'Withdrawn, in transit') : (it.wd>0.005?'Partly withdrawn':'Not yet withdrawn'));
+  });
+  const wids=new Set(); items.forEach(it=>it.alloc.forEach(a=>wids.add(a.w)));
+  const wds=wAll.filter(w=>wids.has(w)).map(w=>({w,applied:items.reduce((t,it)=>t+it.alloc.filter(a=>a.w===w).reduce((u,a)=>u+a.amt,0),0)}));
+  return {items,wds};
+}
+function mirCompute(months){
+  months=months.slice().sort();
+  const P=mirPersonal(months), R=mirRaga(months);
+  const per=months.map(m=>{
+    const pr=P.rows.filter(r=>r.m===m), ri=R.items.filter(it=>it.m===m), sum=(a,k)=>a.reduce((t,x)=>t+x[k],0);
+    const x={m, pN:sum(pr,'n'), pE:sum(pr,'earned'), pR:sum(pr,'paid'), pDue:sum(pr,'due'), pAdv:sum(pr,'adv'),
+      rN:ri.length, rE:sum(ri,'amt'), rW:sum(ri,'wd'), rB:sum(ri,'recv'), rT:sum(ri,'transit'), rNW:sum(ri,'notWd')};
+    x.tE=x.pE+x.rE; x.tR=x.pR+x.rB; x.tP=x.pDue+x.rT+x.rNW;
+    return x;
+  });
+  const tot={}; ['pN','pE','pR','pDue','pAdv','rN','rE','rW','rB','rT','rNW','tE','tR','tP'].forEach(k=>tot[k]=per.reduce((t,x)=>t+x[k],0));
+  return {months,P,R,per,tot};
+}
+const mirDates = (list,short) => { const by={}; list.forEach(x=>{ by[x.date]=(by[x.date]||0)+x.amt; }); return Object.keys(by).sort().map(d=>(short?parseD(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):fmtDMY(d))+(list.length>1||Object.keys(by).length>1?' ('+Math.round(by[d])+')':'')).join(', '); };
+function mirTitle(months){
+  if(!months.length) return '';
+  const s=months.slice().sort();
+  return s.length===1 ? monthLabel(s[0]) : (s.length<=3 ? s.map(monthLabel).join(', ') : monthLabel(s[0])+' to '+monthLabel(s[s.length-1])+' ('+s.length+' months)');
+}
+function repMonthlyReview(months){
+  if(!months.length){ toast('Pick at least one month'); return null; }
+  const X=mirCompute(months);
+  const sm=[['Month','Personal classes','Personal earned','Personal received','Personal balance due','Personal paid in advance','RAGA classes','RAGA earned','RAGA withdrawn','RAGA received in bank','RAGA in transit','RAGA not yet withdrawn','Total earned','Total received','Total still to come']];
+  X.per.forEach(x=>sm.push([monthLabel(x.m),x.pN,x.pE,x.pR,x.pDue,x.pAdv,x.rN,x.rE,x.rW,x.rB,x.rT,x.rNW,{f:'C{rr}+H{rr}',v:x.tE},{f:'D{rr}+J{rr}',v:x.tR},{f:'E{rr}+K{rr}+L{rr}',v:x.tP}]));
+  const t=X.tot; sm.push(['Total',t.pN,t.pE,t.pR,t.pDue,t.pAdv,t.rN,t.rE,t.rW,t.rB,t.rT,t.rNW,t.tE,t.tR,t.tP]);
+  const bl=()=>sm[0].map(()=>''), nt=x=>{ const r=bl(); r[0]=x; r.excelOnly=false; sm.push(r); };
+  nt(''); nt('Notes');
+  nt('Earned = classes completed in the month (plus any conveyance), at the fee stamped on each class.');
+  nt('Personal received = payments recorded for that billing month, whatever date they were paid on (see the Personal payments sheet).');
+  nt('RAGA: each withdrawal is applied by its date to the oldest completed classes; bank receipts follow the withdrawal. Received in bank is by the date the money reached the bank.');
+  nt('Total still to come = Personal balance due + RAGA in transit + RAGA not yet withdrawn.');
+
+  const pc=[['Month','Date','Day','Student','Mode','Item','Fee (₹)','Received (₹)','Received on','Balance (₹)','Note']];
+  X.P.items.forEach(it=>{
+    const c=it.c, partner=c.studentIds.filter(x=>x!==it.sid).map(firstName).join(', ');
+    pc.push([monthLabel(it.m),fmtDMY(c.date),dowName(c.date),it.stu.name+(partner&&it.kind==='class'?' (with '+partner+')':''),c.mode||'',
+      it.kind==='conv'?'Conveyance':classFormat(c),it.amt,it.rec,mirDates(it.recs),{f:'G{rr}-H{rr}',v:it.amt-it.rec},
+      it.kind==='conv'?it.n+' Offline classes this month':((isUSD(it.stu)&&classINR(c,it.sid)==null)?'USD — rupee amount not entered yet':'')]);
+  });
+  pc.push(['Total','','','','','',X.P.items.reduce((a,x)=>a+x.amt,0),X.P.items.reduce((a,x)=>a+x.rec,0),'',X.P.items.reduce((a,x)=>a+x.amt-x.rec,0),'']);
+
+  const pp=[['Payment date','For month','Student','Amount (₹)','Against classes (₹)','Paid in advance (₹)','Mode','Reference']];
+  X.P.pays.forEach(x=>pp.push([fmtDMY(x.p.date),monthLabel(x.m),x.stu.name,x.p.amount,x.applied,x.advance,x.p.mode||'',x.p.ref||'']));
+  pp.push(['Total','','',X.P.pays.reduce((a,x)=>a+x.p.amount,0),X.P.pays.reduce((a,x)=>a+x.applied,0),X.P.pays.reduce((a,x)=>a+x.advance,0),'','']);
+
+  const rc=[['Month','Date','Day','Student','Earned (₹)','Withdrawn (₹)','Withdrawal date','Received in bank (₹)','Bank receipt date','In transit (₹)','Not yet withdrawn (₹)','Status']];
+  X.R.items.forEach(it=>{
+    const c=it.c, partner=c.studentIds.filter(x=>x!==it.sid).map(firstName).join(', ');
+    rc.push([monthLabel(it.m),fmtDMY(c.date),dowName(c.date),it.stu.name+(partner?' (with '+partner+')':''),it.amt,it.wd,
+      mirDates(it.alloc.map(a=>({date:a.w.date,amt:a.amt}))),it.recv,mirDates(it.bank),{f:'F{rr}-H{rr}',v:it.transit},{f:'E{rr}-F{rr}',v:it.notWd},it.status]);
+  });
+  rc.push(['Total','','','',t.rE,t.rW,'',t.rB,'',t.rT,t.rNW,'']);
+
+  const wd=[['S.No','Date','Entry','Mode','Withdrawn (₹)','Applied to these months (₹)','Bank receipt (₹)','Whole withdrawal still in transit (₹)']];
+  let tw=0,ta=0,tr=0,tt=0;
+  X.R.wds.forEach((x,i)=>{
+    const w=x.w, recs=wdReceipts(w).slice().sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:0)), out=wdOutstanding(w);
+    wd.push([i+1,fmtDMY(w.date),'Raga withdrawal',w.mode||'',w.amount,x.applied,'',out]); tw+=w.amount; ta+=x.applied; tt+=out;
+    recs.forEach(r=>{ wd.push(['',fmtDMY(r.date),'Bank receipt','','','',r.amount,'']); tr+=r.amount; });
+    if(!recs.length) wd.push(['','','No bank receipt entered yet','','','','','']);
+  });
+  wd.push(['Total','','','',tw,ta,tr,tt]);
+  wd.push(['','','','','','','','']);
+  wd.push(['','A withdrawal can cover classes from more than one month; "Applied to these months" is the part that paid for the classes in this report.','','','','','','']);
+
+  const ttl='Monthly Income Review — '+mirTitle(months);
+  return {name:'raga-monthly-income-review-'+X.months[0]+(X.months.length>1?'_to_'+X.months[X.months.length-1]:''), title:ttl,
+    sheets:[{name:'Summary',aoa:sm,money:[3,4,5,6,8,9,10,11,12,13,14,15]},
+            {name:'Personal classes',aoa:pc,money:[7,8,10]},
+            {name:'Personal payments',aoa:pp,money:[4,5,6]},
+            {name:'RAGA classes',aoa:rc,money:[5,6,8,10,11]},
+            {name:'RAGA withdrawals',aoa:wd,money:[5,6,7,8]}]};
+}
+function fillMirRange(){
+  const f=$('#rMirFrom'), t=$('#rMirTo'); if(!f||!t) return;
+  const ms=[...new Set(monthsWithData().concat([mirAddMonths(CURM,-1)]))].filter(m=>m<=CURM).sort().reverse();
+  const opts=ms.map(m=>'<option value="'+m+'">'+monthLabel(m)+'</option>').join('');
+  [[f,'from'],[t,'to']].forEach(([el,k])=>{ const cur=el.value; el.innerHTML=opts; el.value = ms.includes(cur) ? cur : mirAddMonths(CURM,-1); if(!el.value) el.value=ms[0]; });
+}
+function repMirRange(){
+  let a=$('#rMirFrom').value, b=$('#rMirTo').value; if(a>b){ const x=a; a=b; b=x; }
+  const months=[]; for(let m=a; m<=b; m=mirAddMonths(m,1)) months.push(m);
+  return repMonthlyReview(months);
+}
+// ---------- on-screen view ----------
+var mirSel=null;
+function mirAddMonths(base,n){ const [y,m]=base.split('-').map(Number), d=new Date(y,m-1+n,1); return d.getFullYear()+'-'+pad(d.getMonth()+1); }
+function mirFY(start){ const out=[]; for(let i=0;i<12;i++){ const mk=mirAddMonths(start+'-04',i); if(mk<=CURM) out.push(mk); } return out; }
+function mirQuick(k){
+  const cy=+CURM.slice(0,4), cm=+CURM.slice(5,7), fy=cm>=4?cy:cy-1;
+  if(k==='last') mirSel=new Set([mirAddMonths(CURM,-1)]);
+  else if(k==='this') mirSel=new Set([CURM]);
+  else if(k==='3') mirSel=new Set([1,2,3].map(i=>mirAddMonths(CURM,-i)));
+  else if(k==='fy') mirSel=new Set(mirFY(fy));
+  else if(k==='lfy') mirSel=new Set(mirFY(fy-1));
+  else mirSel=new Set();
+  renderMonthlyReview();
+}
+function renderMonthlyReview(){
+  const yrs=$('#mirYears'), out=$('#mirOut'); if(!yrs||!out) return;
+  if(!mirSel) mirSel=new Set([mirAddMonths(CURM,-1)]);
+  const ms=new Set(monthsWithData()); mirSel.forEach(m=>ms.add(m));
+  const by={}; [...ms].filter(m=>m<=CURM).sort().forEach(m=>{ (by[m.slice(0,4)] ||= []).push(m); });
+  yrs.innerHTML=Object.keys(by).sort().reverse().map(y=>'<div class="mir-year"><b>'+y+'</b>'+by[y].map(m=>
+    '<button type="button" class="mir-chip'+(mirSel.has(m)?' on':'')+'" data-mirm="'+m+'">'+new Intl.DateTimeFormat('en-GB',{month:'short'}).format(new Date(m+'-01'))+'</button>').join('')+'</div>').join('');
+  const months=[...mirSel].sort();
+  if(!months.length){ out.innerHTML='<div class="empty">Pick one or more months above.</div>'; return; }
+  const X=mirCompute(months), t=X.tot, R$=v=>RUPEE.format(v);
+  const tile=(cls,lbl,val,sub)=>'<div class="cs-tile '+cls+'"><div class="cs-label">'+lbl+'</div><div class="cs-val num">'+val+'</div><div class="cs-sub">'+sub+'</div></div>';
+  let h='<div style="font-weight:700;margin-bottom:10px">'+esc(mirTitle(months))+'</div><div class="mir-tiles">'+
+    tile('t-inc','Earned',R$(t.tE),'Personal <b>'+R$(t.pE)+'</b> · RAGA <b>'+R$(t.rE)+'</b>')+
+    tile('t-cls','Received',R$(t.tR),'Personal <b>'+R$(t.pR)+'</b> · RAGA in bank <b>'+R$(t.rB)+'</b>'+(t.pAdv?'<br>incl. '+R$(t.pAdv)+' paid in advance':''))+
+    tile('t-due','Still to come',R$(t.tP),'Personal due <b>'+R$(t.pDue)+'</b><br>RAGA in transit <b>'+R$(t.rT)+'</b> · not withdrawn <b>'+R$(t.rNW)+'</b>')+
+    tile('t-stu','Classes completed',String(t.pN+t.rN),'Personal <b>'+t.pN+'</b> · RAGA <b>'+t.rN+'</b>')+'</div>';
+  h+='<div class="tscroll"><table id="mirMonthTable"><thead><tr><th>Month</th><th class="r">Personal earned</th><th class="r">Personal received</th><th class="r">RAGA earned</th><th class="r">RAGA withdrawn</th><th class="r">RAGA in bank</th><th class="r">Total earned</th><th class="r">Total received</th><th class="r">Still to come</th></tr></thead><tbody>'+
+    X.per.map(x=>'<tr><td><b>'+monthLabel(x.m)+'</b></td><td class="r num">'+R$(x.pE)+'</td><td class="r num">'+R$(x.pR)+'</td><td class="r num">'+R$(x.rE)+'</td><td class="r num">'+R$(x.rW)+'</td><td class="r num">'+R$(x.rB)+'</td><td class="r num"><b>'+R$(x.tE)+'</b></td><td class="r num"><b>'+R$(x.tR)+'</b></td><td class="r num '+(x.tP>0.5?'amount-due':'amount-ok')+'">'+R$(x.tP)+'</td></tr>').join('')+
+    (X.per.length>1?'<tr><td><b>Total</b></td><td class="r num"><b>'+R$(t.pE)+'</b></td><td class="r num"><b>'+R$(t.pR)+'</b></td><td class="r num"><b>'+R$(t.rE)+'</b></td><td class="r num"><b>'+R$(t.rW)+'</b></td><td class="r num"><b>'+R$(t.rB)+'</b></td><td class="r num"><b>'+R$(t.tE)+'</b></td><td class="r num"><b>'+R$(t.tR)+'</b></td><td class="r num"><b>'+R$(t.tP)+'</b></td></tr>':'')+
+    '</tbody></table></div>';
+  // Personal detail
+  const pI=X.P.items;
+  h+='<details class="mir-det"><summary>Personal — '+pI.filter(x=>x.kind==='class').length+' classes, when paid</summary>'+(pI.length?
+    '<div class="tscroll"><table><thead><tr><th>Date</th><th>Student</th><th>Item</th><th class="r">Fee</th><th class="r">Received</th><th>Paid on</th><th class="r">Balance</th></tr></thead><tbody>'+
+    pI.map(it=>{ const bal=it.amt-it.rec; return '<tr><td>'+fmtD(it.c.date)+'</td><td>'+esc(it.stu.name)+'</td><td>'+(it.kind==='conv'?'Conveyance':esc(it.c.mode||''))+'</td><td class="r num">'+R$(it.amt)+'</td><td class="r num">'+R$(it.rec)+'</td><td>'+(it.recs.length?mirDates(it.recs,1):'<span class="mir-no">Not paid yet</span>')+'</td><td class="r num '+(bal>0.5?'amount-due':'amount-ok')+'">'+R$(bal)+'</td></tr>'; }).join('')+
+    '</tbody></table></div>'+(t.pAdv?'<div class="tiny" style="color:var(--muted)">Paid in advance for these months: '+R$(t.pAdv)+' (more than the fees earned).</div>':'')
+    :'<div class="empty">No Personal classes or payments in these months.</div>')+'</details>';
+  // RAGA detail
+  const rI=X.R.items;
+  h+='<details class="mir-det"><summary>RAGA — '+rI.length+' classes, withdrawal &amp; bank dates</summary>'+(rI.length?
+    '<div class="tscroll"><table><thead><tr><th>Date</th><th>Student</th><th class="r">Earned</th><th>Withdrawn on</th><th>In bank on</th><th>Status</th></tr></thead><tbody>'+
+    rI.map(it=>'<tr><td>'+fmtD(it.c.date)+'</td><td>'+esc(it.stu.name)+'</td><td class="r num">'+R$(it.amt)+'</td><td>'+(it.alloc.length?mirDates(it.alloc.map(a=>({date:a.w.date,amt:a.amt})),1):'—')+'</td><td>'+(it.bank.length?mirDates(it.bank,1):'—')+'</td><td class="'+(it.status==='Received in bank'?'mir-ok':(/transit|Partly/.test(it.status)?'mir-wait':'mir-no'))+'">'+esc(it.status)+'</td></tr>').join('')+
+    '</tbody></table></div><div class="tiny" style="color:var(--muted)">Withdrawals are applied by date to the oldest completed classes; bank receipts follow the withdrawal.</div>'
+    :'<div class="empty">No RAGA classes in these months.</div>')+'</details>';
+  out.innerHTML=h;
+}
+$('#mirYears').addEventListener('click',e=>{ const b=e.target.closest('[data-mirm]'); if(!b) return; const m=b.dataset.mirm; if(mirSel.has(m)) mirSel.delete(m); else mirSel.add(m); renderMonthlyReview(); });
+$$('[data-mirq]').forEach(b=>b.addEventListener('click',()=>mirQuick(b.dataset.mirq)));
+$('#mirDownload').addEventListener('click',()=>{ const r=repMonthlyReview([...(mirSel||[])]); if(r) aoaDownload(r.name+'-'+TODAY, r.title, r.sheets); });
 /* ---------- Excel formulas ----------
    A cell in an export's data can be {f:'<formula>', v:<value>}. In the formula: {r1}=first data row, {r2}=last data row
    (the row above the first total), {rr}=this row, {p1}/{p2}=1/2 rows above, {col}=this column's letter.
@@ -7069,7 +7328,7 @@ function repEverything(){
   return {name:'raga-complete-export', title:'Complete Data Export', sheets};
 }
 $$('#view-reports [data-report]').forEach(b=>b.addEventListener('click',()=>{
-  const builders={master:repMaster,classes:repClasses,mylessons:repMyLessons,billing:repBilling,payments:repPayments,raga:repRaga,statement:repStatement,fysummary:repFYSummary,everything:repEverything};
+  const builders={master:repMaster,classes:repClasses,mylessons:repMyLessons,billing:repBilling,payments:repPayments,raga:repRaga,statement:repStatement,fysummary:repFYSummary,monthlyreview:repMirRange,everything:repEverything};
   const r=builders[b.dataset.report]();
   if(r) aoaDownload(r.name+'-'+TODAY, r.title, r.sheets);
 }));
@@ -7205,6 +7464,7 @@ function showInsTip(container, xpx, ypx, html){
 function hideInsTip(){ const t=document.getElementById('insTipNow'); if(t) t.remove(); }
 function renderInsights(){
   if(!document.getElementById('insCards')) return;
+  renderMonthlyReview();
   const narrow = window.innerWidth<760;
   insSyncControls();
   const ms=insPeriodMonths();
@@ -12102,6 +12362,7 @@ function stopMicStream(){
 }
 function openRecordingCapture(){
   resetCaptureUI();
+  if(!(recRecorder && recRecorder.state==='recording')){ $('#recTanpuraToggle').checked=false; $('#recMetroToggle').checked=false; }   // always open plain: tick Tanpura / Metronome only when wanted
   recSyncTanpuraControls();
   if(pendingRecordingTags && pendingRecordingTags.title){ $('#recTitleInput').value = pendingRecordingTags.title; }
   openModal('m-recording-capture');
