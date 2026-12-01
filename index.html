@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-15 -->
+<!-- Build: 2026-12-16 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2465,7 +2465,7 @@
         <button type="button" class="btn small" id="gcalOff" style="display:none">Stop syncing</button>
         <a class="btn small" id="gcalOpen" href="https://calendar.google.com/" target="_blank" rel="noopener" style="display:none;text-decoration:none">Open Google Calendar</a>
       </div>
-      <div class="tiny" style="color:var(--muted);margin-top:8px">Your classes for the next 60 days go into a separate calendar called <b>RAGA Classes</b>, with the alerts set above. Changes you make here update it automatically. The app can only touch that one calendar.</div>
+      <div class="tiny" style="color:var(--muted);margin-top:8px">Your classes for the next 60 days go into a separate calendar called <b>RAGA Music Classes</b>, with the alerts set above. Changes you make here update it automatically. The app can only touch that one calendar.</div>
     </div></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-gcal">Close</button></div></div>
   </div>
@@ -7020,18 +7020,29 @@ async function gFetch(path, opts, retried){
   return r;
 }
 function gcalTZ(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kolkata'; }catch(e){ return 'Asia/Kolkata'; } }
+var GCAL_NAME='RAGA Music Classes';
+// Every "RAGA" calendar any device has ever made is remembered in the synced data (S.meta.gcalAll). All devices keep the SAME one —
+// the lowest ID that still exists — and delete the rest, so two devices can never end up feeding two calendars.
 async function gcalEnsureCalendar(){
-  let id=S.meta.gcalCalId;
-  if(id){ const r=await gFetch('/calendars/'+encodeURIComponent(id)); if(r.ok) return id; if(r.status!==404 && r.status!==403 && r.status!==410) throw new Error('calendar check '+r.status); }
-  // Belt and braces: reuse an existing "RAGA Classes" calendar in the account instead of making a second one.
-  try{
-    const l=await gFetch('/users/me/calendarList?minAccessRole=owner&maxResults=250');
-    if(l.ok){ const hit=((await l.json()).items||[]).find(x=>x.summary==='RAGA Classes'); if(hit){ S.meta.gcalCalId=hit.id; S.meta.updatedAt=Date.now(); persist(); gcalSaveSent({}); return hit.id; } }
-  }catch(e){}
-  const r=await gFetch('/calendars',{method:'POST',body:JSON.stringify({summary:'RAGA Classes',description:'Classes from the RAGA Music Classes app. Updated by the app \u2014 edit classes there, not here.',timeZone:gcalTZ()})});
-  if(!r.ok) throw new Error('create calendar '+r.status);
-  id=(await r.json()).id; S.meta.gcalCalId=id; S.meta.updatedAt=Date.now(); persist(); gcalSaveSent({});
-  return id;
+  let mine=null; try{ mine=localStorage.getItem('raga.gcalMine'); }catch(e){}
+  const known=[...new Set([].concat(S.meta.gcalAll||[], S.meta.gcalCalId||[], mine||[]))].filter(Boolean).sort();
+  let keep=null; const gone=[];
+  for(const id of known){
+    const r=await gFetch('/calendars/'+encodeURIComponent(id));
+    if(r.ok){ if(!keep){ keep=id; const j=await r.json().catch(()=>({})); if(j.summary!==GCAL_NAME){ await gFetch('/calendars/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({summary:GCAL_NAME})}).catch(()=>{}); } } else gone.push(id); }
+    else if(r.status===404 || r.status===410 || r.status===403) { /* already deleted or not ours */ }
+    else throw new Error('calendar check '+r.status);
+  }
+  for(const id of gone){ try{ const d=await gFetch('/calendars/'+encodeURIComponent(id),{method:'DELETE'}); if(d.ok) toast('Removed a duplicate '+GCAL_NAME+' calendar'); }catch(e){} }
+  if(!keep){
+    const r=await gFetch('/calendars',{method:'POST',body:JSON.stringify({summary:GCAL_NAME,description:'Classes from the RAGA Music Classes app. Updated by the app — edit classes there, not here.',timeZone:gcalTZ()})});
+    if(!r.ok) throw new Error('create calendar '+r.status);
+    keep=(await r.json()).id;
+  }
+  const changed = S.meta.gcalCalId!==keep || (S.meta.gcalAll||[]).length!==1 || (S.meta.gcalAll||[])[0]!==keep;
+  S.meta.gcalCalId=keep; S.meta.gcalAll=[keep];
+  if(changed){ S.meta.updatedAt=Date.now(); persist(); }
+  return keep;
 }
 function gcalEventId(cid){ return 'raga'+Array.from(String(cid)).map(ch=>ch.charCodeAt(0).toString(16).padStart(2,'0')).join(''); }
 function gcalLocal(date,min){ const [y,m,d]=date.split('-').map(Number), t=new Date(y,m-1,d,0,min); return dstr(t)+'T'+pad(t.getHours())+':'+pad(t.getMinutes())+':00'; }
@@ -7064,8 +7075,6 @@ async function gcalSync(interactive){
     let sent=gcalSent();
     if(sent.__cal!==cal){ sent={__cal:cal}; }                      // different calendar than last time: send everything to it
     // If this device had been using a different "RAGA Classes" calendar (made before the devices agreed on one), remove that duplicate.
-    let mine=null; try{ mine=localStorage.getItem('raga.gcalMine'); }catch(e){}
-    if(mine && mine!==cal){ try{ const d=await gFetch('/calendars/'+encodeURIComponent(mine),{method:'DELETE'}); if(d.ok||d.status===404||d.status===410) toast('Removed a duplicate RAGA Classes calendar'); }catch(e){} }
     try{ localStorage.setItem('raga.gcalMine',cal); }catch(e){}
     const want={};
     S.classes.forEach(c=>{ if(c.date>=today && c.date<=until && c.time && /^\d\d:\d\d$/.test(c.time) && sessionScheduled(c)) want[c.cid]=c; });
@@ -7094,7 +7103,7 @@ async function gcalSync(interactive){
     }
     gcalSaveSent(sent);
     const n=Object.keys(want).length;
-    gcalStatus(fails ? ('Synced with '+fails+' error'+(fails===1?'':'s')+' \u2014 will retry') : ('Synced \u00b7 '+n+' upcoming class'+(n===1?'':'es')+' in RAGA Classes \u00b7 '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})), fails?'var(--gold-ink)':'var(--green-ink)');
+    gcalStatus(fails ? ('Synced with '+fails+' error'+(fails===1?'':'s')+' \u2014 will retry') : ('Synced \u00b7 '+n+' upcoming class'+(n===1?'':'es')+' in '+GCAL_NAME+' \u00b7 '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})), fails?'var(--gold-ink)':'var(--green-ink)');
   }catch(e){
     const m=String(e&&e.message||e);
     if(m==='waiting for Drive sync'){ gcalStatus('Waiting for Drive sync\u2026'); setTimeout(()=>gcalSchedule(),8000); return; }
@@ -7129,7 +7138,7 @@ function gcalConnectTap(){
 $('#gcalConnect').addEventListener('click',gcalConnectTap);
 $('#gcalSyncNow').addEventListener('click',()=>{ gcalSaveSent({}); gcalSync(true); });   // full resend
 $('#gcalOff').addEventListener('click',()=>{
-  if(!confirm('Stop syncing classes to Google Calendar on this device? The RAGA Classes calendar stays in Google Calendar; delete it there if you no longer want it.')) return;
+  if(!confirm('Stop syncing classes to Google Calendar on this device? The RAGA Music Classes calendar stays in Google Calendar; delete it there if you no longer want it.')) return;
   gcalSetOn(false); gCalToken=null; gcalStatus('Not connected');
 });
 window.addEventListener('online',()=>gcalSchedule());
@@ -9240,6 +9249,7 @@ function mergeData(inc){
   S.meta.tanpuraStudioLoops = mergeTimestampedDict(S.meta.tanpuraStudioLoops, incMeta.tanpuraStudioLoops, 'addedAt');
   // Google Calendar: every device must use the SAME "RAGA Classes" calendar, and the alarm/alert settings follow the newest edit.
   if(incMeta.gcalCalId && (!S.meta.gcalCalId || incMeta.gcalCalId < S.meta.gcalCalId)) S.meta.gcalCalId = incMeta.gcalCalId;   // two devices that each made one: both settle on the same one
+  S.meta.gcalAll = [...new Set([].concat(S.meta.gcalAll||[], incMeta.gcalAll||[], incMeta.gcalCalId||[]))].filter(Boolean);
   if(incMeta.early && (!S.meta.early || (incMeta.early.at||0) > (S.meta.early.at||0))) S.meta.early = incMeta.early;
   resyncPartners();
   return stats;
