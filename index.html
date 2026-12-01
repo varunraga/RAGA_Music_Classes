@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-11-04 -->
+<!-- Build: 2026-11-05 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1995,7 +1995,7 @@
         <div class="field"><label for="recMetroVol">Mix volume (what's recorded)</label>
           <div style="display:flex;align-items:center;gap:8px">
             <button type="button" class="btn small" id="recMetroVolDown" aria-label="Decrease metronome mix volume" style="width:32px;padding:0;flex:0 0 auto">−</button>
-            <input type="range" id="recMetroVol" min="0" max="100" value="35" step="1" style="flex:1 1 auto">
+            <input type="range" id="recMetroVol" min="0" max="100" value="60" step="1" style="flex:1 1 auto">
             <button type="button" class="btn small" id="recMetroVolUp" aria-label="Increase metronome mix volume" style="width:32px;padding:0;flex:0 0 auto">+</button>
           </div>
         </div>
@@ -12109,6 +12109,7 @@ function recStartSynthForMix(){
   tpRunScheduler(recMixSynthState, tpCtx, recMixBus, cfg);
   recMixSynthTimer = setInterval(()=> tpRunScheduler(recMixSynthState, tpCtx, recMixBus, cfg), TP_SCHED_INTERVAL);
 }
+function recMetroMixLevel(){ return (+$('#recMetroVol').value)/100*3.5; }   // slider 0–100 → up to 3.5× so the ticks can stand clear of a voice at full level
 var recMetroTimer=null, recMetroNext=0, recMetroMix=null, recMetroMon=null, recMetroDelay=null;
 // What you hear comes out of the device late (output latency), and your voice then reaches the mic a little later still (input latency).
 // The recorded copy of each tick is therefore delayed by that same amount, so it sits where you actually sang against it.
@@ -12141,7 +12142,7 @@ function recMetroSchedule(){
   while(recMetroNext < tpCtx.currentTime+0.6){ recMetroClick(recMetroNext); recMetroNext += spb; }
 }
 function recStartMetronome(){
-  recMetroMix = tpCtx.createGain(); recMetroMix.gain.value = (+$('#recMetroVol').value)/100;
+  recMetroMix = tpCtx.createGain(); recMetroMix.gain.value = recMetroMixLevel();
   recMetroMon = tpCtx.createGain(); recMetroMon.gain.value = recMetroMonVolEff();
   recMetroDelay = tpCtx.createDelay(1);
   recMicDelay = tpCtx.createDelay(1);
@@ -12340,12 +12341,12 @@ $('#recTanpuraToggle').addEventListener('change', ()=>{
   // quick off-switch: if a recording is already in progress and the mix engine is running, mute/unmute it live
   if(recRecorder && recRecorder.state==='recording' && recMixBus) recMixBus.gain.value = on ? 1 : 0;
 });
-$('#recMetroToggle').addEventListener('change',()=>{ recSyncMetroUI(); if(recRecorder && recRecorder.state==='recording' && recMetroMix){ recMetroMix.gain.value = $('#recMetroToggle').checked ? (+$('#recMetroVol').value)/100 : 0; if(recMetroMon) recMetroMon.gain.value = $('#recMetroToggle').checked ? recMetroMonVolEff() : 0; } });
+$('#recMetroToggle').addEventListener('change',()=>{ recSyncMetroUI(); if(recRecorder && recRecorder.state==='recording' && recMetroMix){ recMetroMix.gain.value = $('#recMetroToggle').checked ? recMetroMixLevel() : 0; if(recMetroMon) recMetroMon.gain.value = $('#recMetroToggle').checked ? recMetroMonVolEff() : 0; } });
 $('#recMetroBpm').addEventListener('input', recSyncMetroUI);
 $('#recMetroSync').addEventListener('input', recMetroApplySync);
 $('#recMetroSyncDown').addEventListener('click',()=>{ const el=$('#recMetroSync'); el.value=Math.max(-300,+el.value-1); recMetroApplySync(); });
 $('#recMetroSyncUp').addEventListener('click',()=>{ const el=$('#recMetroSync'); el.value=Math.min(500,+el.value+1); recMetroApplySync(); });
-$('#recMetroVol').addEventListener('input',()=>{ if(recMetroMix) recMetroMix.gain.value=(+$('#recMetroVol').value)/100; });
+$('#recMetroVol').addEventListener('input',()=>{ if(recMetroMix) recMetroMix.gain.value=recMetroMixLevel(); });
 $('#recMetroMonVol').addEventListener('input',()=>{ if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); });
 $('#recMetroMuteSpk').addEventListener('change',()=>{ recSyncMetroUI(); if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); });
 [['recMetroBpm',5,'recMetroBpmDown','recMetroBpmUp'],['recMetroVol',5,'recMetroVolDown','recMetroVolUp'],['recMetroMonVol',5,'recMetroMonDown','recMetroMonUp']].forEach(([id,st,dn,up])=>{
