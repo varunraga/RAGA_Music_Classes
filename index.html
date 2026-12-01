@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-11-05 -->
+<!-- Build: 2026-11-06 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1991,6 +1991,10 @@
             <button type="button" class="btn small" id="recMetroSyncUp" aria-label="Ticks later" style="width:32px;padding:0;flex:0 0 auto">+</button>
           </div>
           <div class="tiny" style="color:var(--muted);margin-top:4px">Phones and Bluetooth earphones play the tick a fraction of a second late, so your voice lands behind it in the recording. The app measures this and shifts the recorded ticks to match what you heard; if your voice still sounds AHEAD of the ticks on playback, move this toward minus (ticks earlier); if your voice sounds BEHIND them, move it toward plus (ticks later).</div>
+        </div>
+        <div class="field">
+          <button type="button" class="btn gold" id="recMetroCalBtn">&#127919; Auto-calibrate sync</button>
+          <div class="tiny" id="recMetroCalMsg" style="margin-top:6px;color:var(--muted)">Plays 14 ticks. Clap sharply (or say "ta") exactly on each tick, the way you will sing to it. Use the same earphones / speaker you will record with. The app measures the delay and sets Sync correction for you.</div>
         </div>
         <div class="field"><label for="recMetroVol">Mix volume (what's recorded)</label>
           <div style="display:flex;align-items:center;gap:8px">
@@ -12113,10 +12117,10 @@ function recMetroMixLevel(){ return (+$('#recMetroVol').value)/100*3.5; }   // s
 var recMetroTimer=null, recMetroNext=0, recMetroMix=null, recMetroMon=null, recMetroDelay=null;
 // What you hear comes out of the device late (output latency), and your voice then reaches the mic a little later still (input latency).
 // The recorded copy of each tick is therefore delayed by that same amount, so it sits where you actually sang against it.
-function recMetroAutoLatency(){
-  let out=0, inp=0;
+function recMetroAutoLatency(stream){
+  let out=0, inp=0; stream = stream || recStream;
   try{ out=(tpCtx.outputLatency||0)+(tpCtx.baseLatency||0); }catch(e){}
-  try{ const tr=recStream && recStream.getAudioTracks()[0]; const l=tr && tr.getSettings && tr.getSettings().latency; if(l) inp=l; }catch(e){}
+  try{ const tr=stream && stream.getAudioTracks()[0]; const l=tr && tr.getSettings && tr.getSettings().latency; if(l) inp=l; }catch(e){}
   return Math.min(0.6, out+inp);
 }
 var recMicDelay=null;
@@ -12128,6 +12132,54 @@ function recMetroApplySync(){
   const lbl=$('#recMetroSyncLabel'); if(lbl) lbl.textContent = (manual? (manual>0?'+':'')+Math.round(manual*1000)+' ms · ' : '')+'auto'+(recMetroDelay? ' '+Math.round(auto*1000)+' ms':'');
 }
 function recMetroMonVolEff(){ if($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked) return 0; return (+$('#recMetroMonVol').value)/100; }
+async function recCalibrateSync(){
+  const btn=$('#recMetroCalBtn'), msg=$('#recMetroCalMsg');
+  if(recRecorder && recRecorder.state==='recording') return;
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('Microphone not available here'); return; }
+  btn.disabled=true; msg.style.color='var(--ink)'; msg.textContent='Starting the microphone…';
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
+  catch(e){ btn.disabled=false; msg.textContent='Microphone access was blocked — check your browser site settings.'; return; }
+  if(!tpCtx) tpCtx=getSharedAudioCtx();
+  if(tpCtx.state==='suspended') await tpCtx.resume();
+  const sr=tpCtx.sampleRate, bpm=Math.max(30,Math.min(240,+$('#recMetroBpm').value||80)), spb=60/bpm, N=14;
+  const src=tpCtx.createMediaStreamSource(stream);
+  const hp=tpCtx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=150;
+  const lp=tpCtx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700;   // keeps claps / "ta", drops the tick's own tone if it leaks into the mic
+  const proc=tpCtx.createScriptProcessor(256,1,1), mute=tpCtx.createGain(); mute.gain.value=0;
+  src.connect(hp); hp.connect(lp); lp.connect(proc); proc.connect(mute); mute.connect(tpCtx.destination);
+  const onsets=[]; let base=0.002, last=-9;
+  proc.onaudioprocess=e=>{
+    const d=e.inputBuffer.getChannelData(0); let a=0; for(let i=0;i<d.length;i++) a+=d[i]*d[i];
+    const rms=Math.sqrt(a/d.length), t=e.playbackTime-0.5*d.length/sr;
+    if(rms>Math.max(0.015,base*5) && t-last>0.3){ onsets.push(t); last=t; }
+    else base=base*0.97+rms*0.03;
+  };
+  const gain=tpCtx.createGain(); gain.gain.value=0.9; gain.connect(tpCtx.destination);
+  const t0=tpCtx.currentTime+1.2, sched=[];
+  for(let k=0;k<N;k++){
+    const t=t0+k*spb; sched.push(t);
+    const o=tpCtx.createOscillator(), g=tpCtx.createGain();
+    o.type='triangle'; o.frequency.value=($('#recMetroSound') && $('#recMetroSound').value==='high')?1650:950;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.9,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+    o.connect(g); g.connect(gain); o.start(t); o.stop(t+0.06);
+  }
+  msg.textContent='Get ready… clap on every tick once they start.';
+  await new Promise(r=>setTimeout(r,(t0+N*spb+0.9-tpCtx.currentTime)*1000));
+  try{ proc.onaudioprocess=null; src.disconnect(); proc.disconnect(); gain.disconnect(); }catch(e){}
+  const auto=recMetroAutoLatency(stream);
+  stream.getTracks().forEach(t=>t.stop());
+  btn.disabled=false;
+  const ds=[];
+  sched.slice(3).forEach(s=>{ let best=null; onsets.forEach(o=>{ const d=o-s; if(d>-0.25 && d<0.6 && (best===null || Math.abs(d)<Math.abs(best))) best=d; }); if(best!==null) ds.push(best); });
+  if(ds.length<6){ msg.textContent='Could not hear enough claps ('+ds.length+' of '+(N-3)+'). Clap louder, closer to the microphone, and try again.'; return; }
+  ds.sort((a,b)=>a-b); const med=ds[Math.floor(ds.length/2)];
+  const mad=ds.map(x=>Math.abs(x-med)).sort((a,b)=>a-b)[Math.floor(ds.length/2)];
+  let manual=Math.round(med*1000-auto*1000); manual=Math.max(-300,Math.min(500,manual));
+  $('#recMetroSync').value=manual; recMetroApplySync(); try{ localStorage.setItem('raga.metroSync',String(manual)); }catch(e){}
+  msg.style.color='var(--ink)';
+  msg.textContent='Done. Your claps landed '+Math.round(med*1000)+' ms after the ticks (consistency \u00b1'+Math.round(mad*1000)+' ms, '+ds.length+' claps). Sync correction set to '+manual+' ms and saved. Record a short test; you can still fine-tune in 1 ms steps.';
+}
 function recMetroClick(t){
   const o=tpCtx.createOscillator(), g=tpCtx.createGain();
   o.type='triangle'; o.frequency.value = ($('#recMetroSound') && $('#recMetroSound').value==='high') ? 1650 : 950;   // same two tones as Tala → Classic
@@ -12343,9 +12395,11 @@ $('#recTanpuraToggle').addEventListener('change', ()=>{
 });
 $('#recMetroToggle').addEventListener('change',()=>{ recSyncMetroUI(); if(recRecorder && recRecorder.state==='recording' && recMetroMix){ recMetroMix.gain.value = $('#recMetroToggle').checked ? recMetroMixLevel() : 0; if(recMetroMon) recMetroMon.gain.value = $('#recMetroToggle').checked ? recMetroMonVolEff() : 0; } });
 $('#recMetroBpm').addEventListener('input', recSyncMetroUI);
-$('#recMetroSync').addEventListener('input', recMetroApplySync);
-$('#recMetroSyncDown').addEventListener('click',()=>{ const el=$('#recMetroSync'); el.value=Math.max(-300,+el.value-1); recMetroApplySync(); });
-$('#recMetroSyncUp').addEventListener('click',()=>{ const el=$('#recMetroSync'); el.value=Math.min(500,+el.value+1); recMetroApplySync(); });
+$('#recMetroSync').addEventListener('input', ()=>{ recMetroApplySync(); try{ localStorage.setItem('raga.metroSync',$('#recMetroSync').value); }catch(e){} });
+$('#recMetroCalBtn').addEventListener('click', recCalibrateSync);
+try{ const sv=localStorage.getItem('raga.metroSync'); if(sv!==null && !isNaN(+sv)){ $('#recMetroSync').value=Math.max(-300,Math.min(500,+sv)); } }catch(e){}
+$('#recMetroSyncDown').addEventListener('click',()=>{ const el=$('#recMetroSync'); el.value=Math.max(-300,+el.value-1); recMetroApplySync(); try{ localStorage.setItem('raga.metroSync',el.value); }catch(e){} });
+$('#recMetroSyncUp').addEventListener('click',()=>{ const el=$('#recMetroSync'); el.value=Math.min(500,+el.value+1); recMetroApplySync(); try{ localStorage.setItem('raga.metroSync',el.value); }catch(e){} });
 $('#recMetroVol').addEventListener('input',()=>{ if(recMetroMix) recMetroMix.gain.value=recMetroMixLevel(); });
 $('#recMetroMonVol').addEventListener('input',()=>{ if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); });
 $('#recMetroMuteSpk').addEventListener('change',()=>{ recSyncMetroUI(); if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); });
