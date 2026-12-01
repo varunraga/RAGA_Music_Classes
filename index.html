@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-01 -->
+<!-- Build: 2026-12-03 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -420,6 +420,9 @@
   .studio-pill.on{background:var(--gold);color:#fff;border-color:var(--gold)}
   .banner-placeholder{width:100%;aspect-ratio:3/1;border:1.5px dashed var(--line);border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.82rem;background:var(--paper);text-align:center;padding:10px}
   .not-toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:16px 20px 0}
+  #notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{min-width:170px}
+  #notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{white-space:nowrap}
+  @media(max-width:480px){#notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{flex:1 1 auto;min-width:0;padding:9px 8px;font-size:.82rem}}
   .not-chiprow{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px 4px}
   .not-chip{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:.76rem;font-weight:600;cursor:pointer}
   .not-chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
@@ -1309,8 +1312,8 @@
             <button class="btn" id="notSelectBtn" title="Tick several compositions — or press and hold any one">&#9745; Select many</button>
           </div>
           <div class="not-toolbar" style="padding-top:8px">
-            <button type="button" class="btn small gold" id="notSrcTeachingBtn" data-src="teaching">My Teaching</button>
-            <button type="button" class="btn small" id="notSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button>
+            <button type="button" class="btn gold" id="notSrcTeachingBtn" data-src="teaching">My Teaching</button>
+            <button type="button" class="btn" id="notSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button>
           </div>
           <div class="not-toolbar" style="padding-top:10px">
             <select id="notSortBy" title="Sort by">
@@ -1350,8 +1353,8 @@
             <button class="btn tiny" id="recSelectBtn" title="Tick several recordings — or press and hold any one">&#9745; Select many</button>
           </div>
           <div class="not-toolbar" style="padding-top:8px">
-            <button type="button" class="btn small gold" id="recSrcTeachingBtn" data-src="teaching">My Teaching</button>
-            <button type="button" class="btn small" id="recSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button>
+            <button type="button" class="btn gold" id="recSrcTeachingBtn" data-src="teaching">My Teaching</button>
+            <button type="button" class="btn" id="recSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button>
           </div>
           <div class="not-toolbar" style="padding-top:10px">
             <select id="recSortBy" title="Sort by">
@@ -1606,6 +1609,17 @@
       <div class="field"><label for="fCurrency">Fee currency</label><select id="fCurrency"><option value="INR">₹ INR</option><option value="USD">$ USD</option></select></div>
       <div class="field" id="feeField"><label for="fFee">Offline fee per class (₹) *</label><input id="fFee" type="number" min="0" placeholder="e.g. 800"></div>
       <div class="field" id="feeOnlineField"><label for="fFeeOnline">Online fee per class (₹)</label><input id="fFeeOnline" type="number" min="0" placeholder="same as offline if left blank"></div>
+      <div id="convField" style="display:none;grid-column:1/-1">
+        <label class="check" style="font-weight:600"><input type="checkbox" id="fConvOn"> Monthly conveyance / travel charge</label>
+        <div id="fConvFields" style="display:none;margin-top:8px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+            <div class="field"><label for="fConvAmt">Amount (&#8377;)</label><input id="fConvAmt" type="number" min="1" placeholder="e.g. 500"></div>
+            <div class="field"><label for="fConvMin">Min. Offline classes</label><input id="fConvMin" type="number" min="1" value="2"></div>
+            <div class="field"><label for="fConvFrom">Starts from</label><input id="fConvFrom" type="month" value="2026-12"></div>
+          </div>
+          <div class="tiny" style="color:var(--muted);margin-top:4px">Added once a month, as its own line, after that many Completed Offline classes. A later change of amount applies from the current month.</div>
+        </div>
+      </div>
       <div class="field span2" id="feeRagaField" style="display:none"><label for="fFeeRaga">Fee per class (reference only — RAGA students are not billed through this app)</label><input id="fFeeRaga" type="number" min="0" placeholder="e.g. 500"></div>
       <div class="field span2" id="partnerField" style="display:none"><label for="fPartner">Batch partner (usual class-mate)</label><select id="fPartner"></select>
         <div class="tiny" style="color:var(--muted);margin-top:4px">When scheduling either of them, the other is added automatically — swap to solo any time in the class form.</div>
@@ -3273,9 +3287,26 @@ function stampFees(d){
     });
   });
 }
+// Monthly conveyance (optional, per student): a flat charge added for a month once the student has at least
+// `min` Completed Offline classes in it. Computed, never stored per month, so it can't drift from the classes.
+function convRule(st){ return (st && st.cat==='Personal' && !isUSD(st) && st.conv && st.conv.hist && st.conv.hist.length) ? st.conv : null; }
+const convOfflineDone = (st,m)=> S.classes.filter(c=>c.kind!=='own-lesson' && c.att[st.id]==='Completed' && c.mode==='Offline' && monthKey(c.date)===m).length;
+function convState(st,m){
+  const r=convRule(st); if(!r || !m || m==='all' || m<r.from) return null;
+  let rate=0; r.hist.forEach(h=>{ if(h.from<=m) rate=h.amount; }); if(!rate) return null;
+  const done=convOfflineDone(st,m), min=r.min||2, waived=(r.waived||[]).includes(m), ok=done>=min&&!waived;
+  return {rate,done,min,waived,earned:ok,amt:ok?rate:0};
+}
+const convAmt = (st,m)=>{ const x=convState(st,m); return x?x.amt:0; };
+function convAllTime(st){
+  if(!convRule(st)) return 0;
+  const ms=new Set(); S.classes.forEach(c=>{ if(c.att[st.id]==='Completed') ms.add(monthKey(c.date)); });
+  let t=0; ms.forEach(m=>{ t+=convAmt(st,m); }); return t;
+}
 function sumCompleted(st,m){
-  return S.classes.filter(c=>c.att[st.id]==='Completed' && (m==null||m==='all'||monthKey(c.date)===m))
+  const base=S.classes.filter(c=>c.att[st.id]==='Completed' && (m==null||m==='all'||monthKey(c.date)===m))
                   .reduce((t,c)=>t+classAmount(st,c),0);
+  return base + ((m==null||m==='all') ? convAllTime(st) : convAmt(st,m));
 }
 // Sums the same completed-class amounts as sumCompleted(), but only classes dated on or before
 // cutoffDate. Used to approximate "how much of this student's earnings were already withdrawn" —
@@ -3767,6 +3798,12 @@ function openStudentModal(id){
   $('#fFeeRaga').value = st && st.cat==='RAGA' && st.feeRaga ? st.feeRaga : '';
   $('#fNotes').value = st ? (st.notes||'') : '';
   $('#fCurrency').value = st ? (st.currency||'INR') : 'INR';
+  const cv0 = st && st.conv && st.conv.hist && st.conv.hist.length ? st.conv : null;
+  $('#fConvOn').checked = !!cv0;
+  $('#fConvAmt').value = cv0 ? cv0.hist[cv0.hist.length-1].amount : '';
+  $('#fConvMin').value = cv0 ? (cv0.min||2) : 2;
+  $('#fConvFrom').value = cv0 ? cv0.from : '2026-12';
+  $('#fConvFields').style.display = cv0 ? '' : 'none';
   toggleFeeFields();
   $('#fPartner').value = st ? (st.partnerId||'') : '';
   updateFeeLabels();
@@ -3780,6 +3817,7 @@ function toggleFeeFields(){
   $('#feeField').style.display = isPersonal ? '' : 'none';
   $('#feeOnlineField').style.display = isPersonal ? '' : 'none';
   $('#feeRagaField').style.display = isPersonal ? 'none' : '';
+  $('#convField').style.display = (isPersonal && $('#fCurrency').value!=='USD') ? '' : 'none';
   $('#partnerField').style.display = isPersonal ? 'none' : '';
   if(!isPersonal) populatePartnerOptions();
 }
@@ -3803,7 +3841,8 @@ function updateFeeLabels(){
     ? 'Fee per class ($) — RAGA credits the INR equivalent after each class'
     : 'Fee per class (reference only — RAGA students are not billed through this app)';
 }
-$('#fCurrency').addEventListener('change',updateFeeLabels);
+$('#fCurrency').addEventListener('change',()=>{ updateFeeLabels(); toggleFeeFields(); });
+$('#fConvOn').addEventListener('change',()=>{ $('#fConvFields').style.display = $('#fConvOn').checked ? '' : 'none'; });
 $('#fCat').addEventListener('change',toggleFeeFields);
 $('#fTimeMode').addEventListener('change',toggleTimeMode);
 $('#stuSave').addEventListener('click',()=>{
@@ -3826,6 +3865,17 @@ $('#stuSave').addEventListener('click',()=>{
   }
   const mobile = $('#fMobile').value.trim();
   if(mobile && !/^[0-9+\-\s]{7,15}$/.test(mobile)){ toast('Mobile number looks invalid'); $('#fMobile').focus(); return; }
+  let conv = null;
+  if(cat==='Personal' && $('#fCurrency').value!=='USD' && $('#fConvOn').checked){
+    const amt=parseInt($('#fConvAmt').value,10), mn=parseInt($('#fConvMin').value,10), fr=$('#fConvFrom').value;
+    if(isNaN(amt)||amt<=0){ toast('Enter the conveyance amount'); $('#fConvAmt').focus(); return; }
+    if(isNaN(mn)||mn<1){ toast('Minimum Offline classes must be 1 or more'); $('#fConvMin').focus(); return; }
+    if(!/^\d{4}-\d{2}$/.test(fr)){ toast('Pick the month conveyance starts from'); $('#fConvFrom').focus(); return; }
+    const old = editingStudentId ? sById(editingStudentId).conv : null;
+    let hist = old && old.hist && old.hist.length ? old.hist.map(h=>({from:h.from,amount:h.amount})) : [{from:'0000-00',amount:amt}];
+    if(hist[hist.length-1].amount!==amt){ hist=hist.filter(h=>h.from!==CURM); hist.push({from:CURM,amount:amt}); }
+    conv = {min:mn, from:fr, hist, waived: old && old.waived ? old.waived.slice() : []};
+  }
   const dayVal = $('#fDay').value;
   const timeVal = $('#fTimeMode').value==='flexible' ? 'Flexible' : ($('#fTime').value||'17:00');
   const data = {
@@ -3833,7 +3883,7 @@ $('#stuSave').addEventListener('click',()=>{
     country: $('#fCountry').value.trim(), timezone: $('#fTimezone').value,
     day: dayVal==='any' ? 'any' : parseInt(dayVal,10), time:timeVal,
     dur:parseInt($('#fDur').value,10), fee, feeOnline, feeRaga, currency:$('#fCurrency').value, notes:$('#fNotes').value.trim(),
-    partnerId: cat==='RAGA' ? ($('#fPartner').value||null) : null, updatedAt:Date.now()
+    partnerId: cat==='RAGA' ? ($('#fPartner').value||null) : null, conv, updatedAt:Date.now()
   };
   let newId;
   if(editingStudentId){
@@ -5112,6 +5162,18 @@ $('#clsDelete').addEventListener('click',()=>{
    RENDER — DASHBOARD
    ===================================================== */
 /* ---------- Dashboard: month forecast (collected / still collectable / expected from scheduled) ---------- */
+// Students whose conveyance is NOT yet earned this month but will be once their scheduled Offline classes happen.
+function convUpcoming(){
+  const out=[], from=CURM+'-01';
+  S.students.forEach(st=>{
+    const cv=convState(st,CURM); if(!cv || cv.waived || cv.earned) return;
+    const sch=S.classes.filter(c=>c.kind!=='own-lesson' && c.date>=from && monthKey(c.date)===CURM && c.mode==='Offline' && c.att[st.id]==='Scheduled' && sessionStatus(c)==='scheduled')
+                       .sort((a,b)=> a.date===b.date ? toMin(a.time)-toMin(b.time) : (a.date<b.date?-1:1));
+    const need=cv.min-cv.done;
+    if(need>0 && sch.length>=need) out.push({stu:st,c:sch[need-1],rate:cv.rate,done:cv.done,min:cv.min});
+  });
+  return out;
+}
 function forecastScheduled(){
   const y=+CURM.slice(0,4), m=+CURM.slice(5,7), from=CURM+'-01', end=dstr(new Date(y,m,0));   // last day of this month
   const r={p:0,r:0,n:0,unmarked:0,usd:0,est:0,end}, est=makeEstCache();
@@ -5126,6 +5188,7 @@ function forecastScheduled(){
       r[stu.cat==='RAGA'?'r':'p']+=amt;
     });
   });
+  convUpcoming().forEach(x=>{ r.p+=x.rate; r.convAmt=(r.convAmt||0)+x.rate; });
   return r;
 }
 /* ---------- Excel "workings" behind the Expected / Forecast / Calendar income boxes ---------- */
@@ -5153,6 +5216,7 @@ function incomeWorkingRows(mode, from, toExcl, useFilter){
       rows.push({c,sid,stu,status:a,fee,basis});
     });
   });
+  if(mode==='dash' && from===CURM+'-01') convUpcoming().forEach(x=>rows.push({c:x.c,sid:x.stu.id,stu:x.stu,status:'Scheduled',fee:x.rate,basis:'Conveyance \u2014 earned once '+x.min+' Offline classes are completed this month ('+x.done+' done so far)'}));
   return rows.sort((x,y)=> x.c.date===y.c.date ? (toMin(x.c.time)-toMin(y.c.time) || x.stu.name.localeCompare(y.stu.name)) : (x.c.date<y.c.date?-1:1));
 }
 function incomeWorkingsSheet(name, mode, rows){
@@ -5207,12 +5271,19 @@ function exportForecastWorkings(){
         out.push({c,sid,stu,amt:classAmount(stu,c)});
       });
     });
+    if(!isRaga) S.students.forEach(stu=>{
+      if(stu.cat!=='Personal') return;
+      const cv=convState(stu,CURM); if(!cv || !cv.earned) return;
+      const q=S.classes.filter(c=>c.kind!=='own-lesson' && inMonth(c) && c.att[stu.id]==='Completed' && c.mode==='Offline')
+                       .sort((a,b)=> a.date===b.date ? toMin(a.time)-toMin(b.time) : (a.date<b.date?-1:1));
+      if(q[cv.min-1]) out.push({c:q[cv.min-1],sid:stu.id,stu,amt:cv.rate,conv:true,n:cv.done});
+    });
     return out.sort(byTime);
   };
   const lineHead=['S.No','Date','Day','Timings','Student','Class format'];
   const lineCells=(it,i)=>{ const c=it.c, partner=c.studentIds.filter(x=>x!==it.sid).map(firstName).join(', ');
-    return [i+1,fmtDMY(c.date),dowName(c.date),timingsOf(c),it.stu.name+(partner?' (with '+partner+')':''),classFormat(c)]; };
-  const usdNote=it=> (isUSD(it.stu) && classINR(it.c,it.sid)==null) ? 'USD \u2014 rupee amount not entered yet' : '';
+    return [i+1,fmtDMY(c.date),dowName(c.date),timingsOf(c),it.stu.name+(partner?' (with '+partner+')':''),(it.conv?'Conveyance':classFormat(c))]; };
+  const usdNote=it=> it.conv ? ('Conveyance \u2014 '+it.n+' Offline classes this month') : (isUSD(it.stu) && classINR(it.c,it.sid)==null) ? 'USD \u2014 rupee amount not entered yet' : '';
   const sumOf=(list,k)=>list.reduce((t,x)=>t+x[k],0);
 
   // --- Personal: this month's completed classes, class by class, less the fees received for the month (oldest class first) ---
@@ -5316,6 +5387,7 @@ function renderExpectedCard(totalOutstanding){
   $('#statExpected').textContent=RUPEE.format(expected);
   $('#statExpectedSub').innerHTML='<b>'+f.n+'</b> scheduled class'+(f.n===1?'':'es')+' \u00b7 '+left+' day'+(left===1?'':'s')+' left'+
     (expected ? '<br>Personal <b>'+RUPEE.format(f.p)+'</b> + RAGA <b>'+RUPEE.format(f.r)+'</b>' : '')+
+    (f.convAmt ? '<br>incl. '+RUPEE.format(f.convAmt)+' conveyance' : '')+
     (f.unmarked ? '<br>'+f.unmarked+' held, not marked Completed' : '');
   // USD-estimate remarks live in a small footnote under the boxes instead of inside the box
   const note=[];
@@ -6006,6 +6078,21 @@ function refreshMonthSelect(sel, includeAll){
   sel.value = [...sel.options].some(o=>o.value===cur) ? cur : CURM;
 }
 let billPicked = new Set(), billStats = {}, billShown = [];
+function convNoteHTML(s,m){
+  if(m==='all') return '';
+  const cv=convState(s,m); if(!cv) return '';
+  const lnk=(k,t)=>' \u00b7 <button type="button" class="btn tiny" data-conv'+k+'="'+s.id+'" style="padding:1px 6px">'+t+'</button>';
+  if(cv.earned) return '<div class="tiny" style="color:var(--muted);font-weight:400">incl. '+RUPEE.format(cv.rate)+' conveyance'+lnk('waive','waive')+'</div>';
+  if(cv.waived) return '<div class="tiny" style="color:var(--muted);font-weight:400">conveyance waived'+lnk('restore','restore')+'</div>';
+  if(m===CURM && cv.done<cv.min){ const k=cv.min-cv.done; return '<div class="tiny" style="color:var(--muted);font-weight:400">'+k+' more Offline class'+(k===1?'':'es')+' for '+RUPEE.format(cv.rate)+' conveyance</div>'; }
+  return '';
+}
+function convSetWaived(sid,m,on){
+  const st=sById(sid); if(!st||!st.conv) return;
+  const w=new Set(st.conv.waived||[]); if(on) w.add(m); else w.delete(m);
+  st.conv.waived=[...w].sort(); st.updatedAt=Date.now(); renderAll();
+  toast(on?'Conveyance waived for '+monthLabel(m):'Conveyance restored for '+monthLabel(m));
+}
 function renderBilling(){
   refreshMonthSelect($('#billMonth'), true);
   const m=$('#billMonth').value;
@@ -6028,13 +6115,15 @@ function renderBilling(){
       '<td><b>'+esc(s.name)+'</b>'+(s.archived?'<div class="muted" style="font-size:.75rem">archived</div>':'')+'</td>'+
       '<td class="r num">'+done+(bPend?' <span class="badge hold" title="awaiting ₹ entry">'+bPend+' ₹?</span>':'')+'</td>'+
       '<td class="r num">'+fmtFee(s,s.fee)+'</td>'+
-      '<td class="r num">'+RUPEE.format(due)+'</td>'+
+      '<td class="r num">'+RUPEE.format(due)+convNoteHTML(s,m)+'</td>'+
       '<td class="r num">'+(bAll?'<span class="muted">—</span>':(cf===0?'—':(cf<0?RUPEE.format(-cf)+' adv.':RUPEE.format(cf))))+'</td>'+
       '<td class="r num">'+RUPEE.format(paid)+'</td>'+
       '<td class="r num '+(bal>0?'amount-due':'amount-ok')+'">'+(bal<0?RUPEE.format(-bal)+' adv.':RUPEE.format(bal))+'</td>'+
       '<td class="r">'+(bAll?'<span class="muted" title="Pick a specific month to invoice">—</span>':'<button class="btn tiny" data-inv="'+s.id+'">Generate invoice</button>')+'</td></tr>');
   });
   tb.querySelectorAll('[data-inv]').forEach(b=>b.addEventListener('click',()=>openInvoice(b.dataset.inv,$('#billMonth').value)));
+  tb.querySelectorAll('[data-convwaive]').forEach(b=>b.addEventListener('click',()=>convSetWaived(b.dataset.convwaive,$('#billMonth').value,true)));
+  tb.querySelectorAll('[data-convrestore]').forEach(b=>b.addEventListener('click',()=>convSetWaived(b.dataset.convrestore,$('#billMonth').value,false)));
   tb.querySelectorAll('[data-billpick]').forEach(c=>c.addEventListener('change',()=>{ if(c.checked) billPicked.add(c.dataset.billpick); else billPicked.delete(c.dataset.billpick); billUpdateTotals(); }));
   billUpdateTotals();
 }
@@ -6075,8 +6164,8 @@ function invoiceHTML(st,m){
   const iPend = usd ? sessions.filter(c=>classINR(c,st.id)==null).length : 0;
   const due = sessions.reduce((t,c)=>t+classAmount(st,c),0);
   const uniform = !usd && sessions.every(x=>classAmount(st,x)===unitFee(st));
-  const cf=carriedForward(st,m), paid=paidMonth(st.id,m);
-  const payable=due+cf, bal=payable-paid;
+  const cf=carriedForward(st,m), paid=paidMonth(st.id,m), cvs=convState(st,m), cvA=cvs?cvs.amt:0;
+  const payable=due+cvA+cf, bal=payable-paid;
   const rows = sessions.map((c,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmtDFull(c.date)+'</td><td>'+fmtTime12(c.time)+'</td>'+
     '<td>'+esc(c.topic||'—')+(c.studentIds.length>1?' (batch)':'')+'</td><td class="r num">'+
     (usd ? (classINR(c,st.id)!=null?RUPEE.format(classINR(c,st.id)):'<i>₹ pending</i>') : RUPEE.format(classAmount(st,c)))+
@@ -6094,6 +6183,7 @@ function invoiceHTML(st,m){
             ? 'Completed classes × fee ('+sessions.length+' × '+RUPEE.format(unitFee(st))+')'
             : 'Completed classes ('+sessions.length+') — at the rates applicable when taught'))+
       '</td><td class="r num">'+RUPEE.format(due)+'</td></tr>'+
+    (cvA?'<tr><td>Conveyance / travel charge ('+cvs.min+'+ Offline classes this month)</td><td class="r num">'+RUPEE.format(cvA)+'</td></tr>':'')+
     '<tr><td>Outstanding carried forward'+(cf<0?' (advance)':'')+'</td><td class="r num">'+RUPEE.format(cf)+'</td></tr>'+
     '<tr><td><b>Total payable</b></td><td class="r num"><b>'+RUPEE.format(payable)+'</b></td></tr>'+
     '<tr><td>Paid this month</td><td class="r num">'+RUPEE.format(paid)+'</td></tr>'+
@@ -6892,17 +6982,18 @@ function repMyLessons(){
 function repBilling(){
   const m=$('#rBillMonth').value;
   const months = m==='all' ? monthsWithData().slice().sort() : [m];
-  const aoa=[['Month','Student','Completed classes','Fee/class','Billed this month','Paid this month','Balance']];
-  let tDone=0, tBilled=0, tPaid=0;
+  const aoa=[['Month','Student','Completed classes','Fee/class','Conveyance','Billed this month','Paid this month','Balance']];
+  let tDone=0, tBilled=0, tPaid=0, tConv=0;
   months.forEach(mm=>S.students.filter(s=>s.cat==='Personal').forEach(s=>{
     const done=completedCount(s.id,mm), billed=sumCompleted(s,mm), paid=paidMonth(s.id,mm);
     if(!done && !paid) return;
-    tDone+=done; tBilled+=billed; tPaid+=paid;
-    aoa.push([monthLabel(mm),s.name,done,isUSD(s)?'$'+s.fee:s.fee,billed,paid,{f:'E{rr}-F{rr}',v:billed-paid}]);
+    const cvM=convAmt(s,mm);
+    tDone+=done; tBilled+=billed; tPaid+=paid; tConv+=cvM;
+    aoa.push([monthLabel(mm),s.name,done,isUSD(s)?'$'+s.fee:s.fee,cvM||'',billed,paid,{f:'F{rr}-G{rr}',v:billed-paid}]);
   }));
-  aoa.push(['Total','',tDone,'',tBilled,tPaid,tBilled-tPaid]);
+  aoa.push(['Total','',tDone,'',tConv||'',tBilled,tPaid,tBilled-tPaid]);
   return {name:'raga-billing-'+(m==='all'?'all':m), title:'Personal Billing Summary — '+mLbl(m),
-    sheets:[{name:'Billing', aoa, money:[5,6,7]}]};
+    sheets:[{name:'Billing', aoa, money:[5,6,7,8]}]};
 }
 function repPayments(){
   const m=$('#rPayMonth').value, sid=$('#rPayStudent').value;
@@ -6947,6 +7038,10 @@ function repStatement(){
       }
       cls.push([fmtDMY(c.date),c.time,c.att[sid],feeCell,c.topic||'',c.hw||'',c.studentIds.filter(x=>x!==sid).map(firstName).join(', ')]);
     });
+  if(st.cat==='Personal' && convRule(st)){
+    const cms=new Set(); S.classes.forEach(c=>{ if(c.att[sid]==='Completed') cms.add(monthKey(c.date)); });
+    [...cms].sort().forEach(mm=>{ const a=convAmt(st,mm); if(a){ cls.push(['','','Conveyance \u2014 '+monthLabel(mm),a,convOfflineDone(st,mm)+' Offline classes','','']); clsTot+=a; } });
+  }
   cls.push(['','','Total',clsTot,'','','']);
   const pay=[['Billing month','Payment date','Amount','Mode','Reference']];
   S.payments.filter(p=>p.studentId===sid).sort((a,b)=>a.date<b.date?-1:1)
@@ -11361,8 +11456,8 @@ $('#notDeleteBtn').addEventListener('click', async ()=>{
 $('#notSearch').addEventListener('input', e=>{ notSearchQuery = e.target.value.trim(); renderNotationList(); });
 function setNotSourceFilter(src){
   notSourceFilter = src;
-  $('#notSrcTeachingBtn').className = 'btn small'+(src==='teaching'?' gold':'');
-  $('#notSrcOwnBtn').className = 'btn small'+(src==='own-practice'?' gold':'');
+  $('#notSrcTeachingBtn').className = 'btn'+(src==='teaching'?' gold':'');
+  $('#notSrcOwnBtn').className = 'btn'+(src==='own-practice'?' gold':'');
   renderNotationFilters(); renderNotationList();
 }
 $('#notSrcTeachingBtn').addEventListener('click', ()=>setNotSourceFilter('teaching'));
@@ -12700,8 +12795,8 @@ $('#recUploadFile').addEventListener('change', async (e)=>{
 $('#recSearch').addEventListener('input', e=>{ recSearchQuery = e.target.value.trim(); renderRecordingsList(); });
 function setRecSourceFilter(src){
   recSourceFilter = src; recAlbumOpen = '';
-  $('#recSrcTeachingBtn').className = 'btn small'+(src==='teaching'?' gold':'');
-  $('#recSrcOwnBtn').className = 'btn small'+(src==='own-practice'?' gold':'');
+  $('#recSrcTeachingBtn').className = 'btn'+(src==='teaching'?' gold':'');
+  $('#recSrcOwnBtn').className = 'btn'+(src==='own-practice'?' gold':'');
   renderRecordingsFilters(); renderRecordingsList();
 }
 $('#recSrcTeachingBtn').addEventListener('click', ()=>setRecSourceFilter('teaching'));
