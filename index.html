@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-10 -->
+<!-- Build: 2026-12-11 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -863,6 +863,7 @@
       <input type="file" id="importFile" accept="application/json" style="display:none">
       <input type="file" id="fullRestoreFile" accept=".zip,application/zip" style="display:none">
       <div class="tiny" id="backupStatus">Data is stored in this browser.</div>
+      <div class="tiny" id="appBuildLabel" style="color:var(--muted);opacity:.75;margin-top:4px"></div>
     </div>
   </aside>
 
@@ -6928,6 +6929,9 @@ function renderReports(){
 }
 
 
+
+// Shows which version is running (read from the Build comment at the top of this file), so an old cached copy is easy to spot.
+(function(){ try{ const n=[...document.childNodes].find(x=>x.nodeType===8 && /Build:/.test(x.data)), m=n && n.data.match(/Build: (\d{4}-\d{2}-\d{2})/); const el=document.getElementById('appBuildLabel'); if(el && m) el.textContent='Version '+m[1]; }catch(e){} })();
 /* =====================================================
    EARLY CLASSES — "set your alarm" card + Google Calendar sync
    ===================================================== */
