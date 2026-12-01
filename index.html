@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-09 -->
+<!-- Build: 2026-12-10 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2460,7 +2460,7 @@
         <button type="button" class="btn small" id="gcalOff" style="display:none">Stop syncing</button>
         <a class="btn small" id="gcalOpen" href="https://calendar.google.com/" target="_blank" rel="noopener" style="display:none;text-decoration:none">Open Google Calendar</a>
       </div>
-      <div class="tiny" style="color:var(--muted);margin-top:8px">Your classes for the next 60 days go into a separate calendar called <b>RAGA Classes</b>, with a reminder 60 min before each class and, for early classes, one the evening before. Reschedules and cancellations update it automatically while this app is open. The app can only touch that one calendar.</div>
+      <div class="tiny" style="color:var(--muted);margin-top:8px">Your classes for the next 60 days go into a separate calendar called <b>RAGA Classes</b>, with a reminder 60 min before each class. Early classes get two: the evening before and at your alarm time. Reschedules and cancellations update it automatically while this app is open. The app can only touch that one calendar.</div>
       <details style="margin-top:10px"><summary class="tiny" style="cursor:pointer;font-weight:700">One-time setup in Google Cloud (do this before connecting)</summary>
         <ol class="gcal-steps">
           <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> and pick the project you use for this app's Drive sign-in.</li>
@@ -6955,18 +6955,19 @@ function earlyCardHTML(inHeadsUp){
     const a=earlyAlarmTime(c), when=(c.date===today?'Today':'Tomorrow')+' '+fmtTime12(c.time);
     const who='<div class="who"><b>'+when+' \u2014 '+esc(sessionNames(c))+'</b><small>'+esc(c.mode||'')+' \u00b7 '+(c.dur||60)+' min \u00b7 alarm at '+a.txt+'</small></div>';
     if(c.alarmAck) return '<div class="early-row done">'+who+'<span class="mir-ok">\u2713 Alarm set</span><button type="button" class="btn tiny" data-early-undo="'+c.cid+'">Undo</button></div>';
-    return '<div class="early-row">'+who+
-      (isAndroid()?'<a class="btn tiny gold" style="text-decoration:none" href="'+earlyIntentURL(c)+'" data-early-set="'+c.cid+'">\u23F0 Set alarm '+a.txt+'</a>':'<span class="tiny" style="color:var(--gold-ink);font-weight:700">Set an alarm for '+a.txt+'</span>')+
-      '<button type="button" class="btn tiny" data-early-ack="'+c.cid+'">Alarm set \u2713</button></div>';
+    const wk = c.seriesId ? '<small style="color:var(--gold-ink)">Weekly class \u2014 make it a repeating '+DAYS[parseD(c.date).getDay()]+' alarm once and it\u2019s covered every week.</small>' : '';
+    return '<div class="early-row">'+who.replace('</small></div>','</small>'+wk+'</div>')+
+      '<span style="font-weight:800;color:var(--gold-ink);font-size:1.05rem">\u23F0 '+a.txt+'</span>'+
+      '<button type="button" class="btn tiny gold" data-early-ack="'+c.cid+'">Alarm set \u2713</button></div>';
   }).join('');
   const pending=list.filter(c=>!c.alarmAck).length;
   return '<div class="early-card"'+(inHeadsUp?' style="margin:0 0 12px"':'')+'><h4>\u23F0 '+(pending?'Early class \u2014 set your alarm':'Early class \u2014 alarm set')+'</h4>'+rows+
-    '<div class="early-help" data-early-help style="display:none">If the Clock app didn\u2019t open, set the alarm yourself, then tap \u201cAlarm set \u2713\u201d.</div></div>';
+    (pending?'<div class="early-help">Open your Clock app, set the alarm, then tap \u201cAlarm set \u2713\u201d. (Phones don\u2019t let a web app set alarms by itself.)'+
+      (gcalOn()?' Google Calendar will also alert you at '+fmtTime12(earlyCfg().eve)+' tonight and at the alarm time.':'')+'</div>':'')+'</div>';
 }
 function renderEarlyCard(){ const el=$('#earlyCard'); if(el) el.innerHTML=earlyCardHTML(false); }
 function earlyAck(cid,on){ const c=S.classes.find(x=>x.cid===cid); if(!c) return; if(on) c.alarmAck=true; else delete c.alarmAck; c.updatedAt=Date.now(); renderAll(); refreshHeadsUpIfOpen(); }
 document.addEventListener('click',e=>{
-  const s=e.target.closest('[data-early-set]'); if(s){ $$('[data-early-help]').forEach(h=>h.style.display=''); return; }   // the link itself opens the Clock app
   const a=e.target.closest('[data-early-ack]'); if(a){ earlyAck(a.dataset.earlyAck,true); toast('Alarm noted'); return; }
   const u=e.target.closest('[data-early-undo]'); if(u){ earlyAck(u.dataset.earlyUndo,false); }
 });
@@ -7028,8 +7029,11 @@ function gcalEventId(cid){ return 'raga'+Array.from(String(cid)).map(ch=>ch.char
 function gcalLocal(date,min){ const [y,m,d]=date.split('-').map(Number), t=new Date(y,m-1,d,0,min); return dstr(t)+'T'+pad(t.getHours())+':'+pad(t.getMinutes())+':00'; }
 function gcalBody(c){
   const cfg=earlyCfg(), st=toMin(c.time), dur=c.dur||60, tz=gcalTZ();
-  const reminders=[{method:'popup',minutes:60}];
-  if(st<toMin(cfg.cutoff)){ const before=st+1440-toMin(cfg.eve); if(before>60 && before<40320) reminders.push({method:'popup',minutes:before}); }
+  const reminders=[];
+  if(st<toMin(cfg.cutoff)){
+    reminders.push({method:'popup',minutes:cfg.lead});                                   // at the alarm time
+    const before=st+1440-toMin(cfg.eve); if(before>cfg.lead && before<40320) reminders.push({method:'popup',minutes:before});   // the evening before
+  } else reminders.push({method:'popup',minutes:60});
   const own=c.kind==='own-lesson';
   const desc=['RAGA Music Classes'+(own?' \u2014 my lesson':''), c.topic?'Topic: '+c.topic:'', (c.mode==='Online' && (c.link||'').trim())?'Link: '+c.link.trim():'',
     st<toMin(cfg.cutoff)?'Early class \u2014 alarm '+cfg.lead+' min before ('+fmtTime12(hmOf(((st-cfg.lead)%1440+1440)%1440))+').':''].filter(Boolean).join('\n');
