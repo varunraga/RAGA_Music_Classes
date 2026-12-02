@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31o -->
+<!-- Build: 2026-12-31p -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -375,16 +375,83 @@
   .avatar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:.68rem;font-weight:700;color:#fff;flex:none;letter-spacing:.03em}
   .avatar.big{width:54px;height:54px;font-size:1.05rem}
   .name-cell{display:flex;align-items:center;gap:10px}
+  /* ---- Students list and class history as cards (all screens) ---- */
+  #studentsTable{display:block;min-width:0!important;width:100%}
+  #studentsTable thead{display:none}
+  #studentsTable tbody{display:flex;flex-direction:column;gap:9px;padding:6px 12px 4px}
+  #studentsTable tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+  #studentsTable td{border:0!important;padding:0!important;background:none!important}
+  #studentsTable tr::after{content:'';flex-basis:100%;height:0;order:3}
+  #studentsTable td:nth-child(1){order:1;flex:1;min-width:0}
+  #studentsTable td:nth-child(7){order:2;text-align:right;white-space:nowrap;align-self:flex-start;padding-top:2px!important}
+  #studentsTable td:nth-child(7) .fee-2{display:block}
+  #studentsTable td:nth-child(7) .fee-sep{display:none}
+  #studentsTable td:nth-child(2){order:4}
+  #studentsTable td:nth-child(9){order:5;flex:1}
+  #studentsTable .row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  #studentsTable .row-actions .btn{padding:6px 12px;font-size:.78rem}
+  #studentsTable .row-actions [data-open]{display:none}
+  #studentsTable tr:not(.more-open) .row-actions [data-arch],#studentsTable tr:not(.more-open) .row-actions [data-del],#studentsTable tr:not(.more-open) .row-actions [data-react]{display:none}
+  #studentsTable .m-more{display:inline-flex;font-weight:800;letter-spacing:1px}
+  .tscroll:has(>#studentsTable){overflow:visible}
+  #profClasses{display:block;min-width:0!important;width:100%}
+  #profClasses thead{display:none}
+  #profClasses tbody{display:flex;flex-direction:column;gap:8px;padding:8px 12px 4px}
+  #profClasses tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  #profClasses td{border:0!important;padding:0!important;background:none!important;text-align:left;min-width:0}
+  #profClasses td:nth-child(1){order:0}
+  #profClasses td:nth-child(2){order:1;font-weight:700;color:var(--ink)}
+  #profClasses td:nth-child(3){order:2}
+  #profClasses td:nth-child(3)::before{content:'\00b7';margin-right:6px}
+  #profClasses td:nth-child(4){order:3;margin-left:auto;text-align:right}
+  #profClasses tr::before{content:'';flex-basis:100%;height:0;order:4}
+  #profClasses td:nth-child(5){order:5;flex-basis:100%;font-size:.86rem}
+  #profClasses tr::after{content:'';flex-basis:100%;height:0;order:6}
+  #profClasses td:nth-child(6){order:7;flex:1}
+  #profClasses td:nth-child(7){order:8;margin-left:auto}
+  #profClassPanel .tscroll{overflow:visible}
+  #studentsTable td:nth-child(3),#studentsTable td:nth-child(4),#studentsTable td:nth-child(5),#studentsTable td:nth-child(6),#studentsTable td:nth-child(8){display:none}
+  #studentsTable .lvl-mobile{display:block!important;font-size:.78rem;margin-top:2px}
+  #studentsTable tr:hover{border-color:var(--gold)}
+  #studentsTable .row-actions [data-sched]{display:none}
+  @media (min-width:761px){
+    #studentsTable tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:16px 20px 8px}
+    #studentsTable tr{align-content:flex-start}
+    #profClasses tbody{padding:12px 16px 6px}
+  }
+  .stu-chips{display:none}
+  .heat-key{display:flex;flex-wrap:wrap;gap:12px;padding:8px 20px 4px;font-size:.72rem;color:var(--muted)}
+  .heat-key span{display:inline-flex;align-items:center;gap:5px}
+  .heat-key i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .heat-key i.hc{background:var(--green)} .heat-key i.ha{background:var(--red)} .heat-key i.hx{background:var(--red-bg)} .heat-key i.hs{border:1px solid var(--line)}
+  /* Profile boxes: compact tiles, always three in one row */
+  #profileStats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px}
+  #profileStats .stat{padding:14px 16px}
+  #profileStats .stat .value{font-size:1.45rem}
+  #profileStats .fee-lines{font-size:1.1rem}
+  @media (max-width:760px){
+    #profileStats{gap:8px}
+    #profileStats .stat{padding:10px 10px}
+    #profileStats .stat .label{font-size:.58rem;letter-spacing:.06em}
+    #profileStats .stat .value{font-size:1.1rem!important}
+    #profileStats .stat .sub{font-size:.68rem}
+    #profileStats .fee-lines{font-size:.92rem}
+    #profileStats .fee-lines span{font-size:.68rem}
+    /* Filter chips instead of the dropdowns (phone only) */
+    .stu-chips{display:flex;gap:7px;overflow-x:auto;flex:1 1 100%;padding:2px 0 4px;scrollbar-width:none}
+    .stu-chips::-webkit-scrollbar{display:none}
+    .stu-chips button{flex:0 0 auto;font:inherit;font-size:.82rem;font-weight:700;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+    .stu-chips button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+    #view-students .panel-head #modeFilter,#view-students .panel-head #categoryFilter,#view-students .panel-head #levelFilter,#view-students .panel-head .check{display:none!important}
+  }
   .fee-alt{color:var(--muted);font-weight:500;font-size:.82em}
   .fee-sep{color:var(--muted)}
   #studentsTable td.r b{font-weight:700}
   #studentsTable .fee-2{display:block;line-height:1.3}
   #studentsTable .fee-sep{display:none}
-  @media (min-width:761px){
-    #profClasses th,#profClasses td{padding-left:8px;padding-right:8px}
-    #profClasses th:first-child,#profClasses td:first-child{padding-left:14px}
-    #profClasses td:nth-child(4) .badge{white-space:nowrap}
-  }
+  .form-sec,#m-student label.check.span2{grid-column:1/-1}
+  .form-sec{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);border-bottom:1px solid var(--line);padding:10px 0 5px;margin-top:4px}
+  .form-sec:first-child{padding-top:0;margin-top:0}
   .fee-lines{display:flex;flex-direction:column;gap:2px;font-size:1.25rem;line-height:1.3}
   .fee-lines span{font-size:.85rem;color:var(--muted);font-weight:600}
   .pc-date,.pc-time{white-space:nowrap}
@@ -861,42 +928,14 @@
     .modal::before{content:'';display:block;width:44px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
     #studentsTable thead th:nth-child(3),#studentsTable thead th:nth-child(4),#studentsTable thead th:nth-child(5),#studentsTable thead th:nth-child(6),#studentsTable thead th:nth-child(8),
     #studentsTable tbody td:nth-child(3),#studentsTable tbody td:nth-child(4),#studentsTable tbody td:nth-child(5),#studentsTable tbody td:nth-child(6),#studentsTable tbody td:nth-child(8){display:none}
-    #studentsTable .row-actions .btn{padding:4px 8px;font-size:.68rem}
-    /* Students list as cards on a phone */
-    #studentsTable{display:block;min-width:0!important;width:100%}
-    #studentsTable thead{display:none}
-    #studentsTable tbody{display:flex;flex-direction:column;gap:9px;padding:6px 12px 4px}
-    #studentsTable tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
-    #studentsTable td{border:0!important;padding:0!important;background:none!important}
-    #studentsTable tr::after{content:'';flex-basis:100%;height:0;order:3}
-    #studentsTable td:nth-child(1){order:1;flex:1;min-width:0}
-    #studentsTable td:nth-child(7){order:2;text-align:right;white-space:nowrap;align-self:flex-start;padding-top:2px!important}
-    #studentsTable td:nth-child(7) .fee-2{display:block}
-    #studentsTable td:nth-child(7) .fee-sep{display:none}
-    #studentsTable td:nth-child(2){order:4}
-    #studentsTable td:nth-child(9){order:5;flex:1}
-    #studentsTable .row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
-    #studentsTable .row-actions .btn{padding:6px 12px;font-size:.78rem}
-    #studentsTable .row-actions [data-open]{display:none}
-    #studentsTable tr:not(.more-open) .row-actions [data-arch],#studentsTable tr:not(.more-open) .row-actions [data-del],#studentsTable tr:not(.more-open) .row-actions [data-react]{display:none}
-    #studentsTable .m-more{display:inline-flex;font-weight:800;letter-spacing:1px}
-    .tscroll:has(>#studentsTable){overflow:visible}
-    /* Student profile: class history and payments as cards on a phone */
-    #profClasses,#profPays{display:block;min-width:0!important;width:100%}
-    #profClasses thead,#profPays thead{display:none}
-    #profClasses tbody,#profPays tbody{display:flex;flex-direction:column;gap:8px;padding:8px 12px 4px}
-    #profClasses tr,#profPays tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-    #profClasses td,#profPays td{border:0!important;padding:0!important;background:none!important;text-align:left;min-width:0}
-    #profClasses td:nth-child(1),#profPays td:nth-child(1){order:0}
-    #profClasses td:nth-child(2){order:1;font-weight:700;color:var(--ink)}
-    #profClasses td:nth-child(3){order:2}
-    #profClasses td:nth-child(3)::before{content:'\00b7';margin-right:6px}
-    #profClasses td:nth-child(4){order:3;margin-left:auto;text-align:right}
-    #profClasses tr::before{content:'';flex-basis:100%;height:0;order:4}
-    #profClasses td:nth-child(5){order:5;flex-basis:100%;font-size:.86rem}
-    #profClasses tr::after{content:'';flex-basis:100%;height:0;order:6}
-    #profClasses td:nth-child(6){order:7;flex:1}
-    #profClasses td:nth-child(7){order:8;margin-left:auto}
+    /* Student profile: payments as cards on a phone */
+    #profPays{display:block;min-width:0!important;width:100%}
+    #profPays thead{display:none}
+    #profPays tbody{display:flex;flex-direction:column;gap:8px;padding:8px 12px 4px}
+    #profPays tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+    #profPays td{border:0!important;padding:0!important;background:none!important;text-align:left;min-width:0}
+    #profPays td:nth-child(1){order:0}
+    #profStudentsChipsDummy{display:none}
     #profPays td:nth-child(2){order:1;font-weight:700;color:var(--ink)}
     #profPays td:nth-child(5){order:2;margin-left:auto}
     #profPays tr::after{content:'';flex-basis:100%;height:0;order:3}
@@ -904,7 +943,7 @@
     #profPays td:nth-child(3)::before{content:'for ';}
     #profPays td:nth-child(4){order:5;font-size:.84rem;color:var(--muted)}
     #profPays td:nth-child(4)::before{content:'\00b7';margin-right:6px}
-    #profClassPanel .tscroll,#profPayPanel .tscroll{overflow:visible}
+    #profPayPanel .tscroll{overflow:visible}
     .lvl-mobile{display:block!important;font-size:.75rem;margin-top:1px}
     .tl-block{min-height:58px}
     .report-row{flex-direction:column;align-items:stretch}
@@ -1251,6 +1290,15 @@
               <option value="">All levels</option><option>Fundamental</option><option>Intermediate</option><option>Advanced</option>
             </select>
             <label class="check"><input type="checkbox" id="showArchived"> Show archived</label>
+            <div class="stu-chips" id="stuChips" role="group" aria-label="Filter students">
+              <button type="button" data-chip="all" class="on">All</button>
+              <button type="button" data-chip="cat:Personal">Personal</button>
+              <button type="button" data-chip="cat:RAGA">RAGA</button>
+              <button type="button" data-chip="mode:Online">Online</button>
+              <button type="button" data-chip="mode:Offline">Offline</button>
+              <button type="button" data-chip="arch">Archived</button>
+            </div>
+            <select id="stuSort" class="search-input" aria-label="Sort students"><option value="">Sort: as added</option><option value="name">Sort: Name</option><option value="cat">Sort: Category</option><option value="day">Sort: Usual day</option><option value="fee">Sort: Fee</option></select>
             <button class="btn gold small" id="btnAddStudent" style="display:none">Add student</button>
           </div>
         </div>
@@ -1274,13 +1322,14 @@
         <div class="panel" id="profClassPanel">
           <div class="panel-head"><h3>Class history</h3><span class="hint" id="profClassHint"></span></div>
           <div class="heat" id="profHeat"></div>
+          <div class="heat-key" id="profHeatKey"><span><i class="hc"></i>Completed</span><span><i class="hx"></i>Cancelled</span><span><i class="ha"></i>Absent</span><span><i class="hs"></i>Scheduled</span></div>
           <div class="tscroll"><table id="profClasses"><thead><tr><th style="width:30px"><input type="checkbox" id="profClassAll" aria-label="Select all classes shown"></th><th>Date</th><th>Time</th><th>Status</th><th>Topic</th><th>Material</th><th class="r">Action</th></tr></thead><tbody></tbody></table></div>
           <button type="button" class="btn small" id="profOlder" style="display:none;margin:10px 16px 4px"></button>
           <div class="empty" id="profClassesEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="1.7" fill="currentColor" stroke="none"/></svg>No classes yet for this student.</div>
           <div id="profClassSel" style="display:none;margin:10px 16px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.88rem"></div>
         </div>
         <div class="panel" id="profPayPanel">
-          <div class="panel-head"><h3 id="profPayTitle">Payments</h3><span class="hint" id="profPayHint"></span></div>
+          <div class="panel-head"><h3 id="profPayTitle">Payments</h3><span class="hint" id="profPayHint"></span><button type="button" class="btn small gold" id="profRecPay" style="display:none">+ Record payment</button></div>
           <div id="profRagaSummary" style="display:none"></div>
           <div class="tscroll"><table id="profPays"><thead><tr><th style="width:30px"><input type="checkbox" id="profPayAll" aria-label="Select all payments"></th><th>Date</th><th>Month</th><th>Mode</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
           <div class="empty" id="profPaysEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" font-family="inherit">₹</text></svg>No payments recorded.</div>
@@ -1376,7 +1425,7 @@
         </table></div>
         <div class="empty" id="paymentsEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" font-family="inherit">₹</text></svg>No payments recorded yet.</div>
       </div>
-      <div class="panel">
+      <div class="panel" id="payFormPanel">
         <div class="panel-head"><h3 id="payFormTitle">Record a payment</h3></div>
         <div class="panel-body">
           <div class="form-grid">
@@ -1917,16 +1966,21 @@
     <h3 id="stuModalTitle">Add student</h3>
     <div class="sub" id="stuModalSub">A student is entered once and reused everywhere.</div>
     <div class="form-grid2">
+      <div class="form-sec span2">Contact</div>
       <div class="field span2"><label for="fName">Name *</label><input id="fName" placeholder="Full name"></div>
       <div class="field"><label for="fMobile">Mobile</label><input id="fMobile" placeholder="10-digit mobile"></div>
       <div class="field"><label for="fWaGroup">WhatsApp group <span class="tiny" style="color:var(--muted);font-weight:400">(optional)</span></label><input id="fWaGroup" placeholder="Group name, if you message a group" maxlength="60"></div>
-      <div class="field"><label for="fCat">Category *</label><select id="fCat"><option>Personal</option><option>RAGA</option></select></div>
-      <div class="field"><label for="fMode">Mode *</label><select id="fMode"><option>Offline</option><option>Online</option></select></div>
+      <label class="check span2" style="font-weight:600"><input type="checkbox" id="fAbroad"> Student lives abroad (different country / time zone)</label>
+      <div id="abroadFields" style="display:none">
       <div class="field"><label for="fCountry">Country</label><input id="fCountry" list="dlCountry" placeholder="e.g. USA, UK, UAE"><datalist id="dlCountry"></datalist></div>
       <div class="field span2" id="tzField"><label for="fTimezone">Time zone</label>
         <select id="fTimezone"><option value="">— same as India (IST) —</option></select>
         <div class="tiny" id="fTimezoneHint" style="color:var(--muted);margin-top:4px"></div>
       </div>
+      </div>
+      <div class="form-sec span2">Usual class</div>
+      <div class="field"><label for="fCat">Category *</label><select id="fCat"><option>Personal</option><option>RAGA</option></select></div>
+      <div class="field"><label for="fMode">Mode *</label><select id="fMode"><option>Offline</option><option>Online</option></select></div>
       <div class="field"><label for="fLevel">Level</label><select id="fLevel"><option>Fundamental</option><option>Intermediate</option><option>Advanced</option></select></div>
       <div class="field"><label for="fDay">Preferred day</label><select id="fDay"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option><option value="any">Any Day</option></select></div>
       <div class="field"><label for="fTimeMode">Preferred time</label>
@@ -1946,6 +2000,7 @@
           <div id="slotFinderList"></div>
         </div>
       </div>
+      <div class="form-sec span2">Fees</div>
       <div class="field"><label for="fCurrency">Fee currency</label><select id="fCurrency"><option value="INR">₹ INR</option><option value="USD">$ USD</option></select></div>
       <div class="field" id="feeField"><label for="fFee">Offline fee per class (₹) *</label><input id="fFee" type="number" min="0" placeholder="e.g. 800"></div>
       <div class="field" id="feeOnlineField"><label for="fFeeOnline">Online fee per class (₹)</label><input id="fFeeOnline" type="number" min="0" placeholder="same as offline if left blank"></div>
@@ -1965,6 +2020,7 @@
         <div class="tiny" style="color:var(--muted);margin-top:4px">When scheduling either of them, the other is added automatically — swap to solo any time in the class form.</div>
       </div>
       <div class="tiny" style="grid-column:1/-1;color:var(--muted)">Fee changes — including the online rate — apply to future classes only, based on each class's own mode; completed classes keep the rate at which they were taught.</div>
+      <div class="form-sec span2">Notes</div>
       <div class="field span2"><label for="fNotes">Notes / remarks</label><textarea id="fNotes" placeholder="e.g. prefers evening slots, exam in Dec, parent: 98xxx xxxxx"></textarea></div>
     </div>
     <div class="modal-foot">
@@ -4269,6 +4325,7 @@ function openStudentModal(id){
   $('#fCat').value = st ? st.cat : 'Personal';
   $('#fMode').value = st ? st.mode : 'Offline';
   $('#fCountry').value = st ? (st.country||'') : '';
+  { const ab=!!(st && (st.country || st.timezone || st.currency==='USD')); $('#fAbroad').checked=ab; $('#abroadFields').style.display = ab ? 'contents' : 'none'; }
   refreshCountryDatalist();
   ensureTimezoneOptionsBuilt();
   $('#fTimezone').value = st ? (st.timezone||'') : '';
@@ -4331,6 +4388,10 @@ $('#fCurrency').addEventListener('change',()=>{ updateFeeLabels(); toggleFeeFiel
 $('#fConvOn').addEventListener('change',()=>{ $('#fConvFields').style.display = $('#fConvOn').checked ? '' : 'none'; });
 $('#fCat').addEventListener('change',toggleFeeFields);
 $('#fTimeMode').addEventListener('change',toggleTimeMode);
+$('#fAbroad').addEventListener('change',()=>{
+  const on=$('#fAbroad').checked; $('#abroadFields').style.display = on ? 'contents' : 'none';
+  if(!on){ $('#fCountry').value=''; $('#fTimezone').value=''; $('#fTimezone').dispatchEvent(new Event('change')); }
+});
 $('#stuSave').addEventListener('click',()=>{
   const name = $('#fName').value.trim();
   if(!name){ toast('Name is required'); $('#fName').focus(); return; }
@@ -4465,7 +4526,7 @@ function renderStuCards(){
   const nW=with_(c=>c.date>=wk && c.date<wkEnd), nM=with_(c=>monthKey(c.date)===CURM), nA=S.students.length-act.length;
   el.innerHTML='<div class="stat"><div class="label">Active students</div><div class="value num">'+act.length+'</div>'+
     '<div class="sub"><span class="dot" style="background:var(--green)"></span><b>'+nP+'</b> Personal \u00b7 <span class="dot" style="background:var(--purple)"></span><b>'+nR+'</b> RAGA'+
-    '<br><b>'+nW+'</b> with classes this week \u00b7 <b>'+nM+'</b> this month'+(nA?'<br>'+nA+' archived, not counted':'')+'</div></div>';
+    '</div></div>';
 }
 function renderStudents(){
   renderStuCards();
@@ -4474,6 +4535,7 @@ function renderStudents(){
   const cf = $('#categoryFilter').value;
   const lf = $('#levelFilter').value;
   const showArch = $('#showArchived').checked;
+  if(window.syncStuChips) syncStuChips();
   const tb = $('#studentsTable tbody'); tb.innerHTML='';
   const rows = S.students.filter(s=>{
     if(!showArch && s.archived) return false;
@@ -4502,7 +4564,7 @@ function renderStudents(){
 
         (s.archived ? ' <span class="badge archived">Archived</span>' : '')+
         '<div class="muted" style="font-size:.75rem">'+esc(s.mobile||'—')+(s.notes ? ' · <span title="'+esc(s.notes)+'">✎ note</span>' : '')+'</div>'+
-        '<div class="lvl-mobile muted">'+(s.time?dayLabel(s.day).slice(0,3)+' '+fmtTime12(s.time)+' \u00b7 ':'')+s.dur+' min \u00b7 '+esc(s.level)+' \u00b7 '+s.mode+'</div>'+
+        '<div class="lvl-mobile muted">'+usualSlot(s)+' \u00b7 '+esc(s.level)+' \u00b7 '+s.mode+'</div>'+
       '</div></div></td>'+
       '<td><span class="badge '+(s.cat==='RAGA'?'raga':'personal')+'">'+s.cat+'</span></td>'+
       '<td><span class="badge '+(s.mode==='Online'?'online':'offline')+'">'+s.mode+'</span></td>'+
@@ -4512,8 +4574,7 @@ function renderStudents(){
       '<td class="r">'+feeCell+'</td>'+
       '<td class="r">'+s.dur+' min</td>'+
       '<td><div class="row-actions">'+
-        '<button class="btn tiny" data-open="'+s.id+'">History</button>'+
-        (s.archived ? '' : '<button class="btn tiny" data-sched="'+s.id+'">Schedule</button>')+
+
         '<button class="btn tiny" data-edit="'+s.id+'">Edit</button>'+
         (s.archived
           ? '<button class="btn tiny" data-react="'+s.id+'">Reactivate</button>'
@@ -4531,9 +4592,9 @@ function renderStudents(){
   tb.querySelectorAll('[data-react]').forEach(b=>b.addEventListener('click',()=>reactivateStudent(b.dataset.react)));
   tb.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>deleteStudent(b.dataset.del)));
   tb.querySelectorAll('[data-more]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); b.closest('tr').classList.toggle('more-open'); }));
-  // Phone: the whole card opens the profile (buttons keep their own actions)
+  // The whole card opens the profile (buttons keep their own actions)
   tb.querySelectorAll('tr').forEach(tr=>tr.addEventListener('click',e=>{
-    if(!window.matchMedia('(max-width:760px)').matches || e.target.closest('button,a,input,select,label')) return;
+    if(e.target.closest('button,a,input,select,label')) return;
     openProfile(tr.dataset.sid);
   }));
 }
@@ -4543,6 +4604,11 @@ function personalFeeHTML(s){
   if(on==null || on===s.fee) return '<b>'+fmtFee(s,s.fee)+'</b>';
   const two=(a,la,b,lb)=>'<b>'+a+'</b> '+la+'<span class="fee-2"><span class="fee-sep"> \u00b7 </span><span class="fee-alt">'+b+' '+lb+'</span></span>';
   return s.mode==='Online' ? two(fmtFee(s,on),'on',fmtFee(s,s.fee),'off') : two(fmtFee(s,s.fee),'off',fmtFee(s,on),'on');
+}
+function usualSlot(s){
+  const d = s.day==='any' ? 'Any day' : dayLabel(s.day).slice(0,3);
+  const t = (!s.time || s.time==='Flexible') ? 'flexible time' : fmtTime12(s.time);
+  return d+' \u00b7 '+t;
 }
 function ragaFeeHTML(s){ return '<b>'+fmtFee(s,s.feeRaga)+'</b> <span class="fee-alt">\u00b7 via RAGA</span>'; }
 $('#studentsTable thead').addEventListener('click',e=>{
@@ -4557,6 +4623,23 @@ function avColor(name){ let h=0; for(let i=0;i<name.length;i++) h=(h*31+name.cha
 function initials(name){ const p=String(name).trim().split(/\s+/); return ((p[0]?p[0][0]:'')+(p[1]?p[1][0]:'')).toUpperCase()||'?'; }
 function avatarHTML(name,big){ return '<span class="avatar'+(big?' big':'')+'" style="background:'+avColor(name)+'">'+esc(initials(name))+'</span>'; }
 $('#studentSearch').addEventListener('input',renderStudents);
+$('#stuSort').addEventListener('change',()=>{ stuSortKey=$('#stuSort').value||null; stuSortDir = stuSortKey==='fee' ? -1 : 1; renderStudents(); });
+// Phone filter chips: they simply set the same filters the dropdowns use
+function syncStuChips(){
+  const cf=$('#categoryFilter').value, mf=$('#modeFilter').value, ar=$('#showArchived').checked;
+  $$('#stuChips [data-chip]').forEach(b=>{
+    const k=b.dataset.chip;
+    b.classList.toggle('on', k==='all' ? (!cf && !mf && !ar && !$('#levelFilter').value) : k==='arch' ? ar : (k.startsWith('cat:') ? cf===k.slice(4) : mf===k.slice(5)));
+  });
+}
+$('#stuChips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-chip]'); if(!b) return; const k=b.dataset.chip;
+  if(k==='all'){ $('#categoryFilter').value=''; $('#modeFilter').value=''; $('#levelFilter').value=''; $('#showArchived').checked=false; }
+  else if(k==='arch') $('#showArchived').checked=!$('#showArchived').checked;
+  else if(k.startsWith('cat:')) $('#categoryFilter').value = $('#categoryFilter').value===k.slice(4) ? '' : k.slice(4);
+  else $('#modeFilter').value = $('#modeFilter').value===k.slice(5) ? '' : k.slice(5);
+  renderStudents();
+});
 $('#modeFilter').addEventListener('change',renderStudents);
 $('#categoryFilter').addEventListener('change',renderStudents);
 $('#levelFilter').addEventListener('change',renderStudents);
@@ -4661,6 +4744,7 @@ function renderProfile(){
   const tb=$('#profClasses tbody'); tb.innerHTML='';
   const heat=$('#profHeat');
   heat.style.display = hist.length ? '' : 'none';
+  $('#profHeatKey').style.display = hist.length ? '' : 'none';
   const y0=+CURM.slice(0,4), m0=+CURM.slice(5,7), cutD=new Date(y0,m0-4,1), cut=cutD.getFullYear()+'-'+pad(cutD.getMonth()+1)+'-01';
   const recent=hist.filter(c=>c.date>=cut), older=hist.filter(c=>c.date<cut), showAll=profOlderFor===st.id;
   const shownHist = showAll ? hist : recent;
@@ -4697,6 +4781,7 @@ function renderProfile(){
   if(st.cat==='RAGA'){
     profShownPays=[]; profSelPays.clear();
     $('#profPayTitle').textContent='RAGA earnings';
+    $('#profRecPay').style.display='none';
     $('#profPays').style.display='none';
     $('#profPaysEmpty').style.display='none';
     const earnedAll=sumCompleted(st,null), earnedM=sumCompleted(st,CURM), pend=pendingINR(st,null);
@@ -4712,6 +4797,7 @@ function renderProfile(){
       '</tbody></table>';
   } else {
     $('#profPayTitle').textContent='Payments';
+    $('#profRecPay').style.display = st.archived ? 'none' : '';
     $('#profRagaSummary').style.display='none';
     const pays=S.payments.filter(p=>p.studentId===st.id).sort((a,b)=> a.date<b.date?1:-1);
     const ptb=$('#profPays tbody'); ptb.innerHTML='';
@@ -4724,6 +4810,23 @@ function renderProfile(){
   profUpdateTotals();
 }
 $('#showArchived').addEventListener('change',renderStudents);
+// "+ Record payment" in a Personal student's profile: opens the payment form with the student, the oldest unpaid
+// month and that month's amount filled in — check it, change anything, attach a receipt, Save.
+$('#profRecPay').addEventListener('click',()=>{
+  const st=sById(profileId); if(!st) return;
+  editingPaymentId=null; $('#payCancelEdit').style.display='none'; $('#payFormTitle').textContent='Record a payment';
+  goAndHighlight('earnings','#payFormPanel'); goEarnings('personal');
+  refreshPayStudents(); refreshMonthSelect($('#payMonth'));
+  $('#payStudent').value=st.id;
+  const opts=[...$('#payMonth').options].map(o=>o.value).filter(Boolean).sort();
+  const due=m=>sumCompleted(st,m)-paidMonth(st.id,m);
+  const m=opts.find(x=>due(x)>0);
+  $('#payMonth').value = m || CURM;
+  $('#payAmount').value = m ? due(m) : '';
+  $('#payDate').value=TODAY; $('#payRef').value='';
+  pendingPayReceiptFile=null; payReceiptRemoved=false; $('#payReceiptFile').value=''; $('#payReceiptChip').style.display='none';
+  setTimeout(()=>{ const pf=$('#payFormPanel'); if(pf) pf.scrollIntoView({behavior:'smooth',block:'start'}); $('#payAmount').focus({preventScroll:true}); },350);
+});
 $('#profOlder').addEventListener('click',()=>{ profOlderFor = profOlderFor===profileId ? null : profileId; renderProfile(); });
 
 /* =====================================================
