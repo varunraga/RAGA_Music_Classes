@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31s -->
+<!-- Build: 2026-12-31t -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -741,12 +741,21 @@
   #calSummary .cs-tile .cs-val{font-size:1.3rem;margin-top:4px}
   #calSummary .cs-tile .cs-sub{margin-top:4px;font-size:.74rem}
   #calSummary .cs-title{font-size:.84rem}
+  #calSummary .cs-tile{position:relative;cursor:pointer}
+  #calSummary .cs-tile .cs-sub,#calSummary .cs-tile .box-export{display:none}
+  #calSummary .cs-tile .cs-label{padding-right:16px}
+  #calSummary .cs-tile::after{content:'';position:absolute;right:13px;top:14px;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);opacity:.6}
+  #calSummary .cs-tile.m-sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  #calSummary .cs-tile.m-sel::after{transform:rotate(-135deg);top:17px}
+  #calSummary .stat-detail .cs-extra{display:inline!important}
   #weekCheckPanel .panel-head{padding-top:10px;padding-bottom:8px}
   #weekCheckPanel .wchk-body{padding:8px 16px}
   #weekCheckPanel.wchk-done .panel-head{display:none}
   #weekCheckPanel.wchk-done .wchk-body{padding:9px 16px}
   #view-calendar.cal-month #weekCheckPanel{display:none!important}
   #calWeekBtn,#calMonthBtn,#calToday{min-width:84px;justify-content:center}
+  #calToday.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:800}
+  [data-theme="dark"] #calToday.on{color:#090D14}
   .cal-key-btn{display:none}
   #calMoreWrap{position:relative;margin-left:auto}
   .dd-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);overflow:hidden}
@@ -757,8 +766,11 @@
   .dd-menu .badge{margin-left:auto}
   .cal-note{font-size:.76rem}
   /* free-hour bands and the "now" line in Week view */
-  .cal-band{grid-column:1/-1;height:20px;display:flex;align-items:center;justify-content:center;font-size:.68rem;color:var(--muted);background:repeating-linear-gradient(135deg,var(--line-soft) 0 6px,transparent 6px 12px);border-bottom:1px solid var(--line-soft);cursor:pointer;letter-spacing:.02em}
+  .cal-band{grid-column:1/-1;height:32px;display:flex;align-items:center;gap:14px;padding:0 18px 0 66px;font-size:.82rem;font-weight:600;color:var(--muted);background:var(--card);border-bottom:1px solid var(--line-soft);cursor:pointer;letter-spacing:.02em}
+  .cal-band::before,.cal-band::after{content:'';flex:1;border-top:1px dashed var(--line)}
+  .cal-band span{white-space:nowrap}
   .cal-band:hover{color:var(--gold-ink)}
+  .cal-band:hover::before,.cal-band:hover::after{border-top-color:var(--gold)}
   .cal-now{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--red);z-index:4;pointer-events:none}
   .cal-now::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
   /* classes whose time has passed but still have no status */
@@ -772,9 +784,9 @@
     #calSummary .cs-tile .cs-sub{font-size:.66rem}
     #calSummary .cs-tile.has-export .cs-sub{padding-right:0}
     #calSummary .box-export{display:none}
-    #calSummary .cs-extra{display:none}
     #calSummary .cs-title{display:none}
-    .cal-band{justify-content:flex-start}
+    .cal-band{padding-left:66px}
+    .cal-band::before{flex:0 0 0}
     .cal-band span{position:sticky;left:66px}
     .cal-key-btn{display:inline-flex}
     #view-calendar:not(.key-open) #calLegend{display:none}
@@ -1411,7 +1423,7 @@
               <button class="btn small" id="calNext" aria-label="Next week">›</button>
               <button type="button" class="btn small cal-key-btn" id="calKeyBtn" aria-expanded="false">Key &#9662;</button>
               <div class="dd-wrap" id="calMoreWrap">
-                <button type="button" class="btn small" id="calMore" aria-expanded="false" aria-haspopup="menu">More actions &#9662;</button>
+                <button type="button" class="btn small gold" id="calMore" aria-expanded="false" aria-haspopup="menu">More actions &#9662;</button>
                 <div class="dd-menu" id="calMoreMenu" role="menu"></div>
               </div>
             </div>
@@ -6720,18 +6732,38 @@ function renderCalSummary(){
   const raga=x.earned.r+x.toCome.r;
   el.innerHTML=
     '<div class="cs-title">'+esc(per.label)+(filt?' \u00b7 filtered by the legend':'')+'</div>'+
-    '<div class="cs-tile t-cls"><div class="cs-label">Classes</div><div class="cs-val num">'+(x.done+x.left)+'</div>'+
+    '<div class="cs-tile t-cls" data-k="cls"><div class="cs-label">Classes</div><div class="cs-val num">'+(x.done+x.left)+'</div>'+
       '<div class="cs-sub">'+x.done+' done \u00b7 '+x.left+' to go'+(x.off?'<span class="cs-extra"> \u00b7 '+x.off+' cancelled / absent</span>':'')+'</div></div>'+
-    '<div class="cs-tile t-hrs"><div class="cs-label">Hours taught</div><div class="cs-val num">'+fmtHrs(x.minDone)+'</div>'+
+    '<div class="cs-tile t-hrs" data-k="hrs"><div class="cs-label">Hours taught</div><div class="cs-val num">'+fmtHrs(x.minDone)+'</div>'+
       '<div class="cs-sub">+ '+fmtHrs(x.minLeft)+' still to teach</div></div>'+
-    '<div class="cs-tile t-inc has-export" title="Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga)+'"><div class="cs-label">Expected income</div><div class="cs-val num">'+RUPEE.format(earned+toCome)+'</div>'+
+    '<div class="cs-tile t-inc has-export" data-k="inc" title="Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga)+'"><div class="cs-label">Expected income</div><div class="cs-val num">'+RUPEE.format(earned+toCome)+'</div>'+
       '<div class="cs-sub">'+RUPEE.format(earned)+' earned \u00b7 '+RUPEE.format(toCome)+' to come'+
       (raga ? '<span class="cs-extra"><br>Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga)+'</span>' : '')+
       (x.est ? '<br>'+x.est+' USD class'+(x.est===1?'':'es')+' estimated at the last class\u2019s rupee amount' : '')+(x.usd ? '<br>'+x.usd+' USD class'+(x.usd===1?'':'es')+' not counted (no earlier class)' : '')+'</div>'+
       '<button type="button" class="box-export" data-boxexport="cal" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>';
+  calSumDetail();
 }
+// Calendar summary tiles: tap to open their lines (and the Excel download) in a panel under the row; tap again to close
+var calSumOpen=null;
+function calSumDetail(){
+  const box=$('#calSummary'); if(!box) return;
+  const old=box.querySelector('.stat-detail'); if(old) old.remove();
+  box.querySelectorAll('.cs-tile').forEach(t=>t.classList.toggle('m-sel', t.dataset.k===calSumOpen));
+  const t=calSumOpen && box.querySelector('.cs-tile[data-k="'+calSumOpen+'"]'); if(!t){ calSumOpen=null; return; }
+  const sub=t.querySelector('.cs-sub'), ex=t.querySelector('[data-boxexport]'), desc=t.getAttribute('title');
+  const d=document.createElement('div'); d.className='stat-detail';
+  d.innerHTML='<div>'+(sub?sub.innerHTML:'')+'</div>'+(desc&&t.dataset.k!=='inc'?'<div class="sd-desc">'+esc(desc)+'</div>':'')+
+    (ex?'<div class="sd-acts"><button type="button" class="btn tiny" data-boxexport="'+ex.dataset.boxexport+'">&#11015; Download workings</button></div>':'');
+  box.appendChild(d);
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('#calSummary .cs-tile'); if(!t) return;
+  e.stopPropagation(); e.preventDefault();
+  calSumOpen = calSumOpen===t.dataset.k ? null : t.dataset.k; calSumDetail();
+},true);
 function renderCalendar(){
   $('#view-calendar').classList.toggle('cal-month', calMode==='month');
+  { const now = calMode==='week' ? weekOffset===0 : monthOffset===0; $('#calToday').classList.toggle('on', now); $('#calToday').setAttribute('aria-pressed', now?'true':'false'); }
   renderCalLegend();
   renderCalSummary();
   $('#calWeekBtn').classList.toggle('on', calMode==='week');
