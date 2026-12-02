@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31n -->
+<!-- Build: 2026-12-31o -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -375,6 +375,20 @@
   .avatar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:.68rem;font-weight:700;color:#fff;flex:none;letter-spacing:.03em}
   .avatar.big{width:54px;height:54px;font-size:1.05rem}
   .name-cell{display:flex;align-items:center;gap:10px}
+  .fee-alt{color:var(--muted);font-weight:500;font-size:.82em}
+  .fee-sep{color:var(--muted)}
+  #studentsTable td.r b{font-weight:700}
+  #studentsTable .fee-2{display:block;line-height:1.3}
+  #studentsTable .fee-sep{display:none}
+  @media (min-width:761px){
+    #profClasses th,#profClasses td{padding-left:8px;padding-right:8px}
+    #profClasses th:first-child,#profClasses td:first-child{padding-left:14px}
+    #profClasses td:nth-child(4) .badge{white-space:nowrap}
+  }
+  .fee-lines{display:flex;flex-direction:column;gap:2px;font-size:1.25rem;line-height:1.3}
+  .fee-lines span{font-size:.85rem;color:var(--muted);font-weight:600}
+  .pc-date,.pc-time{white-space:nowrap}
+  .m-more{display:none}
   .feedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:7px;vertical-align:1px}
   .stu-link{cursor:pointer}
   .stu-link:hover{text-decoration:underline}
@@ -848,6 +862,49 @@
     #studentsTable thead th:nth-child(3),#studentsTable thead th:nth-child(4),#studentsTable thead th:nth-child(5),#studentsTable thead th:nth-child(6),#studentsTable thead th:nth-child(8),
     #studentsTable tbody td:nth-child(3),#studentsTable tbody td:nth-child(4),#studentsTable tbody td:nth-child(5),#studentsTable tbody td:nth-child(6),#studentsTable tbody td:nth-child(8){display:none}
     #studentsTable .row-actions .btn{padding:4px 8px;font-size:.68rem}
+    /* Students list as cards on a phone */
+    #studentsTable{display:block;min-width:0!important;width:100%}
+    #studentsTable thead{display:none}
+    #studentsTable tbody{display:flex;flex-direction:column;gap:9px;padding:6px 12px 4px}
+    #studentsTable tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+    #studentsTable td{border:0!important;padding:0!important;background:none!important}
+    #studentsTable tr::after{content:'';flex-basis:100%;height:0;order:3}
+    #studentsTable td:nth-child(1){order:1;flex:1;min-width:0}
+    #studentsTable td:nth-child(7){order:2;text-align:right;white-space:nowrap;align-self:flex-start;padding-top:2px!important}
+    #studentsTable td:nth-child(7) .fee-2{display:block}
+    #studentsTable td:nth-child(7) .fee-sep{display:none}
+    #studentsTable td:nth-child(2){order:4}
+    #studentsTable td:nth-child(9){order:5;flex:1}
+    #studentsTable .row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+    #studentsTable .row-actions .btn{padding:6px 12px;font-size:.78rem}
+    #studentsTable .row-actions [data-open]{display:none}
+    #studentsTable tr:not(.more-open) .row-actions [data-arch],#studentsTable tr:not(.more-open) .row-actions [data-del],#studentsTable tr:not(.more-open) .row-actions [data-react]{display:none}
+    #studentsTable .m-more{display:inline-flex;font-weight:800;letter-spacing:1px}
+    .tscroll:has(>#studentsTable){overflow:visible}
+    /* Student profile: class history and payments as cards on a phone */
+    #profClasses,#profPays{display:block;min-width:0!important;width:100%}
+    #profClasses thead,#profPays thead{display:none}
+    #profClasses tbody,#profPays tbody{display:flex;flex-direction:column;gap:8px;padding:8px 12px 4px}
+    #profClasses tr,#profPays tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+    #profClasses td,#profPays td{border:0!important;padding:0!important;background:none!important;text-align:left;min-width:0}
+    #profClasses td:nth-child(1),#profPays td:nth-child(1){order:0}
+    #profClasses td:nth-child(2){order:1;font-weight:700;color:var(--ink)}
+    #profClasses td:nth-child(3){order:2}
+    #profClasses td:nth-child(3)::before{content:'\00b7';margin-right:6px}
+    #profClasses td:nth-child(4){order:3;margin-left:auto;text-align:right}
+    #profClasses tr::before{content:'';flex-basis:100%;height:0;order:4}
+    #profClasses td:nth-child(5){order:5;flex-basis:100%;font-size:.86rem}
+    #profClasses tr::after{content:'';flex-basis:100%;height:0;order:6}
+    #profClasses td:nth-child(6){order:7;flex:1}
+    #profClasses td:nth-child(7){order:8;margin-left:auto}
+    #profPays td:nth-child(2){order:1;font-weight:700;color:var(--ink)}
+    #profPays td:nth-child(5){order:2;margin-left:auto}
+    #profPays tr::after{content:'';flex-basis:100%;height:0;order:3}
+    #profPays td:nth-child(3){order:4;font-size:.84rem}
+    #profPays td:nth-child(3)::before{content:'for ';}
+    #profPays td:nth-child(4){order:5;font-size:.84rem;color:var(--muted)}
+    #profPays td:nth-child(4)::before{content:'\00b7';margin-right:6px}
+    #profClassPanel .tscroll,#profPayPanel .tscroll{overflow:visible}
     .lvl-mobile{display:block!important;font-size:.75rem;margin-top:1px}
     .tl-block{min-height:58px}
     .report-row{flex-direction:column;align-items:stretch}
@@ -1194,7 +1251,7 @@
               <option value="">All levels</option><option>Fundamental</option><option>Intermediate</option><option>Advanced</option>
             </select>
             <label class="check"><input type="checkbox" id="showArchived"> Show archived</label>
-            <button class="btn gold small" id="btnAddStudent">Add student</button>
+            <button class="btn gold small" id="btnAddStudent" style="display:none">Add student</button>
           </div>
         </div>
         <div class="tscroll"><table id="studentsTable">
@@ -1218,6 +1275,7 @@
           <div class="panel-head"><h3>Class history</h3><span class="hint" id="profClassHint"></span></div>
           <div class="heat" id="profHeat"></div>
           <div class="tscroll"><table id="profClasses"><thead><tr><th style="width:30px"><input type="checkbox" id="profClassAll" aria-label="Select all classes shown"></th><th>Date</th><th>Time</th><th>Status</th><th>Topic</th><th>Material</th><th class="r">Action</th></tr></thead><tbody></tbody></table></div>
+          <button type="button" class="btn small" id="profOlder" style="display:none;margin:10px 16px 4px"></button>
           <div class="empty" id="profClassesEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="1.7" fill="currentColor" stroke="none"/></svg>No classes yet for this student.</div>
           <div id="profClassSel" style="display:none;margin:10px 16px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.88rem"></div>
         </div>
@@ -3346,7 +3404,7 @@ function statusBadgeHTML(status,c){
 }
 const sessionScheduled = c => c.kind==='own-lesson' ? (c.ownStatus!=='Completed' && c.ownStatus!=='Cancelled') : c.studentIds.some(id=>c.att[id]==='Scheduled');
 const matStatus = (c,sid) => (c.mat && c.mat[sid]) || null;
-function matCellHTML(c, sid){
+function matCellHTML(c, sid, statusOnly){
   const v = matStatus(c, sid);
   if(v==='sent'){
     const st=sById(sid), done=c.matMsg && c.matMsg[sid];
@@ -3354,7 +3412,9 @@ function matCellHTML(c, sid){
   }
   if(v==='na') return '<span class="mat-tag na">Not required</span>';
   const overdue = c.date < TODAY;
-  return '<span class="mat-tag pending'+(overdue?' overdue':'')+'">'+(overdue?'overdue':'pending')+'</span>'+
+  const tag='<span class="mat-tag pending'+(overdue?' overdue':'')+'">'+(overdue?'overdue':'pending')+'</span>';
+  if(statusOnly) return tag;   // student profile: just the status (mark it from the Dashboard or the class)
+  return tag+
     '<span class="mat-quick lbl"><button data-mq-sent title="Mark material sent">♪ Sent</button><button data-mq-na title="Material not required for this class">– Not needed</button>'+
     '<button data-mq-notation title="Share a notation (marks it sent)">&#128214; Notation</button><button data-mq-recording title="Share a recording (marks it sent)">&#127908; Recording</button></span>';
 }
@@ -3806,7 +3866,7 @@ function daysUntil(s){ return Math.round((parseD(s)-parseD(TODAY))/86400000); }
 $('#todayLine').textContent = parseD(TODAY).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const titles = {dashboard:'Dashboard', students:'Students', student:'Student profile', calendar:'Master calendar', earnings:'Earnings', reports:'Reports', insights:'Insights', studio:'Studio'};
 const TOPBAR_SEARCH_VIEWS = ['dashboard','students','calendar','student'];
-const TOPBAR_ACTIONS_VIEWS = ['dashboard','students','calendar'];
+const TOPBAR_ACTIONS_VIEWS = ['dashboard','students','calendar','student'];
 function go(view, fromPop){
   libExitAll();
   if(renderAllDeferredPending) renderAll(true);
@@ -4435,24 +4495,22 @@ function renderStudents(){
     const tr=document.createElement('tr');
     if(s.archived) tr.style.opacity='.55';
     const out = s.cat==='Personal' ? outstandingFor(s) : 0;
-    const feeCell = s.cat==='Personal'
-      ? fmtFee(s,s.fee)
-      : (s.feeRaga ? fmtFee(s,s.feeRaga)+(isUSD(s)?'':' <span class="muted" style="font-size:.72rem">(ref)</span>') : '—');
+    const feeCell = s.cat==='Personal' ? personalFeeHTML(s) : (s.feeRaga ? ragaFeeHTML(s) : '—');
     tr.innerHTML =
       '<td><div class="name-cell">'+avatarHTML(s.name)+'<div>'+
         '<b class="stu-link" data-open="'+s.id+'" title="Open profile">'+esc(s.name)+'</b>'+
-        (out>0 ? '<span class="feedot" title="Pending fees: '+RUPEE.format(out)+'"></span>' : '')+
+
         (s.archived ? ' <span class="badge archived">Archived</span>' : '')+
         '<div class="muted" style="font-size:.75rem">'+esc(s.mobile||'—')+(s.notes ? ' · <span title="'+esc(s.notes)+'">✎ note</span>' : '')+'</div>'+
-        '<div class="lvl-mobile muted">'+esc(s.level)+' · '+s.mode+'</div>'+
+        '<div class="lvl-mobile muted">'+(s.time?dayLabel(s.day).slice(0,3)+' '+fmtTime12(s.time)+' \u00b7 ':'')+s.dur+' min \u00b7 '+esc(s.level)+' \u00b7 '+s.mode+'</div>'+
       '</div></div></td>'+
       '<td><span class="badge '+(s.cat==='RAGA'?'raga':'personal')+'">'+s.cat+'</span></td>'+
       '<td><span class="badge '+(s.mode==='Online'?'online':'offline')+'">'+s.mode+'</span></td>'+
       '<td>'+s.level+'</td>'+
       '<td class="muted">'+dayLabel(s.day)+'</td>'+
       '<td class="muted">'+fmtTime12(s.time)+'</td>'+
-      '<td class="r num">'+feeCell+'</td>'+
-      '<td class="r num">'+s.dur+' min</td>'+
+      '<td class="r">'+feeCell+'</td>'+
+      '<td class="r">'+s.dur+' min</td>'+
       '<td><div class="row-actions">'+
         '<button class="btn tiny" data-open="'+s.id+'">History</button>'+
         (s.archived ? '' : '<button class="btn tiny" data-sched="'+s.id+'">Schedule</button>')+
@@ -4461,7 +4519,9 @@ function renderStudents(){
           ? '<button class="btn tiny" data-react="'+s.id+'">Reactivate</button>'
           : '<button class="btn tiny danger" data-arch="'+s.id+'">Archive</button>')+
         '<button class="btn tiny danger" data-del="'+s.id+'" title="Permanently delete student and history">Delete</button>'+
+        '<button class="btn tiny m-more" data-more aria-label="More actions" title="More">\u22EF</button>'+
       '</div></td>';
+    tr.dataset.sid=s.id;
     tb.appendChild(tr);
   });
   tb.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.open)));
@@ -4470,7 +4530,21 @@ function renderStudents(){
   tb.querySelectorAll('[data-arch]').forEach(b=>b.addEventListener('click',()=>archiveStudent(b.dataset.arch)));
   tb.querySelectorAll('[data-react]').forEach(b=>b.addEventListener('click',()=>reactivateStudent(b.dataset.react)));
   tb.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>deleteStudent(b.dataset.del)));
+  tb.querySelectorAll('[data-more]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); b.closest('tr').classList.toggle('more-open'); }));
+  // Phone: the whole card opens the profile (buttons keep their own actions)
+  tb.querySelectorAll('tr').forEach(tr=>tr.addEventListener('click',e=>{
+    if(!window.matchMedia('(max-width:760px)').matches || e.target.closest('button,a,input,select,label')) return;
+    openProfile(tr.dataset.sid);
+  }));
 }
+// Fee for the mode the student usually takes; when the Offline and Online fees differ, both are shown (their own mode first, in bold).
+function personalFeeHTML(s){
+  const on=(typeof s.feeOnline==='number') ? s.feeOnline : null;
+  if(on==null || on===s.fee) return '<b>'+fmtFee(s,s.fee)+'</b>';
+  const two=(a,la,b,lb)=>'<b>'+a+'</b> '+la+'<span class="fee-2"><span class="fee-sep"> \u00b7 </span><span class="fee-alt">'+b+' '+lb+'</span></span>';
+  return s.mode==='Online' ? two(fmtFee(s,on),'on',fmtFee(s,s.fee),'off') : two(fmtFee(s,s.fee),'off',fmtFee(s,on),'on');
+}
+function ragaFeeHTML(s){ return '<b>'+fmtFee(s,s.feeRaga)+'</b> <span class="fee-alt">\u00b7 via RAGA</span>'; }
 $('#studentsTable thead').addEventListener('click',e=>{
   const th=e.target.closest('th.sortable'); if(!th) return;
   const k=th.dataset.key;
@@ -4491,6 +4565,7 @@ $('#levelFilter').addEventListener('change',renderStudents);
    STUDENT PROFILE VIEW
    ===================================================== */
 let profileId=null;
+let profOlderFor=null;   // the profile whose older classes (before the last 4 months) are opened
 function openProfile(id){ profileId=id; renderProfile(); go('student'); }
 /* ---------- student profile: tick classes / payments to total them ---------- */
 let profSelFor=null, profSelClasses=new Set(), profSelPays=new Set(), profShownClasses=[], profShownPays=[], profStudent=null;
@@ -4560,7 +4635,7 @@ function renderProfile(){
     '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
       '<button class="btn small" id="profBack">← Students</button>'+
       '<button class="btn small" id="profEdit">Edit</button>'+
-      (st.archived?'':'<button class="btn gold small" id="profSched">Schedule class</button>')+
+
     '</div>';
   $('#profBack').addEventListener('click',()=>go('students'));
   $('#profEdit').addEventListener('click',()=>openStudentModal(st.id));
@@ -4572,19 +4647,24 @@ function renderProfile(){
   const compl = hist.filter(c=>c.att[st.id]==='Completed');
   const lastC = compl[0];
   const feeLine = st.cat==='Personal'
-    ? (typeof st.feeOnline==='number' ? fmtFee(st,st.fee)+' Offline · '+fmtFee(st,st.feeOnline)+' Online' : fmtFee(st,st.fee))
-    : (st.feeRaga ? fmtFee(st,st.feeRaga)+(isUSD(st)?'':' (ref)') : '—');
+    ? ((typeof st.feeOnline==='number' && st.feeOnline!==st.fee)
+        ? '<div class="fee-lines"><div><b>'+fmtFee(st,st.fee)+'</b> <span>Offline</span></div><div><b>'+fmtFee(st,st.feeOnline)+'</b> <span>Online</span></div></div>'
+        : '<div class="fee-lines"><div><b>'+fmtFee(st,st.fee)+'</b> <span>per class</span></div></div>')
+    : (st.feeRaga ? '<div class="fee-lines"><div><b>'+fmtFee(st,st.feeRaga)+'</b> <span>via RAGA</span></div></div>' : '—');
   const midStat = st.cat==='Personal'
     ? '<div class="stat '+(out>0?'alert':'money')+'"><div class="label">Outstanding</div><div class="value num">'+RUPEE.format(Math.max(out,0))+'</div><div class="sub">'+(out<0 ? '<b>'+RUPEE.format(-out)+'</b> advance' : (out>0?'pending collection':'all settled'))+'</div></div>'
     : '<div class="stat money"><div class="label">Earned (all time)</div><div class="value num">'+RUPEE.format(sumCompleted(st,null))+'</div><div class="sub">via RAGA Shiksha'+(pendingINR(st,null)?' · <b>'+pendingINR(st,null)+'</b> ₹ pending':'')+'</div></div>';
   $('#profileStats').innerHTML =
     '<div class="stat"><div class="label">Classes completed</div><div class="value num">'+compl.length+'</div><div class="sub">'+(lastC ? 'last on <b>'+fmtD(lastC.date)+'</b>' : 'none yet')+'</div></div>'+
     midStat+
-    '<div class="stat"><div class="label">Fee per class</div><div class="value num" style="font-size:1.4rem">'+feeLine+'</div><div class="sub">'+st.level+' · '+st.mode+'</div></div>';
+    '<div class="stat"><div class="label">Fee per class</div><div class="value">'+feeLine+'</div><div class="sub">'+st.level+' · '+st.mode+'</div></div>';
   const tb=$('#profClasses tbody'); tb.innerHTML='';
   const heat=$('#profHeat');
   heat.style.display = hist.length ? '' : 'none';
-  heat.innerHTML = hist.slice(0,120).slice().reverse().map(x=>{
+  const y0=+CURM.slice(0,4), m0=+CURM.slice(5,7), cutD=new Date(y0,m0-4,1), cut=cutD.getFullYear()+'-'+pad(cutD.getMonth()+1)+'-01';
+  const recent=hist.filter(c=>c.date>=cut), older=hist.filter(c=>c.date<cut), showAll=profOlderFor===st.id;
+  const shownHist = showAll ? hist : recent;
+  heat.innerHTML = shownHist.slice(0,160).slice().reverse().map(x=>{
     const s0=x.att[st.id];
     const k = s0==='Completed'?'hc':(s0==='Absent'?'ha':(CANC.includes(s0)?'hx':'hs'));
     return '<i class="'+k+'" title="'+fmtDFull(x.date)+' · '+s0+'"></i>';
@@ -4592,18 +4672,23 @@ function renderProfile(){
   $('#profClassHint').textContent = hist.length+' total';
   $('#profClassesEmpty').style.display = hist.length?'none':'';
   $('#profClasses').style.display = hist.length?'':'none';
-  profShownClasses=hist.slice(0,80);
+  profShownClasses=shownHist.slice();
+  { const ob=$('#profOlder');
+    if(older.length){
+      const ms=[...new Set(older.map(c=>monthKey(c.date)))].sort(), rng=ms.length>1 ? shortM(ms[0])+(ms[0].slice(0,4)!==ms[ms.length-1].slice(0,4)?' '+ms[0].slice(0,4):'')+'\u2013'+shortM(ms[ms.length-1])+' '+ms[ms.length-1].slice(0,4) : shortM(ms[0])+' '+ms[0].slice(0,4);
+      ob.style.display=''; ob.innerHTML = showAll ? 'Hide older classes \u25B4' : 'Show older classes ('+rng+' \u00b7 '+older.length+' class'+(older.length===1?'':'es')+') \u25BE';
+    } else ob.style.display='none'; }
   profShownClasses.forEach(c=>{
     const stt=c.att[st.id];
     const cls = stt==='Completed' ? 'completed' : (CANC.includes(stt) ? 'cancelled' : (stt==='Absent' ? 'hold' : 'scheduled'));
     const partner = c.studentIds.length>1 ? c.studentIds.filter(x=>x!==st.id).map(firstName).join(', ') : '';
     const rowId='pc'+c.cid+'-'+st.id;
-    tb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-pcsel="'+c.cid+'"'+(profSelClasses.has(c.cid)?' checked':'')+' aria-label="Select class"></td><td class="muted">'+fmtD(c.date)+'</td><td class="num muted">'+fmtTime12(c.time)+'</td>'+
+    tb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-pcsel="'+c.cid+'"'+(profSelClasses.has(c.cid)?' checked':'')+' aria-label="Select class"></td><td class="muted pc-date">'+fmtD(c.date)+'</td><td class="muted pc-time">'+fmtTime12(c.time)+'</td>'+
       '<td><span class="badge '+cls+'">'+stt+'</span>'+
         (isUSD(st)&&stt==='Completed' ? (classINR(c,st.id)!=null?' <span class="num muted">'+RUPEE.format(classINR(c,st.id))+'</span>':' <span class="badge hold">₹ pending</span>') : '')+
         (partner ? ' <span class="muted" style="font-size:.72rem">with '+esc(partner)+'</span>' : '')+'</td>'+
       '<td class="muted">'+esc(c.topic||'—')+'</td>'+
-      '<td id="'+rowId+'">'+(stt==='Completed'?matCellHTML(c,st.id):'')+'</td>'+
+      '<td id="'+rowId+'">'+(stt==='Completed'?matCellHTML(c,st.id,true):'')+'</td>'+
       '<td class="r"><button class="btn tiny" data-pm="'+c.cid+'">Manage</button></td></tr>');
     if(stt==='Completed') wireMatQuick($('#'+rowId), c.cid, st.id);
   });
@@ -4639,6 +4724,7 @@ function renderProfile(){
   profUpdateTotals();
 }
 $('#showArchived').addEventListener('change',renderStudents);
+$('#profOlder').addEventListener('click',()=>{ profOlderFor = profOlderFor===profileId ? null : profileId; renderProfile(); });
 
 /* =====================================================
    CLASSES / SCHEDULING
@@ -10920,7 +11006,7 @@ $('#dayRollDismiss').addEventListener('click',()=>{ dayRollDismissed=true; $('#d
 $('#btnAddStudent').addEventListener('click',()=>openStudentModal());
 $('#btnAddStudentTop').addEventListener('click',()=>openStudentModal());
 $('#btnSchedule').addEventListener('click',()=>openClassModal());
-$('#btnScheduleTop').addEventListener('click',()=>openClassModal());
+$('#btnScheduleTop').addEventListener('click',()=>{ const pv=$('#view-student'); openClassModal(null,null,(pv && pv.classList.contains('active') && profileId) ? profileId : undefined); });   // inside a profile: that student is filled in
 /* Dashboard quick actions: each one lands you on the exact screen, ready to use */
 function goStudio(pane){
   go('studio');
