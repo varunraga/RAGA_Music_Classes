@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-27 -->
+<!-- Build: 2026-12-28 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -559,6 +559,12 @@
   .slot-legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:.74rem;color:var(--muted);margin-top:8px}
   .lost-sum{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
   .lost-sum b.big{font-size:1.25rem;color:var(--red-ink)}
+  .ins-sub-h{font-weight:800;font-size:.9rem;margin:18px 0 8px}
+  .ins-rows{display:flex;flex-direction:column;gap:9px}
+  .ins-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .ins-row .nm{flex:0 0 170px;min-width:0;font-size:.85rem}
+  .ins-row .vl{flex:0 0 auto;font-size:.8rem;color:var(--muted)}
+  @media (max-width:560px){ .ins-row .nm{flex:1 1 100%} .ins-row .vl{flex:1 1 100%} #insSlots .mir-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} #insSlots .cs-tile{padding:12px} #insSlots .cs-tile .cs-val{font-size:1.25rem} }
   .instip{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:.76rem;box-shadow:0 8px 22px rgba(40,25,5,.16);z-index:5;pointer-events:none;white-space:nowrap;transform:translate(-50%,0)}
   .instip b{font-variant-numeric:tabular-nums}
   .lvl-mobile{display:none}
@@ -1284,7 +1290,7 @@
         <div class="panel-body"><div class="ins-viewsw" style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn tiny" data-insview="bars">&#9646;&#9646; Bars</button><button type="button" class="btn tiny" data-insview="lines">&#8767; Lines</button></div><div id="insBars"></div><div id="insTrend" style="display:none"></div></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Class times &amp; lost income</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint">tap a square for details</span></div></div>
+        <div class="panel-head"><h3>Classes held &amp; missed</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint">missed = cancelled or absent</span></div></div>
         <div class="panel-body" id="insSlots"></div>
       </div>
       <div class="panel" id="mirPanel">
@@ -7930,78 +7936,77 @@ function insApplyView(){
   $$('[data-insview]').forEach(b=>b.classList.toggle('on', b.dataset.insview===insView));
 }
 $$('[data-insview]').forEach(b=>b.addEventListener('click',()=>{ insView=b.dataset.insview; try{ localStorage.setItem('raga.insView',insView); }catch(e){} insApplyView(); }));
-/* ---------- Insights: Class times & lost income ----------
-   A weekday × hour grid. Colour = classes held in that slot (or ₹ lost, with the switch); a red dot = income lost there
-   to cancellations / absences. "Lost" = the fee that class would have earned. */
-var insSlotMode='held';
+/* ---------- Insights: Classes held & missed ----------
+   Plain sections: summary numbers · why classes were missed · who missed most · your class slots (day + time) ·
+   income missed per month. "Missed income" = the fee those classes would have earned. */
+var insSlotsAll=false;
 function insLostFee(st,c){ const v=classAmount(st,c); if(v) return v; if(isUSD(st)){ const e=usdEstimateINR(st.id); return e||0; } return 0; }
 function renderInsSlots(ms){
   const el=$('#insSlots'); if(!el) return;
-  const set=new Set(ms), DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  const cells={}, byMonth={}, cause={stu:0,me:0,abs:0}; let held=0, lostN=0;
-  const key=(d,h)=>d+'|'+h, cell=(d,h)=>cells[key(d,h)] ||= {d,h,held:0,lost:0,lostN:0,why:{stu:0,me:0,abs:0},who:{}};
+  const set=new Set(ms), DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const cause={stu:{n:0,v:0},me:{n:0,v:0},abs:{n:0,v:0}}, people={}, slots={}, byMonth={};
+  let held=0, lostN=0, lostV=0;
   S.classes.forEach(c=>{
     if(c.kind==='own-lesson' || !set.has(monthKey(c.date)) || !c.time || c.date>TODAY) return;
-    const d=(parseD(c.date).getDay()+6)%7, h=Math.floor(toMin(c.time)/60);
     const isHeld=c.studentIds.some(id=>c.att[id]==='Completed');
-    const lostHere=c.studentIds.filter(id=>['Cancelled by Student','Cancelled by Teacher','Absent'].includes(c.att[id]));
-    if(!isHeld && !lostHere.length) return;          // still just "Scheduled": not counted either way
-    const x=cell(d,h);
-    if(isHeld){ x.held++; held++; }
-    lostHere.forEach(id=>{
-      const a=c.att[id], st=sById(id); if(!st) return;
-      const k = a==='Cancelled by Student' ? 'stu' : (a==='Cancelled by Teacher' ? 'me' : 'abs');
-      const f=insLostFee(st,c);
-      x.lost+=f; x.lostN++; x.why[k]++; x.who[st.name]=(x.who[st.name]||0)+1;
-      cause[k]+=f; lostN++; byMonth[monthKey(c.date)]=(byMonth[monthKey(c.date)]||0)+f;
+    const lost=c.studentIds.filter(id=>['Cancelled by Student','Cancelled by Teacher','Absent'].includes(c.att[id]));
+    if(!isHeld && !lost.length) return;
+    const dw=parseD(c.date).getDay(), sk=dw+'|'+c.time;
+    const sl=slots[sk] ||= {dw,time:c.time,held:0,lost:0,v:0,names:{}};
+    if(isHeld){ held++; sl.held++; }
+    c.studentIds.forEach(id=>{ const st=sById(id); if(st) sl.names[st.name]=1; });
+    lost.forEach(id=>{
+      const st=sById(id); if(!st) return;
+      const a=c.att[id], k = a==='Cancelled by Student' ? 'stu' : (a==='Cancelled by Teacher' ? 'me' : 'abs'), f=insLostFee(st,c);
+      cause[k].n++; cause[k].v+=f; lostN++; lostV+=f; sl.lost++; sl.v+=f;
+      const pp=people[st.id] ||= {name:st.name,cat:st.cat,n:0,v:0,stu:0,me:0,abs:0}; pp.n++; pp.v+=f; pp[k]++;
+      byMonth[monthKey(c.date)]=(byMonth[monthKey(c.date)]||0)+f;
     });
   });
-  const list=Object.values(cells);
-  if(!list.length){ el.innerHTML='<div class="tiny" style="padding:8px 2px">No completed, cancelled or absent classes in this period yet.</div>'; return; }
-  const hs=list.map(x=>x.h), h0=Math.min(...hs), h1=Math.max(...hs);
-  const maxHeld=Math.max(1,...list.map(x=>x.held)), maxLost=Math.max(1,...list.map(x=>x.lost));
-  const totalLost=cause.stu+cause.me+cause.abs, R$=v=>RUPEE.format(v);
-  let h='<div class="lost-sum"><span>Lost this period</span><b class="big num">'+R$(totalLost)+'</b>'+
-    '<span class="tiny" style="color:var(--muted)">Cancelled by student <b>'+R$(cause.stu)+'</b> · Cancelled by me <b>'+R$(cause.me)+'</b> · Absent <b>'+R$(cause.abs)+'</b> · '+held+' classes held, '+lostN+' lost</span></div>';
-  h+='<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn tiny'+(insSlotMode==='held'?' on':'')+'" data-slotmode="held">Classes held</button><button type="button" class="btn tiny'+(insSlotMode==='lost'?' on':'')+'" data-slotmode="lost">&#8377; lost</button></div>';
-  h+='<div class="tscroll"><div class="slot-grid" style="grid-template-columns:max-content repeat('+(h1-h0+1)+',34px)"><div></div>';
-  for(let x=h0;x<=h1;x++) h+='<div class="sh">'+(x%12||12)+(x<12?'a':'p')+'</div>';
-  DOW.forEach((dn,d)=>{
-    h+='<div class="sd">'+dn+'</div>';
-    for(let x=h0;x<=h1;x++){
-      const c=cells[key(d,x)];
-      if(!c){ h+='<div class="slot-cell" style="cursor:default;background:transparent"></div>'; continue; }
-      let bg, label='';
-      if(insSlotMode==='held'){ const t=c.held/maxHeld; bg=c.held?'rgba(255,149,0,'+(0.14+0.76*t).toFixed(2)+')':'var(--paper)'; label=c.held||''; }
-      else { const t=c.lost/maxLost; bg=c.lost?'rgba(255,59,48,'+(0.14+0.76*t).toFixed(2)+')':'var(--paper)'; label=c.lostN||''; }
-      const sz=5+Math.round(5*c.lost/maxLost);
-      const dot = (insSlotMode==='held' && c.lost) ? '<span class="lostdot" style="width:'+sz+'px;height:'+sz+'px"></span>' : '';
-      h+='<div class="slot-cell" data-slot="'+d+'|'+x+'" style="background:'+bg+'">'+label+dot+'</div>';
-    }
-  });
-  h+='</div></div>';
-  h+='<div class="slot-legend">'+(insSlotMode==='held'
-      ? '<span>Number = classes held · darker = busier</span><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);vertical-align:middle"></span> income lost in that slot</span>'
-      : '<span>Number = classes lost · darker = more ₹ lost</span>')+'</div>';
-  // ₹ lost per month
+  if(!held && !lostN){ el.innerHTML='<div class="tiny" style="padding:8px 2px">No completed or missed classes in this period yet.</div>'; return; }
+  const R$=v=>RUPEE.format(v), total=held+lostN, rate=total?Math.round(lostN/total*100):0;
+  const tile=(cls,lbl,val,sub)=>'<div class="cs-tile '+cls+'"><div class="cs-label">'+lbl+'</div><div class="cs-val num">'+val+'</div><div class="cs-sub">'+sub+'</div></div>';
+  let h='<div class="mir-tiles">'+
+    tile('t-inc','Classes held',String(held),'completed in this period')+
+    tile('t-due','Classes missed',String(lostN),'<b>'+rate+'%</b> of all classes')+
+    tile('t-hrs','Income missed',R$(lostV),'fees those classes would have earned')+
+    tile('t-stu','Most missed slot',(function(){ const top=Object.values(slots).filter(x=>x.lost).sort((a,b)=>b.v-a.v)[0]; return top?DOWS[top.dw]+' '+fmtTime12(top.time):'—'; })(),
+      (function(){ const top=Object.values(slots).filter(x=>x.lost).sort((a,b)=>b.v-a.v)[0]; return top?top.lost+' missed · '+R$(top.v):'nothing missed'; })())+
+    '</div>';
+  // why
+  const bar=(pct,color)=>'<div style="flex:1;height:10px;background:var(--line-soft);border-radius:6px;overflow:hidden;min-width:60px"><div style="width:'+Math.max(pct?2:0,pct)+'%;height:100%;background:'+color+';border-radius:6px"></div></div>';
+  const mxC=Math.max(1,cause.stu.v,cause.me.v,cause.abs.v);
+  const why=[['Cancelled by student',cause.stu,'var(--gold)'],['Absent',cause.abs,'var(--red)'],['Cancelled by me',cause.me,'var(--blue)']].sort((a,b)=>b[1].v-a[1].v);
+  h+='<div class="ins-sub-h">Why classes were missed</div><div class="ins-rows">'+why.map(([lbl,x,col])=>
+    '<div class="ins-row"><span class="nm">'+lbl+'</span>'+bar(x.v/mxC*100,col)+'<span class="vl"><b>'+R$(x.v)+'</b> · '+x.n+' class'+(x.n===1?'':'es')+'</span></div>').join('')+'</div>';
+  // who
+  const ppl=Object.values(people).sort((a,b)=>b.v-a.v||b.n-a.n), mxP=Math.max(1,...ppl.map(p=>p.v));
+  if(ppl.length){
+    h+='<div class="ins-sub-h">Who missed the most</div><div class="ins-rows">'+ppl.slice(0,6).map(p=>{
+      const parts=[p.stu?p.stu+' cancelled':'',p.abs?p.abs+' absent':'',p.me?p.me+' cancelled by me':''].filter(Boolean).join(', ');
+      return '<div class="ins-row"><span class="nm">'+esc(p.name)+' <span class="badge '+(p.cat==='RAGA'?'raga':'personal')+'" style="font-size:.6rem;padding:1px 6px">'+p.cat+'</span></span>'+bar(p.v/mxP*100,'var(--red)')+'<span class="vl"><b>'+R$(p.v)+'</b> · '+parts+'</span></div>';
+    }).join('')+(ppl.length>6?'<div class="tiny" style="color:var(--muted)">+'+(ppl.length-6)+' more</div>':'')+'</div>';
+  }
+  // slots
+  const sl=Object.values(slots).sort((a,b)=> ((a.dw+6)%7)-((b.dw+6)%7) || toMin(a.time)-toMin(b.time));
+  const show=insSlotsAll?sl:sl.filter(x=>x.held+x.lost>=2);
+  h+='<div class="ins-sub-h">Your class times</div><div style="color:var(--muted);margin:-4px 0 8px;font-size:.78rem">Each weekly time slot: green = classes held, red = missed.</div>';
+  h+='<div class="ins-rows">'+show.map(x=>{
+    const t=x.held+x.lost, gp=t?x.held/t*100:0;
+    return '<div class="ins-row"><span class="nm"><b>'+DOWS[x.dw]+' '+fmtTime12(x.time)+'</b><br><span class="tiny" style="color:var(--muted)">'+esc(Object.keys(x.names).slice(0,3).join(', '))+'</span></span>'+
+      '<div style="flex:1;height:12px;display:flex;border-radius:6px;overflow:hidden;min-width:60px;background:var(--line-soft)"><div style="width:'+gp+'%;background:var(--green)"></div><div style="width:'+(100-gp)+'%;background:'+(x.lost?'var(--red)':'transparent')+'"></div></div>'+
+      '<span class="vl">'+x.held+' held'+(x.lost?' · <b style="color:var(--red-ink)">'+x.lost+' missed ('+R$(x.v)+')</b>':'')+'</span></div>';
+  }).join('')+'</div>';
+  if(sl.length>show.length || insSlotsAll) h+='<button type="button" class="btn tiny" data-slotsall style="margin-top:6px">'+(insSlotsAll?'Show regular slots only':'Show all '+sl.length+' slots (incl. one-offs)')+'</button>';
+  // per month
   const vals=ms.map(m=>byMonth[m]||0), mx=Math.max(1,...vals);
-  h+='<div style="margin-top:14px"><div class="tiny" style="color:var(--muted);margin-bottom:4px">₹ lost per month</div><div style="display:flex;align-items:flex-end;gap:4px;height:62px">'+
-    ms.map((m,i)=>'<div title="'+monthLabel(m)+': '+R$(vals[i])+'" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'+
-      (vals[i]?'<div style="font-size:.6rem;color:var(--red-ink);font-weight:700">'+fmtK(vals[i])+'</div>':'')+
-      '<div style="width:70%;max-width:26px;height:'+(vals[i]?Math.max(3,Math.round(36*vals[i]/mx)):1)+'px;background:'+(vals[i]?'var(--red)':'var(--line)')+';border-radius:3px 3px 0 0;opacity:'+(m===CURM?.55:1)+'"></div>'+
-      '<div style="font-size:.62rem;color:var(--muted);margin-top:2px">'+shortM(m)+(m===CURM?'*':'')+'</div></div>').join('')+'</div></div>';
+  h+='<div class="ins-sub-h">Income missed per month</div><div style="display:flex;align-items:flex-end;gap:6px;height:74px">'+
+    ms.map((m,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'+
+      '<div style="font-size:.66rem;font-weight:700;color:'+(vals[i]?'var(--red-ink)':'var(--muted)')+'">'+(vals[i]?fmtK(vals[i]):'0')+'</div>'+
+      '<div style="width:70%;max-width:30px;height:'+(vals[i]?Math.max(3,Math.round(42*vals[i]/mx)):2)+'px;background:'+(vals[i]?'var(--red)':'var(--line)')+';border-radius:3px 3px 0 0;opacity:'+(m===CURM?.55:1)+'"></div>'+
+      '<div style="font-size:.66rem;color:var(--muted);margin-top:3px">'+shortM(m)+(m===CURM?'*':'')+'</div></div>').join('')+'</div>';
   el.innerHTML=h;
-  el.querySelectorAll('[data-slotmode]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); insSlotMode=b.dataset.slotmode; renderInsSlots(ms); }));
-  el.querySelectorAll('[data-slot]').forEach(sq=>sq.addEventListener('click',e=>{
-    e.stopPropagation();
-    const [d,x]=sq.dataset.slot.split('|').map(Number), c=cells[key(d,x)]; if(!c) return;
-    const why=[c.why.stu?c.why.stu+' cancelled by student':'', c.why.me?c.why.me+' cancelled by me':'', c.why.abs?c.why.abs+' absent':''].filter(Boolean).join(', ');
-    const who=Object.entries(c.who).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,k])=>esc(n)+' ('+k+')').join(', ');
-    const r=el.getBoundingClientRect();
-    showInsTip(el, e.clientX-r.left, e.clientY-r.top,
-      '<b>'+DOW[d]+' · '+fmtTime12(pad(x)+':00')+'–'+fmtTime12(pad((x+1)%24)+':00')+'</b><br>'+c.held+' class'+(c.held===1?'':'es')+' held'+
-      (c.lostN?'<br>'+c.lostN+' lost'+(why?' ('+why+')':'')+' · <b>'+R$(c.lost)+'</b> lost'+(who?'<br>Mostly: '+who:''):''));
-  }));
+  const b=el.querySelector('[data-slotsall]'); if(b) b.addEventListener('click',e=>{ e.stopPropagation(); insSlotsAll=!insSlotsAll; renderInsSlots(ms); });
 }
 function renderInsights(){
   if(!document.getElementById('insCards')) return;
