@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-17 -->
+<!-- Build: 2026-12-18 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2202,6 +2202,14 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="m-wamat">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wamatTitle" style="max-width:480px">
+    <h3 id="wamatTitle">Let them know on WhatsApp?</h3>
+    <div class="sub">Material marked as sent. Send a quick message that it’s on the RAGA Shiksha website.</div>
+    <div id="wamatList" style="margin-top:12px"></div>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-wamat">Not now</button></div></div>
+  </div>
+</div>
 <div class="modal-backdrop" id="m-share-picker">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sharePickerTitle">
     <h3 id="sharePickerTitle">Share</h3>
@@ -3115,9 +3123,9 @@ function wireMatQuick(container, cid, sid, extraRefresh){
   const naBtn = container.querySelector('[data-mq-na]');
   const notBtn = container.querySelector('[data-mq-notation]');
   const recBtn = container.querySelector('[data-mq-recording]');
-  if(sentBtn) sentBtn.addEventListener('click',e=>{ e.stopPropagation(); setMatStatus(cid,sid,'sent'); renderAll(); if(extraRefresh) extraRefresh(); });
+  if(sentBtn) sentBtn.addEventListener('click',e=>{ e.stopPropagation(); setMatStatus(cid,sid,'sent'); renderAll(); if(extraRefresh) extraRefresh(); offerMatWhatsApp([{cid,sid}]); });
   if(naBtn) naBtn.addEventListener('click',e=>{ e.stopPropagation(); setMatStatus(cid,sid,'na'); renderAll(); if(extraRefresh) extraRefresh(); });
-  const markSentAfterShare = ()=>{ setMatStatus(cid,sid,'sent'); renderAll(); if(extraRefresh) extraRefresh(); };
+  const markSentAfterShare = ()=>{ setMatStatus(cid,sid,'sent'); renderAll(); if(extraRefresh) extraRefresh(); offerMatWhatsApp([{cid,sid}]); };
   if(notBtn) notBtn.addEventListener('click',e=>{ e.stopPropagation(); openSharePicker('notation', sid, markSentAfterShare); });
   if(recBtn) recBtn.addEventListener('click',e=>{ e.stopPropagation(); openSharePicker('recording', sid, markSentAfterShare); });
 }
@@ -3127,6 +3135,33 @@ function setMatStatus(cid, sid, val){
   if(val) cl.mat[sid]=val; else delete cl.mat[sid];
   cl.updatedAt=Date.now();
 }
+
+/* ---------- After marking material sent: WhatsApp the RAGA student/parent that it's on the website ----------
+   Personal students get their material on WhatsApp directly, so this is only offered for RAGA Shiksha students. */
+function matWaText(classes){
+  const d=classes.map(c=>c.date).sort().map(x=>{ const t=parseD(x); return t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); });
+  const many=d.length>1, list=many ? d.slice(0,-1).join(', ')+' and '+d[d.length-1] : d[0];
+  return 'Hello! The material'+(many?'s':'')+' for the class'+(many?'es':'')+' on '+list+' '+(many?'have':'has')+' been uploaded on the RAGA Shiksha website. Please check '+(many?'them':'it')+'.';
+}
+function offerMatWhatsApp(pairs){
+  const by={};
+  pairs.forEach(({cid,sid})=>{ const st=sById(sid), c=S.classes.find(x=>x.cid===cid); if(!st || !c || st.cat!=='RAGA') return; (by[sid] ||= []).push(c); });
+  const sids=Object.keys(by); if(!sids.length) return;
+  $('#wamatList').innerHTML=sids.map(sid=>{
+    const st=sById(sid), num=waDigits(st.mobile), cls=by[sid];
+    return '<div class="early-row" data-wamat="'+sid+'"><div class="who"><b>'+esc(st.name)+'</b><small>'+esc(cls.map(c=>fmtD(c.date)).join(', '))+' \u00b7 '+(num?esc(st.mobile):'no mobile saved \u2014 you\u2019ll pick the chat')+'</small></div>'+
+      '<button type="button" class="btn small gold" data-wamatsend="'+sid+'">&#128172; WhatsApp</button></div>';
+  }).join('');
+  offerMatWhatsApp.by=by;
+  setTimeout(()=>openModal('m-wamat'),250);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-wamatsend]'); if(!b) return;
+  const sid=b.dataset.wamatsend, st=sById(sid), cls=(offerMatWhatsApp.by||{})[sid]; if(!st||!cls) return;
+  openWhatsApp(waDigits(st.mobile)||null, matWaText(cls));
+  b.textContent='\u2713 Opened'; b.classList.remove('gold');
+  if(![...document.querySelectorAll('#wamatList [data-wamatsend]')].some(x=>x.classList.contains('gold'))) setTimeout(()=>closeModal('m-wamat'),600);
+});
 // The same pending material, grouped by student — overdue first, then oldest — for the Heads Up's name list.
 function materialPendingByStudent(){
   const m={};
@@ -4862,6 +4897,8 @@ $('#clsSave').addEventListener('click', async ()=>{
       const v = grp ? grp.dataset.selected : '';
       if(v) newMat[sid]=v; else delete newMat[sid];
     });
+    const matNewlySent=ids.filter(sid=>newMat[sid]==='sent' && (c.mat||{})[sid]!=='sent').map(sid=>({cid:c.cid,sid}));
+    if(matNewlySent.length) setTimeout(()=>offerMatWhatsApp(matNewlySent),300);
     const oldLink=(c.link||'').trim();
     Object.assign(c,{kind:'teaching', studentIds:ids, att:newAtt, inr:newInr, mat:newMat, rs:rsCollect(ids,c.rs), date, time, dur, mode, link,
       topic:$('#cTopic').value.trim(), hw:$('#cHw').value.trim(), updatedAt:Date.now()});
@@ -5839,16 +5876,18 @@ $('#acPickAll').addEventListener('change',e=>{
   acUpdateTotals();
 });
 function acBulkMaterial(val){
-  const keys=[...acPicked]; let n=0;
+  const keys=[...acPicked]; let n=0; const newlySent=[];
   keys.forEach(pk=>{
     const [cid,sid]=pk.split('|');
     const c=S.classes.find(x=>x.cid===cid);
     if(!c || c.att[sid]!=='Completed') return;
+    if(val==='sent' && matStatus(c,sid)!=='sent') newlySent.push({cid,sid});
     setMatStatus(cid,sid,val); n++;
   });
   if(!n) return;
   renderAll(); renderAllCompletedList();
   toast(n+' class'+(n===1?'':'es')+' marked '+(val==='sent'?'material sent':'material not required'));
+  if(newlySent.length) offerMatWhatsApp(newlySent);
 }
 // The Dashboard's "Recently completed" list uses the same ticked set and the same total / bulk-material rules as the full list.
 // (Opening "View all" starts a fresh selection, as it always has, and the Dashboard ticks follow.)
@@ -14983,6 +15022,8 @@ updateOfflineBar();
   ];
   const css=G.map(g=>g.hide.map(h=>g.root+':not(.msel-on) '+h).join(',\n')+'{display:none!important}').join('\n')+
     '\n.msel-pressing{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}'+
+    // on touch screens these rows never start a text selection (a long press there means "select rows", not "copy text")
+    '\n@media (pointer:coarse){'+G.map(g=>g.root+' '+g.rows.split(',').join(', '+g.root+' ')).join(', ')+'{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}}'+
     '\n#mselDone{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100000;display:none;box-shadow:0 6px 22px rgba(0,0,0,.28)}'+
     '\n#mselDone.on{display:inline-flex}';
   const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
@@ -15010,6 +15051,7 @@ updateOfflineBar();
         const wasOn=r.classList.contains('msel-on');
         r.classList.add('msel-on'); sync();
         if(!wasOn && !box.checked) box.click();
+        try{ const sel=window.getSelection(); if(sel && sel.removeAllRanges) sel.removeAllRanges(); }catch(_){}
         if(navigator.vibrate){ try{ navigator.vibrate(25); }catch(_){} }
       },550);
       return;
@@ -15019,6 +15061,7 @@ updateOfflineBar();
   document.addEventListener('pointermove',e=>{ if(timer && Math.hypot(e.clientX-sx,e.clientY-sy)>8){ cancel(); document.querySelectorAll('.msel-pressing').forEach(n=>n.classList.remove('msel-pressing')); } },true);
   // the release after a long press must not also open / activate the row
   document.addEventListener('click',e=>{ if(Date.now()<swallowUntil && !e.target.closest('#mselDone')){ e.stopPropagation(); e.preventDefault(); } },true);
+  document.addEventListener('selectstart',e=>{ if((timer || Date.now()<swallowUntil+400) && e.target.closest && e.target.closest(G.map(g=>g.rows).join(','))) e.preventDefault(); },true);
   document.addEventListener('contextmenu',e=>{ if(timer || Date.now()<swallowUntil+400){ if(e.target.closest(G.map(g=>g.rows).join(','))) e.preventDefault(); } },true);
 })();
 </script>
