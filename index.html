@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31k -->
+<!-- Build: 2026-12-31m -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -327,6 +327,7 @@
   .rem-item{display:flex;gap:12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;background:var(--paper);font-size:.88rem}
   .rem-item .t{font-weight:700;min-width:62px}
   .rs-legend{font-size:.76rem;color:var(--muted);padding:8px 20px 2px}
+  #upcomingLegend .rs-legend,#tlLegend .rs-legend{padding:12px 20px 16px;margin-top:6px;border-top:1px solid var(--line-soft);line-height:1.5}
   .rem-item .btn{white-space:nowrap;flex:0 0 auto}
   .rem-item .t.i{min-width:18px;text-align:center;flex:0 0 auto}
   .rem-item.rem-cls{flex-wrap:wrap}
@@ -853,22 +854,77 @@
     .panel-head > div{min-width:0}
   }
   @keyframes sheet{from{opacity:.6;transform:translateY(40px)}to{opacity:1;transform:none}}
-  /* ---- Dashboard tables on wider screens: same column names, widths and date & time style in both ---- */
+  /* ---- Wide screens: search, theme and ＋ as icons at the top right (same as the phone) ---- */
+  .t-only{display:none}
   @media (min-width:761px){
-    #upcomingTable,#recentTable{table-layout:fixed;width:100%}
-    #upcomingTable th,#recentTable th,#upcomingTable td,#recentTable td{vertical-align:middle}
-    #upcomingTable .c-when,#recentTable .c-when{width:17%}
-    #upcomingTable .c-stu,#recentTable .c-stu{width:20%}
-    #upcomingTable .c-cat,#recentTable .c-topic{width:20%}
-    #recentTable .c-bill{width:12%}
-    #upcomingTable .c-act,#recentTable .c-act{width:11%}
-    #recentTable td:nth-child(5),#recentTable th.c-bill{text-align:left}
-    #upcomingTable td,#recentTable td{overflow-wrap:anywhere}
-    .up-when{white-space:nowrap}
+    .top-actions .t-only{display:grid}
+    .top-actions .icon-btn{flex:0 0 auto}
+    .top-actions #tPlusWrap{display:block}
+    #btnScheduleTop,#btnAddStudentTop{display:none!important}
+    body:not(.t-search) .top-actions .gsearch{display:none!important}
+    body.t-search #tSearch{border-color:var(--gold);color:var(--gold-ink)}
+    .gsearch input{width:240px}
+    .t-plus{position:relative}
+    #tPlus{background:var(--gold);border-color:var(--gold);color:#fff}
+    #tPlusMenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);overflow:hidden}
+    #tPlusMenu.open{display:block}
+    #tPlusMenu button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;font-weight:600;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+    #tPlusMenu button:last-child{border-bottom:0}
+    #tPlusMenu button:hover{background:var(--line-soft)}
+  }
+  /* ---- Dashboard lists on wider screens: cards, two per row (same content as the table cells) ---- */
+  @media (min-width:761px){
+    #upcomingTable,#recentTable{display:block;border:0;width:100%}
+    #upcomingTable thead,#recentTable thead{display:none}
+    #upcomingTable tbody,#recentTable tbody{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 12px}
+    #upcomingTable tr,#recentTable tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:8px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+    #upcomingTable tr.cat-personal,#recentTable tr.cat-personal{border-left-color:var(--green)}
+    #upcomingTable tr.cat-raga,#recentTable tr.cat-raga{border-left-color:var(--purple)}
+    #upcomingTable tr.cat-own{border-left-color:var(--gold)}
+    #upcomingTable tr::after,#recentTable tr::before,#recentTable tr::after{content:'';flex-basis:100%;height:0}
+    #upcomingTable td,#recentTable td{display:block;border:0!important;padding:0!important;background:none!important;text-align:left;min-width:0}
+    #upcomingTable tr:hover,#recentTable tr:hover{border-color:var(--gold)}
+    #upcomingTable tr.cat-personal:hover,#recentTable tr.cat-personal:hover{border-left-color:var(--green)}
+    #upcomingTable tr.cat-raga:hover,#recentTable tr.cat-raga:hover{border-left-color:var(--purple)}
+    /* Coming up: [date time] · [student] ........ [Manage] / [category] [mode] */
+    #upcomingTable td:nth-child(1){order:1;white-space:nowrap}
+    #upcomingTable td:nth-child(2){order:2;flex:1;font-weight:700}
+    #upcomingTable td:nth-child(2)::before{content:'\00b7';margin-right:8px;color:var(--muted);font-weight:400}
+    #upcomingTable td:nth-child(5){order:3;margin-left:auto}
+    #upcomingTable tr::after{order:4}
+    #upcomingTable td:nth-child(3){order:5}
+    #upcomingTable td:nth-child(4){order:6}
+    /* Recently completed: [date time] · [student] ..... [₹] / [topic] ..... [Manage] / [material + buttons] */
+    #recentTable tr{min-height:128px;align-content:flex-start}
+    #recentTable td:nth-child(1){order:0}
+    #recentTable td:nth-child(2){order:1;white-space:nowrap}
+    #recentTable td:nth-child(3){order:2;flex:1;font-weight:700}
+    #recentTable td:nth-child(3)::before{content:'\00b7';margin-right:8px;color:var(--muted);font-weight:400}
+    #recentTable td:nth-child(5){order:3;margin-left:auto;font-weight:700;white-space:nowrap}
+    #recentTable tr::before{order:4}
+    #recentTable td:nth-child(4){order:5;flex:1;font-size:.88rem}
+    #recentTable td:nth-child(7){order:6;margin-left:auto}
+    #recentTable tr::after{order:7}
+    #recentTable td:nth-child(6){order:8;flex-basis:100%;display:flex!important;flex-wrap:wrap;align-items:center;gap:6px}
+    #recentTable td:nth-child(6) .mat-quick.lbl{display:contents}
+    #recentTable td:nth-child(6) .mat-quick.lbl button{height:26px;padding:0 9px}
+    .tscroll:has(>#upcomingTable),#recentPanel .tscroll{overflow:visible}
   }
   /* ---- Phone tools beside the logo (item 9) ---- */
   .m-tools{display:none}
-  .stat-detail{display:none}
+  /* ---- Money boxes as tiles: name + amount, tap for the lines (all screens) ---- */
+  #view-dashboard .stat-row{grid-template-columns:repeat(3,1fr)!important;gap:12px}
+  #view-dashboard .stat-row .stat{padding:15px 18px;position:relative;cursor:pointer}
+  #view-dashboard .stat-row .stat .sub,#view-dashboard .stat-row .stat .stat-cmp,#view-dashboard .stat-row .stat .box-export{display:none}
+  .stat-detail .sd-cmp{margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed var(--line)}
+  #view-dashboard .stat-row .stat .label{padding-right:16px}
+  #view-dashboard .stat-row .stat .value{margin-top:6px}
+  #view-dashboard .stat-row .stat::after{content:'';position:absolute;right:14px;top:16px;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);opacity:.6}
+  #view-dashboard .stat-row .stat.m-sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  #view-dashboard .stat-row .stat.m-sel::after{transform:rotate(-135deg);top:19px}
+  .stat-detail{display:block;grid-column:1/-1;background:var(--card);border:1.5px solid var(--gold);border-radius:12px;padding:13px 18px;font-size:.88rem;line-height:1.5;color:var(--ink)}
+  .stat-detail .sd-desc{color:var(--muted);font-size:.78rem;margin-top:5px}
+  .stat-detail .sd-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
   @media (max-width:760px){
     .sidebar{overflow:visible;position:relative;z-index:30}
     .sidebar .m-tools{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-left:auto;align-self:flex-start;position:relative;padding-top:4px}
@@ -891,19 +947,14 @@
     .topbar .top-actions{display:none}
     body.m-search .topbar .top-actions{display:flex}
     .topbar .top-actions > :not(.gsearch){display:none!important}
-    /* ---- Money boxes as tiles: name + amount, tap for the lines (item 10) ---- */
+    /* ---- Money boxes on a phone: two per row, a little smaller ---- */
     #view-dashboard .stat-row{grid-template-columns:1fr 1fr!important;gap:9px}
-    #view-dashboard .stat-row .stat{padding:11px 12px;position:relative}
-    #view-dashboard .stat-row .stat .sub,#view-dashboard .stat-row .stat .stat-cmp,#view-dashboard .stat-row .stat .box-export{display:none}
-    .stat-detail .sd-cmp{margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed var(--line)}
+    #view-dashboard .stat-row .stat{padding:11px 12px}
     #view-dashboard .stat-row .stat .label{font-size:.62rem;letter-spacing:.08em;padding-right:12px}
     #view-dashboard .stat-row .stat .value{font-size:1.12rem!important;margin-top:7px}
-    #view-dashboard .stat-row .stat::after{content:'';position:absolute;right:9px;top:12px;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);opacity:.6}
-    #view-dashboard .stat-row .stat.m-sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-    #view-dashboard .stat-row .stat.m-sel::after{transform:rotate(-135deg);top:15px}
-    .stat-detail{display:block;grid-column:1/-1;background:var(--card);border:1.5px solid var(--gold);border-radius:12px;padding:11px 13px;font-size:.86rem;line-height:1.5;color:var(--ink)}
-    .stat-detail .sd-desc{color:var(--muted);font-size:.78rem;margin-top:5px}
-    .stat-detail .sd-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+    #view-dashboard .stat-row .stat::after{right:9px;top:12px}
+    #view-dashboard .stat-row .stat.m-sel::after{top:15px}
+    .stat-detail{padding:11px 13px;font-size:.86rem}
     /* ---- Coming up / Recently completed as cards (item 11) ---- */
     #upcomingTable,#recentTable{display:block;border:0;width:100%!important;min-width:0!important}
     #upcomingTable thead,#recentTable thead{display:none}
@@ -1027,6 +1078,7 @@
         <div class="date" id="todayLine"></div>
       </div>
       <div class="top-actions">
+        <button type="button" class="btn icon-btn t-only" id="tSearch" title="Find a student  ( / )" aria-label="Find a student"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
         <div class="gsearch">
           <input id="gsearch" class="search-input" placeholder="Find student…  /" aria-label="Search students from anywhere" autocomplete="off">
           <div class="results" id="gsearchResults"></div>
@@ -1038,6 +1090,13 @@
         </button>
         <button class="btn" id="btnScheduleTop">Schedule class</button>
         <button class="btn gold" id="btnAddStudentTop">Add student</button>
+        <div class="t-plus t-only" id="tPlusWrap">
+          <button type="button" class="btn icon-btn gold" id="tPlus" title="Schedule class / Add student" aria-label="Schedule a class or add a student" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="m-plus-menu" id="tPlusMenu" role="menu">
+            <button type="button" role="menuitem" data-mp="sched">&#128197; Schedule class</button>
+            <button type="button" role="menuitem" data-mp="add">&#128100; Add student</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1088,7 +1147,7 @@
         <div class="empty" id="upcomingEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="1.7" fill="currentColor" stroke="none"/></svg>No classes scheduled for the next 7 days — click "Schedule class" to add one.</div>
       </div>
       <div class="panel" id="recentPanel">
-        <div class="panel-head"><h3>Recently completed</h3><span class="hint">latest 5</span></div>
+        <div class="panel-head"><h3>Recently completed</h3><span class="hint">latest 6</span></div>
         <div class="tscroll"><table id="recentTable">
           <thead><tr><th style="width:30px"><input type="checkbox" id="rcPickAll" aria-label="Select all classes shown"></th><th class="c-when">Date &amp; time</th><th class="c-stu">Student</th><th class="c-topic">Topic</th><th class="c-bill">Billed</th><th class="c-mat">Material</th><th class="r c-act">Action</th></tr></thead>
           <tbody></tbody>
@@ -5925,12 +5984,13 @@ function renderUpcoming(){
   $('#upcomingEmpty').style.display = ups.length?'none':'';
   $('#upcomingTable').style.display = ups.length?'':'none';
   const moreRow=$('#upcomingMore'); if(moreRow) moreRow.remove();
-  if(ups.length>8){ $('#upcomingTable').insertAdjacentHTML('afterend','<div id="upcomingMore" style="padding:10px 20px 4px"><a href="#" class="foot-link" id="lnkUpcomingMore">+'+(ups.length-8)+' more this week \u2014 open the Calendar \u2192</a></div>'); $('#lnkUpcomingMore').addEventListener('click',e=>{ e.preventDefault(); weekOffset=0; calMode='week'; go('calendar'); renderCalendar(); }); }
+  if(ups.length>6){ $('#upcomingTable').insertAdjacentHTML('afterend','<div id="upcomingMore" style="padding:10px 20px 4px"><a href="#" class="foot-link" id="lnkUpcomingMore">+'+(ups.length-6)+' more this week \u2014 open the Calendar \u2192</a></div>'); $('#lnkUpcomingMore').addEventListener('click',e=>{ e.preventDefault(); weekOffset=0; calMode='week'; go('calendar'); renderCalendar(); }); }
   let anyWarn=false;
-  ups.slice(0,8).forEach(c=>{
+  ups.slice(0,6).forEach(c=>{
     const prim=sById(c.studentIds[0]);
     const when = c.date===TODAY?'Today':(c.date===TOMORROW?'Tomorrow':fmtD(c.date));
     const tr=document.createElement('tr');
+    tr.className = c.kind==='own-lesson' ? 'cat-own' : (prim&&prim.cat==='RAGA' ? 'cat-raga' : 'cat-personal');
     tr.style.cursor='pointer';
     tr.title='View this week on the calendar';
     tr.innerHTML='<td class="up-when"><b>'+when+'</b> <span class="muted">'+fmtTime12(c.time)+'</span></td>'+
@@ -5979,11 +6039,11 @@ function renderRecent(){
   items.sort((a,b)=> a.date===b.date ? toMin(b.time)-toMin(a.time) : (a.date<b.date?1:-1));
   $('#recentEmpty').style.display = items.length?'none':'';
   $('#recentTable').style.display = items.length?'':'none';
-  rcShown=items.slice(0,5).map(it=>it.c.cid+'|'+it.sid);
-  items.slice(0,5).forEach(it=>{
+  rcShown=items.slice(0,6).map(it=>it.c.cid+'|'+it.sid);
+  items.slice(0,6).forEach(it=>{
     const st=sById(it.sid);
     const rowId='rc'+it.c.cid+'-'+it.sid, pk=it.c.cid+'|'+it.sid;
-    tb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-rcpick="'+pk+'" aria-label="Select this class"'+(acPicked.has(pk)?' checked':'')+'></td><td class="up-when"><b>'+fmtD(it.date)+'</b> <span class="muted">'+fmtTime12(it.time)+'</span></td>'+
+    tb.insertAdjacentHTML('beforeend','<tr class="cat-'+(st&&st.cat==='RAGA'?'raga':'personal')+'"><td><input type="checkbox" data-rcpick="'+pk+'" aria-label="Select this class"'+(acPicked.has(pk)?' checked':'')+'></td><td class="up-when"><b>'+fmtD(it.date)+'</b> <span class="muted">'+fmtTime12(it.time)+'</span></td>'+
       '<td>'+esc(st?st.name:'?')+'</td><td class="muted">'+esc(it.topic||'—')+'</td>'+
       '<td class="r">'+billedCellHTML(st,it.c)+'</td>'+
       '<td id="'+rowId+'">'+matCellHTML(it.c, it.sid)+'</td>'+
@@ -10873,7 +10933,7 @@ gs.addEventListener('blur',()=>setTimeout(()=>gsr.classList.remove('open'),150))
 document.addEventListener('keydown',e=>{
   const tag=document.activeElement && document.activeElement.tagName;
   const typing = tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';
-  if((e.key==='/' && !typing) || ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k')){ e.preventDefault(); gs.focus(); gs.select(); }
+  if((e.key==='/' && !typing) || ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k')){ e.preventDefault(); document.body.classList.add('t-search'); gs.focus(); gs.select(); }
   if(e.key==='Escape') gsr.classList.remove('open');
 });
 
@@ -15558,9 +15618,12 @@ updateOfflineBar();
     if(!canSearch) document.body.classList.remove('m-search');
     $('#mSearch').classList.toggle('on',document.body.classList.contains('m-search'));
     plus.style.display=$('#btnScheduleTop').style.display==='none'?'none':'';
+    $('#tSearch').style.display=canSearch?'':'none';
+    $('#tPlusWrap').style.display=$('#btnScheduleTop').style.display==='none'?'none':'';
+    if(!canSearch) document.body.classList.remove('t-search');
     closeMenu();
   };
-  function closeMenu(){ menu.classList.remove('open'); plus.setAttribute('aria-expanded','false'); }
+  function closeMenu(){ menu.classList.remove('open'); plus.setAttribute('aria-expanded','false'); const tm=$('#tPlusMenu'); if(tm){ tm.classList.remove('open'); $('#tPlus').setAttribute('aria-expanded','false'); } }
   pill.addEventListener('click',e=>{ e.stopPropagation(); const on=!sb.classList.contains('m-foot-open'); sb.classList.toggle('m-foot-open',on); pill.setAttribute('aria-expanded',on?'true':'false'); });
   $('#mTheme').addEventListener('click',()=>$('#themeToggle').click());
   $('#mSearch').addEventListener('click',()=>{
@@ -15568,18 +15631,27 @@ updateOfflineBar();
     document.body.classList.toggle('m-search',on); $('#mSearch').classList.toggle('on',on);
     if(on){ const i=$('#gsearch'); setTimeout(()=>{ try{ i.focus({preventScroll:true}); }catch(_){ i.focus(); } const tb=document.querySelector('.topbar'); if(tb && tb.scrollIntoView) tb.scrollIntoView({block:'start',behavior:'smooth'}); },30); }
   });
-  $('#gsearch').addEventListener('blur',()=>setTimeout(()=>{ if(phone.matches && !$('#gsearch').value.trim() && document.activeElement!==$('#gsearch')){ document.body.classList.remove('m-search'); $('#mSearch').classList.remove('on'); } },250));
+  $('#gsearch').addEventListener('blur',()=>setTimeout(()=>{ if(!$('#gsearch').value.trim() && document.activeElement!==$('#gsearch')){ document.body.classList.remove('m-search','t-search'); $('#mSearch').classList.remove('on'); } },250));
+  $('#gsearch').addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('#gsearch').value){ document.body.classList.remove('t-search','m-search'); $('#mSearch').classList.remove('on'); $('#gsearch').blur(); } });
   plus.addEventListener('click',e=>{ e.stopPropagation(); const on=!menu.classList.contains('open'); menu.classList.toggle('open',on); plus.setAttribute('aria-expanded',on?'true':'false'); });
-  menu.addEventListener('click',e=>{ const b=e.target.closest('[data-mp]'); if(!b) return; closeMenu(); (b.dataset.mp==='sched'?$('#btnScheduleTop'):$('#btnAddStudentTop')).click(); });
-  document.addEventListener('click',e=>{ if(menu.classList.contains('open') && !e.target.closest('#mTools')) closeMenu(); });
+  const pick=e=>{ const b=e.target.closest('[data-mp]'); if(!b) return; closeMenu(); (b.dataset.mp==='sched'?$('#btnScheduleTop'):$('#btnAddStudentTop')).click(); };
+  menu.addEventListener('click',pick);
+  // Wide screens: the same three icons in the top bar
+  $('#tPlusMenu').addEventListener('click',pick);
+  $('#tPlus').addEventListener('click',e=>{ e.stopPropagation(); const tm=$('#tPlusMenu'), on=!tm.classList.contains('open'); tm.classList.toggle('open',on); $('#tPlus').setAttribute('aria-expanded',on?'true':'false'); });
+  $('#tSearch').addEventListener('click',()=>{
+    const on=!document.body.classList.contains('t-search'); document.body.classList.toggle('t-search',on);
+    if(on){ const i=$('#gsearch'); i.focus(); i.select(); }
+  });
+  document.addEventListener('click',e=>{ if((menu.classList.contains('open') && !e.target.closest('#mTools')) || ($('#tPlusMenu').classList.contains('open') && !e.target.closest('#tPlusWrap'))) closeMenu(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenu(); });
   phone.addEventListener('change',()=>{ if(!phone.matches){ document.body.classList.remove('m-search'); sb.classList.remove('m-foot-open'); closeMenu(); } });
   syncMTools(); updMSync();
 })();
 
-/* ---------- Dashboard money boxes on a phone (item 10) ----------
-   Two tiles per row showing just the name and amount. Tapping a tile opens its lines (and its description, download
-   and "Open" link) in a panel right under that row; tap again to close. On a wide screen the boxes behave as before. */
+/* ---------- Dashboard money boxes (all screens) ----------
+   Tiles showing just the name and amount (two per row on a phone, three on wider screens). Tapping a tile opens its lines (and its description, download
+   and "Open" link) in a panel right under that row; tap again to close. */
 (function(){
   const phone=window.matchMedia('(max-width:760px)');
   let openTile=null, passThrough=false;
@@ -15595,17 +15667,18 @@ updateOfflineBar();
   function open(t){
     close(); openTile=t; t.classList.add('m-sel');
     const tiles=[...t.parentNode.querySelectorAll(':scope > .stat')], i=tiles.indexOf(t);
-    const after=(i%2===0 && tiles[i+1]) ? tiles[i+1] : t;
+    const cols=Math.max(1,getComputedStyle(t.parentNode).gridTemplateColumns.split(' ').filter(Boolean).length);
+    const after=tiles[Math.min(tiles.length-1, Math.floor(i/cols)*cols+cols-1)];
     const d=document.createElement('div'); d.className='stat-detail'; fill(d,t); after.after(d);
   }
   window.refreshStatDetail=function(){ if(!openTile) return; const d=document.querySelector('#view-dashboard .stat-detail'); if(d) fill(d,openTile); };
   document.addEventListener('click',e=>{
-    if(passThrough || !phone.matches) return;
+    if(passThrough) return;
     const t=e.target.closest('#view-dashboard .stat-row > .stat'); if(!t) return;
     e.stopPropagation(); e.preventDefault();
     if(openTile===t) close(); else open(t);
   },true);
-  phone.addEventListener('change',()=>{ if(!phone.matches) close(); });
+  phone.addEventListener('change',close);   // tiles per row change between phone and wide screens
 })();
 
 /* ---------- Select-multiple on demand ----------
