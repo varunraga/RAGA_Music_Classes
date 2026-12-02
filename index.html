@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-23 -->
+<!-- Build: 2026-12-25 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -628,6 +628,10 @@
   .early-row.done .who b{color:var(--green-ink)}
   .early-help{font-size:.76rem;color:var(--muted);margin-top:4px}
   .gcal-steps{font-size:.85rem;line-height:1.55;padding-left:18px;margin:8px 0}
+  .cal-bin{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9998;display:none;align-items:center;gap:8px;padding:14px 26px;border-radius:16px;border:2px dashed var(--red);background:var(--card);color:var(--red);font-weight:800;box-shadow:0 8px 26px rgba(0,0,0,.25);pointer-events:none;transition:transform .12s,background .12s}
+  body.cal-dragging .cal-bin{display:flex}
+  @media (max-width:760px){ .cal-bin{bottom:calc(86px + env(safe-area-inset-bottom,0px))} }
+  .cal-bin.hot{background:var(--red);color:#fff;transform:translateX(-50%) scale(1.08)}
   .cal-ghost{position:fixed!important;right:auto!important;bottom:auto!important;z-index:9999;pointer-events:none;opacity:.93;margin:0;box-shadow:0 10px 26px rgba(0,0,0,.28)}
   .cal-drop{position:fixed;z-index:9998;pointer-events:none;box-sizing:border-box;border:2px dashed var(--gold);background:rgba(200,150,40,.15);border-radius:7px;font-size:.68rem;font-weight:800;color:var(--gold-ink);padding:2px 6px;overflow:hidden;line-height:1.2}
   .cal-drop.bad{border-color:var(--red);background:rgba(201,76,76,.13);color:var(--red)}
@@ -1058,7 +1062,7 @@
           <div class="mcal" id="mcalGrid" style="display:none"></div>
         </div>
         <div class="empty" id="calEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="1.7" fill="currentColor" stroke="none"/></svg>Nothing on the calendar yet — click "Schedule class" to book the first one.</div>
-        <div class="note">Click any class to edit it, change attendance, or cancel. Batch classes show both students in one block. Drag a scheduled class (press and hold on a phone) to move it \u2014 in month view it keeps its time and moves to the day you drop it on.</div>
+        <div class="note">Click any class to edit it, change attendance, or cancel. Batch classes show both students in one block. Drag a scheduled class (press and hold on a phone) to move it — in month view it keeps its time and moves to the day you drop it on. To delete a class, drag it onto the 🗑 bin that appears at the bottom.</div>
       </div>
     </section>
 
@@ -5351,12 +5355,11 @@ $('#calExpPdf').addEventListener('click',()=>{
   closeModal('m-cal-export'); openModal('m-invoice');
 });
 
-$('#clsDelete').addEventListener('click',()=>{
-  const c = S.classes.find(x=>x.cid===editingClassId);
-  if(!c) return;
-  if(!confirm('Delete this class record?\n\n'+sessionNames(c)+' · '+fmtD(c.date)+' '+fmtTime12(c.time)+'\n\nIt moves to Recently Deleted (Calendar → Recently deleted) and is permanently removed after 30 days — restorable any time before that, including any completed attendance used for billing.')) return;
+function deleteClassRecord(c){
+  if(!c) return false;
+  if(!confirm('Delete this class record?\n\n'+sessionNames(c)+' · '+fmtD(c.date)+' '+fmtTime12(c.time)+'\n\nIt moves to Recently Deleted (Calendar → Recently deleted) and is permanently removed after 30 days — restorable any time before that, including any completed attendance used for billing.')) return false;
   const removed = c;
-  S.classes = S.classes.filter(x=>x.cid!==editingClassId);
+  S.classes = S.classes.filter(x=>x.cid!==removed.cid);
   tombstone(removed.cid);
   S.recentlyDeletedClasses.push({...removed, deletedAt:Date.now()});
   renderRecentlyDeletedClassesBadge();
@@ -5367,7 +5370,12 @@ $('#clsDelete').addEventListener('click',()=>{
     S.recentlyDeletedClasses = S.recentlyDeletedClasses.filter(x=>x.cid!==removed.cid);
     renderRecentlyDeletedClassesBadge();
   });
-  closeModal('m-class'); renderAll();
+  renderAll();
+  return true;
+}
+$('#clsDelete').addEventListener('click',()=>{
+  const c = S.classes.find(x=>x.cid===editingClassId);
+  if(deleteClassRecord(c)) closeModal('m-class');
 });
 
 /* =====================================================
@@ -6065,6 +6073,8 @@ function weekOffsetForDate(dateStr){
    Mouse: press and drag. Phone: press and hold ~0.35s, then drag. Dropping runs the clash check and, for a RAGA class
    that was ticked as scheduled on the website, un-ticks it so it shows up again as "needs updating". */
 let calDrag=null, calDragSuppressUntil=0;
+const calBin=(()=>{ const b=document.createElement('div'); b.className='cal-bin'; b.innerHTML='&#128465; Drop here to delete'; document.body.appendChild(b); return b; })();
+const calOverBin = st => { const r=calBin.getBoundingClientRect(); return r.width>0 && st.x>=r.left-12 && st.x<=r.right+12 && st.y>=r.top-12 && st.y<=r.bottom+12; };
 const calCanDrag = c => sessionStatus(c)==='scheduled' && c.date>=TODAY;
 function calPointerDown(e,ev,c){
   if(e.button>0 || e.target.closest('[data-rs-quick]') || calDrag) return;
@@ -6095,7 +6105,7 @@ function calBeginDrag(st){
   st.ev.style.opacity='.3'; document.body.classList.add('cal-dragging');
   if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
   const tick=()=>{ if(calDrag!==st || !st.active) return;
-    const h=window.innerHeight, dy = st.y<80 ? -14 : (st.y>h-80 ? 14 : 0);
+    const h=window.innerHeight, dy = calOverBin(st) ? 0 : (st.y<80 ? -14 : (st.y>h-80 ? 14 : 0));
     if(dy){ window.scrollBy(0,dy); calDragUpdate(); }
     st.raf=requestAnimationFrame(tick); };
   st.raf=requestAnimationFrame(tick);
@@ -6105,6 +6115,8 @@ function calDragUpdate(){
   const st=calDrag; if(!st || !st.active) return;
   const topY=st.y-st.grab.y;
   st.ghost.style.left=(st.x-st.grab.x)+'px'; st.ghost.style.top=topY+'px';
+  const overBin=calOverBin(st); calBin.classList.toggle('hot',overBin);
+  if(overBin){ st.target={del:true}; st.ind.style.display='none'; return; }
   if(st.ev.classList.contains('chip')){      // month view: only the DAY changes, the class keeps its time
     const mc=document.elementsFromPoint(st.x,st.y).find(el=>el.classList && el.classList.contains('mcell') && el.dataset.date);
     if(!mc){ st.target=null; st.ind.style.display='none'; return; }
@@ -6134,6 +6146,7 @@ function calPointerUp(e){
   const wasActive=st.active; if(wasActive) calDragSuppressUntil=Date.now()+350;
   const t=st.target, c=st.c;
   calDragCleanup();
+  if(wasActive && t && t.del){ deleteClassRecord(c); return; }
   if(wasActive && t) calDropOn(c,t);
 }
 function calPointerCancel(e){ if(calDrag && e.pointerId===calDrag.id) calDragCleanup(); }
@@ -6141,7 +6154,7 @@ function calDragCleanup(){
   const st=calDrag; if(!st) return;
   clearTimeout(st.timer); cancelAnimationFrame(st.raf);
   if(st.ghost) st.ghost.remove(); if(st.ind) st.ind.remove();
-  st.ev.style.opacity=''; document.body.classList.remove('cal-dragging');
+  st.ev.style.opacity=''; document.body.classList.remove('cal-dragging'); calBin.classList.remove('hot');
   document.removeEventListener('pointermove',calPointerMove); document.removeEventListener('pointerup',calPointerUp); document.removeEventListener('pointercancel',calPointerCancel);
   calDrag=null;
 }
