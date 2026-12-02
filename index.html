@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31e -->
+<!-- Build: 2026-12-31g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -7294,7 +7294,14 @@ function gcalBody(c){
     start:{dateTime:gcalLocal(c.date,st),timeZone:tz}, end:{dateTime:gcalLocal(c.date,st+dur),timeZone:tz},
     reminders:{useDefault:false,overrides:reminders}, status:'confirmed', transparency:'opaque'};
 }
-function gcalSchedule(){ if(!gcalOn()) return; clearTimeout(gCalTimer); gCalTimer=setTimeout(()=>gcalSync(false),4000); }
+// Automatic on every device: once a RAGA calendar exists in your synced data (you connected on any device), this device
+// turns Calendar sync on by itself — no Connect button. It signs in quietly after Drive (Google already has your OK);
+// if the phone needs a tap for that, your first tap anywhere does it. "Stop syncing" on a device keeps it off there.
+function gcalAutoOn(){
+  if(gcalOn() || !(S.meta && S.meta.gcalCalId) || gcalSkipHere()) return;
+  gcalSetOn(true); gcalStatus('Connecting\u2026');
+}
+function gcalSchedule(){ gcalAutoOn(); if(!gcalOn()) return; clearTimeout(gCalTimer); gCalTimer=setTimeout(()=>gcalSync(false),4000); }
 async function gcalSync(interactive){
   if(!gcalOn()) return;
   if(gCalBusy){ gCalAgain=true; return; }
@@ -7350,7 +7357,7 @@ async function gcalSync(interactive){
 }
 function openGcalSettings(){
   const c=earlyCfg(); $('#eaCutoff').value=c.cutoff; $('#eaLead').value=c.lead; $('#eaEve').value=c.eve; $('#eaAlerts').value=c.alerts.join(', '); $('#eaEarlyAlerts').value=c.earlyAlerts.join(', ');
-  gcalStatus(gcalOn()?gCalStatusTxt:'Not connected');
+  gcalStatus(gcalOn()?gCalStatusTxt:(S.meta.gcalCalId?'Not connected on this device \u2014 your other device syncs to RAGA Music Classes. Connect here too so changes made on this device reach the calendar.':'Not connected'));
   openModal('m-gcal');
 }
 $('#lnkGcal').addEventListener('click',e=>{ e.preventDefault(); openGcalSettings(); });
@@ -7365,7 +7372,7 @@ function gcalConnectTap(){
   gcalStatus('Waiting for Google\u2026');
   if(!gCalClient) gcalInitClient();
   gCalWaiters.push(ok=>{
-    if(ok){ gcalSetOn(true); gcalStatus('Connected \u2014 syncing\u2026'); gcalSync(false); }
+    if(ok){ gcalSetOn(true); try{ localStorage.removeItem('raga.gcalSkip'); }catch(_){} gcalStatus('Connected \u2014 syncing\u2026'); gcalSync(false); syncAttentionChanged(); }
     else gcalStatus('Google Calendar permission was not given. Check the one-time setup below and try again.','var(--red)');
   });
   if(gCalWaiters.length===1) gCalClient.requestAccessToken({});      // directly inside the tap, so the popup isn't blocked
@@ -7374,27 +7381,32 @@ $('#gcalConnect').addEventListener('click',gcalConnectTap);
 $('#gcalSyncNow').addEventListener('click',()=>{ gcalSaveSent({}); gcalSync(true); });   // full resend
 $('#gcalOff').addEventListener('click',()=>{
   if(!confirm('Stop syncing classes to Google Calendar on this device? The RAGA Music Classes calendar stays in Google Calendar; delete it there if you no longer want it.')) return;
-  gcalSetOn(false); gCalToken=null; tokCacheClear('gcal'); gcalStatus('Not connected');
+  gcalSetOn(false); try{ localStorage.setItem('raga.gcalSkip','1'); }catch(_){} gCalToken=null; tokCacheClear('gcal'); gcalStatus('Not connected'); syncAttentionChanged();
 });
 window.addEventListener('online',()=>gcalSchedule());
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ renderEarlyCard(); gcalSchedule(); } });
 setInterval(()=>{ if(gcalOn() && !document.hidden) gcalSync(false); }, 15*60*1000);
+gcalAutoOn();
 if(gcalOn() && tokCacheGet('gcal')){ gcalStatus('Connecting\u2026'); gcalSchedule(); }
 else if(gcalOn()){ gcalStatus('Connecting\u2026'); (function wait(n){ if(window.google && google.accounts && google.accounts.oauth2) gcalSchedule(); else if(n>0) setTimeout(()=>wait(n-1),1000); else gcalStatus('Sign-in needed \u2014 tap Reconnect','var(--gold-ink)'); })(20); }
 
 /* ---------- Sync needs attention (Drive / Google Calendar) — shown in Heads Up and on the Dashboard ---------- */
 function driveNeedsReconnect(){ return !gToken && !!(S.meta && S.meta.driveModified) && /Reconnect|expired|failed|sign in/i.test(driveStatusTxt||''); }
+function gcalSkipHere(){ try{ return localStorage.getItem('raga.gcalSkip')==='1'; }catch(e){ return false; } }
 function syncAlerts(){
   const out=[];
   if(driveNeedsReconnect()) out.push({k:'drive', title:'Google Drive needs you to sign in again', sub:'Tap anywhere in the app (or this button) to reconnect \u2014 changes are saved to Drive once it does.', btn:'Reconnect Drive'});
   if(gcalOn() && gCalState==='auth') out.push({k:'gcalauth', title:'Google Calendar needs you to sign in again', sub:'Tap anywhere in the app (or this button) to reconnect.', btn:'Reconnect Calendar'});
   else if(gcalOn() && gCalState==='error') out.push({k:'gcalsync', title:'Google Calendar sync failed', sub:gCalStatusTxt, btn:'Sync again'});
+  // Calendar sync is in use (a RAGA calendar exists in your synced data) but THIS device isn't connected — e.g. after
+  // reinstalling the app, which clears this device's own settings. Changes made here would silently miss the calendar.
+  else if(!gcalOn() && S.meta && S.meta.gcalCalId && !gcalSkipHere()) out.push({k:'gcalconnect', title:'Google Calendar isn\u2019t connected on this device', sub:'Changes made here won\u2019t reach Google Calendar until you connect. Missed ones are sent once you do.', btn:'Connect', btn2:'Skip'});
   return out;
 }
 function syncAlertsHTML(){
   const a=syncAlerts(); if(!a.length) return '';
   return a.map(x=>'<div class="rem-item" style="border-color:var(--red)"><span class="t">&#9888;</span><span><b>'+esc(x.title)+'</b><br><span class="muted" style="font-size:.82rem">'+esc(x.sub)+'</span></span>'+
-    '<button type="button" class="btn tiny gold" data-syncfix="'+x.k+'" style="margin-left:auto">'+x.btn+'</button></div>').join('');
+    '<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn tiny gold" data-syncfix="'+x.k+'">'+x.btn+'</button>'+(x.btn2?'<button type="button" class="btn tiny" data-syncfix="'+x.k+'-skip">'+x.btn2+'</button>':'')+'</span></div>').join('');
 }
 function renderSyncAlert(){ const el=$('#syncAlert'); if(el) el.innerHTML = syncAlerts().length ? '<div class="rem-list" style="margin:0 0 14px">'+syncAlertsHTML()+'</div>' : ''; }
 function syncAttentionChanged(){ renderSyncAlert(); if(typeof renderHeadsUpBtn==='function') renderHeadsUpBtn(); refreshHeadsUpIfOpen(); }
@@ -7404,6 +7416,8 @@ document.addEventListener('click',e=>{
   if(k==='drive') connectDrive(true);
   else if(k==='gcalauth') gcalConnectTap();
   else if(k==='gcalsync'){ gcalSaveSent({}); gcalSync(true); }
+  else if(k==='gcalconnect'){ try{ localStorage.removeItem('raga.gcalSkip'); }catch(_){} gcalConnectTap(); }
+  else if(k==='gcalconnect-skip'){ try{ localStorage.setItem('raga.gcalSkip','1'); }catch(_){} syncAttentionChanged(); toast('OK \u2014 you can connect any time from Calendar & alarms'); }
 });
 /* =====================================================
    MONTHLY INCOME REVIEW — earned in the chosen months, and when it was received
