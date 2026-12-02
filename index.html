@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31d -->
+<!-- Build: 2026-12-31e -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -11264,10 +11264,13 @@ document.addEventListener('visibilitychange', ()=>{
    you can resume; Stop inside the app removes them. */
 var tpKeeper=null, tpMsPauseFromNotif=false;
 function tpSilentWavUrl(){
-  const sr=8000, n=sr*2, buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+  // 30 s of silence (8 kHz, 8-bit mono, ~240 KB in memory). Android ignores media shorter than 5 s for its
+  // notification / lock-screen controls, so the keep-alive track must be comfortably longer than that.
+  const sr=8000, n=sr*30, buf=new ArrayBuffer(44+n), v=new DataView(buf);
   const w=(o,str)=>{ for(let i=0;i<str.length;i++) v.setUint8(o+i,str.charCodeAt(i)); };
-  w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
-  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+  w(0,'RIFF'); v.setUint32(4,36+n,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr,true); v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true);
+  new Uint8Array(buf,44).fill(128);          // 8-bit PCM silence is the mid value 128
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
 function tpKeeperPlay(){

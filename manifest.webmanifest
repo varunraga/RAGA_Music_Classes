@@ -35,23 +35,10 @@
   ],
   "shortcuts": [
     {
-      "name": "Tanpura",
-      "short_name": "Tanpura",
-      "description": "Open the Tanpura, ready to play",
-      "url": "./index.html#go=tanpura",
-      "icons": [
-        {
-          "src": "raga-icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "New recording",
-      "short_name": "Record",
-      "description": "Open the recorder",
-      "url": "./index.html#go=record",
+      "name": "Join next class",
+      "short_name": "Join class",
+      "description": "Open the link of the online class starting now",
+      "url": "./index.html#go=join",
       "icons": [
         {
           "src": "raga-icon-192.png",
@@ -74,10 +61,10 @@
       ]
     },
     {
-      "name": "Join next class",
-      "short_name": "Join class",
-      "description": "Open the link of the online class starting now",
-      "url": "./index.html#go=join",
+      "name": "New recording",
+      "short_name": "Record",
+      "description": "Open the recorder",
+      "url": "./index.html#go=record",
       "icons": [
         {
           "src": "raga-icon-192.png",
