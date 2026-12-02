@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31u -->
+<!-- Build: 2026-12-31v -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -285,7 +285,8 @@
   .cal-grid .head.today small{color:var(--gold-ink)}
   .hour-label{font-size:.7rem;color:var(--muted);text-align:right;padding:4px 8px 0 0;border-bottom:1px solid var(--line-soft);height:52px;white-space:nowrap}
   .cal-cell{border-left:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);height:52px;position:relative}
-  .cal-cell.today{background:var(--gold-bg-subtle)}
+  .cal-cell.today,.cal-grid .head.today{background:rgba(220,38,38,.06)}
+  [data-theme="dark"] .cal-cell.today,[data-theme="dark"] .cal-grid .head.today{background:rgba(248,113,113,.10)}
   .cal-ev{position:absolute;left:3px;right:3px;border-radius:7px;padding:4px 7px;font-size:.7rem;line-height:1.25;border:1px solid transparent;overflow:hidden;z-index:2;cursor:pointer}
   .cal-ev b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal-ev.personal{background:var(--green-bg);border-color:var(--green);color:var(--green-ink)}
@@ -333,12 +334,17 @@
   .cls-top-more{position:absolute;top:18px;right:18px;z-index:7}
   .cls-top-more .btn{font-weight:800;letter-spacing:1px;padding:4px 10px}
   .cls-top-more .dd-menu{min-width:180px}
-  #m-class h3,#m-class #clsModalSub{padding-right:48px}
+
   .cls-badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
   .cls-badges:empty{display:none}
-  .cls-sec-toggle{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);background:none;border:0;border-top:1px solid var(--line);padding:14px 0 8px;margin-top:16px;cursor:pointer;text-align:left}
-  .cls-sec-toggle .tiny{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}
-  .cls-sec-toggle .arr{margin-left:auto;transition:transform .15s}
+  .cls-sec-toggle{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:11px 14px;margin:4px 0 6px;cursor:pointer;text-align:left}
+  .cls-sec-toggle:hover{border-color:var(--gold)}
+  .cds-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .cds-label{font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+  .cds-sum{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+  .cds-sum b{font-size:1.08rem;font-weight:800}
+  .cds-sum span{font-size:.95rem;font-weight:700}
+  .cls-sec-toggle .arr{margin-left:auto;transition:transform .15s;color:var(--gold-ink)}
   .cls-sec-toggle[aria-expanded="true"] .arr{transform:rotate(180deg)}
   #m-class .tiny,#cTopicLast,#cHwLast,#repEditHint{font-size:.78rem!important;line-height:1.45}
   #cTopicLast b,#cHwLast b{font-weight:600}
@@ -759,9 +765,9 @@
   /* ---- Calendar: compact top section ---- */
   #view-calendar .unupd-banner .ico{width:22px;height:22px;font-size:.8rem}
   #view-calendar .unupd-banner .txt{font-size:.84rem;line-height:1.35}
-  #calSummary .cs-tile{padding:10px 14px;box-shadow:none}
+  #calSummary .cs-tile{padding:15px 16px 14px;box-shadow:none}
   #calSummary .cs-tile .cs-label{font-size:.62rem;letter-spacing:.1em}
-  #calSummary .cs-tile .cs-val{font-size:1.3rem;margin-top:4px}
+  #calSummary .cs-tile .cs-val{font-size:1.45rem;margin-top:7px}
   #calSummary .cs-tile .cs-sub{margin-top:4px;font-size:.74rem}
   #calSummary .cs-title{font-size:.84rem}
   #calSummary .cs-tile{position:relative;cursor:pointer}
@@ -780,7 +786,8 @@
   #calToday.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:800}
   [data-theme="dark"] #calToday.on{color:#090D14}
   .cal-key-btn{display:none}
-  #calMoreWrap{position:relative;margin-left:auto}
+  #calMoreWrap{position:relative}
+  #calSched{margin-left:auto}
   .dd-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);overflow:hidden}
   .dd-menu.open{display:block}
   .dd-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-size:.9rem;font-weight:600;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
@@ -789,6 +796,7 @@
   .dd-menu .badge{margin-left:auto}
   .cal-note{font-size:.76rem}
   /* free-hour bands and the "now" line in Week view */
+  :root{--today-tint:rgba(220,38,38,.06)} [data-theme="dark"]{--today-tint:rgba(248,113,113,.10)}
   .cal-band{grid-column:1/-1;height:32px;display:flex;align-items:center;gap:14px;padding:0 18px 0 66px;font-size:.82rem;font-weight:600;color:var(--muted);background:var(--card);border-bottom:1px solid var(--line-soft);cursor:pointer;letter-spacing:.02em}
   .cal-band::before,.cal-band::after{content:'';flex:1;border-top:1px dashed var(--line)}
   .cal-band span{white-space:nowrap}
@@ -801,7 +809,7 @@
   .ns-badge{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#D97706;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3}
   .cal-ev.has-rs .ns-badge{right:20px}
   @media (max-width:760px){
-    #calSummary .cs-tile{padding:8px 9px}
+    #calSummary .cs-tile{padding:12px 10px 11px}
     #calSummary .cs-tile .cs-label{font-size:.56rem;letter-spacing:.05em}
     #calSummary .cs-tile .cs-val{font-size:1.05rem}
     #calSummary .cs-tile .cs-sub{font-size:.66rem}
@@ -813,7 +821,7 @@
     .cal-band span{position:sticky;left:66px}
     .cal-key-btn{display:inline-flex}
     #view-calendar:not(.key-open) #calLegend{display:none}
-    #calMoreWrap{margin-left:0}
+    #calSched{margin-left:0}
     #calWeekBtn,#calMonthBtn,#calToday{min-width:72px}
   }
   .cs-tile.t-due{border-left:3px solid var(--red);background:linear-gradient(135deg,rgba(255,59,48,.07),transparent 55%),var(--card)}
@@ -1445,6 +1453,7 @@
               <button class="btn small" id="calToday">Today</button>
               <button class="btn small" id="calNext" aria-label="Next week">›</button>
               <button type="button" class="btn small cal-key-btn" id="calKeyBtn" aria-expanded="false">Key &#9662;</button>
+              <button type="button" class="btn small gold" id="calSched">Schedule class</button>
               <div class="dd-wrap" id="calMoreWrap">
                 <button type="button" class="btn small gold" id="calMore" aria-expanded="false" aria-haspopup="menu">More actions &#9662;</button>
                 <div class="dd-menu" id="calMoreMenu" role="menu"></div>
@@ -2756,7 +2765,7 @@
       <button type="button" class="btn small" id="kindOwnBtn" data-kind="own-lesson">My lesson with my Guru</button>
     </div>
     <div id="clsDetailsWrap">
-    <button type="button" class="cls-sec-toggle" id="clsDetailsToggle" aria-expanded="false">Class details <span class="tiny" id="clsDetailsHint"></span> <span class="arr">&#9662;</span></button>
+    <button type="button" class="cls-sec-toggle" id="clsDetailsToggle" aria-expanded="false"><span class="cds-text"><span class="cds-label">Class details &middot; tap to change</span><span class="cds-sum" id="clsDetailsSum"></span></span><span class="arr">&#9662;</span></button>
     <div id="clsDetailsBody">
     <div class="form-grid2">
       <div class="field" id="cStu1Field"><label for="cStu1">Student *</label><select id="cStu1"></select></div>
@@ -2770,7 +2779,6 @@
       <div class="field span2" id="tzComputedLines" style="display:none"></div>
       <div class="field"><label for="cDur">Duration (min)</label><select id="cDur"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option><option>150</option><option>180</option></select></div>
       <div class="field"><label for="cMode">Mode</label><select id="cMode"><option>Offline</option><option>Online</option></select></div>
-      <div class="field span2" id="linkField" style="display:none"><label for="cLink">Class link (Zoom / Meet)</label><input id="cLink" type="url" placeholder="https://…"><div class="tiny" id="cLinkHint" style="margin-top:5px;color:var(--muted)"></div><div id="cLinkSend" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div></div>
     </div>
     <div id="repeatBlock" style="margin-top:14px">
       <div class="form-grid2">
@@ -2781,6 +2789,9 @@
       <div class="tiny" id="repEditHint" style="display:none;color:var(--muted);margin-top:6px">Choosing Weekly adds the following weeks as new classes after this one and links them as a series. This class keeps its own details.</div>
     </div>
     </div>
+    </div>
+    <div id="clsLinkWrap" class="form-grid2" style="margin-top:14px">
+      <div class="field span2" id="linkField" style="display:none"><label for="cLink">Class link (Zoom / Meet)</label><input id="cLink" type="url" placeholder="https://…"><div class="tiny" id="cLinkHint" style="margin-top:5px;color:var(--muted)"></div><div id="cLinkSend" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div></div>
     </div>
     <div id="ownStatusBlock" style="margin-top:14px;display:none">
       <div class="form-grid2">
@@ -2822,7 +2833,7 @@
       <label class="check" style="font-weight:400;white-space:normal"><input type="checkbox" id="cApplySeries"> <span id="cApplySeriesLabel"></span></label>
     </div>
     <div class="modal-foot">
-      <button class="btn danger" id="clsDelete" style="display:none!important">Delete class</button>
+      <button class="btn danger" id="clsDelete" style="display:none">Delete class</button>
       <div class="right">
         <button class="btn" data-close="m-class">Cancel</button>
         <button class="btn gold" id="clsSave">Save class</button>
@@ -5082,10 +5093,18 @@ function lastClassWith(c, field){
   }
   return cands.sort(byDateTime).pop() || null;
 }
+// The class just before this one for the same student(s) (cancelled / absent classes skipped)
+function prevClassOf(c){
+  const key=x=>x.studentIds.slice().sort().join('+');
+  const before=x=>x.cid!==c.cid && (x.kind||'teaching')===(c.kind||'teaching') && (x.date<c.date || (x.date===c.date && toMin(x.time)<toMin(c.time))) && sessionStatus(x)!=='cancelled' && !isAbsentClass(x);
+  const cands = c.kind==='own-lesson' ? S.classes.filter(x=>before(x) && x.withWhom===c.withWhom) : S.classes.filter(x=>before(x) && x.studentIds.includes(c.studentIds[0]));
+  return cands.sort(byDateTime).pop() || null;
+}
 function refreshLastLesson(c){
-  [['topic','cTopicLast','Last lesson covered'], ['hw','cHwLast', (c && c.kind==='own-lesson') ? 'Last notes' : 'Last homework']].forEach(([f,box,label])=>{
+  [['topic','cTopicLast','Last lesson covered'], ['hw','cHwLast', (c && c.kind==='own-lesson') ? 'Last notes' : 'Last week\u2019s homework']].forEach(([f,box,label])=>{
     const el=$('#'+box); if(!el) return;
-    const l = c ? lastClassWith(c,f) : null;
+    // Homework: only when it was given in the immediately previous class
+    const l = !c ? null : (f==='hw' && c.kind!=='own-lesson' ? (p=>p && (p.hw||'').trim() ? p : null)(prevClassOf(c)) : lastClassWith(c,f));
     el.dataset.last = l ? l[f] : '';
     el.innerHTML = !c ? '' : (l
       ? '<span>'+label+' <span style="opacity:.8">('+esc(fmtD(l.date))+')</span>: <b style="color:var(--ink)">'+esc(l[f])+'</b></span><button type="button" class="btn tiny" data-samelast="'+f+'">Same as last class</button>'
@@ -5110,7 +5129,9 @@ function openClassModal(cid, presetDate, presetStu){
     ? sessionNames(c)+' \u00b7 '+fmtD(c.date)+' \u00b7 '+fmtTime12(c.time)+' \u2013 '+fmtTime12(hmOf((toMin(c.time)+(c.dur||60))%1440))+(c.studentIds.length>1?' \u00b7 batch class':'')
     : 'Pick one student, or two for a batch class — or switch to "My lesson with my Guru" above.';
   $('#clsBadges').innerHTML = c ? clsBadgesHTML(c) : '';
-  $('#clsTopMore').style.display = c ? '' : 'none';
+  if(c) $('#clsDetailsSum').innerHTML = '<b>'+esc(c.kind==='own-lesson' ? 'My lesson \u2014 '+(c.withWhom||'') : sessionNames(c))+'</b>'+
+    '<span>'+esc(fmtD(c.date))+' \u00b7 '+fmtTime12(c.time)+' \u2013 '+fmtTime12(hmOf((toMin(c.time)+(c.dur||60))%1440))+' \u00b7 '+(c.dur||60)+' min \u00b7 '+esc(c.mode||'')+(c.seriesId?' \u00b7 weekly':'')+'</span>';
+  $('#clsTopMore').style.display = 'none';
   clsPlaceDetails(!!c);
   clsStu2Forced=false; clsTopicForced=false;
   studentOptions($('#cStu1'), false, c ? c.studentIds[0] : undefined);
@@ -5143,7 +5164,7 @@ function openClassModal(cid, presetDate, presetStu){
   $('#repeatBlock').style.display = (!c || !c.seriesId) ? '' : 'none';
   toggleRepeatFields();
   setClsKind(kind, !!c);
-  $('#clsDelete').style.display = 'none';   // Delete lives under ⋯ in the top corner
+  $('#clsDelete').style.display = c ? '' : 'none';
   if(c && kind==='teaching') renderAttRows(c);
   rsInit(c);
   toggleLinkField();
@@ -5181,8 +5202,10 @@ function clsBadgesHTML(c){
 // New class: details first and open. Existing class: details folded at the end (open them to reschedule or change students).
 function clsPlaceDetails(isEdit){
   const wrap=$('#clsDetailsWrap'), body=$('#clsDetailsBody'), tg=$('#clsDetailsToggle');
-  if(isEdit){ $('#cSeriesBlock').before(wrap); body.style.display='none'; tg.style.display=''; tg.setAttribute('aria-expanded','false'); $('#clsDetailsHint').textContent='\u00b7 student, date, time, mode, link, repeat'; }
+  if(isEdit){ $('#clsBadges').after(wrap); body.style.display='none'; tg.style.display=''; tg.setAttribute('aria-expanded','false'); }
   else { $('#clsKindToggle').after(wrap); body.style.display=''; tg.style.display='none'; }
+  wrap.after($('#clsLinkWrap'));
+  $('#clsModalSub').style.display = isEdit ? 'none' : '';
 }
 $('#clsDetailsToggle').addEventListener('click',()=>{ const b=$('#clsDetailsBody'), on=b.style.display==='none'; b.style.display=on?'':'none'; $('#clsDetailsToggle').setAttribute('aria-expanded',on?'true':'false'); });
 function clsSyncStu2(){
@@ -5333,6 +5356,7 @@ $('#cTime').addEventListener('change',refreshLinkSend);
 function toggleLinkField(){
   const p=sById($('#cStu1').value), raga = clsKind==='teaching' && p && p.cat==='RAGA';
   $('#linkField').style.display = ($('#cMode').value==='Online' && !raga) ? '' : 'none';   // RAGA classes run through the Raga Shiksha site
+  { const w=$('#clsLinkWrap'); if(w) w.style.display = $('#linkField').style.display; }
 }
 $('#cMode').addEventListener('change',toggleLinkField);
 let clsKind = 'teaching';
@@ -6909,6 +6933,9 @@ function renderCalendar(){
       let e=h; while(e<hEnd && !busy.has(e)) e++;
       if(e-h>=1){
         const band=document.createElement('div'); band.className='cal-band';
+        const ti=(TODAY>=mon && TODAY<wkEnd) ? daysBetween(mon,TODAY) : -1;
+        if(ti>=0){ const x0='calc(58px + (100% - 58px) * '+ti+' / 7)', x1='calc(58px + (100% - 58px) * '+(ti+1)+' / 7)', red='var(--today-tint)';
+          band.style.background='linear-gradient(to right, transparent '+x0+', '+red+' '+x0+', '+red+' '+x1+', transparent '+x1+'), var(--card)'; }
         band.innerHTML='<span>'+hourShort(h)+' \u2013 '+hourShort(e)+' \u00b7 free</span>'; band.title='Tap to show every hour';
         band.addEventListener('click',()=>{ calShowAllHours=true; renderCalendar(); });
         grid.appendChild(band); h=e; continue;
@@ -7003,6 +7030,7 @@ document.addEventListener('keydown',e=>{
 });
 // Phone: the colour key folds away behind "Key ▾"
 $('#calKeyBtn').addEventListener('click',()=>{ const on=!$('#view-calendar').classList.contains('key-open'); $('#view-calendar').classList.toggle('key-open',on); $('#calKeyBtn').setAttribute('aria-expanded',on?'true':'false'); $('#calKeyBtn').innerHTML='Key '+(on?'&#9652;':'&#9662;'); });
+$('#calSched').addEventListener('click',()=>openClassModal());
 // "More actions": Repeating classes, Export, Recently deleted (the original buttons do the work)
 (function(){
   const btn=$('#calMore'), menu=$('#calMoreMenu');
