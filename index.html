@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-28 -->
+<!-- Build: 2026-12-30 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -560,6 +560,20 @@
   .lost-sum{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
   .lost-sum b.big{font-size:1.25rem;color:var(--red-ink)}
   .ins-sub-h{font-weight:800;font-size:.9rem;margin:18px 0 8px}
+  .ins-oneliner{font-size:.95rem;padding:10px 14px;border-radius:10px;background:var(--paper);margin-bottom:6px}
+  .donut-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:6px}
+  .donut-trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media (max-width:560px){ .donut-trio{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .ins-sec-h{font-family:var(--serif,inherit);font-size:1.05rem;font-weight:700;margin:6px 0 8px;padding-top:4px}
+  .ins-sec-h:not(:first-child){border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px}
+  .donut-box{min-width:0}
+  .donut-svg{width:100%;max-width:170px;display:block;margin:0 auto 6px}
+  .donut-legend{display:flex;flex-direction:column;gap:5px}
+  .donut-legend .dl{display:flex;align-items:center;gap:6px;font-size:.8rem;cursor:pointer}
+  .donut-legend .dl-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .donut-legend .dl-v{font-weight:700;white-space:nowrap}
+  .lg{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;flex:0 0 auto}
+  @media (max-width:560px){ .donut-pair{gap:10px} .donut-legend .dl{font-size:.72rem} .donut-legend .dl-v span{display:none} }
   .ins-rows{display:flex;flex-direction:column;gap:9px}
   .ins-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .ins-row .nm{flex:0 0 170px;min-width:0;font-size:.85rem}
@@ -1290,7 +1304,7 @@
         <div class="panel-body"><div class="ins-viewsw" style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn tiny" data-insview="bars">&#9646;&#9646; Bars</button><button type="button" class="btn tiny" data-insview="lines">&#8767; Lines</button></div><div id="insBars"></div><div id="insTrend" style="display:none"></div></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Classes held &amp; missed</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint">missed = cancelled or absent</span></div></div>
+        <div class="panel-head"><h3>Classes &amp; hours</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint">missed = cancelled or absent</span></div></div>
         <div class="panel-body" id="insSlots"></div>
       </div>
       <div class="panel" id="mirPanel">
@@ -7940,12 +7954,33 @@ $$('[data-insview]').forEach(b=>b.addEventListener('click',()=>{ insView=b.datas
    Plain sections: summary numbers · why classes were missed · who missed most · your class slots (day + time) ·
    income missed per month. "Missed income" = the fee those classes would have earned. */
 var insSlotsAll=false;
+
+function insDonut(title, segs, centre, centreSub, key, fmt){
+  fmt = fmt || (v=>RUPEE.format(v));
+  const tot=segs.reduce((t,x)=>t+x.v,0)||1, R=52, r=32, C=64;
+  let a0=-Math.PI/2, paths='';
+  const tipOf=x=>'<b>'+esc(x.label)+'</b><br>'+esc(x.detail)+' · '+Math.round(x.v/tot*100)+'%';
+  segs.forEach(x=>{
+    const frac=x.v/tot; if(frac<=0) return;
+    const a1=a0+frac*Math.PI*2, large=frac>0.5?1:0;
+    const p=(ang,rad)=>(C+rad*Math.cos(ang)).toFixed(2)+' '+(C+rad*Math.sin(ang)).toFixed(2);
+    const d = frac>=0.9999
+      ? 'M '+p(a0,R)+' A '+R+' '+R+' 0 1 1 '+p(a0+Math.PI,R)+' A '+R+' '+R+' 0 1 1 '+p(a0,R)+' M '+p(a0,r)+' A '+r+' '+r+' 0 1 0 '+p(a0+Math.PI,r)+' A '+r+' '+r+' 0 1 0 '+p(a0,r)+' Z'
+      : 'M '+p(a0,R)+' A '+R+' '+R+' 0 '+large+' 1 '+p(a1,R)+' L '+p(a1,r)+' A '+r+' '+r+' 0 '+large+' 0 '+p(a0,r)+' Z';
+    paths+='<path d="'+d+'" fill="'+x.color+'" fill-rule="evenodd" stroke="var(--card)" stroke-width="2" style="cursor:pointer" data-dn="'+esc(tipOf(x))+'"/>';
+    a0=a1;
+  });
+  return '<div class="donut-box"><div class="ins-sub-h" style="margin-top:4px">'+title+'</div>'+
+    '<svg viewBox="0 0 128 128" class="donut-svg">'+paths+'<text x="64" y="62" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">'+esc(centre)+'</text><text x="64" y="78" text-anchor="middle" font-size="9.5" fill="var(--muted)">'+esc(centreSub)+'</text></svg>'+
+    '<div class="donut-legend">'+segs.map(x=>'<div class="dl" data-dn="'+esc(tipOf(x))+'"><span class="lg" style="background:'+x.color+'"></span><span class="dl-n">'+esc(x.label)+'</span><span class="dl-v">'+fmt(x.v)+' <span style="color:var(--muted);font-weight:500">· '+Math.round(x.v/tot*100)+'%</span></span></div>').join('')+'</div></div>';
+}
 function insLostFee(st,c){ const v=classAmount(st,c); if(v) return v; if(isUSD(st)){ const e=usdEstimateINR(st.id); return e||0; } return 0; }
 function renderInsSlots(ms){
   const el=$('#insSlots'); if(!el) return;
   const set=new Set(ms), DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const cause={stu:{n:0,v:0},me:{n:0,v:0},abs:{n:0,v:0}}, people={}, slots={}, byMonth={};
   let held=0, lostN=0, lostV=0;
+  const hrs={tot:0,pers:0,raga:0,dow:[0,0,0,0,0,0,0],mon:{}};
   S.classes.forEach(c=>{
     if(c.kind==='own-lesson' || !set.has(monthKey(c.date)) || !c.time || c.date>TODAY) return;
     const isHeld=c.studentIds.some(id=>c.att[id]==='Completed');
@@ -7953,7 +7988,7 @@ function renderInsSlots(ms){
     if(!isHeld && !lost.length) return;
     const dw=parseD(c.date).getDay(), sk=dw+'|'+c.time;
     const sl=slots[sk] ||= {dw,time:c.time,held:0,lost:0,v:0,names:{}};
-    if(isHeld){ held++; sl.held++; }
+    if(isHeld){ held++; sl.held++; const hr=(c.dur||60)/60; hrs.tot+=hr; hrs[sessionCategory(c)==='raga'?'raga':'pers']+=hr; hrs.dow[dw]+=hr; hrs.mon[monthKey(c.date)]=(hrs.mon[monthKey(c.date)]||0)+hr; }
     c.studentIds.forEach(id=>{ const st=sById(id); if(st) sl.names[st.name]=1; });
     lost.forEach(id=>{
       const st=sById(id); if(!st) return;
@@ -7965,47 +8000,45 @@ function renderInsSlots(ms){
   });
   if(!held && !lostN){ el.innerHTML='<div class="tiny" style="padding:8px 2px">No completed or missed classes in this period yet.</div>'; return; }
   const R$=v=>RUPEE.format(v), total=held+lostN, rate=total?Math.round(lostN/total*100):0;
-  const tile=(cls,lbl,val,sub)=>'<div class="cs-tile '+cls+'"><div class="cs-label">'+lbl+'</div><div class="cs-val num">'+val+'</div><div class="cs-sub">'+sub+'</div></div>';
-  let h='<div class="mir-tiles">'+
-    tile('t-inc','Classes held',String(held),'completed in this period')+
-    tile('t-due','Classes missed',String(lostN),'<b>'+rate+'%</b> of all classes')+
-    tile('t-hrs','Income missed',R$(lostV),'fees those classes would have earned')+
-    tile('t-stu','Most missed slot',(function(){ const top=Object.values(slots).filter(x=>x.lost).sort((a,b)=>b.v-a.v)[0]; return top?DOWS[top.dw]+' '+fmtTime12(top.time):'—'; })(),
-      (function(){ const top=Object.values(slots).filter(x=>x.lost).sort((a,b)=>b.v-a.v)[0]; return top?top.lost+' missed · '+R$(top.v):'nothing missed'; })())+
-    '</div>';
-  // why
-  const bar=(pct,color)=>'<div style="flex:1;height:10px;background:var(--line-soft);border-radius:6px;overflow:hidden;min-width:60px"><div style="width:'+Math.max(pct?2:0,pct)+'%;height:100%;background:'+color+';border-radius:6px"></div></div>';
-  const mxC=Math.max(1,cause.stu.v,cause.me.v,cause.abs.v);
-  const why=[['Cancelled by student',cause.stu,'var(--gold)'],['Absent',cause.abs,'var(--red)'],['Cancelled by me',cause.me,'var(--blue)']].sort((a,b)=>b[1].v-a[1].v);
-  h+='<div class="ins-sub-h">Why classes were missed</div><div class="ins-rows">'+why.map(([lbl,x,col])=>
-    '<div class="ins-row"><span class="nm">'+lbl+'</span>'+bar(x.v/mxC*100,col)+'<span class="vl"><b>'+R$(x.v)+'</b> · '+x.n+' class'+(x.n===1?'':'es')+'</span></div>').join('')+'</div>';
-  // who
-  const ppl=Object.values(people).sort((a,b)=>b.v-a.v||b.n-a.n), mxP=Math.max(1,...ppl.map(p=>p.v));
-  if(ppl.length){
-    h+='<div class="ins-sub-h">Who missed the most</div><div class="ins-rows">'+ppl.slice(0,6).map(p=>{
-      const parts=[p.stu?p.stu+' cancelled':'',p.abs?p.abs+' absent':'',p.me?p.me+' cancelled by me':''].filter(Boolean).join(', ');
-      return '<div class="ins-row"><span class="nm">'+esc(p.name)+' <span class="badge '+(p.cat==='RAGA'?'raga':'personal')+'" style="font-size:.6rem;padding:1px 6px">'+p.cat+'</span></span>'+bar(p.v/mxP*100,'var(--red)')+'<span class="vl"><b>'+R$(p.v)+'</b> · '+parts+'</span></div>';
-    }).join('')+(ppl.length>6?'<div class="tiny" style="color:var(--muted)">+'+(ppl.length-6)+' more</div>':'')+'</div>';
+  const fh=v=>{ const r=Math.round(v*10)/10; return (r%1? r.toFixed(1) : String(r))+' h'; };
+  const weeksIn = Math.max(1, ms.reduce((t,m)=>{ const [y,mm]=m.split('-').map(Number); const days = m===CURM ? new Date().getDate() : new Date(y,mm,0).getDate(); return t+days; },0)/7);
+  const monthsIn = Math.max(1, ms.filter(m=>m<=CURM).length);
+  let h='<div class="ins-sec-h">Hours taught</div><div class="ins-oneliner">'+(hrs.tot
+    ? 'You taught <b>'+fh(hrs.tot)+'</b> ('+held+' classes) — about <b>'+fh(hrs.tot/monthsIn)+'</b> a month, <b>'+fh(hrs.tot/weeksIn)+'</b> a week.'
+    : 'No classes completed in this period yet.')+'</div>';
+  if(hrs.tot){
+    const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], DPAL=['#007AFF','#34C759','#FF9500','#AF52DE','#FF3B30','#5AC8FA','#FFCC00'];
+    const pct=v=>Math.round(v/hrs.tot*100)+'%';
+    const typeSegs=[{label:'Personal',v:hrs.pers,color:'#34C759'},{label:'RAGA',v:hrs.raga,color:'#AF52DE'}].filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)}));
+    const daySegs=[1,2,3,4,5,6,0].map((dw,i)=>({label:DN[i],v:hrs.dow[dw],color:DPAL[i]})).filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)}));
+    const MPAL=['#007AFF','#34C759','#FF9500','#AF52DE','#FF3B30','#5AC8FA','#FFCC00','#FF2D55','#5856D6','#A2845E','#30B0C7','#8E8E93'];
+    const monSegs=ms.map((m,i)=>({label:monthLabel(m)+(m===CURM?' (so far)':''),v:hrs.mon[m]||0,color:MPAL[i%MPAL.length]})).filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)}));
+    h+='<div class="donut-pair donut-trio">'+
+      insDonut('Personal vs RAGA',typeSegs,fh(hrs.tot),'taught','type',fh)+
+      insDonut('By day of the week',daySegs,fh(hrs.tot/weeksIn),'per week','day',fh)+
+      insDonut('By month',monSegs,fh(hrs.tot/monthsIn),'per month','mon',fh)+'</div>';
   }
-  // slots
-  const sl=Object.values(slots).sort((a,b)=> ((a.dw+6)%7)-((b.dw+6)%7) || toMin(a.time)-toMin(b.time));
-  const show=insSlotsAll?sl:sl.filter(x=>x.held+x.lost>=2);
-  h+='<div class="ins-sub-h">Your class times</div><div style="color:var(--muted);margin:-4px 0 8px;font-size:.78rem">Each weekly time slot: green = classes held, red = missed.</div>';
-  h+='<div class="ins-rows">'+show.map(x=>{
-    const t=x.held+x.lost, gp=t?x.held/t*100:0;
-    return '<div class="ins-row"><span class="nm"><b>'+DOWS[x.dw]+' '+fmtTime12(x.time)+'</b><br><span class="tiny" style="color:var(--muted)">'+esc(Object.keys(x.names).slice(0,3).join(', '))+'</span></span>'+
-      '<div style="flex:1;height:12px;display:flex;border-radius:6px;overflow:hidden;min-width:60px;background:var(--line-soft)"><div style="width:'+gp+'%;background:var(--green)"></div><div style="width:'+(100-gp)+'%;background:'+(x.lost?'var(--red)':'transparent')+'"></div></div>'+
-      '<span class="vl">'+x.held+' held'+(x.lost?' · <b style="color:var(--red-ink)">'+x.lost+' missed ('+R$(x.v)+')</b>':'')+'</span></div>';
-  }).join('')+'</div>';
-  if(sl.length>show.length || insSlotsAll) h+='<button type="button" class="btn tiny" data-slotsall style="margin-top:6px">'+(insSlotsAll?'Show regular slots only':'Show all '+sl.length+' slots (incl. one-offs)')+'</button>';
+  h+='<div class="ins-sec-h">Missed classes</div><div class="ins-oneliner">'+(lostN
+    ? '<b>'+lostN+'</b> of <b>'+total+'</b> classes were missed (<b>'+rate+'%</b>) — <b style="color:var(--red-ink)">'+R$(lostV)+'</b> not earned.'
+    : 'No classes missed in this period — all <b>'+held+'</b> classes were held. 🎉')+'</div>';
+  if(lostN){
+    const why=[{label:'Cancelled by student',v:cause.stu.v,n:cause.stu.n,color:'#FF9500'},{label:'Absent',v:cause.abs.v,n:cause.abs.n,color:'#FF3B30'},{label:'Cancelled by me',v:cause.me.v,n:cause.me.n,color:'#007AFF'}]
+      .filter(x=>x.n).map(x=>Object.assign(x,{detail:x.n+' class'+(x.n===1?'':'es')+' · '+R$(x.v)}));
+    const PAL=['#AF52DE','#FF3B30','#FF9500','#007AFF','#34C759'];
+    const ppl=Object.values(people).sort((a,b)=>b.v-a.v||b.n-a.n);
+    const who=ppl.slice(0,5).map((p,i)=>({label:p.name,v:p.v,n:p.n,color:PAL[i],detail:[p.stu?p.stu+' cancelled':'',p.abs?p.abs+' absent':'',p.me?p.me+' cancelled by me':''].filter(Boolean).join(', ')+' · '+R$(p.v)}));
+    if(ppl.length>5){ const rest=ppl.slice(5); who.push({label:'Others ('+rest.length+')',v:rest.reduce((t,p)=>t+p.v,0),n:rest.reduce((t,p)=>t+p.n,0),color:'#8E8E93',detail:rest.map(p=>p.name).join(', ')}); }
+    h+='<div class="donut-pair">'+insDonut('Why classes were missed',why,R$(lostV),'missed','why')+insDonut('Who missed the most',who,String(ppl.length),ppl.length===1?'student':'students','who')+'</div>';
+  }
   // per month
   const vals=ms.map(m=>byMonth[m]||0), mx=Math.max(1,...vals);
-  h+='<div class="ins-sub-h">Income missed per month</div><div style="display:flex;align-items:flex-end;gap:6px;height:74px">'+
+  if(lostN) h+='<div class="ins-sub-h">Income missed per month</div><div style="display:flex;align-items:flex-end;gap:6px;height:74px">'+
     ms.map((m,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'+
       '<div style="font-size:.66rem;font-weight:700;color:'+(vals[i]?'var(--red-ink)':'var(--muted)')+'">'+(vals[i]?fmtK(vals[i]):'0')+'</div>'+
       '<div style="width:70%;max-width:30px;height:'+(vals[i]?Math.max(3,Math.round(42*vals[i]/mx)):2)+'px;background:'+(vals[i]?'var(--red)':'var(--line)')+';border-radius:3px 3px 0 0;opacity:'+(m===CURM?.55:1)+'"></div>'+
       '<div style="font-size:.66rem;color:var(--muted);margin-top:3px">'+shortM(m)+(m===CURM?'*':'')+'</div></div>').join('')+'</div>';
   el.innerHTML=h;
+  el.querySelectorAll('[data-dn]').forEach(g=>g.addEventListener('click',e=>{ e.stopPropagation(); const r=el.getBoundingClientRect(); showInsTip(el, e.clientX-r.left, e.clientY-r.top, g.dataset.dn); }));
   const b=el.querySelector('[data-slotsall]'); if(b) b.addEventListener('click',e=>{ e.stopPropagation(); insSlotsAll=!insSlotsAll; renderInsSlots(ms); });
 }
 function renderInsights(){
