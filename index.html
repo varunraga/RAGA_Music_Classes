@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31m -->
+<!-- Build: 2026-12-31n -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -148,6 +148,15 @@
   [data-theme="dark"] .nav-badge{color:#14181B}
   .side-foot{margin-top:auto;padding:12px 6px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
   .side-foot .tiny{color:var(--muted);font-size:.72rem;line-height:1.5;padding:0 4px 4px}
+  .drive-btn{display:flex;align-items:center;gap:7px;justify-content:flex-start;border-radius:999px;font-weight:700;padding:7px 12px;transition:background .25s,border-color .25s,color .25s}
+  .drive-btn i{width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:currentColor}
+  .drive-btn .ds-act{margin-left:auto;font-size:.72rem;font-weight:700;opacity:.8;white-space:nowrap}
+  .drive-btn.ok{color:var(--green);border-color:rgba(46,139,103,.35);background:rgba(46,139,103,.08)}
+  .drive-btn.warn{color:var(--gold-ink);border-color:rgba(184,134,11,.4);background:rgba(184,134,11,.10)}
+  .drive-btn.bad{color:var(--red);border-color:rgba(196,60,50,.4);background:rgba(196,60,50,.08)}
+  .drive-btn:hover{filter:brightness(.97)}
+  .drive-btn .ds-spin{flex:0 0 auto;animation:dsSpin 1s linear infinite}
+  @keyframes dsSpin{to{transform:rotate(360deg)}}
 
   .main{padding:30px 38px 60px;max-width:1160px;width:100%}
   .topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
@@ -1059,7 +1068,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
       Studio</button>
     <div class="side-foot">
-      <button class="btn small gold" id="btnDrive">Connect Google Drive</button>
+      <button class="btn small drive-btn bad" id="btnDrive"><i></i><span>Connect Google Drive</span></button>
       <div class="tiny" id="driveStatus">Drive: not connected</div>
       <div class="tiny" id="pendingSyncBadge" style="display:none;color:var(--gold-ink);font-weight:600"></div>
       <div class="tiny"><a href="#" class="foot-link" id="lnkDataBackup">Data &amp; Backup</a></div>
@@ -9960,9 +9969,23 @@ function scheduleProactiveTokenRefresh(expiresInSec){
 let tokenWaiters=[], silentRefreshInFlight=false;
 function driveCfg(){ try{ return localStorage.getItem(KEY+'.gclient')||RAGA_GOOGLE_CLIENT_ID; }catch(e){ return RAGA_GOOGLE_CLIENT_ID; } }
 function hasCustomDriveCfg(){ try{ return !!localStorage.getItem(KEY+'.gclient'); }catch(e){ return false; } }
+// The sidebar Drive button doubles as a status light (same colours as the phone's sync button):
+// green = synced · amber = syncing / changes waiting / needs a look · red = not connected. Clicking still syncs or connects.
 function updateDriveBtn(){
   const b=$('#btnDrive'); if(!b) return;
-  b.textContent = gToken ? 'Sync now' : ((S.meta && S.meta.driveModified) ? 'Reconnect Drive' : 'Connect Google Drive');
+  const t=(typeof driveStatusTxt==='string'?driveStatusTxt:'')||'', pend=(typeof pendingSyncChangeCount==='number'?pendingSyncChangeCount:0);
+  const spin='<svg class="ds-spin" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>';
+  let cls, main, act='';
+  if(gToken){
+    if(/Syncing|syncing|Connecting/.test(t)){ cls='warn busy'; main=spin+'<span>Syncing\u2026</span>'; }
+    else if(/error|Offline|decision/i.test(t)){ cls='warn'; main='<i></i><span>Check sync</span>'; act='Sync now'; }
+    else if(pend>0){ cls='warn'; main='<i></i><span>'+pend+' change'+(pend===1?'':'s')+' to sync</span>'; act='Sync now'; }
+    else { cls='ok'; main='<i></i><span>Synced</span>'; act='\u21BB Sync now'; }
+  } else if(/Connecting/.test(t)){ cls='warn busy'; main=spin+'<span>Connecting\u2026</span>'; }
+  else { cls='bad'; main='<i></i><span>'+((S.meta && S.meta.driveModified) ? 'Reconnect Drive' : 'Connect Google Drive')+'</span>'; }
+  b.className='btn small drive-btn '+cls;
+  b.innerHTML=main+(act?'<span class="ds-act">'+act+'</span>':'');
+  b.title = gToken ? 'Google Drive: '+(t||'connected')+' \u2014 click to sync now' : 'Google Drive is not connected \u2014 click to connect';
   const row=$('#driveAccountRow'); if(row) row.style.display = gToken ? '' : 'none';
 }
 var driveSyncedThisSession=false;
@@ -9980,6 +10003,7 @@ function setDriveStatus(t, color){
 function markSyncClean(){ pendingSyncChangeCount=0; lastScheduleSyncJSON=null; renderPendingSyncBadge(); }
 function renderPendingSyncBadge(){
   const el=$('#pendingSyncBadge'); if(!el) return;
+  updateDriveBtn();
   if(gToken && pendingSyncChangeCount>0){
     el.style.display='';
     el.textContent = pendingSyncChangeCount+' change'+(pendingSyncChangeCount===1?'':'s')+' waiting to sync to Drive';
