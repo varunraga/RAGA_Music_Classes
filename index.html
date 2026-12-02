@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-18 -->
+<!-- Build: 2026-12-20 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -649,6 +649,7 @@
   .mat-quick{display:inline-flex;gap:3px;margin-left:6px;flex-wrap:wrap}
   .mat-quick button{border:1px solid var(--line);background:var(--card);width:22px;height:22px;border-radius:6px;font-size:.7rem;line-height:1;cursor:pointer;padding:0}
   .mat-quick button:hover{border-color:var(--gold)}
+  @media (pointer:coarse){ .mat-quick button[data-matwa]{height:26px;min-width:30px} }
   .tl-actions{position:absolute;top:4px;right:5px;display:flex;gap:4px}
   .tl-actions button{border:1px solid var(--line);background:var(--card);color:var(--ink);width:20px;height:20px;border-radius:6px;font-size:.68rem;line-height:1;cursor:pointer;padding:0}
   .tl-actions button:hover{border-color:var(--gold);color:var(--gold-ink)}
@@ -945,6 +946,7 @@
             <span class="tiny" style="color:var(--muted)">Mark material for selected:</span>
             <button type="button" class="btn tiny" id="rcBulkSent" title="Mark material as sent for every selected class">&#9834; Sent</button>
             <button type="button" class="btn tiny" id="rcBulkNa" title="Mark material as not required for every selected class">&#8211; Not required</button>
+            <button type="button" class="btn tiny" id="rcBulkWa" title="WhatsApp the selected RAGA students that their material is on the website">&#128172; WhatsApp</button>
             <button type="button" class="btn tiny" id="rcPickClear">Clear selection</button>
           </div>
         </div>
@@ -2629,6 +2631,7 @@
         <span class="tiny" style="color:var(--muted)">Mark material for selected:</span>
         <button type="button" class="btn tiny" id="acBulkSent" title="Mark material as sent for every selected class">&#9834; Sent</button>
         <button type="button" class="btn tiny" id="acBulkNa" title="Mark material as not required for every selected class">&#8211; Not required</button>
+            <button type="button" class="btn tiny" id="acBulkWa" title="WhatsApp the selected RAGA students that their material is on the website">&#128172; WhatsApp</button>
         <button type="button" class="btn tiny" id="acPickClear">Clear selection</button>
       </div>
     </div>
@@ -3111,7 +3114,10 @@ const sessionScheduled = c => c.kind==='own-lesson' ? (c.ownStatus!=='Completed'
 const matStatus = (c,sid) => (c.mat && c.mat[sid]) || null;
 function matCellHTML(c, sid){
   const v = matStatus(c, sid);
-  if(v==='sent') return '<span class="mat-tag sent">♪ Sent</span>';
+  if(v==='sent'){
+    const st=sById(sid), done=c.matMsg && c.matMsg[sid];
+    return '<span class="mat-tag sent">♪ Sent</span>'+((st && st.cat==='RAGA') ? '<span class="mat-quick"><button data-matwa="'+c.cid+'|'+sid+'" title="'+(done?'Message sent '+fmtDMY(dstr(new Date(done)))+' \u2014 tap to send again':'WhatsApp: material is on the website')+'" style="width:auto;padding:0 5px'+(done?';color:var(--green-ink);border-color:var(--green)':'')+'">&#128172;'+(done?' \u2713':'')+'</button></span>' : '');
+  }
   if(v==='na') return '<span class="mat-tag na">Not required</span>';
   const overdue = c.date < TODAY;
   return '<span class="mat-tag pending'+(overdue?' overdue':'')+'">'+(overdue?'overdue':'pending')+'</span>'+
@@ -3143,13 +3149,22 @@ function matWaText(classes){
   const many=d.length>1, list=many ? d.slice(0,-1).join(', ')+' and '+d[d.length-1] : d[0];
   return 'Hello! The material'+(many?'s':'')+' for the class'+(many?'es':'')+' on '+list+' '+(many?'have':'has')+' been uploaded on the RAGA Shiksha website. Please check '+(many?'them':'it')+'.';
 }
+function matMarkMessaged(cls,sid){ const t=Date.now(); cls.forEach(c=>{ c.matMsg ||= {}; c.matMsg[sid]=t; c.updatedAt=t; }); renderAll(); if(typeof renderAllCompletedList==='function' && $('#m-allcompleted').classList.contains('open')) renderAllCompletedList(); }
+function sendMatWhatsApp(cls,sid){ const st=sById(sid); if(!st||!cls.length) return; openWhatsApp(waDigits(st.mobile)||null, matWaText(cls)); matMarkMessaged(cls,sid); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-matwa]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const [cid,sid]=b.dataset.matwa.split('|'), c=S.classes.find(x=>x.cid===cid); if(!c) return;
+  sendMatWhatsApp([c],sid);
+},true);
 function offerMatWhatsApp(pairs){
   const by={};
   pairs.forEach(({cid,sid})=>{ const st=sById(sid), c=S.classes.find(x=>x.cid===cid); if(!st || !c || st.cat!=='RAGA') return; (by[sid] ||= []).push(c); });
   const sids=Object.keys(by); if(!sids.length) return;
   $('#wamatList').innerHTML=sids.map(sid=>{
     const st=sById(sid), num=waDigits(st.mobile), cls=by[sid];
-    return '<div class="early-row" data-wamat="'+sid+'"><div class="who"><b>'+esc(st.name)+'</b><small>'+esc(cls.map(c=>fmtD(c.date)).join(', '))+' \u00b7 '+(num?esc(st.mobile):'no mobile saved \u2014 you\u2019ll pick the chat')+'</small></div>'+
+    const prev=cls.some(c=>c.matMsg&&c.matMsg[sid]);
+    return '<div class="early-row" data-wamat="'+sid+'"><div class="who"><b>'+esc(st.name)+'</b><small>'+esc(cls.map(c=>fmtD(c.date)).join(', '))+' \u00b7 '+(num?esc(st.mobile):'no mobile saved \u2014 you\u2019ll pick the chat')+(prev?' \u00b7 already messaged once':'')+'</small></div>'+
       '<button type="button" class="btn small gold" data-wamatsend="'+sid+'">&#128172; WhatsApp</button></div>';
   }).join('');
   offerMatWhatsApp.by=by;
@@ -3158,7 +3173,7 @@ function offerMatWhatsApp(pairs){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-wamatsend]'); if(!b) return;
   const sid=b.dataset.wamatsend, st=sById(sid), cls=(offerMatWhatsApp.by||{})[sid]; if(!st||!cls) return;
-  openWhatsApp(waDigits(st.mobile)||null, matWaText(cls));
+  sendMatWhatsApp(cls,sid);
   b.textContent='\u2713 Opened'; b.classList.remove('gold');
   if(![...document.querySelectorAll('#wamatList [data-wamatsend]')].some(x=>x.classList.contains('gold'))) setTimeout(()=>closeModal('m-wamat'),600);
 });
@@ -5920,6 +5935,14 @@ $('#rcPickClear').addEventListener('click',()=>{ acPicked.clear(); rcRefresh(); 
 $('#rcBulkSent').addEventListener('click',()=>acBulkMaterial('sent'));
 $('#rcBulkNa').addEventListener('click',()=>acBulkMaterial('na'));
 $('#acBulkSent').addEventListener('click',()=>acBulkMaterial('sent'));
+function acBulkWhatsApp(){
+  const pairs=[...acPicked].map(k=>{ const [cid,sid]=k.split('|'); return {cid,sid}; })
+    .filter(({cid,sid})=>{ const c=S.classes.find(x=>x.cid===cid), st=sById(sid); return c && st && st.cat==='RAGA' && matStatus(c,sid)==='sent'; });
+  if(!pairs.length){ toast('Select RAGA classes whose material is marked sent'); return; }
+  offerMatWhatsApp(pairs);
+}
+$('#rcBulkWa').addEventListener('click',acBulkWhatsApp);
+$('#acBulkWa').addEventListener('click',acBulkWhatsApp);
 $('#acBulkNa').addEventListener('click',()=>acBulkMaterial('na'));
 $('#acPickClear').addEventListener('click',()=>{
   acPicked.clear();
@@ -7114,9 +7137,10 @@ async function gcalSync(interactive){
   if(navigator.onLine===false){ gcalStatus('Offline \u2014 will sync when back online'); return; }
   gCalBusy=true;
   try{
+    // Drive signs in and syncs first. Asking Google for two sign-ins at the same moment makes one of them fail,
+    // and the Drive copy may also bring over class changes or the shared calendar from another device.
+    if(driveCfg() && S.meta.driveModified && !driveSyncedThisSession && !driveStartupDone) throw new Error('waiting for Drive sync');
     if(!gCalToken && !(await gcalGetToken(!!interactive))){ gcalStatus('Sign-in needed \u2014 tap Reconnect', 'var(--gold-ink)'); armTapReconnect(); return; }
-    // Another device may already have made the calendar or changed classes: let this device's Drive sync land first.
-    if(driveCfg() && S.meta.driveModified && !driveSyncedThisSession) throw new Error('waiting for Drive sync');
     gcalStatus('Syncing\u2026');
     const cal=await gcalEnsureCalendar(), today=dstr(new Date()), until=addDaysS(today,60);
     let sent=gcalSent();
@@ -7153,7 +7177,7 @@ async function gcalSync(interactive){
     gcalStatus(fails ? ('Synced with '+fails+' error'+(fails===1?'':'s')+' \u2014 will retry') : ('Synced \u00b7 '+n+' upcoming class'+(n===1?'':'es')+' in '+GCAL_NAME+' \u00b7 '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})), fails?'var(--gold-ink)':'var(--green-ink)');
   }catch(e){
     const m=String(e&&e.message||e);
-    if(m==='waiting for Drive sync'){ gcalStatus('Waiting for Drive sync\u2026'); setTimeout(()=>gcalSchedule(),8000); return; }
+    if(m==='waiting for Drive sync'){ gcalStatus('Waiting for Drive sync\u2026'); setTimeout(()=>gcalSchedule(),5000); return; }
     gcalStatus(/40[13]/.test(m) ? 'Google refused access ('+m+') \u2014 check the one-time setup below, then tap Reconnect' : 'Sync failed ('+m+') \u2014 will retry', 'var(--red)');
   }finally{
     gCalBusy=false;
@@ -7177,7 +7201,7 @@ function gcalConnectTap(){
   gcalStatus('Waiting for Google\u2026');
   if(!gCalClient) gcalInitClient();
   gCalWaiters.push(ok=>{
-    if(ok){ gcalSetOn(true); gTokenClient=null; gcalStatus('Connected \u2014 syncing\u2026'); gcalSync(false); }
+    if(ok){ gcalSetOn(true); gcalStatus('Connected \u2014 syncing\u2026'); gcalSync(false); }
     else gcalStatus('Google Calendar permission was not given. Check the one-time setup below and try again.','var(--red)');
   });
   if(gCalWaiters.length===1) gCalClient.requestAccessToken({});      // directly inside the tap, so the popup isn't blocked
@@ -7186,7 +7210,7 @@ $('#gcalConnect').addEventListener('click',gcalConnectTap);
 $('#gcalSyncNow').addEventListener('click',()=>{ gcalSaveSent({}); gcalSync(true); });   // full resend
 $('#gcalOff').addEventListener('click',()=>{
   if(!confirm('Stop syncing classes to Google Calendar on this device? The RAGA Music Classes calendar stays in Google Calendar; delete it there if you no longer want it.')) return;
-  gcalSetOn(false); gCalToken=null; tokCacheClear('gcal'); gTokenClient=null; gcalStatus('Not connected');
+  gcalSetOn(false); gCalToken=null; tokCacheClear('gcal'); gcalStatus('Not connected');
 });
 window.addEventListener('online',()=>gcalSchedule());
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ renderEarlyCard(); gcalSchedule(); } });
@@ -9471,7 +9495,7 @@ function tokCacheSave(k,resp){ try{ localStorage.setItem('raga.tok.'+k, JSON.str
 function tokCacheGet(k){ try{ const o=JSON.parse(localStorage.getItem('raga.tok.'+k)||'null'); return (o && o.t && o.exp>Date.now()+60000) ? o : null; }catch(e){ return null; } }
 function tokCacheClear(k){ try{ localStorage.removeItem('raga.tok.'+k); }catch(e){} }
 var driveCombinedOff=false;                // set if asking for Drive+Calendar together ever fails, so Drive alone still works
-function driveScopes(){ const d='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file'; return (gcalOn() && !driveCombinedOff) ? d+' '+GCAL_SCOPE : d; }
+function driveScopes(){ return 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file'; }   // Drive only — Calendar has its own, separate sign-in
 var tapReconnectArmed=false;
 function armTapReconnect(){
   if(tapReconnectArmed) return; tapReconnectArmed=true;
@@ -9503,7 +9527,6 @@ function initTokenClient(){
         scheduleProactiveTokenRefresh(resp.expires_in);
         tokenWaiters.forEach(w=>w.resolve(true)); tokenWaiters=[];
       } else {
-        if(gcalOn() && !driveCombinedOff){ driveCombinedOff=true; gTokenClient=null; }   // try Drive on its own next time
         setDriveStatus('Sign-in failed — tap to retry', 'var(--red)');
         finishStartupSync();
         tokenWaiters.forEach(w=>w.resolve(false)); tokenWaiters=[];
@@ -9552,7 +9575,9 @@ function startupSyncGate(){
     if(!conflictOpen) finishStartupSync();       // while you're deciding a conflict, keep waiting for the decision
   }, 12000);
 }
+var driveStartupDone=false;   // Drive's first sign-in + sync attempt of this session has finished (either way)
 function finishStartupSync(){
+  driveStartupDone=true;
   if(!startupHeadsUpPending) return;
   startupHeadsUpPending=false; clearTimeout(startupHeadsUpTimer);
   setTimeout(()=>{ if(!$('#m-reminder').classList.contains('open')) maybeShowReminder(); }, 300);
