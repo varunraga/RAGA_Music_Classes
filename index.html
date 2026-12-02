@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31p -->
+<!-- Build: 2026-12-31q -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1329,7 +1329,7 @@
           <div id="profClassSel" style="display:none;margin:10px 16px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.88rem"></div>
         </div>
         <div class="panel" id="profPayPanel">
-          <div class="panel-head"><h3 id="profPayTitle">Payments</h3><span class="hint" id="profPayHint"></span><button type="button" class="btn small gold" id="profRecPay" style="display:none">+ Record payment</button></div>
+          <div class="panel-head"><h3 id="profPayTitle">Payments</h3><span class="hint" id="profPayHint"></span><span style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto"><button type="button" class="btn small" id="profMonthSum" style="display:none"></button><button type="button" class="btn small gold" id="profRecPay" style="display:none">+ Record payment</button></span></div>
           <div id="profRagaSummary" style="display:none"></div>
           <div class="tscroll"><table id="profPays"><thead><tr><th style="width:30px"><input type="checkbox" id="profPayAll" aria-label="Select all payments"></th><th>Date</th><th>Month</th><th>Mode</th><th class="r">Amount</th></tr></thead><tbody></tbody></table></div>
           <div class="empty" id="profPaysEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" font-family="inherit">₹</text></svg>No payments recorded.</div>
@@ -4781,7 +4781,7 @@ function renderProfile(){
   if(st.cat==='RAGA'){
     profShownPays=[]; profSelPays.clear();
     $('#profPayTitle').textContent='RAGA earnings';
-    $('#profRecPay').style.display='none';
+    $('#profRecPay').style.display='none'; $('#profMonthSum').style.display='none';
     $('#profPays').style.display='none';
     $('#profPaysEmpty').style.display='none';
     const earnedAll=sumCompleted(st,null), earnedM=sumCompleted(st,CURM), pend=pendingINR(st,null);
@@ -4798,6 +4798,10 @@ function renderProfile(){
   } else {
     $('#profPayTitle').textContent='Payments';
     $('#profRecPay').style.display = st.archived ? 'none' : '';
+    { const b=$('#profMonthSum'), pm=prevMonthKey(), sent=st.monthSumSent && st.monthSumSent[pm];
+      b.style.display = st.archived ? 'none' : '';
+      b.innerHTML = '&#128172; '+shortM(pm)+' summary'+(sent?' <span style="color:var(--green-ink)">\u2713</span>':'');
+      b.title = sent ? 'Sent '+fmtDMY(dstr(new Date(sent)))+' \u2014 tap to send again' : 'WhatsApp the number of classes taken in '+monthLabel(pm); }
     $('#profRagaSummary').style.display='none';
     const pays=S.payments.filter(p=>p.studentId===st.id).sort((a,b)=> a.date<b.date?1:-1);
     const ptb=$('#profPays tbody'); ptb.innerHTML='';
@@ -4826,6 +4830,31 @@ $('#profRecPay').addEventListener('click',()=>{
   $('#payDate').value=TODAY; $('#payRef').value='';
   pendingPayReceiptFile=null; payReceiptRemoved=false; $('#payReceiptFile').value=''; $('#payReceiptChip').style.display='none';
   setTimeout(()=>{ const pf=$('#payFormPanel'); if(pf) pf.scrollIntoView({behavior:'smooth',block:'start'}); $('#payAmount').focus({preventScroll:true}); },350);
+});
+/* ---------- Monthly summary on WhatsApp (Personal students) ----------
+   Information only: how many classes were taken last month, with the dates — split into Offline and Online for
+   students who have two different fees. No payment request, no conveyance, no name. */
+function prevMonthKey(){ const y=+CURM.slice(0,4), m=+CURM.slice(5,7), d=new Date(y,m-2,1); return d.getFullYear()+'-'+pad(d.getMonth()+1); }
+function monthSummaryText(st, m){
+  const cls=S.classes.filter(c=>c.kind!=='own-lesson' && monthKey(c.date)===m && c.att[st.id]==='Completed').sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:toMin(a.time)-toMin(b.time)));
+  if(!cls.length) return null;
+  const mon=shortM(m), days=list=>{ const d=list.map(c=>String(+c.date.slice(8,10))); return (d.length>1 ? d.slice(0,-1).join(', ')+' and '+d[d.length-1] : d[0])+' '+mon; };
+  const n=k=>k+' class'+(k===1?'':'es'), was=k=>k===1?'was':'were';
+  const two = typeof st.feeOnline==='number' && st.feeOnline!==st.fee;
+  if(!two) return 'Hello! In '+monthLabel(m)+', *'+n(cls.length)+'* '+was(cls.length)+' taken, on '+days(cls)+'. Thank you!';
+  const off=cls.filter(c=>c.mode!=='Online'), on=cls.filter(c=>c.mode==='Online');
+  return 'Hello! In '+monthLabel(m)+', *'+n(cls.length)+'* '+was(cls.length)+' taken:'+
+    (off.length?'\nOffline: '+n(off.length)+' ('+days(off).replace(' and ',', ')+')':'')+
+    (on.length?'\nOnline: '+n(on.length)+' ('+days(on).replace(' and ',', ')+')':'')+
+    '\nThank you!';
+}
+$('#profMonthSum').addEventListener('click',()=>{
+  const st=sById(profileId); if(!st) return;
+  const m=prevMonthKey(), text=monthSummaryText(st,m);
+  if(!text){ toast('No classes taken by '+st.name+' in '+monthLabel(m)); return; }
+  const done=()=>waAskAfterOpen(monthLabel(m)+' summary sent to '+st.name+'?', ()=>{ st.monthSumSent ||= {}; st.monthSumSent[m]=Date.now(); st.updatedAt=Date.now(); renderAll(); });
+  if(!st.waGroup && !waDigits(st.mobile)){ openWhatsApp(null, text); done(); return; }   // no number: pick the chat in WhatsApp
+  waSendToStudent(st, text, done);
 });
 $('#profOlder').addEventListener('click',()=>{ profOlderFor = profOlderFor===profileId ? null : profileId; renderProfile(); });
 
