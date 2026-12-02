@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-25 -->
+<!-- Build: 2026-12-27 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -549,7 +549,16 @@
   .ac-monthpanel-foot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);text-align:right}
   .seg button{border:0;background:none;padding:4px 11px;font:inherit;font-size:.7rem;cursor:pointer;color:var(--muted)}
   .seg button.on{background:var(--gold-bg);color:var(--gold-ink);font-weight:700}
-  #insBars,#insTrend{position:relative}
+  #insBars,#insTrend,#insSlots{position:relative}
+  .ins-viewsw .btn.on,#insSlots .btn.on{background:var(--gold);border-color:var(--gold);color:#fff}
+  .slot-grid{display:inline-grid;gap:3px}
+  .slot-grid .sh{font-size:.68rem;color:var(--muted);text-align:center;align-self:end}
+  .slot-grid .sd{font-size:.74rem;font-weight:700;color:var(--muted);padding-right:6px;align-self:center}
+  .slot-cell{position:relative;width:34px;height:30px;border-radius:6px;border:1px solid var(--line-soft);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700}
+  .slot-cell .lostdot{position:absolute;top:2px;right:2px;border-radius:50%;background:var(--red)}
+  .slot-legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:.74rem;color:var(--muted);margin-top:8px}
+  .lost-sum{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
+  .lost-sum b.big{font-size:1.25rem;color:var(--red-ink)}
   .instip{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:.76rem;box-shadow:0 8px 22px rgba(40,25,5,.16);z-index:5;pointer-events:none;white-space:nowrap;transform:translate(-50%,0)}
   .instip b{font-variant-numeric:tabular-nums}
   .lvl-mobile{display:none}
@@ -1271,12 +1280,12 @@
       <div class="mini-stats" style="grid-template-columns:repeat(4,1fr)" id="insCards"></div>
       <div class="mini-stats" style="grid-template-columns:repeat(3,1fr);margin-top:2px" id="insMyPracticeCards"></div>
       <div class="panel">
-        <div class="panel-head"><h3>Monthly income</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint"><span class="dot" style="background:var(--green)"></span> Personal + <span class="dot" style="background:var(--purple)"></span> RAGA · * current month so far · tap a bar for the split</span></div></div>
-        <div class="panel-body" id="insBars"></div>
+        <div class="panel-head"><h3>Monthly income <span class="tiny" style="color:var(--muted);font-weight:500;font-family:inherit">(earned from completed classes)</span></h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint"><span class="dot" style="background:var(--green)"></span> Personal + <span class="dot" style="background:var(--purple)"></span> RAGA · * current month so far · tap a bar for the split</span></div></div>
+        <div class="panel-body"><div class="ins-viewsw" style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn tiny" data-insview="bars">&#9646;&#9646; Bars</button><button type="button" class="btn tiny" data-insview="lines">&#8767; Lines</button></div><div id="insBars"></div><div id="insTrend" style="display:none"></div></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Earnings trend</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint"><span class="dot" style="background:var(--green)"></span> Personal · <span class="dot" style="background:var(--purple)"></span> RAGA · work done per month</span></div></div>
-        <div class="panel-body" id="insTrend"></div>
+        <div class="panel-head"><h3>Class times &amp; lost income</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint">tap a square for details</span></div></div>
+        <div class="panel-body" id="insSlots"></div>
       </div>
       <div class="panel" id="mirPanel">
         <div class="panel-head"><h3>Monthly income review</h3>
@@ -1295,7 +1304,7 @@
           <div id="mirOut"></div>
         </div>
       </div>
-      <div class="note">Income counts money on the date it reached you; earnings count classes in the month they were taught. The two telling different stories is normal — it's the gap between work done and money collected.</div>
+      <div class="note">Insights count income as <b>earned</b>: the fees of classes completed in each month, whenever the money arrives. For money actually received (payments and RAGA bank receipts) and what is still to come, see the Monthly income review above, or the Dashboard.</div>
     </section>
 
     <!-- ======== STUDIO ======== -->
@@ -7793,6 +7802,8 @@ const incomeOf = m => ({
   r: ragaReceivedInMonth(m)
 });
 const earnedOf = m => S.students.reduce((t,s)=>t+sumCompleted(s,m),0);
+// Earned (accrued) in a month = fees of the classes completed that month, split Personal / RAGA — what Insights charts use.
+const earnedSplit = m => ({ p:S.students.filter(s=>s.cat==='Personal').reduce((t,s)=>t+sumCompleted(s,m),0), r:S.students.filter(s=>s.cat==='RAGA').reduce((t,s)=>t+sumCompleted(s,m),0) });
 function shortM(m){ return new Intl.DateTimeFormat('en-GB',{month:'short'}).format(new Date(m+'-01')); }
 let insMode='6mo'; // 'qtr' | '6mo' | '1yr' | 'fy' | 'all'
 let insOffset=0;   // 0 = current period, 1 = one period back, 2 = two back, etc.
@@ -7902,13 +7913,96 @@ function showInsTip(container, xpx, ypx, html){
   t.className='instip'; t.id='insTipNow';
   t.innerHTML=html;
   container.appendChild(t);
-  const cw=container.clientWidth;
-  t.style.left=Math.min(Math.max(xpx, 80), cw-80)+'px';
+  const cw=container.clientWidth, half=Math.min(t.offsetWidth, cw-8)/2;   // keep the whole tip inside the panel
+  if(t.offsetWidth>cw-8){ t.style.whiteSpace='normal'; t.style.width=(cw-8)+'px'; }
+  t.style.left=Math.min(Math.max(xpx, half+4), cw-half-4)+'px';
   t.style.top=Math.max(ypx-46, 2)+'px';
   insTipDismiss=()=>{ hideInsTip(); insTipDismiss=null; };
   setTimeout(()=>document.addEventListener('click', insTipDismiss, {once:true}), 0);
 }
 function hideInsTip(){ const t=document.getElementById('insTipNow'); if(t) t.remove(); }
+
+/* ---------- Insights: Monthly income — Bars / Lines switch ---------- */
+var insView=(function(){ try{ return localStorage.getItem('raga.insView')||'bars'; }catch(e){ return 'bars'; } })();
+function insApplyView(){
+  $('#insBars').style.display = insView==='bars' ? '' : 'none';
+  $('#insTrend').style.display = insView==='lines' ? '' : 'none';
+  $$('[data-insview]').forEach(b=>b.classList.toggle('on', b.dataset.insview===insView));
+}
+$$('[data-insview]').forEach(b=>b.addEventListener('click',()=>{ insView=b.dataset.insview; try{ localStorage.setItem('raga.insView',insView); }catch(e){} insApplyView(); }));
+/* ---------- Insights: Class times & lost income ----------
+   A weekday × hour grid. Colour = classes held in that slot (or ₹ lost, with the switch); a red dot = income lost there
+   to cancellations / absences. "Lost" = the fee that class would have earned. */
+var insSlotMode='held';
+function insLostFee(st,c){ const v=classAmount(st,c); if(v) return v; if(isUSD(st)){ const e=usdEstimateINR(st.id); return e||0; } return 0; }
+function renderInsSlots(ms){
+  const el=$('#insSlots'); if(!el) return;
+  const set=new Set(ms), DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const cells={}, byMonth={}, cause={stu:0,me:0,abs:0}; let held=0, lostN=0;
+  const key=(d,h)=>d+'|'+h, cell=(d,h)=>cells[key(d,h)] ||= {d,h,held:0,lost:0,lostN:0,why:{stu:0,me:0,abs:0},who:{}};
+  S.classes.forEach(c=>{
+    if(c.kind==='own-lesson' || !set.has(monthKey(c.date)) || !c.time || c.date>TODAY) return;
+    const d=(parseD(c.date).getDay()+6)%7, h=Math.floor(toMin(c.time)/60);
+    const isHeld=c.studentIds.some(id=>c.att[id]==='Completed');
+    const lostHere=c.studentIds.filter(id=>['Cancelled by Student','Cancelled by Teacher','Absent'].includes(c.att[id]));
+    if(!isHeld && !lostHere.length) return;          // still just "Scheduled": not counted either way
+    const x=cell(d,h);
+    if(isHeld){ x.held++; held++; }
+    lostHere.forEach(id=>{
+      const a=c.att[id], st=sById(id); if(!st) return;
+      const k = a==='Cancelled by Student' ? 'stu' : (a==='Cancelled by Teacher' ? 'me' : 'abs');
+      const f=insLostFee(st,c);
+      x.lost+=f; x.lostN++; x.why[k]++; x.who[st.name]=(x.who[st.name]||0)+1;
+      cause[k]+=f; lostN++; byMonth[monthKey(c.date)]=(byMonth[monthKey(c.date)]||0)+f;
+    });
+  });
+  const list=Object.values(cells);
+  if(!list.length){ el.innerHTML='<div class="tiny" style="padding:8px 2px">No completed, cancelled or absent classes in this period yet.</div>'; return; }
+  const hs=list.map(x=>x.h), h0=Math.min(...hs), h1=Math.max(...hs);
+  const maxHeld=Math.max(1,...list.map(x=>x.held)), maxLost=Math.max(1,...list.map(x=>x.lost));
+  const totalLost=cause.stu+cause.me+cause.abs, R$=v=>RUPEE.format(v);
+  let h='<div class="lost-sum"><span>Lost this period</span><b class="big num">'+R$(totalLost)+'</b>'+
+    '<span class="tiny" style="color:var(--muted)">Cancelled by student <b>'+R$(cause.stu)+'</b> · Cancelled by me <b>'+R$(cause.me)+'</b> · Absent <b>'+R$(cause.abs)+'</b> · '+held+' classes held, '+lostN+' lost</span></div>';
+  h+='<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn tiny'+(insSlotMode==='held'?' on':'')+'" data-slotmode="held">Classes held</button><button type="button" class="btn tiny'+(insSlotMode==='lost'?' on':'')+'" data-slotmode="lost">&#8377; lost</button></div>';
+  h+='<div class="tscroll"><div class="slot-grid" style="grid-template-columns:max-content repeat('+(h1-h0+1)+',34px)"><div></div>';
+  for(let x=h0;x<=h1;x++) h+='<div class="sh">'+(x%12||12)+(x<12?'a':'p')+'</div>';
+  DOW.forEach((dn,d)=>{
+    h+='<div class="sd">'+dn+'</div>';
+    for(let x=h0;x<=h1;x++){
+      const c=cells[key(d,x)];
+      if(!c){ h+='<div class="slot-cell" style="cursor:default;background:transparent"></div>'; continue; }
+      let bg, label='';
+      if(insSlotMode==='held'){ const t=c.held/maxHeld; bg=c.held?'rgba(255,149,0,'+(0.14+0.76*t).toFixed(2)+')':'var(--paper)'; label=c.held||''; }
+      else { const t=c.lost/maxLost; bg=c.lost?'rgba(255,59,48,'+(0.14+0.76*t).toFixed(2)+')':'var(--paper)'; label=c.lostN||''; }
+      const sz=5+Math.round(5*c.lost/maxLost);
+      const dot = (insSlotMode==='held' && c.lost) ? '<span class="lostdot" style="width:'+sz+'px;height:'+sz+'px"></span>' : '';
+      h+='<div class="slot-cell" data-slot="'+d+'|'+x+'" style="background:'+bg+'">'+label+dot+'</div>';
+    }
+  });
+  h+='</div></div>';
+  h+='<div class="slot-legend">'+(insSlotMode==='held'
+      ? '<span>Number = classes held · darker = busier</span><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);vertical-align:middle"></span> income lost in that slot</span>'
+      : '<span>Number = classes lost · darker = more ₹ lost</span>')+'</div>';
+  // ₹ lost per month
+  const vals=ms.map(m=>byMonth[m]||0), mx=Math.max(1,...vals);
+  h+='<div style="margin-top:14px"><div class="tiny" style="color:var(--muted);margin-bottom:4px">₹ lost per month</div><div style="display:flex;align-items:flex-end;gap:4px;height:62px">'+
+    ms.map((m,i)=>'<div title="'+monthLabel(m)+': '+R$(vals[i])+'" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'+
+      (vals[i]?'<div style="font-size:.6rem;color:var(--red-ink);font-weight:700">'+fmtK(vals[i])+'</div>':'')+
+      '<div style="width:70%;max-width:26px;height:'+(vals[i]?Math.max(3,Math.round(36*vals[i]/mx)):1)+'px;background:'+(vals[i]?'var(--red)':'var(--line)')+';border-radius:3px 3px 0 0;opacity:'+(m===CURM?.55:1)+'"></div>'+
+      '<div style="font-size:.62rem;color:var(--muted);margin-top:2px">'+shortM(m)+(m===CURM?'*':'')+'</div></div>').join('')+'</div></div>';
+  el.innerHTML=h;
+  el.querySelectorAll('[data-slotmode]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); insSlotMode=b.dataset.slotmode; renderInsSlots(ms); }));
+  el.querySelectorAll('[data-slot]').forEach(sq=>sq.addEventListener('click',e=>{
+    e.stopPropagation();
+    const [d,x]=sq.dataset.slot.split('|').map(Number), c=cells[key(d,x)]; if(!c) return;
+    const why=[c.why.stu?c.why.stu+' cancelled by student':'', c.why.me?c.why.me+' cancelled by me':'', c.why.abs?c.why.abs+' absent':''].filter(Boolean).join(', ');
+    const who=Object.entries(c.who).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,k])=>esc(n)+' ('+k+')').join(', ');
+    const r=el.getBoundingClientRect();
+    showInsTip(el, e.clientX-r.left, e.clientY-r.top,
+      '<b>'+DOW[d]+' · '+fmtTime12(pad(x)+':00')+'–'+fmtTime12(pad((x+1)%24)+':00')+'</b><br>'+c.held+' class'+(c.held===1?'':'es')+' held'+
+      (c.lostN?'<br>'+c.lostN+' lost'+(why?' ('+why+')':'')+' · <b>'+R$(c.lost)+'</b> lost'+(who?'<br>Mostly: '+who:''):''));
+  }));
+}
 function renderInsights(){
   if(!document.getElementById('insCards')) return;
   renderMonthlyReview();
@@ -7916,12 +8010,12 @@ function renderInsights(){
   insSyncControls();
   const ms=insPeriodMonths();
   const n=ms.length;
-  const inc=ms.map(m=>({m, ...incomeOf(m)}));
+  const inc=ms.map(m=>({m, ...earnedSplit(m)}));     // earned from completed classes, not money received
   const earn=ms.map(m=>({m, v:earnedOf(m)}));
   // glance cards
-  const withData=monthsWithData().map(m=>({m, t:incomeOf(m).p+incomeOf(m).r}));
+  const withData=monthsWithData().map(m=>({m, t:earnedOf(m)}));
   const best=withData.reduce((a,b)=> b.t>(a?a.t:-1)?b:a, null);
-  const last6=monthsBack(6).map(m=>incomeOf(m).p+incomeOf(m).r);
+  const last6=monthsBack(6).map(m=>earnedOf(m));
   const avg6=Math.round(last6.reduce((a,b)=>a+b,0)/6);
   const topSt=S.students.map(s=>({s, v:sumCompleted(s,null)})).sort((a,b)=>b.v-a.v)[0];
   const reg=S.students.map(s=>{
@@ -7930,8 +8024,8 @@ function renderInsights(){
     return {s, n:done+abs, pct: done+abs ? Math.round(done/(done+abs)*100) : 0};
   }).filter(x=>x.n>=5).sort((a,b)=>b.pct-a.pct)[0];
   $('#insCards').innerHTML =
-    '<div class="stat money"><div class="label">Best month</div><div class="value num" style="font-size:1.45rem">'+(best&&best.t?RUPEE.format(best.t):'—')+'</div><div class="sub">'+(best&&best.t?monthLabel(best.m):'no income recorded yet')+'</div></div>'+
-    '<div class="stat"><div class="label">Average monthly income</div><div class="value num" style="font-size:1.45rem">'+RUPEE.format(avg6)+'</div><div class="sub">last 6 months</div></div>'+
+    '<div class="stat money"><div class="label">Best month</div><div class="value num" style="font-size:1.45rem">'+(best&&best.t?RUPEE.format(best.t):'—')+'</div><div class="sub">'+(best&&best.t?monthLabel(best.m)+' \u00b7 earned':'no completed classes yet')+'</div></div>'+
+    '<div class="stat"><div class="label">Average monthly income</div><div class="value num" style="font-size:1.45rem">'+RUPEE.format(avg6)+'</div><div class="sub">earned \u00b7 last 6 months</div></div>'+
     '<div class="stat"><div class="label">Top student</div><div class="value" style="font-size:1.2rem">'+(topSt&&topSt.v?esc(topSt.s.name):'—')+'</div><div class="sub">'+(topSt&&topSt.v?RUPEE.format(topSt.v)+' earned all time':'')+'</div></div>'+
     '<div class="stat"><div class="label">Most regular</div><div class="value" style="font-size:1.2rem">'+(reg?esc(reg.s.name):'—')+'</div><div class="sub">'+(reg?'<b>'+reg.pct+'%</b> attendance ('+reg.n+' classes)':'needs 5+ classes to rank')+'</div></div>';
   // ---- my practice (kept separate from teaching income above — this is what YOU pay, not earn) ----
@@ -7981,7 +8075,7 @@ function renderInsights(){
   const barsEl=$('#insBars');
   barsEl.innerHTML = inc.some(x=>x.p+x.r)
     ? '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">'+axisAndGrid(max,W,H,PL,PR,PB,PT)+bars+avgLine+'</svg>'
-    : '<div class="tiny" style="padding:8px 2px">No income recorded yet — payments and RAGA withdrawals will appear here.</div>';
+    : '<div class="tiny" style="padding:8px 2px">No completed classes in this period yet — earnings appear here as classes are marked Completed.</div>';
   barsEl.querySelectorAll('.ibar').forEach(g=>g.addEventListener('click',e=>{
     e.stopPropagation();
     const x=inc[+g.dataset.i];
@@ -8045,6 +8139,7 @@ function renderInsights(){
       ms.map((mm,i)=>(i%skip===0)?'<text x="'+sx(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9.5" fill="var(--muted)">'+shortM(mm)+(mm===CURM?'*':'')+'</text>':'').join('')+
       '</svg>'
     : '<div class="tiny" style="padding:8px 2px">No earnings yet — completed classes will draw these lines.</div>';
+  insApplyView(); renderInsSlots(ms);
   trendEl.querySelectorAll('.idot').forEach(g=>g.addEventListener('click',e=>{
     e.stopPropagation();
     const i=+g.dataset.i;
