@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-20 -->
+<!-- Build: 2026-12-23 -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1640,6 +1640,7 @@
     <div class="form-grid2">
       <div class="field span2"><label for="fName">Name *</label><input id="fName" placeholder="Full name"></div>
       <div class="field"><label for="fMobile">Mobile</label><input id="fMobile" placeholder="10-digit mobile"></div>
+      <div class="field"><label for="fWaGroup">WhatsApp group <span class="tiny" style="color:var(--muted);font-weight:400">(optional)</span></label><input id="fWaGroup" placeholder="Group name, if you message a group" maxlength="60"></div>
       <div class="field"><label for="fCat">Category *</label><select id="fCat"><option>Personal</option><option>RAGA</option></select></div>
       <div class="field"><label for="fMode">Mode *</label><select id="fMode"><option>Offline</option><option>Online</option></select></div>
       <div class="field"><label for="fCountry">Country</label><input id="fCountry" list="dlCountry" placeholder="e.g. USA, UK, UAE"><datalist id="dlCountry"></datalist></div>
@@ -2204,6 +2205,18 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="m-wato">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="watoTitle" style="max-width:420px">
+    <h3 id="watoTitle">Send to</h3>
+    <div class="sub" id="watoSub"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+      <button type="button" class="btn gold" id="watoGroup"></button>
+      <button type="button" class="btn" id="watoNum"></button>
+    </div>
+    <div class="tiny" id="watoHint" style="color:var(--muted);margin-top:10px"></div>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-wato">Cancel</button></div></div>
+  </div>
+</div>
 <div class="modal-backdrop" id="m-wamat">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wamatTitle" style="max-width:480px">
     <h3 id="wamatTitle">Let them know on WhatsApp?</h3>
@@ -3149,8 +3162,60 @@ function matWaText(classes){
   const many=d.length>1, list=many ? d.slice(0,-1).join(', ')+' and '+d[d.length-1] : d[0];
   return 'Hello! The material'+(many?'s':'')+' for the class'+(many?'es':'')+' on '+list+' '+(many?'have':'has')+' been uploaded on the RAGA Shiksha website. Please check '+(many?'them':'it')+'.';
 }
+
+
+/* ---------- Sending a message to a student: their number, or — only if a group name is saved — their WhatsApp group ----------
+   WhatsApp links can't open a group directly, so "Group" opens WhatsApp's own "Send to…" list with the message ready
+   and you pick the group there. Students without a group name go straight to their number, exactly as before. */
+var watoPending=null;
+function waSendToStudent(st, text, afterOpen){
+  const num=waDigits(st.mobile), grp=(st.waGroup||'').trim();
+  if(!grp){
+    if(!num){ toast(st.name+' has no mobile number saved'); return false; }
+    openWhatsApp(num, text); if(afterOpen) afterOpen(); return true;
+  }
+  watoPending={st,text,afterOpen,num,grp};
+  $('#watoTitle').textContent='Send to '+st.name;
+  $('#watoSub').textContent='Choose where this message goes.';
+  $('#watoGroup').innerHTML='&#128101; Group: '+esc(grp);
+  $('#watoNum').innerHTML='&#128100; Number: '+(num?esc(st.mobile):'not saved');
+  $('#watoNum').disabled=!num;
+  $('#watoHint').textContent='For the group, WhatsApp opens its “Send to” list with the message ready. The group name is copied — if it isn’t in the list, tap 🔍 and paste it.';
+  openModal('m-wato');
+  return true;
+}
+$('#watoGroup').addEventListener('click',()=>{ const p=watoPending; if(!p) return; watoPending=null; closeModal('m-wato');
+  try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(p.grp).catch(()=>{}); }catch(e){}   // so it can be pasted into WhatsApp's search
+  openWhatsApp(null,p.text); if(p.afterOpen) p.afterOpen(); });
+$('#watoNum').addEventListener('click',()=>{ const p=watoPending; if(!p||!p.num) return; watoPending=null; closeModal('m-wato'); openWhatsApp(p.num,p.text); if(p.afterOpen) p.afterOpen(); });
+/* ---------- "Did you send it?" — WhatsApp opens with the message ready, but only YOU know if you pressed send.
+   So a tick (material messaged / credit reminder sent) is recorded only after you confirm here. */
+var waAsk=[];
+function waAskAfterOpen(question, onYes){
+  waAsk.push({question,onYes}); waAskShow();
+}
+function waAskShow(){
+  let bar=$('#waAskBar');
+  if(!bar){
+    bar=document.createElement('div'); bar.id='waAskBar';
+    bar.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100001;background:var(--card);border:1px solid var(--gold);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:10px 12px;display:none;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 24px)';
+    document.body.appendChild(bar);
+    bar.addEventListener('click',e=>{
+      const b=e.target.closest('[data-waask]'); if(!b) return;
+      const it=waAsk.shift(); if(it && b.dataset.waask==='yes'){ try{ it.onYes(); }catch(_){} toast('Marked as sent'); }
+      waAskShow();
+    });
+  }
+  if(!waAsk.length){ bar.style.display='none'; return; }
+  bar.innerHTML='<span style="font-weight:700;font-size:.88rem">'+esc(waAsk[0].question)+'</span>'+
+    '<button type="button" class="btn tiny gold" data-waask="yes">✓ Yes, sent</button><button type="button" class="btn tiny" data-waask="no">Not sent</button>'+
+    (waAsk.length>1?'<span class="tiny" style="color:var(--muted)">+'+(waAsk.length-1)+' more</span>':'');
+  bar.style.display='flex';
+}
 function matMarkMessaged(cls,sid){ const t=Date.now(); cls.forEach(c=>{ c.matMsg ||= {}; c.matMsg[sid]=t; c.updatedAt=t; }); renderAll(); if(typeof renderAllCompletedList==='function' && $('#m-allcompleted').classList.contains('open')) renderAllCompletedList(); }
-function sendMatWhatsApp(cls,sid){ const st=sById(sid); if(!st||!cls.length) return; openWhatsApp(waDigits(st.mobile)||null, matWaText(cls)); matMarkMessaged(cls,sid); }
+function sendMatWhatsApp(cls,sid){ const st=sById(sid); if(!st||!cls.length) return false;
+  if(!st.waGroup && !waDigits(st.mobile)){ openWhatsApp(null, matWaText(cls)); waAskAfterOpen('Material message sent to '+st.name+'?', ()=>matMarkMessaged(cls,sid)); return true; }   // no number: pick the chat in WhatsApp, as before
+  return waSendToStudent(st, matWaText(cls), ()=>waAskAfterOpen('Material message sent to '+st.name+'?', ()=>matMarkMessaged(cls,sid))); }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-matwa]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
@@ -3164,7 +3229,7 @@ function offerMatWhatsApp(pairs){
   $('#wamatList').innerHTML=sids.map(sid=>{
     const st=sById(sid), num=waDigits(st.mobile), cls=by[sid];
     const prev=cls.some(c=>c.matMsg&&c.matMsg[sid]);
-    return '<div class="early-row" data-wamat="'+sid+'"><div class="who"><b>'+esc(st.name)+'</b><small>'+esc(cls.map(c=>fmtD(c.date)).join(', '))+' \u00b7 '+(num?esc(st.mobile):'no mobile saved \u2014 you\u2019ll pick the chat')+(prev?' \u00b7 already messaged once':'')+'</small></div>'+
+    return '<div class="early-row" data-wamat="'+sid+'"><div class="who"><b>'+esc(st.name)+'</b><small>'+esc(cls.map(c=>fmtD(c.date)).join(', '))+' \u00b7 '+(st.waGroup?'group: '+esc(st.waGroup)+(num?' or '+esc(st.mobile):''):(num?esc(st.mobile):'no mobile saved \u2014 you\u2019ll pick the chat'))+(prev?' \u00b7 already messaged once':'')+'</small></div>'+
       '<button type="button" class="btn small gold" data-wamatsend="'+sid+'">&#128172; WhatsApp</button></div>';
   }).join('');
   offerMatWhatsApp.by=by;
@@ -3174,7 +3239,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-wamatsend]'); if(!b) return;
   const sid=b.dataset.wamatsend, st=sById(sid), cls=(offerMatWhatsApp.by||{})[sid]; if(!st||!cls) return;
   sendMatWhatsApp(cls,sid);
-  b.textContent='\u2713 Opened'; b.classList.remove('gold');
+  b.textContent='Opened'; b.classList.remove('gold');
   if(![...document.querySelectorAll('#wamatList [data-wamatsend]')].some(x=>x.classList.contains('gold'))) setTimeout(()=>closeModal('m-wamat'),600);
 });
 // The same pending material, grouped by student — overdue first, then oldest — for the Heads Up's name list.
@@ -3249,13 +3314,11 @@ function rsRemindBtns(e){
 }
 function rsSendCreditReminder(sid){
   const st=sById(sid); if(!st) return;
-  const num=waDigits(st.mobile);
-  if(!num){ toast(st.name+' has no mobile number saved'); return; }
-  openWhatsApp(num, rsCreditMessage(sid));
-  st.creditRemindedAt=Date.now(); st.updatedAt=Date.now(); persist();
-  toast('WhatsApp opened for '+st.name+' \u2014 press send');
-  if($('#m-raga-site').classList.contains('open')) renderRsPanel();
-  if($('#m-reminder').classList.contains('open')) fillReminder(true);
+  waSendToStudent(st, rsCreditMessage(sid), ()=>waAskAfterOpen('Credit reminder sent to '+st.name+'?', ()=>{
+    st.creditRemindedAt=Date.now(); st.updatedAt=Date.now(); persist();
+    if($('#m-raga-site').classList.contains('open')) renderRsPanel();
+    if($('#m-reminder').classList.contains('open')) fillReminder(true);
+  }));
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-rsremind]'); if(!b) return;
@@ -3919,6 +3982,7 @@ function openStudentModal(id){
   $('#stuModalSub').textContent = st ? 'Changes apply everywhere immediately.' : 'A student is entered once and reused everywhere.';
   $('#fName').value = st ? st.name : '';
   $('#fMobile').value = st ? (st.mobile||'') : '';
+  $('#fWaGroup').value = st ? (st.waGroup||'') : '';
   $('#fCat').value = st ? st.cat : 'Personal';
   $('#fMode').value = st ? st.mode : 'Offline';
   $('#fCountry').value = st ? (st.country||'') : '';
@@ -4018,7 +4082,7 @@ $('#stuSave').addEventListener('click',()=>{
   const dayVal = $('#fDay').value;
   const timeVal = $('#fTimeMode').value==='flexible' ? 'Flexible' : ($('#fTime').value||'17:00');
   const data = {
-    name, mobile, cat, mode:$('#fMode').value, level:$('#fLevel').value,
+    name, mobile, waGroup:$('#fWaGroup').value.trim(), cat, mode:$('#fMode').value, level:$('#fLevel').value,
     country: $('#fCountry').value.trim(), timezone: $('#fTimezone').value,
     day: dayVal==='any' ? 'any' : parseInt(dayVal,10), time:timeVal,
     dur:parseInt($('#fDur').value,10), fee, feeOnline, feeRaga, currency:$('#fCurrency').value, notes:$('#fNotes').value.trim(),
@@ -4652,10 +4716,7 @@ function refreshLinkSend(){
 }
 function sendClassLink(sid,date,time,link){
   const st=sById(sid); if(!st) return;
-  const num=waDigits(st.mobile);
-  if(!num){ toast(st.name+' has no mobile number saved'); return; }
-  openWhatsApp(num, classLinkMessage(st,date,time,link));
-  toast('WhatsApp opened for '+st.name+' \u2014 press send');
+  waSendToStudent(st, classLinkMessage(st,date,time,link));
 }
 $('#cLinkSend').addEventListener('click',e=>{
   const b=e.target.closest('[data-sendlink]'); if(!b) return;
@@ -9492,7 +9553,7 @@ function gisReady(cb, tries){
    reopened within the hour; (2) Drive and Google Calendar share ONE pass, so one pop-up covers both; (3) when a new pass is
    needed, your next tap anywhere in the app fetches it silently — no need to look for a Reconnect button. */
 function tokCacheSave(k,resp){ try{ localStorage.setItem('raga.tok.'+k, JSON.stringify({t:resp.access_token, exp:Date.now()+Math.max(60,(+resp.expires_in||3600)-120)*1000, scope:resp.scope||''})); }catch(e){} }
-function tokCacheGet(k){ try{ const o=JSON.parse(localStorage.getItem('raga.tok.'+k)||'null'); return (o && o.t && o.exp>Date.now()+60000) ? o : null; }catch(e){ return null; } }
+function tokCacheGet(k){ try{ const o=JSON.parse(localStorage.getItem('raga.tok.'+k)||'null'); return (o && o.t && o.exp>Date.now()+10*60000) ? o : null; }catch(e){ return null; } }
 function tokCacheClear(k){ try{ localStorage.removeItem('raga.tok.'+k); }catch(e){} }
 var driveCombinedOff=false;                // set if asking for Drive+Calendar together ever fails, so Drive alone still works
 function driveScopes(){ return 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file'; }   // Drive only — Calendar has its own, separate sign-in
@@ -9519,9 +9580,15 @@ function initTokenClient(){
       silentRefreshInFlight=false;
       interactiveConnectInFlight=false;
       if(resp && resp.access_token && !google.accounts.oauth2.hasGrantedAllScopes(resp,'https://www.googleapis.com/auth/drive.file')){ resp={}; }
+      if(resp && resp.access_token && gToken && driveInitialRan){
+        // just a renewed pass in the middle of a session: keep working, don't redo the start-of-session sync / Merge question
+        tokCacheSave('drive',resp); gToken=resp.access_token; scheduleProactiveTokenRefresh(resp.expires_in);
+        tokenWaiters.forEach(w=>w.resolve(true)); tokenWaiters=[];
+        if(!/Needs your decision/.test(driveStatusTxt||'')) setDriveStatus('Connected');
+        return;
+      }
       if(resp && resp.access_token){
         tokCacheSave('drive',resp);
-        if(gcalOn() && google.accounts.oauth2.hasGrantedAllScopes(resp, GCAL_SCOPE)) gcalAdoptToken(resp);   // same pass works for Calendar
         gToken=resp.access_token; setDriveStatus('Connected'); initialSync().finally(()=>{ if(!pendingRemote) finishStartupSync(); }); driveEnsureFileStorageFolders(); flushPendingDriveDeletes();
         runCleanupSerially(cleanDriveGhosts, 'Drive ghost cleanup');
         scheduleProactiveTokenRefresh(resp.expires_in);
@@ -10053,7 +10120,10 @@ async function pushToDrive(){
   }
   driveBusy=false;
 }
+var driveInitialRan=false, initialSyncBusy=false;
 async function initialSync(){
+  if(initialSyncBusy || pendingRemote) return;          // one at a time, and never while a Merge choice is already on screen
+  initialSyncBusy=true; driveInitialRan=true;
   try{
     setDriveStatus('Connecting…');
     const f=await driveFind();
@@ -10082,8 +10152,10 @@ async function initialSync(){
     }
     offerConflict(remote, f);
   }catch(e){ if(e.message!=='auth') setDriveStatus('Sync error — will retry automatically', 'var(--red)'); }
+  finally{ initialSyncBusy=false; }
 }
 function offerConflict(remote, f){
+  if($('#m-conflict').classList.contains('open')){ pendingRemote={data:normalizeData(remote), modifiedTime:f.modifiedTime}; return; }   // already asking
   pendingRemote={data:normalizeData(remote), modifiedTime:f.modifiedTime};
   $('#conflictSummary').textContent='Drive holds '+pendingRemote.data.students.length+' students · '+pendingRemote.data.classes.length+' classes · '+pendingRemote.data.payments.length+' payments. This device holds '+S.students.length+' · '+S.classes.length+' · '+S.payments.length+'.';
   setDriveStatus('Needs your decision', 'var(--gold-ink)');
@@ -11756,9 +11828,7 @@ $('#notMsgBtn').addEventListener('click', ()=>{
   const sid = $('#notMsgStudent').value;
   if(!sid){ toast('Pick a student first'); return; }
   const st = sById(sid); if(!st){ toast('Could not find that student'); return; }
-  const num = waDigits(st.mobile);
-  if(!num){ toast(st.name+' has no mobile number saved'); return; }
-  openWhatsApp(num, notationShareText(n));
+  waSendToStudent(st, notationShareText(n));
 });
 $('#notShareBtn').addEventListener('click', async ()=>{
   const n = S.notations.find(x=>x.id===viewingNotationId); if(!n) return;
@@ -13698,11 +13768,8 @@ $('#recMsgBtn').addEventListener('click', ()=>{
   const sid = $('#recMsgStudent').value;
   if(!sid){ toast('Pick a student first'); return; }
   const st = sById(sid); if(!st){ toast('Could not find that student'); return; }
-  const num = waDigits(st.mobile);
-  if(!num){ toast(st.name+' has no mobile number saved'); return; }
   const text = 'Sharing a recording: '+(r.title||'(untitled)')+' — attaching the audio now.';
-  openWhatsApp(num, text);
-  toast('Chat opened — attach the audio file from there');
+  waSendToStudent(st, text, ()=>toast('Chat opened — attach the audio file from there'));
 });
 $('#recDownloadBtn').addEventListener('click', async ()=>{
   const r = S.recordings.find(x=>x.id===viewingRecordingId); if(!r) return;
