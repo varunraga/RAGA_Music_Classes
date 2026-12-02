@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31r -->
+<!-- Build: 2026-12-31s -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -238,7 +238,7 @@
   .status-badge.completed{background:var(--grey)}
   .status-badge.cancelled{background:var(--red)}
   .status-badge.absent{background:#D97706}
-  .status-badge.legend{position:static;box-shadow:none;margin-right:6px;vertical-align:-2px}
+  .status-badge.legend{position:static;box-shadow:none;margin-right:6px;vertical-align:-2px;display:inline-flex}
   .two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start}
 
   /* ---------- tables ---------- */
@@ -283,7 +283,7 @@
   .cal-grid .head small{display:block;color:var(--muted);font-weight:500;font-size:.72rem;margin-top:2px}
   .cal-grid .head.today{color:var(--gold-ink);font-weight:800}
   .cal-grid .head.today small{color:var(--gold-ink)}
-  .hour-label{font-size:.68rem;color:var(--muted);text-align:right;padding:4px 8px 0 0;border-bottom:1px solid var(--line-soft);height:52px}
+  .hour-label{font-size:.7rem;color:var(--muted);text-align:right;padding:4px 8px 0 0;border-bottom:1px solid var(--line-soft);height:52px;white-space:nowrap}
   .cal-cell{border-left:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);height:52px;position:relative}
   .cal-cell.today{background:var(--gold-bg-subtle)}
   .cal-ev{position:absolute;left:3px;right:3px;border-radius:7px;padding:4px 7px;font-size:.7rem;line-height:1.25;border:1px solid transparent;overflow:hidden;z-index:2;cursor:pointer}
@@ -344,7 +344,7 @@
   .rem-item.rem-cls .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-left:auto}
   .rem-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;font-size:1.03rem;letter-spacing:.01em;padding-bottom:4px;margin:20px 0 9px;border-bottom:2px solid currentColor}
   #remBody > .rem-head:first-child{margin-top:6px}
-  .unupd-banner{display:flex;align-items:center;gap:12px;padding:11px 14px;margin:0 0 16px;border:1px solid var(--red);border-radius:11px;background:var(--card);cursor:pointer}
+  .unupd-banner{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:0 0 12px;border:1px solid var(--red);border-radius:11px;background:var(--card);cursor:pointer}
   .unupd-banner .ico{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
   .unupd-banner .txt{flex:1 1 auto;min-width:0;font-size:.9rem}
   .unupd-item{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:9px;margin-bottom:8px;background:var(--paper);cursor:pointer;font-size:.88rem}
@@ -457,12 +457,12 @@
   .gsearch .res:last-child{border-bottom:0}
   .gsearch .res:hover{background:var(--line-soft)}
   .gsearch .res .sub{color:var(--muted);font-size:.74rem}
-  .mcal{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line-soft);min-width:770px}
+  .mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line-soft);min-width:770px}
   .mcal .mhead{padding:9px 6px;text-align:center;font-size:.7rem;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line);border-left:1px solid var(--line-soft)}
   .mcal .mcell{min-height:96px;border-left:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:6px;font-size:.72rem}
   .mcal .mcell .d{font-weight:700;color:var(--muted);margin-bottom:4px}
   .mcal .mcell.out{opacity:.45}
-  .mcal .mcell.today{box-shadow:inset 0 0 0 2px var(--gold);background:var(--gold-bg)}
+  .mcal .mcell.today{box-shadow:inset 0 0 0 2px var(--gold);background:var(--gold-bg-subtle)}
   .mcal .mcell.today .d{color:var(--gold-ink)}
   .chip{display:block;border-radius:6px;padding:2px 6px;margin-bottom:3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent;font-size:.68rem}
   .chip.personal{background:var(--green-bg);border-color:var(--green);color:var(--green-ink)}
@@ -704,9 +704,7 @@
   .mat-btn[data-rsremind]:hover{background:rgba(37,211,102,.14)}
   .cal-ev .rs-warn,.tl-block .rs-warn{position:absolute;top:2px;right:3px;z-index:4;font-size:.8rem;line-height:1;padding:1px 2px!important;border-radius:4px;background:rgba(255,255,255,.88)}
   .cal-ev.has-rs b,.tl-block.has-rs b{padding-right:20px}
-  .cal-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 12px 16px}
-  @media (max-width:1000px){ .cal-summary{grid-template-columns:repeat(2,minmax(0,1fr))} }
-  @media (max-width:560px){ .cal-summary{grid-template-columns:1fr} }
+  .cal-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 12px 12px}
   .cal-summary .cs-title{grid-column:1/-1;font-weight:700;font-size:.9rem;color:var(--ink);padding:2px 2px 0}
   .cs-tile{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px}
   .cs-label{font-size:.66rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
@@ -735,6 +733,54 @@
   .mir-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
   @media (max-width:1000px){ .mir-tiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
   @media (max-width:560px){ .mir-tiles{grid-template-columns:1fr} }
+  /* ---- Calendar: compact top section ---- */
+  #view-calendar .unupd-banner .ico{width:22px;height:22px;font-size:.8rem}
+  #view-calendar .unupd-banner .txt{font-size:.84rem;line-height:1.35}
+  #calSummary .cs-tile{padding:10px 14px;box-shadow:none}
+  #calSummary .cs-tile .cs-label{font-size:.62rem;letter-spacing:.1em}
+  #calSummary .cs-tile .cs-val{font-size:1.3rem;margin-top:4px}
+  #calSummary .cs-tile .cs-sub{margin-top:4px;font-size:.74rem}
+  #calSummary .cs-title{font-size:.84rem}
+  #weekCheckPanel .panel-head{padding-top:10px;padding-bottom:8px}
+  #weekCheckPanel .wchk-body{padding:8px 16px}
+  #weekCheckPanel.wchk-done .panel-head{display:none}
+  #weekCheckPanel.wchk-done .wchk-body{padding:9px 16px}
+  #view-calendar.cal-month #weekCheckPanel{display:none!important}
+  #calWeekBtn,#calMonthBtn,#calToday{min-width:84px;justify-content:center}
+  .cal-key-btn{display:none}
+  #calMoreWrap{position:relative;margin-left:auto}
+  .dd-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);overflow:hidden}
+  .dd-menu.open{display:block}
+  .dd-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-size:.9rem;font-weight:600;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+  .dd-menu button:last-child{border-bottom:0}
+  .dd-menu button:hover{background:var(--line-soft)}
+  .dd-menu .badge{margin-left:auto}
+  .cal-note{font-size:.76rem}
+  /* free-hour bands and the "now" line in Week view */
+  .cal-band{grid-column:1/-1;height:20px;display:flex;align-items:center;justify-content:center;font-size:.68rem;color:var(--muted);background:repeating-linear-gradient(135deg,var(--line-soft) 0 6px,transparent 6px 12px);border-bottom:1px solid var(--line-soft);cursor:pointer;letter-spacing:.02em}
+  .cal-band:hover{color:var(--gold-ink)}
+  .cal-now{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--red);z-index:4;pointer-events:none}
+  .cal-now::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+  /* classes whose time has passed but still have no status */
+  .cal-ev.needs-status,.mcal .chip.needs-status{border:1.5px dashed #D97706!important}
+  .ns-badge{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#D97706;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3}
+  .cal-ev.has-rs .ns-badge{right:20px}
+  @media (max-width:760px){
+    #calSummary .cs-tile{padding:8px 9px}
+    #calSummary .cs-tile .cs-label{font-size:.56rem;letter-spacing:.05em}
+    #calSummary .cs-tile .cs-val{font-size:1.05rem}
+    #calSummary .cs-tile .cs-sub{font-size:.66rem}
+    #calSummary .cs-tile.has-export .cs-sub{padding-right:0}
+    #calSummary .box-export{display:none}
+    #calSummary .cs-extra{display:none}
+    #calSummary .cs-title{display:none}
+    .cal-band{justify-content:flex-start}
+    .cal-band span{position:sticky;left:66px}
+    .cal-key-btn{display:inline-flex}
+    #view-calendar:not(.key-open) #calLegend{display:none}
+    #calMoreWrap{margin-left:0}
+    #calWeekBtn,#calMonthBtn,#calToday{min-width:72px}
+  }
   .cs-tile.t-due{border-left:3px solid var(--red);background:linear-gradient(135deg,rgba(255,59,48,.07),transparent 55%),var(--card)}
   .cs-tile.t-due .cs-val{color:var(--red-ink)}
   #mirMonthTable td,#mirMonthTable th,.mir-det td,.mir-det th{white-space:nowrap}
@@ -1363,8 +1409,13 @@
               <button class="btn small" id="calPrev" aria-label="Previous">‹</button>
               <button class="btn small" id="calToday">Today</button>
               <button class="btn small" id="calNext" aria-label="Next week">›</button>
+              <button type="button" class="btn small cal-key-btn" id="calKeyBtn" aria-expanded="false">Key &#9662;</button>
+              <div class="dd-wrap" id="calMoreWrap">
+                <button type="button" class="btn small" id="calMore" aria-expanded="false" aria-haspopup="menu">More actions &#9662;</button>
+                <div class="dd-menu" id="calMoreMenu" role="menu"></div>
+              </div>
             </div>
-            <div style="display:flex;gap:8px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center;flex:1 1 100%">
+            <div id="calOldBtnRow" style="display:none">
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button class="btn small" id="btnRecentlyDeletedClasses">Recently deleted<span id="recentlyDeletedClassesBadge" class="badge hold" style="display:none;margin-left:5px"></span></button>
                 <button class="btn gold small" id="btnSchedule">Schedule class</button>
@@ -1388,7 +1439,7 @@
           <div class="mcal" id="mcalGrid" style="display:none"></div>
         </div>
         <div class="empty" id="calEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="1.7" fill="currentColor" stroke="none"/></svg>Nothing on the calendar yet — click "Schedule class" to book the first one.</div>
-        <div class="note">Click any class to edit it, change attendance, or cancel. Batch classes show both students in one block. Drag a scheduled class (press and hold on a phone) to move it — in month view it keeps its time and moves to the day you drop it on. To delete a class, drag it onto the 🗑 bin that appears at the bottom.</div>
+        <div class="note cal-note">Tap a class to edit &middot; drag to move (press and hold on a phone) &middot; drop on &#128465; to delete &middot; double-click an empty slot to schedule</div>
       </div>
     </section>
 
@@ -6670,16 +6721,17 @@ function renderCalSummary(){
   el.innerHTML=
     '<div class="cs-title">'+esc(per.label)+(filt?' \u00b7 filtered by the legend':'')+'</div>'+
     '<div class="cs-tile t-cls"><div class="cs-label">Classes</div><div class="cs-val num">'+(x.done+x.left)+'</div>'+
-      '<div class="cs-sub">'+x.done+' done \u00b7 '+x.left+' to go'+(x.off?' \u00b7 '+x.off+' cancelled / absent':'')+'</div></div>'+
+      '<div class="cs-sub">'+x.done+' done \u00b7 '+x.left+' to go'+(x.off?'<span class="cs-extra"> \u00b7 '+x.off+' cancelled / absent</span>':'')+'</div></div>'+
     '<div class="cs-tile t-hrs"><div class="cs-label">Hours taught</div><div class="cs-val num">'+fmtHrs(x.minDone)+'</div>'+
       '<div class="cs-sub">+ '+fmtHrs(x.minLeft)+' still to teach</div></div>'+
     '<div class="cs-tile t-inc has-export" title="Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga)+'"><div class="cs-label">Expected income</div><div class="cs-val num">'+RUPEE.format(earned+toCome)+'</div>'+
       '<div class="cs-sub">'+RUPEE.format(earned)+' earned \u00b7 '+RUPEE.format(toCome)+' to come'+
-      (raga ? '<br>Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga) : '')+
+      (raga ? '<span class="cs-extra"><br>Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga)+'</span>' : '')+
       (x.est ? '<br>'+x.est+' USD class'+(x.est===1?'':'es')+' estimated at the last class\u2019s rupee amount' : '')+(x.usd ? '<br>'+x.usd+' USD class'+(x.usd===1?'':'es')+' not counted (no earlier class)' : '')+'</div>'+
       '<button type="button" class="box-export" data-boxexport="cal" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>';
 }
 function renderCalendar(){
+  $('#view-calendar').classList.toggle('cal-month', calMode==='month');
   renderCalLegend();
   renderCalSummary();
   $('#calWeekBtn').classList.toggle('on', calMode==='week');
@@ -6701,20 +6753,36 @@ function renderCalendar(){
       '<small>'+parseD(d).getDate()+' '+parseD(d).toLocaleDateString('en-IN',{month:'short'})+'</small></div>');
   }
   const {start:hStart,end:hEnd} = hourRange();
-  for(let h=hStart;h<hEnd;h++){
-    grid.insertAdjacentHTML('beforeend','<div class="hour-label num">'+fmtTime12(pad(h)+':00')+'</div>');
+  // Hours with no class on any day of this week shrink into a thin "free" band (tap a band to show every hour)
+  const busy=new Set(), wkEnd=addDaysS(mon,7);
+  S.classes.forEach(c=>{ if(c.date<mon || c.date>=wkEnd || !c.time || !/^\d\d:\d\d$/.test(c.time) || !calEventVisible(c)) return;
+    const a=toMin(c.time), b=a+(c.dur||60); for(let h=Math.floor(a/60); h<Math.ceil(b/60); h++) busy.add(h); });
+  if(TODAY>=mon && TODAY<wkEnd) busy.add(new Date().getHours());
+  const hourShort=h=>((h%12)||12)+' '+(h<12?'AM':'PM');
+  let h=hStart;
+  while(h<hEnd){
+    if(!calShowAllHours && !busy.has(h)){
+      let e=h; while(e<hEnd && !busy.has(e)) e++;
+      if(e-h>=1){
+        const band=document.createElement('div'); band.className='cal-band';
+        band.innerHTML='<span>'+hourShort(h)+' \u2013 '+hourShort(e)+' \u00b7 free</span>'; band.title='Tap to show every hour';
+        band.addEventListener('click',()=>{ calShowAllHours=true; renderCalendar(); });
+        grid.appendChild(band); h=e; continue;
+      }
+    }
+    grid.insertAdjacentHTML('beforeend','<div class="hour-label">'+hourShort(h)+'</div>');
     for(let i=0;i<7;i++){
       const d=addDaysS(mon,i);
       const cell=document.createElement('div'); cell.className='cal-cell'+(d===TODAY?' today':''); cell.dataset.date=d; cell.dataset.hour=h;
       cell.title='Click to schedule at '+fmtTime12(pad(h)+':00');
-      cell.addEventListener('dblclick',()=>{ openClassModal(null,d); $('#cTime').value=pad(h)+':00'; });
+      const hr=h; cell.addEventListener('dblclick',()=>{ openClassModal(null,d); $('#cTime').value=pad(hr)+':00'; });
       S.classes.filter(c=>c.date===d && Math.floor(toMin(c.time)/60)===h && calEventVisible(c)).forEach(c=>{
         const ev=document.createElement('div');
         const cat=sessionCategory(c), status=sessionStatus(c);
-        ev.className='cal-ev '+cat+' status-'+status;
+        ev.className='cal-ev '+cat+' status-'+status+(classNeedsStatus(c)?' needs-status':'');
         ev.style.top=(toMin(c.time)%60/60*52)+'px';
         ev.style.height=Math.max(c.dur/60*52-4,22)+'px';
-        ev.innerHTML=statusBadgeHTML(status,c)+'<b>'+esc(sessionNames(c))+'</b>'+fmtTime12(c.time)+rsWarn(c);
+        ev.innerHTML=statusBadgeHTML(status,c)+(classNeedsStatus(c)?'<span class="ns-badge" title="Time has passed \u2014 status not updated yet">!</span>':'')+'<b>'+esc(sessionNames(c))+'</b>'+fmtTime12(c.time)+rsWarn(c);
         if(ev.querySelector('.rs-warn')) ev.classList.add('has-rs');
         ev.title=sessionNames(c)+' · click to manage';
         ev.addEventListener('click',e=>{ e.stopPropagation(); if(Date.now()<calDragSuppressUntil) return; openClassModal(c.cid); });
@@ -6723,8 +6791,26 @@ function renderCalendar(){
       });
       grid.appendChild(cell);
     }
+    h++;
   }
+  placeCalNow();
 }
+var calShowAllHours=false;
+function classNeedsStatus(c){
+  if(sessionStatus(c)!=='scheduled' || !c.time || !/^\d\d:\d\d$/.test(c.time)) return false;
+  if(c.date<TODAY) return true;
+  if(c.date>TODAY) return false;
+  const n=new Date(); return toMin(c.time)+(c.dur||60) <= n.getHours()*60+n.getMinutes();
+}
+// The red "now" line across today's column (Week view); moved every minute
+function placeCalNow(){
+  $$('#calGrid .cal-now').forEach(x=>x.remove());
+  if(calMode!=='week') return;
+  const n=new Date(), cell=document.querySelector('#calGrid .cal-cell[data-date="'+TODAY+'"][data-hour="'+n.getHours()+'"]');
+  if(!cell) return;
+  const ln=document.createElement('div'); ln.className='cal-now'; ln.style.top=(n.getMinutes()/60*52)+'px'; cell.appendChild(ln);
+}
+setInterval(()=>{ const v=$('#view-calendar'); if(v && v.classList.contains('active') && !document.hidden) placeCalNow(); },60000);
 function renderMonthCal(){
   const g=$('#mcalGrid'); g.innerHTML='';
   const base=parseD(TODAY); base.setDate(1); base.setMonth(base.getMonth()+monthOffset);
@@ -6746,8 +6832,8 @@ function renderMonthCal(){
     S.classes.filter(c=>c.date===d && calEventVisible(c)).sort((a,b)=>toMin(a.time)-toMin(b.time)).forEach(c=>{
       const status=sessionStatus(c);
       const chip=document.createElement('span');
-      chip.className='chip '+sessionCategory(c)+' status-'+status;
-      chip.textContent=(status==='completed'?'✓ ':(status==='cancelled'?'× ':''))+fmtTime12(c.time)+' '+sessionNames(c);
+      chip.className='chip '+sessionCategory(c)+' status-'+status+(classNeedsStatus(c)?' needs-status':'');
+      chip.textContent=(status==='completed'?'✓ ':(status==='cancelled'?'× ':(classNeedsStatus(c)?'! ':'')))+fmtTime12(c.time)+' '+sessionNames(c);
       chip.title=sessionNames(c)+' · click to manage';
       chip.addEventListener('click',e=>{ e.stopPropagation(); if(Date.now()<calDragSuppressUntil) return; openClassModal(c.cid); });
       if(calCanDrag(c)){ chip.title=sessionNames(c)+' \u00b7 click to manage \u00b7 drag to another day'; chip.addEventListener('pointerdown',e=>calPointerDown(e,chip,c)); }
@@ -6760,9 +6846,36 @@ function renderMonthCal(){
 }
 $('#calWeekBtn').addEventListener('click',()=>{ calMode='week'; renderCalendar(); });
 $('#calMonthBtn').addEventListener('click',()=>{ calMode='month'; renderCalendar(); });
-$('#calPrev').addEventListener('click',()=>{ if(calMode==='week') weekOffset--; else monthOffset--; renderCalendar(); });
-$('#calNext').addEventListener('click',()=>{ if(calMode==='week') weekOffset++; else monthOffset++; renderCalendar(); });
-$('#calToday').addEventListener('click',()=>{ weekOffset=0; monthOffset=0; renderCalendar(); });
+$('#calPrev').addEventListener('click',()=>{ if(calMode==='week') weekOffset--; else monthOffset--; calShowAllHours=false; renderCalendar(); });
+$('#calNext').addEventListener('click',()=>{ if(calMode==='week') weekOffset++; else monthOffset++; calShowAllHours=false; renderCalendar(); });
+$('#calToday').addEventListener('click',()=>{ weekOffset=0; monthOffset=0; calShowAllHours=false; renderCalendar(); });
+// Laptop keyboard: ← / → previous / next week or month, T = today
+document.addEventListener('keydown',e=>{
+  const v=$('#view-calendar'); if(!v || !v.classList.contains('active') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(document.querySelector('.modal-backdrop.open') || e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+  if(e.key==='ArrowLeft'){ e.preventDefault(); $('#calPrev').click(); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); $('#calNext').click(); }
+  else if(e.key==='t' || e.key==='T'){ e.preventDefault(); $('#calToday').click(); }
+});
+// Phone: the colour key folds away behind "Key ▾"
+$('#calKeyBtn').addEventListener('click',()=>{ const on=!$('#view-calendar').classList.contains('key-open'); $('#view-calendar').classList.toggle('key-open',on); $('#calKeyBtn').setAttribute('aria-expanded',on?'true':'false'); $('#calKeyBtn').innerHTML='Key '+(on?'&#9652;':'&#9662;'); });
+// "More actions": Repeating classes, Export, Recently deleted (the original buttons do the work)
+(function(){
+  const btn=$('#calMore'), menu=$('#calMoreMenu');
+  const close=()=>{ menu.classList.remove('open'); btn.setAttribute('aria-expanded','false'); };
+  const badge=id=>{ const b=$('#'+id); return (b && b.style.display!=='none' && b.textContent.trim()) ? '<span class="badge hold">'+esc(b.textContent.trim())+'</span>' : ''; };
+  btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(menu.classList.contains('open')){ close(); return; }
+    menu.innerHTML='<button type="button" role="menuitem" data-cm="btnSeriesMgr">&#128257; Repeating classes'+badge('seriesCount')+'</button>'+
+      '<button type="button" role="menuitem" data-cm="btnCalExport">&#11015; Export</button>'+
+      '<button type="button" role="menuitem" data-cm="btnRecentlyDeletedClasses">&#128465; Recently deleted'+badge('recentlyDeletedClassesBadge')+'</button>';
+    menu.classList.add('open'); btn.setAttribute('aria-expanded','true');
+  });
+  menu.addEventListener('click',e=>{ const b=e.target.closest('[data-cm]'); if(!b) return; close(); $('#'+b.dataset.cm).click(); });
+  document.addEventListener('click',e=>{ if(menu.classList.contains('open') && !e.target.closest('#calMoreWrap')) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+})();
 
 /* =====================================================
    RENDER — BILLING + INVOICE
@@ -8739,7 +8852,8 @@ function renderWeekCheck(){
   const pending = active.filter(s=>!studentScheduledDay(s, mon) && !skip.includes(s.id))
     .sort((a,b)=>a.name<b.name?-1:1);
   const skipped = active.filter(s=>skip.includes(s.id)).sort((a,b)=>a.name<b.name?-1:1);
-  $('#weekCheckHint').textContent = pending.length ? pending.length+' still need a class this week' : 'Everyone\'s scheduled for the week';
+  $('#weekCheckHint').textContent = pending.length ? pending.length+' still need a class this week' : '';
+  panel.classList.toggle('wchk-done', !pending.length && !skipped.length);
   if(!pending.length && !skipped.length){
     $('#weekCheckList').innerHTML = '<div class="wchk-all-done">✓ Everyone\'s scheduled for the week</div>';
     return;
