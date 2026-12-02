@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-30 -->
+<!-- Build: 2026-12-31c -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -563,6 +563,7 @@
   .ins-oneliner{font-size:.95rem;padding:10px 14px;border-radius:10px;background:var(--paper);margin-bottom:6px}
   .donut-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:6px}
   .donut-trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hrs-filter{display:flex;gap:6px;margin:0 0 8px}
   @media (max-width:560px){ .donut-trio{grid-template-columns:repeat(2,minmax(0,1fr))} }
   .ins-sec-h{font-family:var(--serif,inherit);font-size:1.05rem;font-weight:700;margin:6px 0 8px;padding-top:4px}
   .ins-sec-h:not(:first-child){border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px}
@@ -649,6 +650,13 @@
   .mir-ok{color:var(--green-ink);font-weight:600} .mir-wait{color:var(--gold-ink);font-weight:600} .mir-no{color:var(--red-ink);font-weight:600}
   /* ---------- Early-class alarm card ---------- */
   .early-card{border:1px solid var(--gold);border-left:4px solid var(--gold);background:linear-gradient(135deg,rgba(255,149,0,.10),transparent 60%),var(--card);border-radius:13px;box-shadow:var(--shadow);padding:14px 16px;margin:0 0 16px}
+  .join-card{border:1px solid var(--blue);border-left:4px solid var(--blue);background:linear-gradient(135deg,rgba(0,122,255,.09),transparent 60%),var(--card);border-radius:13px;box-shadow:var(--shadow);padding:12px 16px;margin:0 0 14px}
+  .join-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0}
+  .join-row+.join-row{border-top:1px solid var(--line-soft)}
+  .join-row .who{flex:1 1 180px;min-width:0}
+  .join-row .who small{display:block;color:var(--muted);font-size:.8rem}
+  .join-row .when{font-weight:800;color:var(--blue)}
+  .btn.join{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800;text-decoration:none}
   .early-card h4{margin:0 0 8px;font-size:.95rem;color:var(--gold-ink);font-family:inherit;font-weight:800}
   .early-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line-soft)}
   .early-row:first-of-type{border-top:0}
@@ -929,6 +937,7 @@
         <button type="button" class="btn" id="btnRagaTracker" title="All upcoming Raga Shiksha classes by student. The number shows classes not yet scheduled on the website, including those waiting on student credits.">&#127760; Raga Shiksha tracker <span class="badge hold" id="ragaTrackerCount" style="display:none;margin-left:4px"></span></button>
         <button type="button" class="btn" id="btnHeadsUp" title="Reopen the Heads Up pop-up: today, tomorrow, pending status, material, backup and unscheduled students">&#128276; Heads Up <span class="badge hold" id="headsUpCount" style="display:none;margin-left:4px"></span></button>
       </div>
+      <div id="joinCard"></div>
       <div id="syncAlert"></div>
       <div id="earlyCard"></div>
       <div class="month-head" id="monthHeading">Month of</div>
@@ -7090,6 +7099,29 @@ function renderReports(){
 
 
 
+
+/* ---------- Home-screen shortcuts (long-press the app icon) ----------
+   manifest.webmanifest opens index.html#go=tanpura / #go=record / #go=today / #go=join. */
+function handleAppShortcut(){
+  const m=(location.hash||'').match(/go=(\w+)/); if(!m) return;
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  const k=m[1];
+  if(k==='tanpura'){ goStudio('tanpura'); return; }
+  if(k==='record'){ goStudio('recordings'); setTimeout(()=>{ try{ openRecordingCapture(); }catch(e){} },150); return; }
+  const today=()=>{ go('calendar'); weekOffset=0; monthOffset=0; renderCalendar(); };
+  if(k==='today'){ today(); return; }
+  if(k==='join'){
+    const now=new Date(), nowMin=now.getHours()*60+now.getMinutes(), td=dstr(now);
+    const c=S.classes.filter(c=>c.date===td && c.mode==='Online' && c.time && sessionScheduled(c) && toMin(c.time)-60<=nowMin && nowMin<=toMin(c.time)+(c.dur||60))
+      .sort((a,b)=>Math.abs(toMin(a.time)-nowMin)-Math.abs(toMin(b.time)-nowMin))[0];
+    const url=c && joinTarget(c);
+    if(url){ toast('Opening '+(c.kind==='own-lesson'?'your lesson':sessionNames(c))+'…'); location.href=url; return; }
+    today();
+    toast(c ? 'No link saved for '+sessionNames(c)+' — open the class to add it' : 'No online class starting soon — here are today’s classes');
+  }
+}
+window.addEventListener('hashchange', handleAppShortcut);
+setTimeout(handleAppShortcut, 400);
 /* =====================================================
    EARLY CLASSES — "set your alarm" card + Google Calendar sync
    ===================================================== */
@@ -7128,6 +7160,35 @@ function earlyCardHTML(inHeadsUp){
     (pending?'<div class="early-help">Open your Clock app, set the alarm, then tap \u201cAlarm set \u2713\u201d. (Phones don\u2019t let a web app set alarms by itself.)'+
       (gcalOn()?' Google Calendar will also alert you at '+fmtTime12(earlyCfg().eve)+' tonight and '+earlyCfg().earlyAlerts.join(' & ')+' min before.':'')+'</div>':'')+'</div>';
 }
+
+/* ---------- "Join next class": from 15 min before an online class until 10 min after it starts ---------- */
+function joinClasses(){
+  const now=new Date(), today=dstr(now), nowMin=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  return S.classes.filter(c=>c.date===today && c.mode==='Online' && c.time && sessionScheduled(c) && (toMin(c.time)-nowMin)<=15 && (nowMin-toMin(c.time))<=10)
+    .sort((a,b)=>toMin(a.time)-toMin(b.time));
+}
+// Where "Join" goes: RAGA Shiksha classes open the RAGA Shiksha dashboard; Personal classes and your own lessons open the class link.
+function joinTarget(c){
+  if(c.kind!=='own-lesson' && sessionCategory(c)==='raga') return RAGA_SITE_URL;
+  const l=(c.link||'').trim(); return /^https?:\/\//i.test(l) ? l : '';
+}
+function renderJoinCard(){
+  const el=$('#joinCard'); if(!el) return;
+  const list=joinClasses(); if(!list.length){ el.innerHTML=''; return; }
+  const now=new Date(), nowMin=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  el.innerHTML='<div class="join-card">'+list.map(c=>{
+    const d=Math.round(toMin(c.time)-nowMin), link=joinTarget(c);
+    const when = d>0 ? 'starts in '+d+' min' : (d===0 ? 'starting now' : 'started '+(-d)+' min ago');
+    const who = c.kind==='own-lesson' ? 'My lesson — '+(c.withWhom||'') : sessionNames(c);
+    const btn = link
+      ? '<a class="btn join" href="'+esc(link)+'" target="_blank" rel="noopener">&#127909; Join</a>'
+      : '<button type="button" class="btn small" data-joinaddlink="'+c.cid+'">+ Add link</button>';
+    return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span>'+(link?' · '+esc(link===RAGA_SITE_URL?'RAGA Shiksha dashboard':link.replace(/^https?:\/\//,'').split('/')[0]):' · no link saved')+'</small></div>'+btn+'</div>';
+  }).join('')+'</div>';
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-joinaddlink]'); if(!b) return; e.preventDefault(); openClassModal(b.dataset.joinaddlink); setTimeout(()=>{ const l=$('#cLink'); if(l) l.focus(); },300); });
+setInterval(()=>{ if(!document.hidden) renderJoinCard(); }, 20000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renderJoinCard(); });
 function renderEarlyCard(){ const el=$('#earlyCard'); if(el) el.innerHTML=earlyCardHTML(false); }
 function earlyAck(cid,on){ const c=S.classes.find(x=>x.cid===cid); if(!c) return; if(on) c.alarmAck=true; else delete c.alarmAck; c.updatedAt=Date.now(); renderAll(); refreshHeadsUpIfOpen(); }
 document.addEventListener('click',e=>{
@@ -7953,7 +8014,7 @@ $$('[data-insview]').forEach(b=>b.addEventListener('click',()=>{ insView=b.datas
 /* ---------- Insights: Classes held & missed ----------
    Plain sections: summary numbers · why classes were missed · who missed most · your class slots (day + time) ·
    income missed per month. "Missed income" = the fee those classes would have earned. */
-var insSlotsAll=false;
+var insSlotsAll=false, insHrsFilter='all';
 
 function insDonut(title, segs, centre, centreSub, key, fmt){
   fmt = fmt || (v=>RUPEE.format(v));
@@ -7967,12 +8028,12 @@ function insDonut(title, segs, centre, centreSub, key, fmt){
     const d = frac>=0.9999
       ? 'M '+p(a0,R)+' A '+R+' '+R+' 0 1 1 '+p(a0+Math.PI,R)+' A '+R+' '+R+' 0 1 1 '+p(a0,R)+' M '+p(a0,r)+' A '+r+' '+r+' 0 1 0 '+p(a0+Math.PI,r)+' A '+r+' '+r+' 0 1 0 '+p(a0,r)+' Z'
       : 'M '+p(a0,R)+' A '+R+' '+R+' 0 '+large+' 1 '+p(a1,R)+' L '+p(a1,r)+' A '+r+' '+r+' 0 '+large+' 0 '+p(a0,r)+' Z';
-    paths+='<path d="'+d+'" fill="'+x.color+'" fill-rule="evenodd" stroke="var(--card)" stroke-width="2" style="cursor:pointer" data-dn="'+esc(tipOf(x))+'"/>';
+    paths+='<path d="'+d+'" fill="'+x.color+'" fill-rule="evenodd" stroke="var(--card)" stroke-width="2" style="cursor:pointer" data-dn="'+esc(tipOf(x))+'"'+(x.key?' data-dk="'+x.key+'"':'')+'/>';
     a0=a1;
   });
   return '<div class="donut-box"><div class="ins-sub-h" style="margin-top:4px">'+title+'</div>'+
     '<svg viewBox="0 0 128 128" class="donut-svg">'+paths+'<text x="64" y="62" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">'+esc(centre)+'</text><text x="64" y="78" text-anchor="middle" font-size="9.5" fill="var(--muted)">'+esc(centreSub)+'</text></svg>'+
-    '<div class="donut-legend">'+segs.map(x=>'<div class="dl" data-dn="'+esc(tipOf(x))+'"><span class="lg" style="background:'+x.color+'"></span><span class="dl-n">'+esc(x.label)+'</span><span class="dl-v">'+fmt(x.v)+' <span style="color:var(--muted);font-weight:500">· '+Math.round(x.v/tot*100)+'%</span></span></div>').join('')+'</div></div>';
+    '<div class="donut-legend">'+segs.map(x=>'<div class="dl" data-dn="'+esc(tipOf(x))+'"'+(x.key?' data-dk="'+x.key+'"':'')+'><span class="lg" style="background:'+x.color+'"></span><span class="dl-n">'+esc(x.label)+'</span><span class="dl-v">'+fmt(x.v)+' <span style="color:var(--muted);font-weight:500">· '+Math.round(x.v/tot*100)+'%</span></span></div>').join('')+'</div></div>';
 }
 function insLostFee(st,c){ const v=classAmount(st,c); if(v) return v; if(isUSD(st)){ const e=usdEstimateINR(st.id); return e||0; } return 0; }
 function renderInsSlots(ms){
@@ -7980,7 +8041,7 @@ function renderInsSlots(ms){
   const set=new Set(ms), DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const cause={stu:{n:0,v:0},me:{n:0,v:0},abs:{n:0,v:0}}, people={}, slots={}, byMonth={};
   let held=0, lostN=0, lostV=0;
-  const hrs={tot:0,pers:0,raga:0,dow:[0,0,0,0,0,0,0],mon:{}};
+  const hrs={list:[]};
   S.classes.forEach(c=>{
     if(c.kind==='own-lesson' || !set.has(monthKey(c.date)) || !c.time || c.date>TODAY) return;
     const isHeld=c.studentIds.some(id=>c.att[id]==='Completed');
@@ -7988,7 +8049,7 @@ function renderInsSlots(ms){
     if(!isHeld && !lost.length) return;
     const dw=parseD(c.date).getDay(), sk=dw+'|'+c.time;
     const sl=slots[sk] ||= {dw,time:c.time,held:0,lost:0,v:0,names:{}};
-    if(isHeld){ held++; sl.held++; const hr=(c.dur||60)/60; hrs.tot+=hr; hrs[sessionCategory(c)==='raga'?'raga':'pers']+=hr; hrs.dow[dw]+=hr; hrs.mon[monthKey(c.date)]=(hrs.mon[monthKey(c.date)]||0)+hr; }
+    if(isHeld){ held++; sl.held++; const hr=(c.dur||60)/60; hrs.list.push({cat:sessionCategory(c)==='raga'?'raga':'pers', dw, m:monthKey(c.date), hr, ids:c.studentIds.filter(id=>c.att[id]==='Completed')}); }
     c.studentIds.forEach(id=>{ const st=sById(id); if(st) sl.names[st.name]=1; });
     lost.forEach(id=>{
       const st=sById(id); if(!st) return;
@@ -8003,20 +8064,33 @@ function renderInsSlots(ms){
   const fh=v=>{ const r=Math.round(v*10)/10; return (r%1? r.toFixed(1) : String(r))+' h'; };
   const weeksIn = Math.max(1, ms.reduce((t,m)=>{ const [y,mm]=m.split('-').map(Number); const days = m===CURM ? new Date().getDate() : new Date(y,mm,0).getDate(); return t+days; },0)/7);
   const monthsIn = Math.max(1, ms.filter(m=>m<=CURM).length);
-  let h='<div class="ins-sec-h">Hours taught</div><div class="ins-oneliner">'+(hrs.tot
-    ? 'You taught <b>'+fh(hrs.tot)+'</b> ('+held+' classes) — about <b>'+fh(hrs.tot/monthsIn)+'</b> a month, <b>'+fh(hrs.tot/weeksIn)+'</b> a week.'
-    : 'No classes completed in this period yet.')+'</div>';
-  if(hrs.tot){
+  // ---- Hours taught: All / Personal / RAGA ----
+  const F=insHrsFilter, L=hrs.list.filter(x=>F==='all'||x.cat===F);
+  const tot=L.reduce((t,x)=>t+x.hr,0), nCls=L.length, fLbl={all:'',pers:' Personal',raga:' RAGA'}[F];
+  let h='<div class="ins-sec-h">Hours taught</div>'+
+    '<div class="hrs-filter">'+[['all','All'],['pers','Personal'],['raga','RAGA']].map(([k,t])=>'<button type="button" class="btn tiny'+(F===k?' on':'')+'" data-hrsf="'+k+'">'+t+'</button>').join('')+'</div>'+
+    '<div class="ins-oneliner">'+(tot
+    ? 'You taught <b>'+fh(tot)+'</b> of'+fLbl+' classes ('+nCls+') — about <b>'+fh(tot/monthsIn)+'</b> a month, <b>'+fh(tot/weeksIn)+'</b> a week.'
+    : 'No'+fLbl+' classes completed in this period yet.')+'</div>';
+  if(tot){
     const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], DPAL=['#007AFF','#34C759','#FF9500','#AF52DE','#FF3B30','#5AC8FA','#FFCC00'];
-    const pct=v=>Math.round(v/hrs.tot*100)+'%';
-    const typeSegs=[{label:'Personal',v:hrs.pers,color:'#34C759'},{label:'RAGA',v:hrs.raga,color:'#AF52DE'}].filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)}));
-    const daySegs=[1,2,3,4,5,6,0].map((dw,i)=>({label:DN[i],v:hrs.dow[dw],color:DPAL[i]})).filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)}));
     const MPAL=['#007AFF','#34C759','#FF9500','#AF52DE','#FF3B30','#5AC8FA','#FFCC00','#FF2D55','#5856D6','#A2845E','#30B0C7','#8E8E93'];
-    const monSegs=ms.map((m,i)=>({label:monthLabel(m)+(m===CURM?' (so far)':''),v:hrs.mon[m]||0,color:MPAL[i%MPAL.length]})).filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)}));
-    h+='<div class="donut-pair donut-trio">'+
-      insDonut('Personal vs RAGA',typeSegs,fh(hrs.tot),'taught','type',fh)+
-      insDonut('By day of the week',daySegs,fh(hrs.tot/weeksIn),'per week','day',fh)+
-      insDonut('By month',monSegs,fh(hrs.tot/monthsIn),'per month','mon',fh)+'</div>';
+    const sum=fn=>L.reduce((t,x)=>t+(fn(x)?x.hr:0),0);
+    let first;
+    if(F==='all'){
+      first=insDonut('Personal vs RAGA',[{label:'Personal',v:sum(x=>x.cat==='pers'),color:'#34C759',key:'pers'},{label:'RAGA',v:sum(x=>x.cat==='raga'),color:'#AF52DE',key:'raga'}].filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)+' — tap again to see only '+x.label})),fh(tot),'taught','type',fh);
+    } else {
+      const per={}; L.forEach(x=>{ const n=x.ids.length||1; x.ids.forEach(id=>{ per[id]=(per[id]||0)+x.hr/n; }); });
+      const arr=Object.entries(per).map(([id,v])=>({id,v,name:(sById(id)||{}).name||'?'})).sort((a,b)=>b.v-a.v);
+      const segs=arr.slice(0,6).map((x,i)=>({label:x.name,v:x.v,color:MPAL[i]}));
+      if(arr.length>6){ const rest=arr.slice(6); segs.push({label:'Others ('+rest.length+')',v:rest.reduce((t,x)=>t+x.v,0),color:'#8E8E93'}); }
+      first=insDonut('By student',segs.map(x=>Object.assign(x,{detail:fh(x.v)})),String(arr.length),arr.length===1?'student':'students','stu',fh);
+    }
+    const daySegs=[1,2,3,4,5,6,0].map((dw,i)=>({label:DN[i],v:sum(x=>x.dw===dw),color:DPAL[i]})).filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)}));
+    const monSegs=ms.map((m,i)=>({label:monthLabel(m)+(m===CURM?' (so far)':''),v:sum(x=>x.m===m),color:MPAL[i%MPAL.length]})).filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)}));
+    h+='<div class="donut-pair donut-trio">'+first+
+      insDonut('By day of the week',daySegs,fh(tot/weeksIn),'per week','day',fh)+
+      insDonut('By month',monSegs,fh(tot/monthsIn),'per month','mon',fh)+'</div>';
   }
   h+='<div class="ins-sec-h">Missed classes</div><div class="ins-oneliner">'+(lostN
     ? '<b>'+lostN+'</b> of <b>'+total+'</b> classes were missed (<b>'+rate+'%</b>) — <b style="color:var(--red-ink)">'+R$(lostV)+'</b> not earned.'
@@ -8038,7 +8112,11 @@ function renderInsSlots(ms){
       '<div style="width:70%;max-width:30px;height:'+(vals[i]?Math.max(3,Math.round(42*vals[i]/mx)):2)+'px;background:'+(vals[i]?'var(--red)':'var(--line)')+';border-radius:3px 3px 0 0;opacity:'+(m===CURM?.55:1)+'"></div>'+
       '<div style="font-size:.66rem;color:var(--muted);margin-top:3px">'+shortM(m)+(m===CURM?'*':'')+'</div></div>').join('')+'</div>';
   el.innerHTML=h;
-  el.querySelectorAll('[data-dn]').forEach(g=>g.addEventListener('click',e=>{ e.stopPropagation(); const r=el.getBoundingClientRect(); showInsTip(el, e.clientX-r.left, e.clientY-r.top, g.dataset.dn); }));
+  el.querySelectorAll('[data-dn]').forEach(g=>g.addEventListener('click',e=>{ e.stopPropagation();
+    if(g.dataset.dk && (g.dataset.dk==='pers'||g.dataset.dk==='raga') && g.dataset.dktap==='1'){ insHrsFilter=g.dataset.dk; renderInsSlots(ms); return; }
+    el.querySelectorAll('[data-dktap]').forEach(x=>x.dataset.dktap=''); if(g.dataset.dk) el.querySelectorAll('[data-dk="'+g.dataset.dk+'"]').forEach(x=>x.dataset.dktap='1');
+    const r=el.getBoundingClientRect(); showInsTip(el, e.clientX-r.left, e.clientY-r.top, g.dataset.dn); }));
+  el.querySelectorAll('[data-hrsf]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); insHrsFilter=b.dataset.hrsf; renderInsSlots(ms); }));
   const b=el.querySelector('[data-slotsall]'); if(b) b.addEventListener('click',e=>{ e.stopPropagation(); insSlotsAll=!insSlotsAll; renderInsSlots(ms); });
 }
 function renderInsights(){
@@ -11063,19 +11141,7 @@ async function tpStartStudioLoop(){
     }
   }, 30);
 
-  // Media Session: shows "Tanpura — RAGA Music Classes" in the notification shade
-  if('mediaSession' in navigator){
-    try{
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: 'Tanpura — '+pitch+' scale '+(tuning==='pa'?'Pa':'Ma'),
-        artist: 'RAGA Music Classes',
-        album: 'Studio Tanpura'
-      });
-      navigator.mediaSession.setActionHandler('pause', tpStop);
-      navigator.mediaSession.setActionHandler('stop', tpStop);
-      navigator.mediaSession.setActionHandler('play', ()=>{ const a = tpBgActiveIsA?tpBgAudioA:tpBgAudioB; if(a) a.play().catch(()=>{}); });
-    }catch(e){}
-  }
+  tpMediaSessionUpdate();   // notification / lock-screen controls
 }
 function tpRefreshEngine(){
   if(!tpPlaying) return;
@@ -11190,6 +11256,60 @@ document.addEventListener('visibilitychange', ()=>{
   // cleanly the moment the person checks their phone again mid-session.
   if(!document.hidden && appWakeLockCount>0 && !appWakeLock) acquireWakeLock();
 });
+
+/* ---------- Tanpura on the lock screen / notification ----------
+   Phones only show media controls for a playing <audio> element. The synthesized tanpura is pure Web Audio, so a
+   silent looping <audio> keeps the notification alive (the studio tanpura's own <audio> already does). Controls:
+   Play / Pause, and Next / Previous = scale up / down one step. Pause from the notification keeps the controls so
+   you can resume; Stop inside the app removes them. */
+var tpKeeper=null, tpMsPauseFromNotif=false;
+function tpSilentWavUrl(){
+  const sr=8000, n=sr*2, buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+  const w=(o,str)=>{ for(let i=0;i<str.length;i++) v.setUint8(o+i,str.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+function tpKeeperPlay(){
+  try{
+    if(!tpKeeper){ tpKeeper=new Audio(tpSilentWavUrl()); tpKeeper.loop=true; tpKeeper.setAttribute('playsinline',''); }
+    const pr=tpKeeper.play(); if(pr && pr.catch) pr.catch(()=>{});
+  }catch(e){}
+}
+function tpMediaTitle(){
+  const pitch=$('#tpPitch')?$('#tpPitch').value:'C', tun=$('#tpTuning')?$('#tpTuning').value:'pa';
+  return 'Tanpura — '+pitch+' · '+(tun==='pa'?'Pa':(tun==='ma'?'Ma':tun.toUpperCase()));
+}
+function tpPitchStep(dir){
+  const sel=$('#tpPitch'); if(!sel) return;
+  const i=sel.selectedIndex, n=sel.options.length; sel.selectedIndex=(i+dir+n)%n;
+  sel.dispatchEvent(new Event('change'));
+  toast('Tanpura scale: '+sel.value);
+}
+function tpMediaSessionUpdate(){
+  if(!('mediaSession' in navigator) || !tpPlaying) return;
+  tpKeeperPlay();
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:tpMediaTitle(), artist:'RAGA Music Classes', album:'Tanpura',
+      artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.playbackState='playing';
+    const H=(a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){} };
+    H('play', ()=>{ if(!tpPlaying) tpStart(); });
+    H('pause', ()=>{ if(tpPlaying){ tpMsPauseFromNotif=true; tpStop(); } });
+    H('stop', ()=>{ tpMsPauseFromNotif=false; tpStop(); });
+    H('nexttrack', ()=>tpPitchStep(1));
+    H('previoustrack', ()=>tpPitchStep(-1));
+  }catch(e){}
+}
+function tpMediaSessionAfterStop(){
+  if(!('mediaSession' in navigator)) return;
+  if(tpMsPauseFromNotif){        // paused from the notification: keep the controls there, ready to resume
+    tpMsPauseFromNotif=false;
+    try{ if(tpKeeper) tpKeeper.pause(); navigator.mediaSession.playbackState='paused'; }catch(e){}
+    return;
+  }
+  try{ if(tpKeeper){ tpKeeper.pause(); tpKeeper.currentTime=0; } navigator.mediaSession.metadata=null; navigator.mediaSession.playbackState='none'; }catch(e){}
+}
 function tpStart(){
   if(tpPlaying) return;
   acquireWakeLock();
@@ -11243,6 +11363,7 @@ function tpStart(){
   }
   $('#tpPlay').innerHTML = '&#9632; Stop';
   updateTpFloatBar();
+  tpMediaSessionUpdate();
 }
 // Sets a studio-tanpura element's volume through its paired GainNode when one exists (the normal
 // case) rather than the element's own .volume — see the "created once" branch in
@@ -11259,7 +11380,6 @@ function tpStopBgAudio(){
   tpBgGainA = null; tpBgGainB = null; // recreated fresh alongside new <audio> elements next Play
   if(tpBgAudioUrl){ URL.revokeObjectURL(tpBgAudioUrl); tpBgAudioUrl=null; }
   tpBgActiveIsA = true;
-  if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata=null; }catch(e){} }
 }
 function tpStop(){
   const wasPlaying = tpPlaying;
@@ -11281,6 +11401,7 @@ function tpStop(){
   if(tpStudioSrcNode){ try{ tpStudioSrcNode.stop(); }catch(e){} tpStudioSrcNode=null; tpStudioGainNode=null; }
   if($('#tpPlay')) $('#tpPlay').innerHTML = '&#9658; Play';
   updateTpFloatBar();
+  tpMediaSessionAfterStop();
   flushDeferredRenderIfIdle();
 }
 function updateTpFloatBar(){
@@ -11294,8 +11415,8 @@ if($('#tpPlay')){
 if($('#tpFloatStop')) $('#tpFloatStop').addEventListener('click', tpStop);
 if($('#tpPitch')){
   updateTpSourceVisibility();
-  $('#tpPitch').addEventListener('change', ()=>{ updateTpSourceVisibility(); tpRefreshEngine(); });
-  $('#tpTuning').addEventListener('change', ()=>{ updateTpSourceVisibility(); tpRefreshEngine(); });
+  $('#tpPitch').addEventListener('change', ()=>{ updateTpSourceVisibility(); tpRefreshEngine(); tpMediaSessionUpdate(); });
+  $('#tpTuning').addEventListener('change', ()=>{ updateTpSourceVisibility(); tpRefreshEngine(); tpMediaSessionUpdate(); });
   if($('#tpSource')) $('#tpSource').addEventListener('change', ()=>{ updateTpSourceVisibility(); tpRefreshEngine(); });
   $('#tpVol').addEventListener('input', ()=>{
     const vol = (+$('#tpVol').value)/100;
@@ -15153,7 +15274,7 @@ function renderAll(force){
   renderStudents(); renderCalendar(); renderBilling(); renderPersonalCards(); renderPayments(); renderRaga(); renderMyLessons(); renderReports(); renderInsights(); renderWeekCheck(); renderNavBadge(); renderBackupStatus();
   renderNotationFilters(); renderNotationList(); renderRecordingsFilters(); renderRecordingsList(); renderTalaSavedRow(); renderTalaVideoList();
   scheduleSync();
-  renderEarlyCard(); renderSyncAlert(); gcalSchedule();
+  renderJoinCard(); renderEarlyCard(); renderSyncAlert(); gcalSchedule();
   const pv=document.getElementById('view-student');
   if(pv && pv.classList.contains('active') && profileId) renderProfile();
 }
