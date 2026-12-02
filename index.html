@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31g -->
+<!-- Build: 2026-12-31k -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -180,6 +180,12 @@
   .stat .value{font-size:1.75rem;margin-top:8px;line-height:1}
   .stat .sub{margin-top:8px;font-size:.8rem;color:var(--muted)}
   .stat .sub b{color:var(--ink)}
+  .stat-cmp{margin-top:6px;font-size:.78rem;color:var(--muted);line-height:1.4}
+  .stat-cmp:empty{display:none}
+  .stat-cmp .up{color:var(--green);font-weight:800}
+  .stat-cmp .dn{color:var(--red);font-weight:800}
+  .stat-cmp .eq{color:var(--muted);font-weight:800}
+  .stat-cmp b{color:var(--ink)}
   .stat.alert .value{color:var(--red)}
   .stat.money .value{color:var(--green)}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden}
@@ -196,11 +202,17 @@
   /* ---------- timeline ---------- */
   .timeline{position:relative;height:120px;margin:6px 4px 0}
   .tl-ruler{position:absolute;inset:auto 0 26px 0;height:2px;background:var(--line)}
-  .tl-hour{position:absolute;bottom:0;transform:translateX(-50%);font-size:.68rem;color:var(--muted)}
+  .tl-hour{position:absolute;bottom:0;transform:translateX(-50%);font-size:.68rem;color:var(--muted);white-space:nowrap}
   .tl-hour::before{content:"";position:absolute;left:50%;bottom:22px;width:1px;height:8px;background:var(--line)}
   .tl-now{position:absolute;bottom:20px;top:6px;width:2px;background:var(--gold);border-radius:2px}
   .tl-now::after{content:"now";position:absolute;top:-4px;left:6px;font-size:.65rem;letter-spacing:.08em;color:var(--gold-ink);font-weight:700;text-transform:uppercase}
-  .tl-block{position:absolute;bottom:34px;height:52px;border-radius:9px;padding:7px 10px;overflow:hidden;font-size:.74rem;line-height:1.3;border:1px solid transparent;cursor:pointer}
+  .tl-block{position:absolute;bottom:34px;height:58px;border-radius:9px;padding:6px 10px;overflow:hidden;font-size:.74rem;line-height:1.3;border:1px solid transparent;cursor:pointer;display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .tl-block .tl-meta{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .tl-block .tl-meta .tl-when{overflow:hidden;text-overflow:ellipsis}
+  .tl-hour.first{transform:none}
+  .tl-hour.first::before{left:0}
+  .tl-hour.last{transform:translateX(-100%)}
+  .tl-hour.last::before{left:auto;right:0}
   .tl-block b{display:block;font-size:.8rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
   .tl-block.personal{background:var(--green-bg);border-color:var(--green);color:var(--green-ink)}
   .tl-block.raga{background:var(--purple-bg);border-color:var(--purple);color:var(--purple-ink)}
@@ -314,6 +326,12 @@
   .rem-list{margin:10px 0 4px}
   .rem-item{display:flex;gap:12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;background:var(--paper);font-size:.88rem}
   .rem-item .t{font-weight:700;min-width:62px}
+  .rs-legend{font-size:.76rem;color:var(--muted);padding:8px 20px 2px}
+  .rem-item .btn{white-space:nowrap;flex:0 0 auto}
+  .rem-item .t.i{min-width:18px;text-align:center;flex:0 0 auto}
+  .rem-item.rem-cls{flex-wrap:wrap}
+  .rem-item.rem-cls .nm{flex:1 1 120px;min-width:0}
+  .rem-item.rem-cls .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-left:auto}
   .rem-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;font-size:1.03rem;letter-spacing:.01em;padding-bottom:4px;margin:20px 0 9px;border-bottom:2px solid currentColor}
   #remBody > .rem-head:first-child{margin-top:6px}
   .unupd-banner{display:flex;align-items:center;gap:12px;padding:11px 14px;margin:0 0 16px;border:1px solid var(--red);border-radius:11px;background:var(--card);cursor:pointer}
@@ -682,6 +700,7 @@
   .exp-opt .exp-sub{font-size:.76rem;color:var(--muted);line-height:1.3;font-weight:400;text-transform:none;letter-spacing:0}
   .exp-opt.on{border-color:var(--gold);background:rgba(200,150,40,.13);box-shadow:0 0 0 2px rgba(200,150,40,.25)}
   @media (max-width:480px){ #calExpKindWrap{grid-template-columns:1fr!important} }
+  .billed-raga{white-space:nowrap}
   .mat-tag{font-size:.7rem;padding:2px 7px;border-radius:20px;font-weight:700;white-space:nowrap}
   .mat-tag.sent{background:rgba(46,139,103,.14);color:var(--green)}
   .mat-tag.na{background:var(--paper);color:var(--muted)}
@@ -690,8 +709,12 @@
   .mat-quick{display:inline-flex;gap:3px;margin-left:6px;flex-wrap:wrap}
   .mat-quick button{border:1px solid var(--line);background:var(--card);width:22px;height:22px;border-radius:6px;font-size:.7rem;line-height:1;cursor:pointer;padding:0}
   .mat-quick button:hover{border-color:var(--gold)}
+  .mat-quick.lbl{display:flex;margin:5px 0 0;gap:4px}
+  .mat-quick.lbl button{width:auto;height:24px;padding:0 7px;font-size:.7rem;font-weight:700;white-space:nowrap;color:var(--ink)}
+  @media (pointer:coarse){ .mat-quick.lbl button{height:28px;padding:0 9px} }
+  #recentTable td:has(>.mat-quick.lbl),#acTable td:has(>.mat-quick.lbl){min-width:190px}
   @media (pointer:coarse){ .mat-quick button[data-matwa]{height:26px;min-width:30px} }
-  .tl-actions{position:absolute;top:4px;right:5px;display:flex;gap:4px}
+  .tl-actions{display:flex;gap:4px;margin-left:auto;flex:0 0 auto}
   .tl-actions button{border:1px solid var(--line);background:var(--card);color:var(--ink);width:20px;height:20px;border-radius:6px;font-size:.68rem;line-height:1;cursor:pointer;padding:0}
   .tl-actions button:hover{border-color:var(--gold);color:var(--gold-ink)}
   button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
@@ -706,9 +729,9 @@
   #personalCards .stat{border-top:3px solid var(--green)}
   #ragaCards .stat{border-top:3px solid var(--purple)}
   #myLessonsCards .stat{border-top:3px solid var(--yellow)}
-  .stat-row .stat:nth-child(6){border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
-  .stat-row .stat:nth-child(6) .value{color:var(--green)}
-  .stat-row .stat:nth-child(4){border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(214,158,32,.09),transparent 55%),var(--card)}
+  .stat-row .stat:nth-child(6 of .stat){border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
+  .stat-row .stat:nth-child(6 of .stat) .value{color:var(--green)}
+  .stat-row .stat:nth-child(4 of .stat){border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(214,158,32,.09),transparent 55%),var(--card)}
   .badge.hold{background:rgba(184,134,11,.16)!important;color:var(--gold-ink)!important;border:1px solid rgba(184,134,11,.42);font-weight:700}
   .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
   @media (max-width:760px){
@@ -816,7 +839,7 @@
     #studentsTable tbody td:nth-child(3),#studentsTable tbody td:nth-child(4),#studentsTable tbody td:nth-child(5),#studentsTable tbody td:nth-child(6),#studentsTable tbody td:nth-child(8){display:none}
     #studentsTable .row-actions .btn{padding:4px 8px;font-size:.68rem}
     .lvl-mobile{display:block!important;font-size:.75rem;margin-top:1px}
-    .tl-block{padding-top:24px;min-height:58px}
+    .tl-block{min-height:58px}
     .report-row{flex-direction:column;align-items:stretch}
     .report-row .rfilters{width:100%}
     .report-row .rfilters select{flex:1}
@@ -830,6 +853,81 @@
     .panel-head > div{min-width:0}
   }
   @keyframes sheet{from{opacity:.6;transform:translateY(40px)}to{opacity:1;transform:none}}
+  /* ---- Dashboard tables on wider screens: same column names, widths and date & time style in both ---- */
+  @media (min-width:761px){
+    #upcomingTable,#recentTable{table-layout:fixed;width:100%}
+    #upcomingTable th,#recentTable th,#upcomingTable td,#recentTable td{vertical-align:middle}
+    #upcomingTable .c-when,#recentTable .c-when{width:17%}
+    #upcomingTable .c-stu,#recentTable .c-stu{width:20%}
+    #upcomingTable .c-cat,#recentTable .c-topic{width:20%}
+    #recentTable .c-bill{width:12%}
+    #upcomingTable .c-act,#recentTable .c-act{width:11%}
+    #recentTable td:nth-child(5),#recentTable th.c-bill{text-align:left}
+    #upcomingTable td,#recentTable td{overflow-wrap:anywhere}
+    .up-when{white-space:nowrap}
+  }
+  /* ---- Phone tools beside the logo (item 9) ---- */
+  .m-tools{display:none}
+  .stat-detail{display:none}
+  @media (max-width:760px){
+    .sidebar{overflow:visible;position:relative;z-index:30}
+    .sidebar .m-tools{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-left:auto;align-self:flex-start;position:relative;padding-top:4px}
+    .m-sync{display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:.78rem;font-weight:700;padding:7px 10px;border-radius:999px;cursor:pointer;
+      border:1px solid var(--line);background:var(--card);color:var(--muted)}
+    .m-sync i{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+    .m-sync.ok{color:var(--green);border-color:rgba(46,139,103,.35);background:rgba(46,139,103,.08)} .m-sync.ok i{background:var(--green)}
+    .m-sync.warn{color:var(--gold-ink);border-color:rgba(184,134,11,.4);background:rgba(184,134,11,.09)} .m-sync.warn i{background:var(--gold)}
+    .m-sync.bad{color:var(--red);border-color:rgba(196,60,50,.4);background:rgba(196,60,50,.08)} .m-sync.bad i{background:var(--red)}
+    .m-sync[aria-expanded="true"] svg{transform:rotate(180deg)}
+    .m-row{display:flex;gap:6px;justify-content:flex-end}
+    .m-ic{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+    .m-ic.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+    .m-ic.on{border-color:var(--gold);color:var(--gold-ink)}
+    .m-plus-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.22);overflow:hidden}
+    .m-plus-menu.open{display:block}
+    .m-plus-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;font-weight:600;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+    .m-plus-menu button:last-child{border-bottom:0}
+    .sidebar:not(.m-foot-open) .side-foot{display:none}
+    .topbar .top-actions{display:none}
+    body.m-search .topbar .top-actions{display:flex}
+    .topbar .top-actions > :not(.gsearch){display:none!important}
+    /* ---- Money boxes as tiles: name + amount, tap for the lines (item 10) ---- */
+    #view-dashboard .stat-row{grid-template-columns:1fr 1fr!important;gap:9px}
+    #view-dashboard .stat-row .stat{padding:11px 12px;position:relative}
+    #view-dashboard .stat-row .stat .sub,#view-dashboard .stat-row .stat .stat-cmp,#view-dashboard .stat-row .stat .box-export{display:none}
+    .stat-detail .sd-cmp{margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed var(--line)}
+    #view-dashboard .stat-row .stat .label{font-size:.62rem;letter-spacing:.08em;padding-right:12px}
+    #view-dashboard .stat-row .stat .value{font-size:1.12rem!important;margin-top:7px}
+    #view-dashboard .stat-row .stat::after{content:'';position:absolute;right:9px;top:12px;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);opacity:.6}
+    #view-dashboard .stat-row .stat.m-sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+    #view-dashboard .stat-row .stat.m-sel::after{transform:rotate(-135deg);top:15px}
+    .stat-detail{display:block;grid-column:1/-1;background:var(--card);border:1.5px solid var(--gold);border-radius:12px;padding:11px 13px;font-size:.86rem;line-height:1.5;color:var(--ink)}
+    .stat-detail .sd-desc{color:var(--muted);font-size:.78rem;margin-top:5px}
+    .stat-detail .sd-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+    /* ---- Coming up / Recently completed as cards (item 11) ---- */
+    #upcomingTable,#recentTable{display:block;border:0;width:100%!important;min-width:0!important}
+    #upcomingTable thead,#recentTable thead{display:none}
+    #upcomingTable tbody,#recentTable tbody{display:block;padding:4px 12px 2px}
+    #upcomingTable tr,#recentTable tr{display:grid;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+    #upcomingTable td,#recentTable td{display:block;border:0!important;padding:0!important;text-align:left;min-width:0;background:none}
+    #upcomingTable tr{grid-template-columns:auto 1fr auto;row-gap:4px;column-gap:6px;align-items:center}
+    #upcomingTable td:nth-child(1){grid-column:1/3;grid-row:1}
+    #upcomingTable td:nth-child(2){grid-column:1/3;grid-row:2;font-weight:600}
+    #upcomingTable td:nth-child(3){grid-column:1;grid-row:3}
+    #upcomingTable td:nth-child(4){grid-column:2;grid-row:3;justify-self:start}
+    #upcomingTable td:nth-child(5){grid-column:3;grid-row:1/4;justify-self:end}
+    #recentTable tr{grid-template-columns:auto auto 1fr auto;row-gap:4px;align-items:center}
+    #recentTable td:nth-child(1){grid-column:1;grid-row:1;padding-right:8px!important}
+    #recentTable td:nth-child(2){grid-column:2;grid-row:1;font-weight:700;color:var(--ink)}
+    #recentTable td:nth-child(2) .muted{display:none}
+    #recentTable td:nth-child(3){grid-column:3;grid-row:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #recentTable td:nth-child(3)::before{content:'\00b7';margin:0 6px;color:var(--muted);font-weight:400}
+    #recentTable td:nth-child(4){grid-column:1/-1;grid-row:2;font-size:.84rem}
+    #recentTable td:nth-child(5){grid-column:4;grid-row:1;text-align:right;padding-left:8px!important;font-weight:700}
+    #recentTable td:nth-child(6){grid-column:1/4;grid-row:3;min-width:0!important}
+    #recentTable td:nth-child(7){grid-column:4;grid-row:3;align-self:end;justify-self:end;padding-left:8px!important}
+    .tscroll:has(>#upcomingTable),#recentPanel .tscroll{overflow:visible}
+  }
   @media (max-width:980px){
     .cal-swipe-hint{display:block}
     .shell{grid-template-columns:1fr}
@@ -874,6 +972,19 @@
         <g class="pw s5"><ellipse cx="146" cy="12.5" rx="2.7" ry="2" transform="rotate(-18 146 12.5)"/><rect x="148.2" y="4" width="1.1" height="8.6" rx=".55"/></g>
       </svg>
       <small id="teacherConsoleLabel">Teacher Console</small>
+    </div>
+    <!-- Phone only: sync status + search, theme and add buttons beside the logo (the full controls stay below on wide screens) -->
+    <div class="m-tools" id="mTools">
+      <button type="button" class="m-sync" id="mSync" aria-expanded="false" title="Drive sync, Data &amp; Backup, Calendar &amp; alarms"><i></i><span id="mSyncTxt">Drive</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="m-row">
+        <button type="button" class="m-ic" id="mSearch" aria-label="Find a student" title="Find a student"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+        <button type="button" class="m-ic" id="mTheme" aria-label="Switch light or dark theme" title="Switch theme"></button>
+        <button type="button" class="m-ic gold" id="mPlus" aria-label="Schedule a class or add a student" aria-expanded="false" title="Schedule class / Add student"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div class="m-plus-menu" id="mPlusMenu" role="menu">
+        <button type="button" role="menuitem" data-mp="sched">&#128197; Schedule class</button>
+        <button type="button" role="menuitem" data-mp="add">&#128100; Add student</button>
+      </div>
     </div>
     <button class="nav-btn active" data-view="dashboard">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
@@ -942,12 +1053,12 @@
       <div id="earlyCard"></div>
       <div class="month-head" id="monthHeading">Month of</div>
       <div class="stat-row">
-        <div class="stat money clickable" data-goto="earnings" title="Money actually received this month"><div class="label">Income Received during the month</div><div class="value num" id="statIncome">–</div><div class="sub" id="statIncomeSub"></div></div>
+        <div class="stat money clickable" data-goto="earnings" title="Money actually received this month"><div class="label">Income Received during the month</div><div class="value num" id="statIncome">–</div><div class="stat-cmp" id="statIncomeCmp"></div><div class="sub" id="statIncomeSub"></div></div>
         <div class="stat alert clickable" data-goto="personal"><div class="label">Outstanding from Personal Students</div><div class="value num" id="statOutstanding">–</div><div class="sub"><b id="statPendingCount">0</b> students with pending fees</div></div>
         <div class="stat clickable" id="statRagaCard" data-goto="raga"><div class="label">Withdrawable from Raga Shiksha</div><div class="value num" id="statRagaElig" style="color:var(--purple)">–</div><div class="sub" id="statRagaEligSub"></div></div>
         <div class="stat clickable" data-goto="earnings" title="Everything earned from completed classes and not yet received, including dues carried forward from earlier months"><div class="label">Total outstanding</div><div class="value num" id="statReceivable" style="color:var(--gold-ink)">–</div><div class="sub" id="statReceivableSub"></div></div>
-        <div class="stat clickable has-export" data-goto="calendar" title="Fees for classes still marked Scheduled for the rest of this month (USD students: the rupee amount of their last class)"><div class="label">Expected from Upcoming Classes</div><div class="value num" id="statExpected" style="color:var(--purple)">–</div><div class="sub" id="statExpectedSub"></div><button type="button" class="box-export" data-boxexport="expected" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
-        <div class="stat clickable has-export" data-goto="earnings" title="Total outstanding + Expected from upcoming classes (money already received this month is not included)"><div class="label">Income Forecast for the Month</div><div class="value num" id="statForecast">–</div><div class="sub" id="statForecastSub"></div><button type="button" class="box-export" data-boxexport="forecast" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
+        <div class="stat clickable has-export" data-goto="calendar" title="Fees for classes still marked Scheduled for the rest of this month (USD students: the rupee amount of their last class)"><div class="label">Expected from Upcoming Classes</div><div class="value num" id="statExpected" style="color:var(--purple)">–</div><div class="stat-cmp" id="statExpectedCmp"></div><div class="sub" id="statExpectedSub"></div><button type="button" class="box-export" data-boxexport="expected" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
+        <div class="stat clickable has-export" data-goto="earnings" title="Total outstanding + Expected from upcoming classes (money already received this month is not included)"><div class="label">Income Forecast for the Month</div><div class="value num" id="statForecast">–</div><div class="stat-cmp" id="statForecastCmp"></div><div class="sub" id="statForecastSub"></div><button type="button" class="box-export" data-boxexport="forecast" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
       </div>
       <div class="stat-note" id="statNote" style="display:none"></div>
 
@@ -971,7 +1082,7 @@
       <div class="panel">
         <div class="panel-head"><h3>Coming up this week</h3><span class="hint" id="weekCountHint"></span></div>
         <div class="tscroll"><table id="upcomingTable">
-          <thead><tr><th>When</th><th>Student(s)</th><th>Category</th><th>Mode</th><th class="r">Action</th></tr></thead>
+          <thead><tr><th class="c-when">Date &amp; time</th><th class="c-stu">Student</th><th class="c-cat">Category</th><th class="c-mode">Mode</th><th class="r c-act">Action</th></tr></thead>
           <tbody></tbody>
         </table></div>
         <div class="empty" id="upcomingEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="1.7" fill="currentColor" stroke="none"/></svg>No classes scheduled for the next 7 days — click "Schedule class" to add one.</div>
@@ -979,7 +1090,7 @@
       <div class="panel" id="recentPanel">
         <div class="panel-head"><h3>Recently completed</h3><span class="hint">latest 5</span></div>
         <div class="tscroll"><table id="recentTable">
-          <thead><tr><th style="width:30px"><input type="checkbox" id="rcPickAll" aria-label="Select all classes shown"></th><th>Date</th><th>Student</th><th>Topic</th><th class="r">Billed</th><th>Material</th><th></th></tr></thead>
+          <thead><tr><th style="width:30px"><input type="checkbox" id="rcPickAll" aria-label="Select all classes shown"></th><th class="c-when">Date &amp; time</th><th class="c-stu">Student</th><th class="c-topic">Topic</th><th class="c-bill">Billed</th><th class="c-mat">Material</th><th class="r c-act">Action</th></tr></thead>
           <tbody></tbody>
         </table></div>
         <div id="rcBar" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 16px 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)">
@@ -3176,8 +3287,8 @@ function matCellHTML(c, sid){
   if(v==='na') return '<span class="mat-tag na">Not required</span>';
   const overdue = c.date < TODAY;
   return '<span class="mat-tag pending'+(overdue?' overdue':'')+'">'+(overdue?'overdue':'pending')+'</span>'+
-    '<span class="mat-quick"><button data-mq-sent title="Mark material sent">♪</button><button data-mq-na title="Not required">–</button>'+
-    '<button data-mq-notation title="Share a notation">&#128214;</button><button data-mq-recording title="Share a recording">&#127908;</button></span>';
+    '<span class="mat-quick lbl"><button data-mq-sent title="Mark material sent">♪ Sent</button><button data-mq-na title="Material not required for this class">– Not needed</button>'+
+    '<button data-mq-notation title="Share a notation (marks it sent)">&#128214; Notation</button><button data-mq-recording title="Share a recording (marks it sent)">&#127908; Recording</button></span>';
 }
 function wireMatQuick(container, cid, sid, extraRefresh){
   const sentBtn = container.querySelector('[data-mq-sent]');
@@ -3638,6 +3749,7 @@ function go(view, fromPop){
   $('.gsearch').style.display = TOPBAR_SEARCH_VIEWS.includes(view) ? '' : 'none';
   $('#btnScheduleTop').style.display = TOPBAR_ACTIONS_VIEWS.includes(view) ? '' : 'none';
   $('#btnAddStudentTop').style.display = TOPBAR_ACTIONS_VIEWS.includes(view) ? '' : 'none';
+  if(window.syncMTools) syncMTools();
   if(view!=='student'){ S.meta.lastView = view; persistLazy(); } // 'student' is a transient drill-down, not a home base worth restoring to
   if(!fromPop){
     const state = view==='student' ? {t:'view', view:'student', studentId:profileId} : {t:'view', view};
@@ -3689,6 +3801,7 @@ function applyTheme(){
   $('#iconSun').style.display  = themePref==='dark' ? '' : 'none';
   $('#iconAuto').style.display = themePref==='auto' ? '' : 'none';
   $('#themeToggle').title = 'Theme: '+(themePref==='auto'?'Auto (system)':(themePref==='dark'?'Dark':'Light'))+' — click to change';
+  if(window.syncMTools) syncMTools();
 }
 applyTheme();
 if(darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change',()=>{ if(themePref==='auto') applyTheme(); });
@@ -5657,19 +5770,13 @@ function renderStats(){
   const pInc = S.payments.filter(p=>monthKey(p.date)===CURM).reduce((t,p)=>t+p.amount,0);
   const rInc = ragaReceivedInMonth(CURM);
   $('#statIncome').textContent = RUPEE.format(pInc+rInc);
-  const spark=(function(){
-    const ms=monthsBack(6).map(m=>incomeOf(m).p+incomeOf(m).r);
-    const mx=Math.max(1,...ms);
-    const pts=ms.map((v,i)=>(6+i*21.6)+','+(24-2-(v/mx)*18)).join(' ');
-    return ms.some(v=>v) ? ' <svg viewBox="0 0 120 24" style="width:88px;height:18px;vertical-align:-3px;margin-left:6px"><polyline points="'+pts+'" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"/></svg>' : '';
-  })();
-  $('#statIncomeSub').innerHTML = '<b>'+RUPEE.format(pInc)+'</b> Personal + <b>'+RUPEE.format(rInc)+'</b> RAGA'+spark;
+  $('#statIncomeSub').innerHTML = '<b>'+RUPEE.format(pInc)+'</b> Personal + <b>'+RUPEE.format(rInc)+'</b> RAGA';
   const personal = S.students.filter(s=>s.cat==='Personal');
   const debtors = personal.filter(s=>outstandingFor(s)>0);
   const outT = debtors.reduce((t,s)=>t+outstandingFor(s),0);
   $('#statOutstanding').textContent = RUPEE.format(outT);
   $('#statPendingCount').textContent = debtors.length;
-  const relig = ragaEligible(), rnd = nextWithdrawDate();
+  const reliqRaw = ragaEligible(), relig = Math.max(0, reliqRaw), rnd = nextWithdrawDate();
   $('#statRagaElig').textContent = RUPEE.format(relig);
   $('#statRagaEligSub').innerHTML = ragaStudents().length
     ? (withdrawOpen()
@@ -5678,13 +5785,42 @@ function renderStats(){
     : 'no RAGA students yet';
   const pendD = ragaStudents().reduce((t,s)=>t+pendingINR(s,null),0);
   if(pendD) $('#statRagaEligSub').innerHTML += ' · <b>'+pendD+'</b> ₹ pending';
+  if(reliqRaw<0) $('#statRagaEligSub').innerHTML += '<br><b>'+RUPEE.format(-reliqRaw)+'</b> withdrawn ahead of completed classes';
   const bankPending = ragaBankPending();
   $('#statReceivable').textContent = RUPEE.format(outT + relig + bankPending);
   $('#statReceivableSub').innerHTML = '<b>'+RUPEE.format(outT)+'</b> Personal + <b>'+RUPEE.format(relig)+'</b> RAGA'+(bankPending?' + <b>'+RUPEE.format(bankPending)+'</b> in transit':'')+'<br>incl. dues carried forward from earlier months';
   renderExpectedCard(outT+relig+bankPending);
+  renderStatCompare(pInc+rInc);
+  if(window.refreshStatDetail) refreshStatDetail();
+}
+/* This month vs last month, for the three boxes where a comparison means something.
+   Received: compared with the SAME POINT last month (1st to today's date), so early-month figures aren't always "down".
+   Expected: this month's classes on course (earned so far + still booked) vs everything earned in last month's classes.
+   Forecast: vs the total money received last month. Balance boxes (outstanding / withdrawable) get no arrows. */
+function renderStatCompare(recvNow){
+  const y=+CURM.slice(0,4), mo=+CURM.slice(5,7), pd=new Date(y,mo-2,1);
+  const PM=pd.getFullYear()+'-'+pad(pd.getMonth()+1), pmName=shortM(PM), cmName=shortM(CURM);
+  const day=+TODAY.slice(8,10), pDays=new Date(y,mo-1,0).getDate(), cut=PM+'-'+pad(Math.min(day,pDays)), from=PM+'-01';
+  const inR=d=>d>=from && d<=cut;
+  const recvPrev=S.payments.filter(p=>inR(p.date)).reduce((t,p)=>t+p.amount,0)+
+    S.withdrawals.reduce((t,w)=>t+wdReceipts(w).filter(r=>inR(r.date)).reduce((u,r)=>u+r.amount,0),0);
+  const R$=v=>RUPEE.format(v);
+  const arrow=(now,prev)=>{
+    if(!prev) return now ? '<span class="up">▲ new</span>' : '<span class="eq">—</span>';
+    const pct=Math.round((now-prev)/prev*100);
+    if(Math.abs(pct)<2) return '<span class="eq">≈ same</span>';
+    return pct>0 ? '<span class="up">▲ '+pct+'%</span>' : '<span class="dn">▼ '+Math.abs(pct)+'%</span>';
+  };
+  const range = day>=pDays ? pmName : '1–'+Math.min(day,pDays)+' '+pmName;
+  $('#statIncomeCmp').innerHTML = (recvNow||recvPrev) ? arrow(recvNow,recvPrev)+' vs same point in '+pmName+' · '+range+': <b>'+R$(recvPrev)+'</b>' : '';
+  const f=forecastScheduled(), earnedNow=earnedOf(CURM), onCourse=earnedNow+f.p+f.r, earnedPrev=earnedOf(PM);
+  $('#statExpectedCmp').title = cmName+': '+R$(earnedNow)+' earned in completed classes + '+R$(f.p+f.r)+' still booked = '+R$(onCourse)+'. '+pmName+': '+R$(earnedPrev)+' earned in completed classes.';
+  $('#statExpectedCmp').innerHTML = (onCourse||earnedPrev) ? arrow(onCourse,earnedPrev)+' vs '+pmName+' · '+cmName+' on course for <b>'+R$(onCourse)+'</b> · '+pmName+' earned <b>'+R$(earnedPrev)+'</b>' : '';
+  const fc=(parseInt(String($('#statForecast').textContent).replace(/[^0-9-]/g,''),10)||0), inc=incomeOf(PM), recvPM=inc.p+inc.r;
+  $('#statForecastCmp').innerHTML = (fc||recvPM) ? arrow(fc,recvPM)+' vs '+pmName+' · '+pmName+' received <b>'+R$(recvPM)+'</b> in total' : '';
 }
 function renderTimeline(){
-  const el=$('#timeline'); el.innerHTML='';
+  const el=$('#timeline'); el.innerHTML=''; { const lg=$('#tlLegend'); if(lg) lg.remove(); }
   const {start,end} = hourRange();
   const span=end-start;
   const mobile = window.matchMedia('(max-width:760px)').matches;
@@ -5693,7 +5829,8 @@ function renderTimeline(){
   el.style.minWidth = mobile ? Math.round(span*88)+'px' : '';
   el.insertAdjacentHTML('beforeend','<div class="tl-ruler"></div>');
   for(let h=start;h<=end;h+=(mobile?1:2)){
-    el.insertAdjacentHTML('beforeend','<span class="tl-hour" style="left:'+((h-start)/span*100)+'%">'+fmtTime12(pad(h)+':00')+'</span>');
+    const edge = h===start ? ' first' : ((h+(mobile?1:2))>end ? ' last' : '');
+    el.insertAdjacentHTML('beforeend','<span class="tl-hour'+edge+'" style="left:'+((h-start)/span*100)+'%">'+fmtTime12(pad(h)+':00')+'</span>');
   }
   const nowH = new Date();
   const nh = nowH.getHours()+nowH.getMinutes()/60;
@@ -5704,29 +5841,34 @@ function renderTimeline(){
     return;
   }
   // Classes that overlap in time get their own row instead of sitting on top of each other.
+  // Every block is at least ~170px wide so the name, time and ✓ ✗ fit; work that out in hours for lane-stacking.
+  const pxPerH = mobile ? 88 : Math.max(1,(el.clientWidth||900)/span), minH = 170/pxPerH;
   const laneEnds=[], laneOf=new Map();
   todays.forEach(c=>{
-    const st=toMin(c.time)/60, w=Math.max(c.dur/60, mobile?1.5:span*0.08);
+    const st=toMin(c.time)/60, w=Math.max(c.dur/60, minH);
     let ln=laneEnds.findIndex(e=>e<=st+0.001); if(ln<0){ ln=laneEnds.length; laneEnds.push(0); }
     laneEnds[ln]=st+w; laneOf.set(c.cid,ln);
   });
-  el.style.height = (120 + (laneEnds.length-1)*62)+'px';
+  el.style.height = (126 + (laneEnds.length-1)*66)+'px';
   todays.forEach(c=>{
     const st=toMin(c.time)/60, w=c.dur/60;
     const cat=sessionCategory(c), status=sessionStatus(c);
     const b=document.createElement('div');
     b.className='tl-block '+cat+' status-'+status;
-    b.style.left=((st-start)/span*100)+'%';
-    b.style.width=Math.max(w/span*100,8)+'%';
-    b.style.bottom=(34+laneOf.get(c.cid)*62)+'px';
+    const wPct=Math.min(100, Math.max(w, minH)/span*100);
+    b.style.width=wPct+'%';
+    b.style.left=Math.min((st-start)/span*100, 100-wPct)+'%';      // never run past the right edge
+    b.style.bottom=(34+laneOf.get(c.cid)*66)+'px';
     const showQuick = status==='scheduled';
-    b.innerHTML=statusBadgeHTML(status,c)+'<b>'+esc(sessionNames(c))+'</b>'+rsWarn(c)+fmtTime12(c.time)+' · '+c.mode+
-      (showQuick ? '<span class="tl-actions"><button data-qc="'+c.cid+'" title="Mark completed">✓</button><button data-qx="'+c.cid+'" title="Cancelled by student">✗</button></span>' : '');
+    b.innerHTML=statusBadgeHTML(status,c)+'<b title="'+esc(sessionNames(c))+'">'+esc(sessionNames(c))+'</b>'+rsWarn(c)+
+      '<span class="tl-meta"><span class="tl-when">'+fmtTime12(c.time)+' · '+c.mode+'</span>'+
+      (showQuick ? '<span class="tl-actions"><button data-qc="'+c.cid+'" title="Mark completed">✓</button><button data-qx="'+c.cid+'" title="Cancelled by student">✗</button></span>' : '')+'</span>';
     if(b.querySelector('.rs-warn')) b.classList.add('has-rs');
     b.title='Click to manage';
     b.addEventListener('click',()=>openClassModal(c.cid));
     el.appendChild(b);
   });
+  { const lg=$('#tlLegend'); if(lg) lg.remove(); if(el.querySelector('.rs-warn')) $('#tlScroll').insertAdjacentHTML('afterend','<div id="tlLegend">'+'<div class="rs-legend"><span class="rs-warn" style="position:static;background:none">&#9888;</span> = not yet scheduled on the Raga Shiksha website \u00b7 tap the &#9888; once you\u2019ve scheduled it there</div>'+'</div>'); }
   el.querySelectorAll('[data-qc]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); quickStatus(b.dataset.qc,'Completed'); }));
   el.querySelectorAll('[data-qx]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); quickStatus(b.dataset.qx,'Cancelled by Student'); }));
   // Phone: start the strip at the current time (or the first class) rather than at the far left.
@@ -5782,17 +5924,21 @@ function renderUpcoming(){
   $('#weekCountHint').textContent = ups.length+' scheduled';
   $('#upcomingEmpty').style.display = ups.length?'none':'';
   $('#upcomingTable').style.display = ups.length?'':'none';
+  const moreRow=$('#upcomingMore'); if(moreRow) moreRow.remove();
+  if(ups.length>8){ $('#upcomingTable').insertAdjacentHTML('afterend','<div id="upcomingMore" style="padding:10px 20px 4px"><a href="#" class="foot-link" id="lnkUpcomingMore">+'+(ups.length-8)+' more this week \u2014 open the Calendar \u2192</a></div>'); $('#lnkUpcomingMore').addEventListener('click',e=>{ e.preventDefault(); weekOffset=0; calMode='week'; go('calendar'); renderCalendar(); }); }
+  let anyWarn=false;
   ups.slice(0,8).forEach(c=>{
     const prim=sById(c.studentIds[0]);
     const when = c.date===TODAY?'Today':(c.date===TOMORROW?'Tomorrow':fmtD(c.date));
     const tr=document.createElement('tr');
     tr.style.cursor='pointer';
     tr.title='View this week on the calendar';
-    tr.innerHTML='<td><b>'+when+'</b> <span class="muted num">'+fmtTime12(c.time)+'</span></td>'+
+    tr.innerHTML='<td class="up-when"><b>'+when+'</b> <span class="muted">'+fmtTime12(c.time)+'</span></td>'+
       '<td>'+esc(sessionNames(c))+rsWarn(c)+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'</td>'+
       '<td><span class="badge '+(c.kind==='own-lesson'?'own-lesson':(prim&&prim.cat==='RAGA'?'raga':'personal'))+'">'+(c.kind==='own-lesson'?'My lesson':(prim?prim.cat:'—'))+'</span></td>'+
       '<td><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span></td>'+
       '<td class="r"><button class="btn small" data-manage="'+c.cid+'">Manage</button></td>';
+    if(rsWarn(c)) anyWarn=true;
     tr.addEventListener('click', e=>{
       if(e.target.closest('[data-manage]')) return;
       weekOffset = weekOffsetForDate(c.date);
@@ -5813,6 +5959,15 @@ function renderUpcoming(){
     tb.appendChild(tr);
   });
   tb.querySelectorAll('[data-manage]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); openClassModal(b.dataset.manage); }));
+  const lg=$('#upcomingLegend'); if(lg) lg.remove();
+  if(anyWarn) $('#upcomingTable').closest('.tscroll').insertAdjacentHTML('afterend','<div id="upcomingLegend">'+'<div class="rs-legend"><span class="rs-warn" style="position:static;background:none">&#9888;</span> = not yet scheduled on the Raga Shiksha website \u00b7 tap the &#9888; once you\u2019ve scheduled it there</div>'+'</div>');
+}
+// Billed amount for one student in a completed class — RAGA classes show their rupee amount too, with a RAGA tag
+function billedCellHTML(st,c){
+  if(!st) return '—';
+  if(isUSD(st)) return classINR(c,st.id)!=null?'<span class="num">'+RUPEE.format(classINR(c,st.id))+'</span>':'<span class="badge hold">₹ pending</span>';
+  const amt='<span class="num">'+RUPEE.format(classAmount(st,c))+'</span>';
+  return st.cat==='RAGA' ? '<span class="billed-raga">'+amt+' <span class="badge raga">RAGA</span></span>' : amt;
 }
 let rcShown=[];   // 'cid|studentId' of the rows in the Dashboard list
 function renderRecent(){
@@ -5828,15 +5983,11 @@ function renderRecent(){
   items.slice(0,5).forEach(it=>{
     const st=sById(it.sid);
     const rowId='rc'+it.c.cid+'-'+it.sid, pk=it.c.cid+'|'+it.sid;
-    tb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-rcpick="'+pk+'" aria-label="Select this class"'+(acPicked.has(pk)?' checked':'')+'></td><td class="muted">'+fmtD(it.date)+'</td>'+
+    tb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-rcpick="'+pk+'" aria-label="Select this class"'+(acPicked.has(pk)?' checked':'')+'></td><td class="up-when"><b>'+fmtD(it.date)+'</b> <span class="muted">'+fmtTime12(it.time)+'</span></td>'+
       '<td>'+esc(st?st.name:'?')+'</td><td class="muted">'+esc(it.topic||'—')+'</td>'+
-      '<td class="r">'+(st&&st.cat==='Personal'
-        ? (isUSD(st)
-            ? (classINR(it.c,st.id)!=null?'<span class="num">'+RUPEE.format(classINR(it.c,st.id))+'</span>':'<span class="badge hold">₹ pending</span>')
-            : '<span class="num">'+RUPEE.format(classAmount(st,it.c))+'</span>')
-        : '<span class="badge raga">RAGA</span>')+'</td>'+
+      '<td class="r">'+billedCellHTML(st,it.c)+'</td>'+
       '<td id="'+rowId+'">'+matCellHTML(it.c, it.sid)+'</td>'+
-      '<td class="r"><button class="btn tiny" data-rcm="'+it.c.cid+'">Manage</button></td></tr>');
+      '<td class="r"><button class="btn small" data-rcm="'+it.c.cid+'">Manage</button></td></tr>');
     wireMatQuick($('#'+rowId), it.c.cid, it.sid);
   });
   tb.querySelectorAll('[data-rcm]').forEach(b=>b.addEventListener('click',()=>openClassModal(b.dataset.rcm)));
@@ -5938,11 +6089,7 @@ function renderAllCompletedList(){
     const pk=c.cid+'|'+sid;
     tb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-acpick="'+pk+'" aria-label="Select this class"'+(acPicked.has(pk)?' checked':'')+'></td><td class="muted">'+fmtD(c.date)+'</td>'+
       '<td>'+esc(st.name)+'</td><td class="muted">'+esc(c.topic||'—')+'</td>'+
-      '<td class="r">'+(st.cat==='Personal'
-        ? (isUSD(st)
-            ? (classINR(c,st.id)!=null?'<span class="num">'+RUPEE.format(classINR(c,st.id))+'</span>':'<span class="badge hold">₹ pending</span>')
-            : '<span class="num">'+RUPEE.format(classAmount(st,c))+'</span>')
-        : '<span class="badge raga">RAGA</span>')+'</td>'+
+      '<td class="r">'+billedCellHTML(st,c)+'</td>'+
       '<td id="'+rowId+'">'+matCellHTML(c, sid)+'</td>'+
       '<td class="r"><button class="btn tiny" data-acm="'+c.cid+'">Manage</button></td></tr>');
     wireMatQuick($('#'+rowId), c.cid, sid, renderAllCompletedList);
@@ -7405,7 +7552,7 @@ function syncAlerts(){
 }
 function syncAlertsHTML(){
   const a=syncAlerts(); if(!a.length) return '';
-  return a.map(x=>'<div class="rem-item" style="border-color:var(--red)"><span class="t">&#9888;</span><span><b>'+esc(x.title)+'</b><br><span class="muted" style="font-size:.82rem">'+esc(x.sub)+'</span></span>'+
+  return a.map(x=>'<div class="rem-item" style="border-color:var(--red)"><span class="t i">&#9888;</span><span><b>'+esc(x.title)+'</b><br><span class="muted" style="font-size:.82rem">'+esc(x.sub)+'</span></span>'+
     '<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn tiny gold" data-syncfix="'+x.k+'">'+x.btn+'</button>'+(x.btn2?'<button type="button" class="btn tiny" data-syncfix="'+x.k+'-skip">'+x.btn2+'</button>':'')+'</span></div>').join('');
 }
 function renderSyncAlert(){ const el=$('#syncAlert'); if(el) el.innerHTML = syncAlerts().length ? '<div class="rem-list" style="margin:0 0 14px">'+syncAlertsHTML()+'</div>' : ''; }
@@ -8582,7 +8729,7 @@ function ragaSiteSectionHTML(todo, no){
   return remHead('Raga Shiksha website \u2014 '+list.length+' student'+(list.length===1?'':'s'),'#C2410C')+
     '<div class="rem-list">'+shown.map(g=>{
       const bits=(g.todo ? g.todo+' to schedule' : '')+(g.todo&&g.no ? ' \u00b7 ' : '')+(g.no ? g.no+' no credits' : '');
-      return '<div class="rem-item" style="border-color:'+(g.todo?'#C2410C':'var(--gold)')+'"><span class="t">'+(g.todo?'!':'&#8987;')+'</span>'+
+      return '<div class="rem-item" style="border-color:'+(g.todo?'#C2410C':'var(--gold)')+'"><span class="t i">'+(g.todo?'!':'&#8987;')+'</span>'+
         '<span><b>'+esc(g.name)+'</b> <span class="tiny" style="color:var(--muted)">\u00b7 '+bits+'</span></span>'+
         '<button type="button" class="btn tiny" style="margin-left:auto" data-remrs="'+esc(g.name)+'">Review</button></div>';
     }).join('')+'</div>'+
@@ -8610,7 +8757,7 @@ function rsRowHTML(e, showName){
   const noteHtml=note ? '<div class="tiny" style="font-weight:400;color:var(--gold-ink)">'+esc(note)+'</div>' : '';
   return '<div style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line)" data-rs-cid="'+c.cid+'" data-rs-sid="'+e.sid+'">'+
     '<input type="checkbox" data-trkpick="'+c.cid+'"'+(rsTrkPick.has(c.cid)?' checked':'')+' aria-label="Select this class">'+
-    '<span style="min-width:96px">'+esc(rsWhen(c))+'<span class="num" style="display:block;font-size:.78rem;color:var(--muted)">'+fmtTime12(c.time)+'</span></span>'+
+    '<span style="min-width:96px">'+esc(rsWhen(c))+'<span style="display:block;font-size:.78rem;color:var(--muted)">'+fmtTime12(c.time)+'</span></span>'+
     (showName ? '<span style="flex:1 1 100px;min-width:0"><b>'+esc(rsNm(e))+'</b>'+rsBatchTag(e)+noteHtml+'</span>' : (note ? '<span style="flex:1 1 100px;min-width:0">'+noteHtml+'</span>' : ''))+
     '<span style="display:flex;gap:5px;flex-wrap:wrap;margin-left:auto">'+rsBtnsHTML(e,'data-rsval','full')+rsRemindBtns(e)+'</span></div>';
 }
@@ -8767,15 +8914,15 @@ function fillReminder(manual){
   const nothing = !syncAlerts().length && !earlyClasses().length && !t.length && !tm.length && !bOver && !needCount && !matP.today && !matP.overdue && !un.length && !rsTodo.length && !rsNo.length;
   if(nothing && !manual) return false;
   $('#remSub').textContent = fmtDFull(TODAY);
-  const item = c => '<div class="rem-item"><span class="t num">'+fmtTime12(c.time)+'</span>'+
-    '<span><b>'+esc(sessionNames(c))+'</b>'+(c.studentIds.length>1?' (batch)':'')+'</span>'+
-    '<span class="badge '+(c.mode==='Online'?'online':'offline')+'" style="margin-left:auto">'+c.mode+'</span>'+
-    (c.mode==='Online' && (c.link||'').trim() ? c.studentIds.map(sid=>sById(sid)).filter(st=>st && st.cat==='Personal').map(st=>'<button type="button" class="btn tiny" data-sendcls="'+c.cid+'|'+st.id+'" title="Send the class link on WhatsApp">&#128172; '+(c.studentIds.length>1?esc(firstName(st.id)):'Send link')+'</button>').join('') : '')+'</div>';
+  const item = c => '<div class="rem-item rem-cls"><span class="t">'+fmtTime12(c.time)+'</span>'+
+    '<span class="nm"><b>'+esc(sessionNames(c))+'</b>'+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'</span>'+
+    '<span class="acts"><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span>'+
+    (c.mode==='Online' && (c.link||'').trim() ? c.studentIds.map(sid=>sById(sid)).filter(st=>st && st.cat==='Personal').map(st=>'<button type="button" class="btn tiny" data-sendcls="'+c.cid+'|'+st.id+'" title="Send the class link on WhatsApp">&#128172; '+(c.studentIds.length>1?esc(firstName(st.id)):'Send link')+'</button>').join('') : '')+'</span></div>';
   let html='';
   if(driveCfg() && !driveSyncedThisSession && !startupHeadsUpPending)
-    html += '<div class="rem-item" style="border-color:var(--gold)"><span class="t">&#9888;</span><span><b>Not synced with Drive yet</b> \u2014 these entries may be out of date.</span><button type="button" class="btn tiny" id="remSyncNow" style="margin-left:auto">Sync now</button></div>';
+    html += '<div class="rem-item" style="border-color:var(--gold)"><span class="t i">&#9888;</span><span><b>Not synced with Drive yet</b> \u2014 these entries may be out of date.</span><button type="button" class="btn tiny" id="remSyncNow" style="margin-left:auto">Sync now</button></div>';
   if(manual && !un.length && !bOver && !needCount && !matP.today && !matP.overdue && !rsTodo.length && !rsNo.length)
-    html += '<div class="rem-item" style="border-color:var(--green)"><span class="t">&#10003;</span><span><b>All clear</b> \u2014 nothing pending right now.</span></div>';
+    html += '<div class="rem-item" style="border-color:var(--green)"><span class="t i">&#10003;</span><span><b>All clear</b> \u2014 nothing pending right now.</span></div>';
   // Order: what is happening soonest first, then housekeeping, then website scheduling, then the occasional extras.
   if(syncAlerts().length) html += remHead('Sync needs attention','var(--red)')+'<div class="rem-list">'+syncAlertsHTML()+'</div>';
   if(earlyClasses().length) html += earlyCardHTML(true);
@@ -8796,7 +8943,7 @@ function fillReminder(manual){
       '<div class="rem-list">'+shown.map(m=>{
         const st=sById(m.sid);
         const detail=(m.overdue ? m.overdue+' overdue' : '')+(m.overdue&&m.today ? ' \u00b7 ' : '')+(m.today ? m.today+' today' : '');
-        return '<div class="rem-item" style="border-color:'+(m.overdue?'var(--red)':'var(--gold)')+'"><span class="t">'+(m.overdue?'!':'&#9834;')+'</span>'+
+        return '<div class="rem-item" style="border-color:'+(m.overdue?'var(--red)':'var(--gold)')+'"><span class="t i">'+(m.overdue?'!':'&#9834;')+'</span>'+
           '<span><b>'+esc(st.name)+'</b> <span class="tiny" style="color:var(--muted)">\u00b7 '+detail+'</span></span>'+
           '<button type="button" class="btn tiny" style="margin-left:auto" data-remmat="'+m.sid+'">Review</button></div>';
       }).join('')+'</div>'+
@@ -8806,13 +8953,13 @@ function fillReminder(manual){
   if(bOver){
     const bd=backupDays();
     html += remHead('Data backup','var(--red)')+
-      '<div class="rem-item" style="border-color:var(--red)"><span class="t">!</span>'+
+      '<div class="rem-item" style="border-color:var(--red)"><span class="t i">!</span>'+
       '<span><b>Backup overdue</b> \u2014 '+(bd===null?'never backed up':'last export '+bd+' days ago')+'</span>'+
       '<button class="btn tiny" style="margin-left:auto" id="remBackup">Back up now</button></div>';
   }
   if(needCount){
     html += remHead('This week\u2019s scheduling','var(--purple)')+
-      '<div class="rem-item" style="border-color:'+(needUrgent?'var(--red)':'var(--gold)')+'"><span class="t">'+(needUrgent?'!':'&#128197;')+'</span>'+
+      '<div class="rem-item" style="border-color:'+(needUrgent?'var(--red)':'var(--gold)')+'"><span class="t i">'+(needUrgent?'!':'&#128197;')+'</span>'+
       '<span><b>'+needCount+' student'+(needCount===1?'':'s')+' not yet scheduled this week</b>'+(needUrgent?' \u2014 week closes Sunday':'')+'</span>'+
       '<button class="btn tiny" style="margin-left:auto" id="remGoWeek">Review</button></div>';
   }
@@ -9768,6 +9915,7 @@ function setDriveStatus(t, color){
   updateDriveBtn();
   renderBackupStatus();
   renderPendingSyncBadge();
+  if(window.updMSync) updMSync();
 }
 function markSyncClean(){ pendingSyncChangeCount=0; lastScheduleSyncJSON=null; renderPendingSyncBadge(); }
 function renderPendingSyncBadge(){
@@ -9778,6 +9926,7 @@ function renderPendingSyncBadge(){
   } else {
     el.style.display='none';
   }
+  if(window.updMSync) updMSync();
 }
 function gisReady(cb, tries){
   tries = tries===undefined ? 15 : tries;
@@ -15379,6 +15528,85 @@ function updateOfflineBar(){ const b=$('#offlineBar'); if(b) b.style.display=nav
 window.addEventListener('online', updateOfflineBar);
 window.addEventListener('offline', updateOfflineBar);
 updateOfflineBar();
+
+/* ---------- Phone header tools (item 9) ----------
+   On a phone the logo stays exactly as it is; next to it sit a sync-status button (opens Drive status, Data & Backup,
+   Calendar & alarms — the same controls that sit under the logo on a wide screen), search, theme and a ＋ menu.
+   Every button simply "presses" the original control, so behaviour is identical on all screen sizes. */
+(function(){
+  const phone=window.matchMedia('(max-width:760px)');
+  const sb=document.querySelector('.sidebar'), pill=$('#mSync'), menu=$('#mPlusMenu'), plus=$('#mPlus');
+  window.updMSync=function(){
+    if(!pill) return;
+    const t=(typeof driveStatusTxt==='string'?driveStatusTxt:'')||'', pend=(typeof pendingSyncChangeCount==='number'?pendingSyncChangeCount:0);
+    let cls='bad', lbl='Drive off';
+    if(typeof gToken!=='undefined' && gToken){
+      if(/Syncing|syncing|Connecting/.test(t)){ cls='warn'; lbl='Syncing…'; }
+      else if(/error|Offline|decision/i.test(t)){ cls='warn'; lbl='Check sync'; }
+      else if(pend>0){ cls='warn'; lbl=pend+' to sync'; }
+      else { cls='ok'; lbl='Synced'; }
+    } else if(/Connecting/.test(t)){ cls='warn'; lbl='Connecting…'; }
+    else if(/Reconnect|expired|failed|Sign-in/i.test(t)){ cls='bad'; lbl='Reconnect'; }
+    pill.className='m-sync '+cls; $('#mSyncTxt').textContent=lbl;
+    pill.title='Drive: '+(t||'not connected')+' — tap for sync, Data & Backup, Calendar & alarms';
+  };
+  window.syncMTools=function(){
+    const vis=[...document.querySelectorAll('#themeToggle svg')].find(x=>x.style.display!=='none');
+    if(vis) $('#mTheme').innerHTML=vis.outerHTML.replace(/ id="[^"]*"/,'').replace(/width="17" height="17"/,'width="18" height="18"');
+    const gs=document.querySelector('.gsearch'), canSearch=gs && gs.style.display!=='none';
+    $('#mSearch').style.display=canSearch?'':'none';
+    if(!canSearch) document.body.classList.remove('m-search');
+    $('#mSearch').classList.toggle('on',document.body.classList.contains('m-search'));
+    plus.style.display=$('#btnScheduleTop').style.display==='none'?'none':'';
+    closeMenu();
+  };
+  function closeMenu(){ menu.classList.remove('open'); plus.setAttribute('aria-expanded','false'); }
+  pill.addEventListener('click',e=>{ e.stopPropagation(); const on=!sb.classList.contains('m-foot-open'); sb.classList.toggle('m-foot-open',on); pill.setAttribute('aria-expanded',on?'true':'false'); });
+  $('#mTheme').addEventListener('click',()=>$('#themeToggle').click());
+  $('#mSearch').addEventListener('click',()=>{
+    const on=!document.body.classList.contains('m-search');
+    document.body.classList.toggle('m-search',on); $('#mSearch').classList.toggle('on',on);
+    if(on){ const i=$('#gsearch'); setTimeout(()=>{ try{ i.focus({preventScroll:true}); }catch(_){ i.focus(); } const tb=document.querySelector('.topbar'); if(tb && tb.scrollIntoView) tb.scrollIntoView({block:'start',behavior:'smooth'}); },30); }
+  });
+  $('#gsearch').addEventListener('blur',()=>setTimeout(()=>{ if(phone.matches && !$('#gsearch').value.trim() && document.activeElement!==$('#gsearch')){ document.body.classList.remove('m-search'); $('#mSearch').classList.remove('on'); } },250));
+  plus.addEventListener('click',e=>{ e.stopPropagation(); const on=!menu.classList.contains('open'); menu.classList.toggle('open',on); plus.setAttribute('aria-expanded',on?'true':'false'); });
+  menu.addEventListener('click',e=>{ const b=e.target.closest('[data-mp]'); if(!b) return; closeMenu(); (b.dataset.mp==='sched'?$('#btnScheduleTop'):$('#btnAddStudentTop')).click(); });
+  document.addEventListener('click',e=>{ if(menu.classList.contains('open') && !e.target.closest('#mTools')) closeMenu(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenu(); });
+  phone.addEventListener('change',()=>{ if(!phone.matches){ document.body.classList.remove('m-search'); sb.classList.remove('m-foot-open'); closeMenu(); } });
+  syncMTools(); updMSync();
+})();
+
+/* ---------- Dashboard money boxes on a phone (item 10) ----------
+   Two tiles per row showing just the name and amount. Tapping a tile opens its lines (and its description, download
+   and "Open" link) in a panel right under that row; tap again to close. On a wide screen the boxes behave as before. */
+(function(){
+  const phone=window.matchMedia('(max-width:760px)');
+  let openTile=null, passThrough=false;
+  const DEST={earnings:'Open Earnings',personal:'Open Personal fees',raga:'Open Raga Shiksha',calendar:'Open Calendar'};
+  function close(){ const d=document.querySelector('#view-dashboard .stat-detail'); if(d) d.remove(); if(openTile) openTile.classList.remove('m-sel'); openTile=null; }
+  function fill(d,t){
+    const sub=t.querySelector('.sub'), ex=t.querySelector('[data-boxexport]'), desc=t.getAttribute('title'), cmp=t.querySelector('.stat-cmp');
+    d.innerHTML=(cmp&&cmp.innerHTML?'<div class="stat-cmp sd-cmp">'+cmp.innerHTML+'</div>':'')+'<div>'+(sub?sub.innerHTML:'')+'</div>'+(desc?'<div class="sd-desc">'+esc(desc)+'</div>':'')+
+      '<div class="sd-acts">'+(ex?'<button type="button" class="btn tiny" data-boxexport="'+ex.dataset.boxexport+'">&#11015; Download workings</button>':'')+
+      (t.dataset.goto?'<button type="button" class="btn tiny gold" data-sdopen>'+(DEST[t.dataset.goto]||'Open')+' &rarr;</button>':'')+'</div>';
+    const o=d.querySelector('[data-sdopen]'); if(o) o.addEventListener('click',()=>{ const tile=t; close(); passThrough=true; try{ tile.click(); } finally{ passThrough=false; } });
+  }
+  function open(t){
+    close(); openTile=t; t.classList.add('m-sel');
+    const tiles=[...t.parentNode.querySelectorAll(':scope > .stat')], i=tiles.indexOf(t);
+    const after=(i%2===0 && tiles[i+1]) ? tiles[i+1] : t;
+    const d=document.createElement('div'); d.className='stat-detail'; fill(d,t); after.after(d);
+  }
+  window.refreshStatDetail=function(){ if(!openTile) return; const d=document.querySelector('#view-dashboard .stat-detail'); if(d) fill(d,openTile); };
+  document.addEventListener('click',e=>{
+    if(passThrough || !phone.matches) return;
+    const t=e.target.closest('#view-dashboard .stat-row > .stat'); if(!t) return;
+    e.stopPropagation(); e.preventDefault();
+    if(openTile===t) close(); else open(t);
+  },true);
+  phone.addEventListener('change',()=>{ if(!phone.matches) close(); });
+})();
 
 /* ---------- Select-multiple on demand ----------
    The tick-boxes (and their total / bulk bars) stay out of sight until you long-press a row —
