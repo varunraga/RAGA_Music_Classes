@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zy -->
+<!-- Build: 2026-12-31zz -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -773,6 +773,58 @@
   .lost-sum{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
   .lost-sum b.big{font-size:1.25rem;color:var(--red-ink)}
   .ins-sub-h{font-weight:800;font-size:.9rem;margin:18px 0 8px}
+  /* Insights: one period bar, tiles like the Dashboard, money-flow chart, trends */
+  .ins-topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .ins-top-l{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  #view-insights .mini-stats.etiles{grid-template-columns:repeat(4,1fr)!important;gap:12px;margin-bottom:14px}
+  #view-insights #insMyPracticeCards.etiles{grid-template-columns:repeat(3,1fr)!important}
+  #insCards .stat:nth-child(1 of .stat){border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
+  #insCards .stat:nth-child(2 of .stat){border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(214,158,32,.09),transparent 55%),var(--card)}
+  #insCards .stat:nth-child(3 of .stat){border-left:3px solid var(--purple);background:linear-gradient(135deg,rgba(124,58,237,.08),transparent 55%),var(--card)}
+  #insCards .stat:nth-child(4 of .stat){border-left:3px solid var(--blue);background:linear-gradient(135deg,rgba(0,122,255,.07),transparent 55%),var(--card)}
+  #insMyPracticeCards .stat{border-left:3px solid var(--yellow);background:linear-gradient(135deg,rgba(255,204,0,.10),transparent 55%),var(--card)}
+  .ins-cmp{font-size:.76rem;margin-top:4px;color:var(--muted)} .ins-cmp b.up{color:var(--green-ink)} .ins-cmp b.down{color:var(--red-ink)}
+  .ins-oneline{font-size:.86rem;color:var(--muted);padding:10px 14px;border:1px dashed var(--line);border-radius:12px;margin:0 0 14px}
+  .flow-sw{display:flex;gap:6px}
+  .flow-top{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:center}
+  .flow-gauge{width:100%;max-width:240px;display:block;margin:0 auto}
+  .flow-key{display:flex;flex-direction:column;gap:10px}
+  .fk{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:baseline}
+  .fk i{width:12px;height:12px;border-radius:4px;display:inline-block;transform:translateY(1px)}
+  .fk b{font-size:.95rem} .fk .amt{font-weight:800;font-size:1.05rem;text-align:right;font-variant-numeric:tabular-nums}
+  .fk .sub{grid-column:2/-1;font-size:.78rem;color:var(--muted)}
+  .flow-months{margin-top:20px;display:flex;flex-direction:column;gap:9px}
+  .fm{display:grid;grid-template-columns:78px 1fr 150px;gap:12px;align-items:center;cursor:pointer}
+  .fm .ml{font-weight:700;font-size:.85rem}
+  .fm .bar{display:flex;height:22px;border-radius:7px;overflow:hidden;background:var(--paper);border:1px solid var(--line-soft)}
+  .fm .bar span{display:block;height:100%}
+  .fm .mr{text-align:right;font-size:.8rem;color:var(--muted);white-space:nowrap} .fm .mr b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .fm.sel .bar{outline:2px solid var(--gold);outline-offset:1px}
+  .fm-detail{grid-column:1/-1;background:var(--paper);border-radius:10px;padding:10px 14px;font-size:.82rem;line-height:1.6}
+  .flow-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .ff{border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;font-size:.85rem;line-height:1.5}
+  .ff .big{font-size:1.25rem;font-weight:800}
+  .owe-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .owe{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;cursor:pointer} .owe b.v{color:var(--red-ink);font-variant-numeric:tabular-nums}
+  .c-g{background:#22B35E} .c-a{background:#F5A524} .c-r{background:#EF4444}
+  .ins-msel{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:.8rem;padding:4px 8px}
+  .ins-sec-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .dn-info{min-height:2.4em;font-size:.8rem;color:var(--muted);text-align:center;margin:2px 0 8px;line-height:1.4}
+  .dn-info b{color:var(--ink)}
+  .donut-box.has-sel path:not(.on),.donut-box.has-sel .dl:not(.on){opacity:.3}
+  .tr-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .tr-h{font-weight:800;font-size:.9rem;margin-bottom:8px}
+  .tr-row{display:grid;grid-template-columns:1fr auto 62px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line-soft);cursor:pointer;font-size:.88rem}
+  .tr-row .seq{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap} .tr-row .seq b{color:var(--ink)}
+  .tr-empty{font-size:.85rem;color:var(--muted);padding:6px 0}
+  @media (max-width:760px){
+    #view-insights .mini-stats.etiles,#view-insights #insMyPracticeCards.etiles{grid-template-columns:repeat(2,1fr)!important;gap:9px}
+    #insBars svg text,#insTrend svg text{font-size:12px}
+    .flow-top{grid-template-columns:1fr;gap:12px}
+    .fm{grid-template-columns:52px 1fr auto;gap:8px} .fm .mr{font-size:.74rem}
+    .flow-facts,.tr-cols{grid-template-columns:1fr}
+    .flow-sw .btn{padding:4px 8px}
+  }
   .ins-oneliner{font-size:.95rem;padding:10px 14px;border-radius:10px;background:var(--paper);margin-bottom:6px}
   .donut-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:6px}
   .donut-trio{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -781,13 +833,21 @@
   .ins-sec-h{font-family:var(--serif,inherit);font-size:1.05rem;font-weight:700;margin:6px 0 8px;padding-top:4px}
   .ins-sec-h:not(:first-child){border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px}
   .donut-box{min-width:0}
-  .donut-svg{width:100%;max-width:170px;display:block;margin:0 auto 6px}
+  .donut-svg{width:100%;max-width:190px;display:block;margin:0 auto 6px}
   .donut-legend{display:flex;flex-direction:column;gap:5px}
   .donut-legend .dl{display:flex;align-items:center;gap:6px;font-size:.8rem;cursor:pointer}
   .donut-legend .dl-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .donut-legend .dl-v{font-weight:700;white-space:nowrap}
   .lg{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;flex:0 0 auto}
-  @media (max-width:560px){ .donut-pair{gap:10px} .donut-legend .dl{font-size:.72rem} .donut-legend .dl-v span{display:none} }
+  @media (max-width:560px){
+    .donut-pair,.donut-trio{grid-template-columns:1fr;gap:14px}
+    .donut-box{display:grid;grid-template-columns:128px minmax(0,1fr);column-gap:14px;align-items:center}
+    .donut-box .ins-sub-h{grid-column:1/-1;order:0}
+    .donut-box .donut-svg{order:1;margin:0}
+    .donut-box .donut-legend{order:2}
+    .donut-box .dn-info{grid-column:1/-1;order:3;margin-top:6px;text-align:left}
+    .donut-legend .dl{font-size:.8rem}
+  }
   .ins-rows{display:flex;flex-direction:column;gap:9px}
   .ins-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .ins-row .nm{flex:0 0 170px;min-width:0;font-size:.85rem}
@@ -1184,7 +1244,7 @@
   .bnav[data-view="studio"].active{background:var(--rose-bg)}
   .bnav[data-view="studio"].active svg{color:var(--rose-ink)}
   @media (max-width:760px){
-    #personalCards,#ragaCards,#myLessonsCards,#insCards,#insMyPracticeCards,.stat-row{grid-template-columns:1fr!important}
+    #personalCards,#ragaCards,#myLessonsCards,.stat-row{grid-template-columns:1fr!important}
     #personalCards .stat,#ragaCards .stat,#myLessonsCards .stat,#insCards .stat,#insMyPracticeCards .stat,.stat-row .stat{min-width:0;padding:13px 14px}
     #personalCards .value,#ragaCards .value,#myLessonsCards .value,#insCards .value,#insMyPracticeCards .value{font-size:1.2rem!important;overflow-wrap:break-word}
     .top-actions{flex-direction:column;align-items:stretch;width:100%;gap:8px}
@@ -1851,34 +1911,26 @@
 
     <!-- ======== INSIGHTS ======== -->
     <section class="view" id="view-insights">
-      <div class="mini-stats" style="grid-template-columns:repeat(4,1fr)" id="insCards"></div>
-      <div class="mini-stats" style="grid-template-columns:repeat(3,1fr);margin-top:2px" id="insMyPracticeCards"></div>
+      <div class="ins-topbar"><span class="ins-top-l">Showing</span><div class="ins-rangebar"><select class="ins-mode-sel" aria-label="Period"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div></div>
+      <div class="mini-stats etiles" id="insCards"></div>
+      <div id="insMyPracticeWrap"><div class="mini-stats etiles" id="insMyPracticeCards"></div></div>
       <div class="panel">
-        <div class="panel-head"><h3>Monthly income <span class="tiny" style="color:var(--muted);font-weight:500;font-family:inherit">(earned from completed classes)</span></h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint"><span class="dot" style="background:var(--green)"></span> Personal + <span class="dot" style="background:var(--purple)"></span> RAGA · * current month so far · tap a bar for the split</span></div></div>
+        <div class="panel-head"><h3>Monthly income <span class="tiny" style="color:var(--muted);font-weight:500;font-family:inherit">(earned from completed classes)</span></h3><span class="hint"><span class="dot" style="background:var(--green)"></span> Personal + <span class="dot" style="background:var(--purple)"></span> RAGA &middot; * this month so far &middot; tap a bar</span></div>
         <div class="panel-body"><div class="ins-viewsw" style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn tiny" data-insview="bars">&#9646;&#9646; Bars</button><button type="button" class="btn tiny" data-insview="lines">&#8767; Lines</button></div><div id="insBars"></div><div id="insTrend" style="display:none"></div></div>
       </div>
+      <div class="panel" id="insFlowPanel">
+        <div class="panel-head"><h3>Earned vs received</h3><div class="flow-sw" role="group" aria-label="Show"><button type="button" class="btn tiny on" data-flow="all">All</button><button type="button" class="btn tiny" data-flow="pers">Personal</button><button type="button" class="btn tiny" data-flow="raga">RAGA</button></div></div>
+        <div class="panel-body" id="insFlow"></div>
+      </div>
       <div class="panel">
-        <div class="panel-head"><h3>Classes &amp; hours</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="ins-rangebar"><select class="ins-mode-sel"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div><span class="hint">missed = cancelled or absent</span></div></div>
+        <div class="panel-head"><h3>Classes &amp; hours</h3><span class="hint">missed = cancelled or absent</span></div>
         <div class="panel-body" id="insSlots"></div>
       </div>
-      <div class="panel" id="mirPanel">
-        <div class="panel-head"><h3>Monthly income review</h3>
-          </div>
-        <div class="panel-body">
-          <div class="tiny" style="color:var(--muted);margin-bottom:10px">Classes completed in the months you pick, and when their fees came in &mdash; Personal payments, and RAGA withdrawals with bank receipts.</div>
-          <div class="mir-quick">
-            <button type="button" class="btn tiny" data-mirq="last">Last month</button>
-            <button type="button" class="btn tiny" data-mirq="this">This month</button>
-            <button type="button" class="btn tiny" data-mirq="3">Last 3 months</button>
-            <button type="button" class="btn tiny" data-mirq="fy">This FY</button>
-            <button type="button" class="btn tiny" data-mirq="lfy">Last FY</button>
-            <button type="button" class="btn tiny" data-mirq="clear">Clear</button>
-          </div>
-          <div class="mir-years" id="mirYears"></div>
-          <div id="mirOut"></div>
-        </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Student trends</h3><span class="hint">classes per month, last 3 months</span></div>
+        <div class="panel-body" id="insTrends"></div>
       </div>
-      <div class="note">Insights count income as <b>earned</b>: the fees of classes completed in each month, whenever the money arrives. For money actually received (payments and RAGA bank receipts) and what is still to come, see the Monthly income review above, or the Dashboard.</div>
+      <div class="note">Income here is counted by the month the classes were taken. For every class and payment date, download the Monthly income review from Reports.</div>
     </section>
 
     <!-- ======== STUDIO ======== -->
@@ -9028,7 +9080,7 @@ function renderMonthlyReview(){
     :'<div class="empty">No RAGA classes in these months.</div>')+'</details>';
   out.innerHTML=h;
 }
-$('#mirYears').addEventListener('click',e=>{ const b=e.target.closest('[data-mirm]'); if(!b) return; const m=b.dataset.mirm; if(mirSel.has(m)) mirSel.delete(m); else mirSel.add(m); renderMonthlyReview(); });
+if($('#mirYears')) $('#mirYears').addEventListener('click',e=>{ const b=e.target.closest('[data-mirm]'); if(!b) return; const m=b.dataset.mirm; if(mirSel.has(m)) mirSel.delete(m); else mirSel.add(m); renderMonthlyReview(); });
 $$('[data-mirq]').forEach(b=>b.addEventListener('click',()=>mirQuick(b.dataset.mirq)));
 
 /* ---------- Excel formulas ----------
@@ -9568,114 +9620,230 @@ $$('[data-insview]').forEach(b=>b.addEventListener('click',()=>{ insView=b.datas
 /* ---------- Insights: Classes held & missed ----------
    Plain sections: summary numbers · why classes were missed · who missed most · your class slots (day + time) ·
    income missed per month. "Missed income" = the fee those classes would have earned. */
-var insSlotsAll=false, insHrsFilter='all';
 
 function insDonut(title, segs, centre, centreSub, key, fmt){
   fmt = fmt || (v=>RUPEE.format(v));
-  const tot=segs.reduce((t,x)=>t+x.v,0)||1, R=52, r=32, C=64;
+  const tot=segs.reduce((t,x)=>t+x.v,0)||1, R=54, r=34, C=64;
   let a0=-Math.PI/2, paths='';
-  const tipOf=x=>'<b>'+esc(x.label)+'</b><br>'+esc(x.detail)+' · '+Math.round(x.v/tot*100)+'%';
-  segs.forEach(x=>{
+  const pct=x=>Math.round(x.v/tot*100);
+  const info=x=>'<b>'+esc(x.label)+'</b> · '+esc(x.detail||fmt(x.v))+' · <b>'+pct(x)+'%</b>';
+  segs.forEach((x,i)=>{
     const frac=x.v/tot; if(frac<=0) return;
     const a1=a0+frac*Math.PI*2, large=frac>0.5?1:0;
     const p=(ang,rad)=>(C+rad*Math.cos(ang)).toFixed(2)+' '+(C+rad*Math.sin(ang)).toFixed(2);
     const d = frac>=0.9999
       ? 'M '+p(a0,R)+' A '+R+' '+R+' 0 1 1 '+p(a0+Math.PI,R)+' A '+R+' '+R+' 0 1 1 '+p(a0,R)+' M '+p(a0,r)+' A '+r+' '+r+' 0 1 0 '+p(a0+Math.PI,r)+' A '+r+' '+r+' 0 1 0 '+p(a0,r)+' Z'
       : 'M '+p(a0,R)+' A '+R+' '+R+' 0 '+large+' 1 '+p(a1,R)+' L '+p(a1,r)+' A '+r+' '+r+' 0 '+large+' 0 '+p(a0,r)+' Z';
-    paths+='<path d="'+d+'" fill="'+x.color+'" fill-rule="evenodd" stroke="var(--card)" stroke-width="2" style="cursor:pointer" data-dn="'+esc(tipOf(x))+'"'+(x.key?' data-dk="'+x.key+'"':'')+'/>';
+    // percentage printed on slices big enough to hold it
+    const mid=(a0+a1)/2, lr=(R+r)/2, lab = frac>=0.08 ? '<text x="'+(C+lr*Math.cos(mid)).toFixed(1)+'" y="'+(C+lr*Math.sin(mid)+3).toFixed(1)+'" text-anchor="middle" font-size="8" font-weight="800" fill="#fff" pointer-events="none">'+pct(x)+'%</text>' : '';
+    paths+='<path d="'+d+'" fill="'+x.color+'" fill-rule="evenodd" stroke="var(--card)" stroke-width="2" style="cursor:pointer" data-si="'+i+'" data-info="'+esc(info(x))+'"'+(x.key?' data-dk="'+x.key+'"':'')+'/>'+lab;
     a0=a1;
   });
-  return '<div class="donut-box"><div class="ins-sub-h" style="margin-top:4px">'+title+'</div>'+
-    '<svg viewBox="0 0 128 128" class="donut-svg">'+paths+'<text x="64" y="62" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">'+esc(centre)+'</text><text x="64" y="78" text-anchor="middle" font-size="9.5" fill="var(--muted)">'+esc(centreSub)+'</text></svg>'+
-    '<div class="donut-legend">'+segs.map(x=>'<div class="dl" data-dn="'+esc(tipOf(x))+'"'+(x.key?' data-dk="'+x.key+'"':'')+'><span class="lg" style="background:'+x.color+'"></span><span class="dl-n">'+esc(x.label)+'</span><span class="dl-v">'+fmt(x.v)+' <span style="color:var(--muted);font-weight:500">· '+Math.round(x.v/tot*100)+'%</span></span></div>').join('')+'</div></div>';
+  return '<div class="donut-box" data-dbox="'+key+'"><div class="ins-sub-h" style="margin-top:4px">'+title+'</div>'+
+    '<svg viewBox="0 0 128 128" class="donut-svg">'+paths+'<text x="64" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">'+esc(centre)+'</text><text x="64" y="77" text-anchor="middle" font-size="9" fill="var(--muted)">'+esc(centreSub)+'</text></svg>'+
+    '<div class="dn-info">Tap a slice for details</div>'+
+    '<div class="donut-legend">'+segs.map((x,i)=>'<div class="dl" data-si="'+i+'" data-info="'+esc(info(x))+'"'+(x.key?' data-dk="'+x.key+'"':'')+'><span class="lg" style="background:'+x.color+'"></span><span class="dl-n">'+esc(x.label)+'</span><span class="dl-v">'+esc(fmt(x.v))+' <span style="color:var(--muted);font-weight:500">· '+pct(x)+'%</span></span></div>').join('')+'</div></div>';
 }
 function insLostFee(st,c){ const v=classAmount(st,c); if(v) return v; if(isUSD(st)){ const e=usdEstimateINR(st.id); return e||0; } return 0; }
-function renderInsSlots(ms){
-  const el=$('#insSlots'); if(!el) return;
-  const set=new Set(ms), DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  const cause={stu:{n:0,v:0},me:{n:0,v:0},abs:{n:0,v:0}}, people={}, slots={}, byMonth={};
-  let held=0, lostN=0, lostV=0;
-  const hrs={list:[]};
+var insSlotsAll=false, insHrsFilter='all', insHrsMonth='', insMissMonth='', insMissBy='amt';
+function insCollect(set){
+  const cause={stu:{n:0,v:0},me:{n:0,v:0},abs:{n:0,v:0}}, people={}, lostDay={};
+  let held=0, lostN=0, lostV=0; const hrs=[];
   S.classes.forEach(c=>{
     if(c.kind==='own-lesson' || !set.has(monthKey(c.date)) || !c.time || c.date>TODAY) return;
     const isHeld=c.studentIds.some(id=>c.att[id]==='Completed');
     const lost=c.studentIds.filter(id=>['Cancelled by Student','Cancelled by Teacher','Absent'].includes(c.att[id]));
     if(!isHeld && !lost.length) return;
-    const dw=parseD(c.date).getDay(), sk=dw+'|'+c.time;
-    const sl=slots[sk] ||= {dw,time:c.time,held:0,lost:0,v:0,names:{}};
-    if(isHeld){ held++; sl.held++; const hr=(c.dur||60)/60; hrs.list.push({cat:sessionCategory(c)==='raga'?'raga':'pers', dw, m:monthKey(c.date), hr, ids:c.studentIds.filter(id=>c.att[id]==='Completed')}); }
-    c.studentIds.forEach(id=>{ const st=sById(id); if(st) sl.names[st.name]=1; });
+    const dw=parseD(c.date).getDay();
+    if(isHeld){ held++; hrs.push({cat:sessionCategory(c)==='raga'?'raga':'pers', dw, m:monthKey(c.date), mode:c.mode||'Offline', hr:(c.dur||60)/60, ids:c.studentIds.filter(id=>c.att[id]==='Completed')}); }
     lost.forEach(id=>{
       const st=sById(id); if(!st) return;
       const a=c.att[id], k = a==='Cancelled by Student' ? 'stu' : (a==='Cancelled by Teacher' ? 'me' : 'abs'), f=insLostFee(st,c);
-      cause[k].n++; cause[k].v+=f; lostN++; lostV+=f; sl.lost++; sl.v+=f;
-      const pp=people[st.id] ||= {name:st.name,cat:st.cat,n:0,v:0,stu:0,me:0,abs:0}; pp.n++; pp.v+=f; pp[k]++;
-      byMonth[monthKey(c.date)]=(byMonth[monthKey(c.date)]||0)+f;
+      cause[k].n++; cause[k].v+=f; lostN++; lostV+=f;
+      const pp=people[st.id] ||= {id:st.id,name:st.name,n:0,v:0,stu:0,me:0,abs:0}; pp.n++; pp.v+=f; pp[k]++;
+      const ld=lostDay[dw] ||= {n:0,v:0}; ld.n++; ld.v+=f;
     });
   });
-  if(!held && !lostN){ el.innerHTML='<div class="tiny" style="padding:8px 2px">No completed or missed classes in this period yet.</div>'; return; }
-  const R$=v=>RUPEE.format(v), total=held+lostN, rate=total?Math.round(lostN/total*100):0;
+  return {held,lostN,lostV,cause,people,lostDay,hrs};
+}
+function renderInsSlots(ms){
+  const el=$('#insSlots'); if(!el) return;
+  const past=ms.filter(m=>m<=CURM);
+  if(insHrsMonth && !past.includes(insHrsMonth)) insHrsMonth='';
+  if(insMissMonth && !past.includes(insMissMonth)) insMissMonth='';
+  const mSel=(cur,id)=>'<select class="ins-msel" id="'+id+'" aria-label="Month"><option value="">Whole period</option>'+past.slice().reverse().map(m=>'<option value="'+m+'"'+(cur===m?' selected':'')+'>'+monthLabel(m)+(m===CURM?' (so far)':'')+'</option>').join('')+'</select>';
+  const hMs=insHrsMonth?[insHrsMonth]:ms, mMs=insMissMonth?[insMissMonth]:ms;
+  const Hd=insCollect(new Set(hMs)), Md=insCollect(new Set(mMs));
+  const R$=v=>RUPEE.format(v);
   const fh=v=>{ const r=Math.round(v*10)/10; return (r%1? r.toFixed(1) : String(r))+' h'; };
-  const weeksIn = Math.max(1, ms.reduce((t,m)=>{ const [y,mm]=m.split('-').map(Number); const days = m===CURM ? new Date().getDate() : new Date(y,mm,0).getDate(); return t+days; },0)/7);
-  const monthsIn = Math.max(1, ms.filter(m=>m<=CURM).length);
-  // ---- Hours taught: All / Personal / RAGA ----
-  const F=insHrsFilter, L=hrs.list.filter(x=>F==='all'||x.cat===F);
+  const daysOf=list=>list.reduce((t,m)=>{ const [y,mm]=m.split('-').map(Number); return t + (m===CURM ? new Date().getDate() : (m>CURM?0:new Date(y,mm,0).getDate())); },0);
+  const weeksIn=Math.max(1, daysOf(hMs)/7), monthsIn=Math.max(1, hMs.filter(m=>m<=CURM).length);
+  const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], DPAL=['#007AFF','#34C759','#FF9500','#AF52DE','#FF3B30','#5AC8FA','#FFCC00'];
+  const MPAL=['#007AFF','#34C759','#FF9500','#AF52DE','#FF3B30','#5AC8FA','#FFCC00','#FF2D55','#5856D6','#A2845E','#30B0C7','#8E8E93'];
+  // ---- Hours taught ----
+  const F=insHrsFilter, L=Hd.hrs.filter(x=>F==='all'||x.cat===F);
   const tot=L.reduce((t,x)=>t+x.hr,0), nCls=L.length, fLbl={all:'',pers:' Personal',raga:' RAGA'}[F];
-  let h='<div class="ins-sec-h">Hours taught</div>'+
-    '<div class="hrs-filter">'+[['all','All'],['pers','Personal'],['raga','RAGA']].map(([k,t])=>'<button type="button" class="btn tiny'+(F===k?' on':'')+'" data-hrsf="'+k+'">'+t+'</button>').join('')+'</div>'+
+  const pLbl=insHrsMonth?' in '+monthLabel(insHrsMonth):'';
+  let h='<div class="ins-sec-row"><div class="ins-sec-h" style="margin:0">Hours taught</div>'+mSel(insHrsMonth,'insHrsMonthSel')+'</div>'+
+    '<div class="hrs-filter" style="margin-top:8px">'+[['all','All'],['pers','Personal'],['raga','RAGA']].map(([k,t])=>'<button type="button" class="btn tiny'+(F===k?' on':'')+'" data-hrsf="'+k+'">'+t+'</button>').join('')+'</div>'+
     '<div class="ins-oneliner">'+(tot
-    ? 'You taught <b>'+fh(tot)+'</b> of'+fLbl+' classes ('+nCls+') — about <b>'+fh(tot/monthsIn)+'</b> a month, <b>'+fh(tot/weeksIn)+'</b> a week.'
-    : 'No'+fLbl+' classes completed in this period yet.')+'</div>';
+    ? 'You taught <b>'+fh(tot)+'</b> of'+fLbl+' classes ('+nCls+')'+pLbl+' — about '+(insHrsMonth?'':'<b>'+fh(tot/monthsIn)+'</b> a month, ')+'<b>'+fh(tot/weeksIn)+'</b> a week.'
+    : 'No'+fLbl+' classes completed'+(pLbl||' in this period')+' yet.')+'</div>';
   if(tot){
-    const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], DPAL=['#007AFF','#34C759','#FF9500','#AF52DE','#FF3B30','#5AC8FA','#FFCC00'];
-    const MPAL=['#007AFF','#34C759','#FF9500','#AF52DE','#FF3B30','#5AC8FA','#FFCC00','#FF2D55','#5856D6','#A2845E','#30B0C7','#8E8E93'];
-    const sum=fn=>L.reduce((t,x)=>t+(fn(x)?x.hr:0),0);
+    const sum=fn=>L.reduce((t,x)=>t+(fn(x)?x.hr:0),0), cnt=fn=>L.filter(fn).length;
+    const det=fn=>{ const v=sum(fn), n=cnt(fn); return fh(v)+' · '+n+' class'+(n===1?'':'es'); };
     let first;
     if(F==='all'){
-      first=insDonut('Personal vs RAGA',[{label:'Personal',v:sum(x=>x.cat==='pers'),color:'#34C759',key:'pers'},{label:'RAGA',v:sum(x=>x.cat==='raga'),color:'#AF52DE',key:'raga'}].filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)+' — tap again to see only '+x.label})),fh(tot),'taught','type',fh);
+      first=insDonut('Personal vs RAGA',[{label:'Personal',f:x=>x.cat==='pers',color:'#34C759',key:'pers'},{label:'RAGA',f:x=>x.cat==='raga',color:'#AF52DE',key:'raga'}]
+        .map(x=>Object.assign(x,{v:sum(x.f),detail:det(x.f)})).filter(x=>x.v>0),fh(tot),'taught','pr',fh);
     } else {
       const per={}; L.forEach(x=>{ const n=x.ids.length||1; x.ids.forEach(id=>{ per[id]=(per[id]||0)+x.hr/n; }); });
       const arr=Object.entries(per).map(([id,v])=>({id,v,name:(sById(id)||{}).name||'?'})).sort((a,b)=>b.v-a.v);
-      const segs=arr.slice(0,6).map((x,i)=>({label:x.name,v:x.v,color:MPAL[i]}));
-      if(arr.length>6){ const rest=arr.slice(6); segs.push({label:'Others ('+rest.length+')',v:rest.reduce((t,x)=>t+x.v,0),color:'#8E8E93'}); }
-      first=insDonut('By student',segs.map(x=>Object.assign(x,{detail:fh(x.v)})),String(arr.length),arr.length===1?'student':'students','stu',fh);
+      const segs=arr.slice(0,6).map((x,i)=>({label:x.name,v:x.v,color:MPAL[i],detail:fh(x.v)}));
+      if(arr.length>6){ const rest=arr.slice(6); segs.push({label:'Others ('+rest.length+')',v:rest.reduce((t,x)=>t+x.v,0),color:'#8E8E93',detail:rest.map(x=>x.name).join(', ')}); }
+      first=insDonut('By student',segs,String(arr.length),arr.length===1?'student':'students','stu',fh);
     }
-    const daySegs=[1,2,3,4,5,6,0].map((dw,i)=>({label:DN[i],v:sum(x=>x.dw===dw),color:DPAL[i]})).filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)}));
-    const monSegs=ms.map((m,i)=>({label:monthLabel(m)+(m===CURM?' (so far)':''),v:sum(x=>x.m===m),color:MPAL[i%MPAL.length]})).filter(x=>x.v>0).map(x=>Object.assign(x,{detail:fh(x.v)}));
-    h+='<div class="donut-pair donut-trio">'+first+
-      insDonut('By day of the week',daySegs,fh(tot/weeksIn),'per week','day',fh)+
-      insDonut('By month',monSegs,fh(tot/monthsIn),'per month','mon',fh)+'</div>';
+    const daySegs=[1,2,3,4,5,6,0].map((dw,i)=>({label:DN[i],f:x=>x.dw===dw,color:DPAL[i]})).map(x=>Object.assign(x,{v:sum(x.f),detail:det(x.f)})).filter(x=>x.v>0);
+    let third;
+    if(insHrsMonth){
+      third=insDonut('Online vs Offline',[{label:'Online',f:x=>x.mode==='Online',color:'#007AFF'},{label:'Offline',f:x=>x.mode!=='Online',color:'#FF9500'}]
+        .map(x=>Object.assign(x,{v:sum(x.f),detail:det(x.f)})).filter(x=>x.v>0),String(nCls),'classes','mode',fh);
+    } else {
+      const monSegs=ms.map((m,i)=>({label:monthLabel(m)+(m===CURM?' (so far)':''),f:x=>x.m===m,color:MPAL[i%MPAL.length]})).map(x=>Object.assign(x,{v:sum(x.f),detail:det(x.f)})).filter(x=>x.v>0);
+      third=insDonut('By month',monSegs,fh(tot/monthsIn),'per month','mon',fh);
+    }
+    h+='<div class="donut-pair donut-trio">'+first+insDonut('By day of the week',daySegs,fh(tot/weeksIn),'per week','day',fh)+third+'</div>';
   }
-  h+='<div class="ins-sec-h">Missed classes</div><div class="ins-oneliner">'+(lostN
-    ? '<b>'+lostN+'</b> of <b>'+total+'</b> classes were missed (<b>'+rate+'%</b>) — <b style="color:var(--red-ink)">'+R$(lostV)+'</b> not earned.'
-    : 'No classes missed in this period — all <b>'+held+'</b> classes were held. 🎉')+'</div>';
-  if(lostN){
-    const why=[{label:'Cancelled by student',v:cause.stu.v,n:cause.stu.n,color:'#FF9500'},{label:'Absent',v:cause.abs.v,n:cause.abs.n,color:'#FF3B30'},{label:'Cancelled by me',v:cause.me.v,n:cause.me.n,color:'#007AFF'}]
-      .filter(x=>x.n).map(x=>Object.assign(x,{detail:x.n+' class'+(x.n===1?'':'es')+' · '+R$(x.v)}));
+  // ---- Missed classes ----
+  const total=Md.held+Md.lostN, rate=total?Math.round(Md.lostN/total*100):0, mLblM=insMissMonth?' in '+monthLabel(insMissMonth):'';
+  const byAmt=insMissBy==='amt';
+  h+='<div class="ins-sec-row" style="border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px"><div class="ins-sec-h" style="margin:0;border:0;padding:0">Missed classes</div>'+
+     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="flow-sw"><button type="button" class="btn tiny'+(byAmt?' on':'')+'" data-missby="amt">&#8377; Income</button><button type="button" class="btn tiny'+(byAmt?'':' on')+'" data-missby="n">Classes</button></span>'+mSel(insMissMonth,'insMissMonthSel')+'</div></div>';
+  h+='<div class="ins-oneliner" style="margin-top:10px">'+(Md.lostN
+    ? '<b>'+Md.lostN+'</b> of <b>'+total+'</b> classes were missed'+mLblM+' (<b>'+rate+'%</b>) — <b style="color:var(--red-ink)">'+R$(Md.lostV)+'</b> not earned.'
+    : (total ? 'No classes missed'+(mLblM||' in this period')+' — all <b>'+Md.held+'</b> classes were held. 🎉' : 'No classes'+(mLblM||' in this period')+' yet.'))+'</div>';
+  if(Md.lostN){
+    const val=x=>byAmt?x.v:x.n, fmtM=byAmt?(v=>R$(v)):(v=>v+' class'+(v===1?'':'es'));
+    const dt=x=>x.n+' class'+(x.n===1?'':'es')+' · '+R$(x.v);
+    const why=[{label:'Cancelled by student',c:Md.cause.stu,color:'#FF9500'},{label:'Absent',c:Md.cause.abs,color:'#FF3B30'},{label:'Cancelled by me',c:Md.cause.me,color:'#007AFF'}]
+      .filter(x=>x.c.n).map(x=>({label:x.label,v:val(x.c),color:x.color,detail:dt(x.c)}));
     const PAL=['#AF52DE','#FF3B30','#FF9500','#007AFF','#34C759'];
-    const ppl=Object.values(people).sort((a,b)=>b.v-a.v||b.n-a.n);
-    const who=ppl.slice(0,5).map((p,i)=>({label:p.name,v:p.v,n:p.n,color:PAL[i],detail:[p.stu?p.stu+' cancelled':'',p.abs?p.abs+' absent':'',p.me?p.me+' cancelled by me':''].filter(Boolean).join(', ')+' · '+R$(p.v)}));
-    if(ppl.length>5){ const rest=ppl.slice(5); who.push({label:'Others ('+rest.length+')',v:rest.reduce((t,p)=>t+p.v,0),n:rest.reduce((t,p)=>t+p.n,0),color:'#8E8E93',detail:rest.map(p=>p.name).join(', ')}); }
-    h+='<div class="donut-pair">'+insDonut('Why classes were missed',why,R$(lostV),'missed','why')+insDonut('Who missed the most',who,String(ppl.length),ppl.length===1?'student':'students','who')+'</div>';
+    const ppl=Object.values(Md.people).sort((a,b)=>val(b)-val(a)||b.n-a.n);
+    const who=ppl.slice(0,5).map((p,i)=>({label:p.name,v:val(p),color:PAL[i],detail:[p.stu?p.stu+' cancelled':'',p.abs?p.abs+' absent':'',p.me?p.me+' by me':''].filter(Boolean).join(', ')+' · '+R$(p.v)}));
+    if(ppl.length>5){ const rest=ppl.slice(5); who.push({label:'Others ('+rest.length+')',v:rest.reduce((t,p)=>t+val(p),0),color:'#8E8E93',detail:rest.map(p=>p.name).join(', ')}); }
+    const days=[1,2,3,4,5,6,0].map((dw,i)=>({label:DN[i],c:Md.lostDay[dw],color:DPAL[i]})).filter(x=>x.c).map(x=>({label:x.label,v:val(x.c),color:x.color,detail:dt(x.c)}));
+    h+='<div class="donut-pair donut-trio">'+insDonut('Why they were missed',why,byAmt?R$(Md.lostV):String(Md.lostN),byAmt?'not earned':'classes','why',fmtM)+
+      insDonut('Who missed the most',who,String(ppl.length),ppl.length===1?'student':'students','who',fmtM)+
+      insDonut('Which day',days,rate+'%','missed','mday',fmtM)+'</div>';
   }
-  // per month
-  const vals=ms.map(m=>byMonth[m]||0), mx=Math.max(1,...vals);
-  if(lostN) h+='<div class="ins-sub-h">Income missed per month</div><div style="display:flex;align-items:flex-end;gap:6px;height:74px">'+
-    ms.map((m,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'+
-      '<div style="font-size:.66rem;font-weight:700;color:'+(vals[i]?'var(--red-ink)':'var(--muted)')+'">'+(vals[i]?fmtK(vals[i]):'0')+'</div>'+
-      '<div style="width:70%;max-width:30px;height:'+(vals[i]?Math.max(3,Math.round(42*vals[i]/mx)):2)+'px;background:'+(vals[i]?'var(--red)':'var(--line)')+';border-radius:3px 3px 0 0;opacity:'+(m===CURM?.55:1)+'"></div>'+
-      '<div style="font-size:.66rem;color:var(--muted);margin-top:3px">'+shortM(m)+(m===CURM?'*':'')+'</div></div>').join('')+'</div>';
   el.innerHTML=h;
-  el.querySelectorAll('[data-dn]').forEach(g=>g.addEventListener('click',e=>{ e.stopPropagation();
-    if(g.dataset.dk && (g.dataset.dk==='pers'||g.dataset.dk==='raga') && g.dataset.dktap==='1'){ insHrsFilter=g.dataset.dk; renderInsSlots(ms); return; }
-    el.querySelectorAll('[data-dktap]').forEach(x=>x.dataset.dktap=''); if(g.dataset.dk) el.querySelectorAll('[data-dk="'+g.dataset.dk+'"]').forEach(x=>x.dataset.dktap='1');
-    const r=el.getBoundingClientRect(); showInsTip(el, e.clientX-r.left, e.clientY-r.top, g.dataset.dn); }));
+  // tap a slice (or its row in the key) → highlight it and show its details under the doughnut
+  el.querySelectorAll('.donut-box').forEach(box=>box.addEventListener('click',e=>{
+    const t=e.target.closest('[data-si]'); if(!t) return; e.stopPropagation();
+    const i=t.dataset.si, info=box.querySelector('.dn-info'), was=box.dataset.sel===i;
+    if(was && (t.dataset.dk==='pers'||t.dataset.dk==='raga')){ insHrsFilter=t.dataset.dk; renderInsSlots(ms); return; }
+    box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+    if(was){ box.classList.remove('has-sel'); delete box.dataset.sel; info.innerHTML='Tap a slice for details'; return; }
+    box.classList.add('has-sel'); box.dataset.sel=i;
+    box.querySelectorAll('[data-si="'+i+'"]').forEach(x=>x.classList.add('on'));
+    info.innerHTML=t.dataset.info+((t.dataset.dk==='pers'||t.dataset.dk==='raga')?'<br><span style="font-size:.74rem">tap again to see only these</span>':'');
+  }));
   el.querySelectorAll('[data-hrsf]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); insHrsFilter=b.dataset.hrsf; renderInsSlots(ms); }));
-  const b=el.querySelector('[data-slotsall]'); if(b) b.addEventListener('click',e=>{ e.stopPropagation(); insSlotsAll=!insSlotsAll; renderInsSlots(ms); });
+  el.querySelectorAll('[data-missby]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); insMissBy=b.dataset.missby; renderInsSlots(ms); }));
+  const hs=$('#insHrsMonthSel'); if(hs) hs.addEventListener('change',()=>{ insHrsMonth=hs.value; renderInsSlots(ms); });
+  const ss=$('#insMissMonthSel'); if(ss) ss.addEventListener('change',()=>{ insMissMonth=ss.value; renderInsSlots(ms); });
+}
+/* ---------- Insights: Earned vs received (where the money of each month stands) ---------- */
+var insFlowBy='all', insFlowSel=null;
+function renderInsFlow(ms){
+  const el=$('#insFlow'); if(!el) return;
+  const months=ms.filter(m=>m<=CURM);
+  $$('[data-flow]').forEach(b=>b.classList.toggle('on',b.dataset.flow===insFlowBy));
+  if(!months.length){ el.innerHTML='<div class="tiny">Nothing in this period yet.</div>'; return; }
+  const X=mirCompute(months), F=insFlowBy, R$=v=>RUPEE.format(Math.round(v));
+  // per month: received / on its way / still to come, for the chosen part
+  const part=x=>{
+    const P={e:x.pE, got:Math.min(x.pR,x.pE), way:0, due:x.pDue, adv:x.pAdv};
+    const Rg={e:x.rE, got:x.rB, way:x.rT, due:x.rNW, adv:0};
+    if(F==='pers') return P; if(F==='raga') return Rg;
+    return {e:P.e+Rg.e, got:P.got+Rg.got, way:Rg.way, due:P.due+Rg.due, adv:P.adv};
+  };
+  const rows=X.per.map(x=>Object.assign({m:x.m,x},part(x)));
+  const T=rows.reduce((t,r)=>({e:t.e+r.e,got:t.got+r.got,way:t.way+r.way,due:t.due+r.due,adv:t.adv+r.adv}),{e:0,got:0,way:0,due:0,adv:0});
+  if(T.e<=0){ el.innerHTML='<div class="tiny">No completed '+(F==='pers'?'Personal ':F==='raga'?'RAGA ':'')+'classes in this period yet.</div>'; return; }
+  const pc=v=>Math.round(v/T.e*100);
+  // gauge (half circle)
+  const g=(()=>{ const W=240,Hh=140,C=120,CY=124,R=100,SW=24; let a=Math.PI, out='';
+    const seg=(v,color)=>{ if(v<=0) return; const a1=a+Math.PI*(v/T.e), large=0;
+      const p=(ang)=>(C+R*Math.cos(ang)).toFixed(1)+' '+(CY+R*Math.sin(ang)).toFixed(1);
+      out+='<path d="M '+p(a)+' A '+R+' '+R+' 0 '+large+' 1 '+p(Math.min(a1,2*Math.PI-0.0001))+'" fill="none" stroke="'+color+'" stroke-width="'+SW+'"/>'; a=a1; };
+    const bg='<path d="M '+(C-R)+' '+CY+' A '+R+' '+R+' 0 0 1 '+(C+R)+' '+CY+'" fill="none" stroke="var(--line-soft)" stroke-width="'+SW+'"/>';
+    seg(T.got,'#22B35E'); seg(T.way,'#F5A524'); seg(T.due,'#EF4444');
+    return '<svg viewBox="0 0 '+W+' '+Hh+'" class="flow-gauge">'+bg+out+
+      '<text x="'+C+'" y="'+(CY-22)+'" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">'+pc(T.got)+'%</text>'+
+      '<text x="'+C+'" y="'+(CY-4)+'" text-anchor="middle" font-size="11" fill="var(--muted)">of '+R$(T.e)+' received</text></svg>'; })();
+  const subP=F!=='raga', subR=F!=='pers', t=X.tot;
+  const key=
+    '<div class="fk"><i class="c-g"></i><b>Received</b><span class="amt">'+R$(T.got)+'</span><span class="sub">'+[subP?'Personal paid '+R$(Math.min(t.pR,t.pE)):'',subR?'RAGA in your bank '+R$(t.rB):''].filter(Boolean).join(' · ')+'</span></div>'+
+    (subR?'<div class="fk"><i class="c-a"></i><b>On its way</b><span class="amt">'+R$(T.way)+'</span><span class="sub">RAGA withdrawn, not yet in your bank</span></div>':'')+
+    '<div class="fk"><i class="c-r"></i><b>Still to come</b><span class="amt">'+R$(T.due)+'</span><span class="sub">'+[subP?'Personal unpaid '+R$(t.pDue):'',subR?'RAGA not yet withdrawn '+R$(t.rNW):''].filter(Boolean).join(' · ')+'</span></div>'+
+    (T.adv>0?'<div style="color:var(--muted);font-size:.78rem">Also '+R$(T.adv)+' paid in advance (more than the fees of those months).</div>':'');
+  // month by month bars (newest first)
+  const maxE=Math.max(...rows.map(r=>r.e),1);
+  const list=rows.slice().reverse();
+  let bars='<div class="flow-months">'+list.map(r=>{
+    const w=v=>(v/maxE*100).toFixed(2)+'%', p=r.e?Math.round(r.got/r.e*100):0;
+    return '<div class="fm'+(insFlowSel===r.m?' sel':'')+'" data-fm="'+r.m+'"><span class="ml">'+shortM(r.m)+(r.m.slice(0,4)!==CURM.slice(0,4)?' \''+r.m.slice(2,4):'')+(r.m===CURM?'*':'')+'</span>'+
+      (r.e<=0 ? '<span class="tiny" style="color:var(--muted)">no classes</span>' :
+      '<span class="bar" style="width:'+Math.max(4,r.e/maxE*100)+'%">'+(r.got?'<span class="c-g" style="width:'+(r.got/r.e*100)+'%"></span>':'')+(r.way?'<span class="c-a" style="width:'+(r.way/r.e*100)+'%"></span>':'')+(r.due?'<span class="c-r" style="width:'+(r.due/r.e*100)+'%"></span>':'')+'</span>')+
+      '<span class="mr">'+(r.e?'<b>'+R$(r.e)+'</b> · '+p+'% in':'')+'</span></div>'+
+      (insFlowSel===r.m ? '<div class="fm-detail"><b>'+monthLabel(r.m)+(r.m===CURM?' (so far)':'')+'</b> — earned '+R$(r.e)+'<br>'+
+        (subP?'Personal: earned <b>'+R$(r.x.pE)+'</b> ('+r.x.pN+' classes) · paid <b>'+R$(Math.min(r.x.pR,r.x.pE))+'</b> · unpaid <b style="color:var(--red-ink)">'+R$(r.x.pDue)+'</b>'+(r.x.pAdv?' · advance '+R$(r.x.pAdv):'')+'<br>':'')+
+        (subR?'RAGA: earned <b>'+R$(r.x.rE)+'</b> ('+r.x.rN+' classes) · in bank <b>'+R$(r.x.rB)+'</b> · on its way <b>'+R$(r.x.rT)+'</b> · not withdrawn <b style="color:var(--red-ink)">'+R$(r.x.rNW)+'</b>':'')+'</div>' : '');
+  }).join('')+'</div>';
+  // how quickly money arrives
+  const P=X.P, Rr=X.R;
+  let pDays=0,pAmt=0; P.items.forEach(it=>it.recs.forEach(rc=>{ const end=addMonthsKey(it.m,1)+'-01'; pDays+=Math.max(0,daysBetween(end,rc.date)+1)*rc.amt; pAmt+=rc.amt; }));
+  let rDays=0,rAmt=0; Rr.items.forEach(it=>it.bank.forEach(b=>{ rDays+=Math.max(0,daysBetween(it.c.date,b.date))*b.amt; rAmt+=b.amt; }));
+  const facts=[];
+  if(subP) facts.push('<div class="ff"><div class="big">'+(pAmt?Math.round(pDays/pAmt)+' days':'—')+'</div>'+(pAmt?'Personal fees usually arrive this many days after the month ends.':'No Personal payments recorded for these months yet.')+'</div>');
+  if(subR) facts.push('<div class="ff"><div class="big">'+(rAmt?Math.round(rDays/rAmt)+' days':'—')+'</div>'+(rAmt?'RAGA money reaches your bank this many days after the class, on average.':'No RAGA money has reached your bank for these months yet.')+'</div>');
+  // who still owes (Personal) for these months
+  if(subP){
+    const owe={}; P.rows.forEach(r=>{ if(r.due>0){ const o=owe[r.stu.id] ||= {stu:r.stu,v:0,ms:[]}; o.v+=r.due; o.ms.push(shortM(r.m)); } });
+    const arr=Object.values(owe).sort((a,b)=>b.v-a.v);
+    facts.push('<div class="ff"><b>Still to come from</b>'+(arr.length?'<div class="owe-list">'+arr.slice(0,6).map(o=>'<div class="owe" data-owe="'+o.stu.id+'"><span>'+esc(o.stu.name)+' <span style="color:var(--muted)">· '+o.ms.join(', ')+'</span></span><b class="v">'+R$(o.v)+'</b></div>').join('')+(arr.length>6?'<div class="tiny" style="color:var(--muted)">+'+(arr.length-6)+' more</div>':'')+'</div>':'<div class="tiny" style="color:var(--muted);margin-top:6px">Every Personal student has paid for these months. 🎉</div>')+'</div>');
+  }
+  if(subR && Rr.items.length){
+    const nw=t.rNW, tr=t.rT;
+    facts.push('<div class="ff"><b>RAGA status</b><div style="margin-top:6px">'+(nw>0?'<b style="color:var(--red-ink)">'+R$(nw)+'</b> is still on the RAGA website — not withdrawn yet.<br>':'All of it has been withdrawn.<br>')+(tr>0?'<b>'+R$(tr)+'</b> withdrawn and on its way to your bank.':'Nothing waiting to reach your bank.')+'</div></div>');
+  }
+  el.innerHTML='<div class="flow-top">'+g+'<div class="flow-key">'+key+'</div></div>'+
+    '<div class="ins-sub-h" style="margin-top:20px">Month by month <span class="tiny" style="font-weight:500;color:var(--muted)">· bar length = earned · tap a month for the split</span></div>'+bars+
+    '<div class="flow-facts">'+facts.join('')+'</div>';
+  el.querySelectorAll('[data-fm]').forEach(b=>b.addEventListener('click',()=>{ insFlowSel = insFlowSel===b.dataset.fm ? null : b.dataset.fm; renderInsFlow(ms); }));
+  el.querySelectorAll('[data-owe]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.owe)));
+}
+$$('[data-flow]').forEach(b=>b.addEventListener('click',()=>{ insFlowBy=b.dataset.flow; renderInsFlow(insPeriodMonths()); }));
+/* ---------- Insights: student trends (last 3 finished months) ---------- */
+function renderInsTrends(){
+  const el=$('#insTrends'); if(!el) return;
+  const m3=[addMonthsKey(CURM,-3),addMonthsKey(CURM,-2),addMonthsKey(CURM,-1)];
+  const rows=S.students.filter(s=>!s.archived).map(s=>({s, n:m3.map(m=>completedCount(s.id,m))})).filter(x=>x.n.some(v=>v>0));
+  const down=rows.filter(x=>x.n[0]-x.n[2]>=2).sort((a,b)=>(b.n[0]-b.n[2])-(a.n[0]-a.n[2]));
+  const up=rows.filter(x=>x.n[2]-x.n[0]>=2).sort((a,b)=>(b.n[2]-b.n[0])-(a.n[2]-a.n[0]));
+  const spark=(n,col)=>{ const mx=Math.max(...n,1), pts=n.map((v,i)=>(4+i*24)+','+(22-v/mx*18).toFixed(1)).join(' ');
+    return '<svg viewBox="0 0 56 26" width="56" height="26"><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+n.map((v,i)=>'<circle cx="'+(4+i*24)+'" cy="'+(22-v/mx*18).toFixed(1)+'" r="2.6" fill="'+col+'"/>').join('')+'</svg>'; };
+  const row=(x,col,arrow)=>'<div class="tr-row" data-trs="'+x.s.id+'"><span><b>'+esc(x.s.name)+'</b> <span class="tiny" style="color:var(--muted)">'+esc(x.s.cat)+'</span></span><span class="seq">'+x.n.map((v,i)=>i===2?'<b>'+v+'</b>':v).join(' → ')+' '+arrow+'</span>'+spark(x.n,col)+'</div>';
+  const hdr='<div class="tiny" style="color:var(--muted);margin-bottom:10px">'+m3.map(shortM).join(' → ')+' · tap a name to open the profile</div>';
+  el.innerHTML = (!down.length && !up.length)
+    ? hdr+'<div class="tr-empty">Everyone steady — no student changed by 2 or more classes a month.</div>'
+    : hdr+'<div class="tr-cols"><div><div class="tr-h" style="color:var(--red-ink)">&#9660; Slowing down</div>'+(down.length?down.map(x=>row(x,'#EF4444','<span style="color:var(--red-ink)">▼</span>')).join(''):'<div class="tr-empty">Nobody</div>')+'</div>'+
+      '<div><div class="tr-h" style="color:var(--green-ink)">&#9650; Picking up</div>'+(up.length?up.map(x=>row(x,'#22B35E','<span style="color:var(--green-ink)">▲</span>')).join(''):'<div class="tr-empty">Nobody</div>')+'</div></div>';
+  el.querySelectorAll('[data-trs]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.trs)));
 }
 function renderInsights(){
   if(!document.getElementById('insCards')) return;
-  renderMonthlyReview();
   const narrow = window.innerWidth<760;
   insSyncControls();
   const ms=insPeriodMonths();
@@ -9693,23 +9861,34 @@ function renderInsights(){
     const abs=S.classes.filter(x=>x.att[s.id]==='Absent').length;
     return {s, n:done+abs, pct: done+abs ? Math.round(done/(done+abs)*100) : 0};
   }).filter(x=>x.n>=5).sort((a,b)=>b.pct-a.pct)[0];
+  // this year vs the same time last year (shown only when last year has data)
+  const yAgo=m=>addMonthsKey(m,-12);
+  const cmpLine=(now,then,lbl)=>{ if(!then) return ''; const d=Math.round((now-then)/then*100); return '<div class="ins-cmp">'+lbl+': '+RUPEE.format(then)+' · <b class="'+(d>=0?'up':'down')+'">'+(d>=0?'▲ ':'▼ ')+Math.abs(d)+'%</b></div>'; };
+  const bestPrev = best ? earnedOf(yAgo(best.m)) : 0;
+  const prev6 = monthsBack(6).map(m=>earnedOf(yAgo(m))), prevAvg = Math.round(prev6.reduce((a,b)=>a+b,0)/6);
   $('#insCards').innerHTML =
-    '<div class="stat money"><div class="label">Best month</div><div class="value num" style="font-size:1.45rem">'+(best&&best.t?RUPEE.format(best.t):'—')+'</div><div class="sub">'+(best&&best.t?monthLabel(best.m)+' \u00b7 earned':'no completed classes yet')+'</div></div>'+
-    '<div class="stat"><div class="label">Average monthly income</div><div class="value num" style="font-size:1.45rem">'+RUPEE.format(avg6)+'</div><div class="sub">earned \u00b7 last 6 months</div></div>'+
-    '<div class="stat"><div class="label">Top student</div><div class="value" style="font-size:1.2rem">'+(topSt&&topSt.v?esc(topSt.s.name):'—')+'</div><div class="sub">'+(topSt&&topSt.v?RUPEE.format(topSt.v)+' earned all time':'')+'</div></div>'+
-    '<div class="stat"><div class="label">Most regular</div><div class="value" style="font-size:1.2rem">'+(reg?esc(reg.s.name):'—')+'</div><div class="sub">'+(reg?'<b>'+reg.pct+'%</b> attendance ('+reg.n+' classes)':'needs 5+ classes to rank')+'</div></div>';
+    '<div class="stat"><div class="label">Best month</div><div class="value num" style="font-size:1.45rem;color:var(--green)">'+(best&&best.t?RUPEE.format(best.t):'—')+'</div><div class="sub">'+(best&&best.t?monthLabel(best.m)+' · earned':'no completed classes yet')+(best&&best.t?cmpLine(best.t,bestPrev,monthLabel(yAgo(best.m))):'')+'</div></div>'+
+    '<div class="stat"><div class="label">Average monthly income</div><div class="value num" style="font-size:1.45rem;color:var(--gold-ink)">'+RUPEE.format(avg6)+'</div><div class="sub">earned · last 6 months'+(prev6.some(v=>v)?cmpLine(avg6,prevAvg,'Same months last year'):'')+'</div></div>'+
+    '<div class="stat"><div class="label">Top student</div><div class="value" style="font-size:1.2rem;color:var(--purple)">'+(topSt&&topSt.v?esc(topSt.s.name):'—')+'</div><div class="sub">'+(topSt&&topSt.v?RUPEE.format(topSt.v)+' earned all time':'')+'</div></div>'+
+    '<div class="stat"><div class="label">Most regular</div><div class="value" style="font-size:1.2rem;color:var(--blue)">'+(reg?esc(reg.s.name):'—')+'</div><div class="sub">'+(reg?'<b>'+reg.pct+'%</b> attendance ('+reg.n+' classes)':'needs 5+ classes to rank')+'</div></div>';
   // ---- my practice (kept separate from teaching income above — this is what YOU pay, not earn) ----
   const periodLessons = S.classes.filter(c=>c.kind==='own-lesson' && ms.includes(monthKey(c.date)));
   const doneLessons = periodLessons.filter(c=>c.ownStatus==='Completed');
   const practiceHrs = doneLessons.reduce((t,c)=>t+c.dur,0)/60;
   const practiceFees = periodLessons.reduce((t,c)=>t+(c.feeAmount||0),0);
   const lastLesson = S.classes.filter(c=>c.kind==='own-lesson' && c.ownStatus==='Completed').sort((a,b)=>a.date<b.date?1:-1)[0];
-  $('#insMyPracticeCards').innerHTML =
-    '<div class="stat"><div class="label">My lessons this period</div><div class="value num" style="font-size:1.45rem">'+doneLessons.length+'</div><div class="sub">'+(practiceHrs?practiceHrs.toFixed(1)+' hours practiced':'with Ranjani Akka / Gayatri Akka')+'</div></div>'+
+  const pw=$('#insMyPracticeWrap');
+  if(!doneLessons.length && !practiceFees){
+    pw.innerHTML='<div class="ins-oneline">&#127925; No lessons with your Gurus in this period'+(lastLesson?' · last one on '+fmtD(lastLesson.date)+' with '+esc(lastLesson.withWhom||''):'')+'.</div>';
+  } else {
+    pw.innerHTML='<div class="mini-stats etiles" id="insMyPracticeCards">'+
+    '<div class="stat"><div class="label">My lessons this period</div><div class="value num" style="font-size:1.45rem">'+doneLessons.length+'</div><div class="sub">'+(practiceHrs?practiceHrs.toFixed(1)+' hours practised':'')+'</div></div>'+
     '<div class="stat"><div class="label">Paid to my Gurus</div><div class="value num" style="font-size:1.45rem">'+RUPEE.format(practiceFees)+'</div><div class="sub">this period · separate from your teaching income</div></div>'+
-    '<div class="stat"><div class="label">Last lesson</div><div class="value" style="font-size:1.2rem">'+(lastLesson?fmtD(lastLesson.date):'—')+'</div><div class="sub">'+(lastLesson?'with '+esc(lastLesson.withWhom||''):'none logged yet')+'</div></div>';
+    '<div class="stat"><div class="label">Last lesson</div><div class="value" style="font-size:1.2rem">'+(lastLesson?fmtD(lastLesson.date):'—')+'</div><div class="sub">'+(lastLesson?'with '+esc(lastLesson.withWhom||''):'none logged yet')+'</div></div></div>';
+  }
+  if(window.refreshStatDetail) refreshStatDetail();
   // ---- income bars ----
-  const W=720,H=240,PL=46,PR=12,PB=26,PT=16;
+  const W=narrow?380:720, H=narrow?240:250, PL=narrow?36:46, PR=12, PB=26, PT=26;
   const max=Math.max(1,...inc.map(x=>x.p+x.r));
   const bw=(W-PL-PR)/n;
   const skip = Math.max(1, Math.ceil(n/(narrow?6:14)));
@@ -9730,7 +9909,7 @@ function renderInsights(){
       (tot?(function(){
         let ty=Math.min(yp,yr)-5;
         if(Math.abs(ty-ay)<10) ty=ay-12;
-        ty=Math.max(ty, PT+9);
+        ty=Math.max(ty, 11);
         return '<text x="'+(x0+w/2)+'" y="'+ty+'" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">'+fmtK(tot)+'</text>';
       })():'')+
       '</g>';
@@ -9809,7 +9988,7 @@ function renderInsights(){
       ms.map((mm,i)=>(i%skip===0)?'<text x="'+sx(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9.5" fill="var(--muted)">'+shortM(mm)+(mm===CURM?'*':'')+'</text>':'').join('')+
       '</svg>'
     : '<div class="tiny" style="padding:8px 2px">No earnings yet — completed classes will draw these lines.</div>';
-  insApplyView(); renderInsSlots(ms);
+  insApplyView(); renderInsSlots(ms); renderInsFlow(ms); renderInsTrends();
   trendEl.querySelectorAll('.idot').forEach(g=>g.addEventListener('click',e=>{
     e.stopPropagation();
     const i=+g.dataset.i;
