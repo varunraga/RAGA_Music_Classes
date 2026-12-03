@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zi -->
+<!-- Build: 2026-12-31zj -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -489,6 +489,57 @@
   #studentsTable td.r b{font-weight:700}
   .bill-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
   .row-more{position:relative;display:inline-block}
+  /* Monthly billing as cards: 2 per row on wide screens, 1 on a phone */
+  #billingTable{display:block;width:100%;min-width:0!important;border:0}
+  #billingTable thead{display:none}
+  #billingTable tbody{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px 6px}
+  #billingTable tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:12px;padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+  #billingTable tr.b-due{border-left-color:var(--red)}
+  #billingTable td{display:block;border:0!important;padding:0!important;background:none!important;text-align:left!important;min-width:0;white-space:normal}
+  #billingTable td.b-pick{order:0}
+  #billingTable td.b-name{order:1;flex:1 1 auto;font-size:1rem}
+  #billingTable td.b-bal{order:2;font-size:1.15rem;font-weight:700;margin-left:auto}
+  #billingTable tr::before{content:'';order:3;flex-basis:100%;height:0}
+  #billingTable td.b-sm{order:4;font-size:.82rem;color:var(--ink)}
+  #billingTable td.b-sm::before{content:attr(data-l) ' ';color:var(--muted)}
+  #billingTable td.b-sm{font-family:inherit}
+  #m-pay h3 + .form-grid{margin-top:14px}
+  #m-wd label.check{display:inline-flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.88rem;font-weight:500;color:var(--ink);width:auto;white-space:normal}
+  #m-wd label.check input{width:18px;height:18px;flex:0 0 auto;accent-color:var(--gold)}
+  #billingTable td.b-zero{display:none}
+  #billingTable tr::after{content:'';order:5;flex-basis:100%;height:0}
+  #billingTable td.b-acts{order:6;flex:1 1 100%}
+  #billingTable td.b-acts .bill-acts{justify-content:flex-start}
+  #billingTable td.b-acts .row-more{margin-left:auto}
+  .tscroll:has(>#billingTable){overflow:visible}
+  /* Payment register: month headings */
+  #paymentsTable tr.mon-row td{padding:14px 12px 6px!important;background:none!important;border-bottom:1px solid var(--line)!important}
+  #paymentsTable tr.mon-row td{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  #paymentsTable tr.mon-row td{display:table-cell}
+  #paymentsTable tr.mon-row td > span:last-child{float:right}
+  #paymentsTable tr.more-row td{text-transform:none;letter-spacing:0}
+  @media (max-width:760px){
+    #billingTable tbody{grid-template-columns:1fr;padding:10px 10px 4px}
+    table.tcards{display:block;width:100%!important;min-width:0!important;border:0}
+    table.tcards thead{display:none}
+    table.tcards tbody{display:block;padding:6px 10px 2px}
+    table.tcards tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+    table.tcards td{display:block;border:0!important;padding:0!important;background:none!important;text-align:left!important;min-width:0;white-space:normal}
+    table.tcards td.o1{order:1;flex:1 1 auto;font-weight:700;color:var(--ink)}
+    table.tcards td.o2{order:2;margin-left:auto;font-weight:700;white-space:nowrap}
+    table.tcards td.o3{order:3}
+    table.tcards tr::after{content:'';order:5;flex-basis:100%;height:0}
+    table.tcards td.o6{order:6} table.tcards td.o7{order:7} table.tcards td.o8{order:8} table.tcards td.o9{order:9}
+    table.tcards td.o6,table.tcards td.o7,table.tcards td.o8,table.tcards td.o9{font-size:.8rem;color:var(--muted)}
+    table.tcards td[data-l]::before{content:attr(data-l) ' ';color:var(--muted);font-weight:400}
+    table.tcards td[data-lm]::before{content:attr(data-lm) ' ';font-weight:400;color:var(--muted)}
+    table.tcards td.hide-m{display:none!important}
+    table.tcards tr.tot-row{background:var(--paper)}
+    #paymentsTable tr.mon-row{background:none;border:0;box-shadow:none;padding:10px 2px 2px;margin:0}
+    #paymentsTable tr.mon-row td{display:flex!important;justify-content:space-between;width:100%;border:0!important;padding:0!important}
+    #paymentsTable tr.mon-row td > span:last-child{float:none}
+    #paymentsTable tr.mon-row::after{display:none}
+  }
   .row-more .dd-menu{min-width:190px;left:auto}
   .link-btn{border:0;background:none;padding:4px 0;font:inherit;font-size:.86rem;font-weight:700;color:var(--gold-ink);cursor:pointer}
   #studentsTable .fee-2{display:block;line-height:1.3}
@@ -539,8 +590,7 @@
   .profile-head .meta{flex:1;min-width:220px}
   .profile-head .meta .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
   .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
-  #stuCards .stat{border-top:3px solid var(--green)}
-  #stuCards .stat .value{color:var(--green-ink)}
+
   #stuCards .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
   .notes-box{background:var(--paper);border:1px dashed var(--line);border-radius:9px;padding:10px 12px;font-size:.85rem;color:var(--muted);white-space:pre-wrap}
   .banner{width:100%;display:block;border-radius:13px;border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:22px}
@@ -776,11 +826,7 @@
   .cs-tile .cs-sub{margin-top:8px;font-size:.8rem}
   .cs-tile .cs-sub b{color:var(--ink)}
   .cs-tile .cs-val{color:var(--tc,var(--ink))}
-  .cs-tile.t-stu{--tc:var(--purple)} .cs-tile.t-cls{--tc:var(--blue)}
-  .cs-tile.t-hrs{border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(214,158,32,.09),transparent 55%),var(--card)}
-  .cs-tile.t-hrs .cs-val{color:var(--gold-ink)}
-  .cs-tile.t-inc{border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
-  .cs-tile.t-inc .cs-val{color:var(--green)}
+  .cs-tile.t-inc .cs-val{color:var(--amber)}
   /* ---------- Monthly income review (Reports) ---------- */
   .mir-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .mir-years{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
@@ -943,8 +989,7 @@
     #calMoreWrap{grid-column:4/7;grid-row:3}
     #calMore{width:100%;justify-content:center}
   }
-  .cs-tile.t-due{border-left:3px solid var(--red);background:linear-gradient(135deg,rgba(255,59,48,.07),transparent 55%),var(--card)}
-  .cs-tile.t-due .cs-val{color:var(--red-ink)}
+  .cs-tile.t-due .cs-val{color:var(--red)}
   #mirMonthTable td,#mirMonthTable th,.mir-det td,.mir-det th{white-space:nowrap}
   .mir-det{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .mir-det summary{cursor:pointer;padding:11px 14px;font-weight:700;background:var(--paper)}
@@ -1010,12 +1055,10 @@
   *::-webkit-scrollbar-track{background:transparent}
   *::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
   *::-webkit-scrollbar-thumb:hover{background:var(--gold)}
-  #personalCards .stat{border-top:3px solid var(--green)}
-  #ragaCards .stat{border-top:3px solid var(--purple)}
-  #myLessonsCards .stat{border-top:3px solid var(--yellow)}
-  .stat-row .stat:nth-child(6 of .stat){border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
-  .stat-row .stat:nth-child(6 of .stat) .value{color:var(--green)}
-  .stat-row .stat:nth-child(4 of .stat){border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(214,158,32,.09),transparent 55%),var(--card)}
+  /* ---- One colour rule for every box: white boxes; only the number is coloured, by meaning ----
+     green = received · red = owed to you · purple = RAGA money · amber = expected / on its way · black = counts, fees, dates */
+  :root{--amber:#B45309} [data-theme="dark"]{--amber:#F5B041}
+  .v-g{color:var(--green)!important} .v-r{color:var(--red)!important} .v-p{color:var(--purple)!important} .v-a{color:var(--amber)!important} .v-k{color:var(--ink)!important}
   .badge.hold{background:rgba(184,134,11,.16)!important;color:var(--gold-ink)!important;border:1px solid rgba(184,134,11,.42);font-weight:700}
   .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
   @media (max-width:760px){
@@ -1240,6 +1283,23 @@
   .stat-detail{display:block;grid-column:1/-1;background:var(--card);border:1.5px solid var(--gold);border-radius:12px;padding:13px 18px;font-size:.88rem;line-height:1.5;color:var(--ink)}
   .stat-detail .sd-desc{color:var(--muted);font-size:.78rem;margin-top:5px}
   .stat-detail .sd-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  #view-earnings .mini-stats.etiles{grid-template-columns:repeat(4,1fr)!important;gap:12px}
+  .etiles .stat{padding:15px 18px;position:relative;cursor:pointer}
+  .etiles .stat .sub{display:none}
+  .etiles .stat .label{padding-right:16px}
+  .etiles .stat .value{margin-top:6px}
+  .etiles .stat::after{content:'';position:absolute;right:14px;top:16px;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);opacity:.6}
+  .etiles .stat.m-sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .etiles .stat.m-sel::after{transform:rotate(-135deg);top:19px}
+  @media (max-width:1100px){ #view-earnings .mini-stats.etiles{grid-template-columns:repeat(2,1fr)!important} }
+  @media (max-width:760px){
+    #view-earnings .mini-stats.etiles{gap:9px}
+    .etiles .stat{padding:11px 12px!important}
+    .etiles .stat .label{font-size:.62rem;letter-spacing:.08em;padding-right:12px}
+    .etiles .stat .value{font-size:1.12rem!important;margin-top:7px}
+    .etiles .stat::after{right:9px;top:12px}
+    .etiles .stat.m-sel::after{top:15px}
+  }
   @media (max-width:760px){
     .sidebar{overflow:visible;position:relative;z-index:30}
     .sidebar .m-tools{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-left:auto;align-self:flex-start;position:relative;padding-top:4px}
@@ -1431,9 +1491,9 @@
         <div class="stat money clickable" data-goto="earnings" title="Money actually received this month"><div class="label">Income Received during the month</div><div class="value num" id="statIncome">–</div><div class="stat-cmp" id="statIncomeCmp"></div><div class="sub" id="statIncomeSub"></div></div>
         <div class="stat alert clickable" data-goto="personal"><div class="label">Outstanding from Personal Students</div><div class="value num" id="statOutstanding">–</div><div class="sub"><b id="statPendingCount">0</b> students with pending fees</div></div>
         <div class="stat clickable" id="statRagaCard" data-goto="raga"><div class="label">Withdrawable from Raga Shiksha</div><div class="value num" id="statRagaElig" style="color:var(--purple)">–</div><div class="sub" id="statRagaEligSub"></div></div>
-        <div class="stat clickable" data-goto="earnings" title="Everything earned from completed classes and not yet received, including dues carried forward from earlier months"><div class="label">Total outstanding</div><div class="value num" id="statReceivable" style="color:var(--gold-ink)">–</div><div class="sub" id="statReceivableSub"></div></div>
-        <div class="stat clickable has-export" data-goto="calendar" title="Fees for classes still marked Scheduled for the rest of this month (USD students: the rupee amount of their last class)"><div class="label">Expected from Upcoming Classes</div><div class="value num" id="statExpected" style="color:var(--purple)">–</div><div class="stat-cmp" id="statExpectedCmp"></div><div class="sub" id="statExpectedSub"></div><button type="button" class="box-export" data-boxexport="expected" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
-        <div class="stat clickable has-export" data-goto="earnings" title="Total outstanding + Expected from upcoming classes (money already received this month is not included)"><div class="label">Income Forecast for the Month</div><div class="value num" id="statForecast">–</div><div class="stat-cmp" id="statForecastCmp"></div><div class="sub" id="statForecastSub"></div><button type="button" class="box-export" data-boxexport="forecast" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
+        <div class="stat clickable" data-goto="earnings" title="Everything earned from completed classes and not yet received, including dues carried forward from earlier months"><div class="label">Total outstanding</div><div class="value num v-r" id="statReceivable">–</div><div class="sub" id="statReceivableSub"></div></div>
+        <div class="stat clickable has-export" data-goto="calendar" title="Fees for classes still marked Scheduled for the rest of this month (USD students: the rupee amount of their last class)"><div class="label">Expected from Upcoming Classes</div><div class="value num v-a" id="statExpected">–</div><div class="stat-cmp" id="statExpectedCmp"></div><div class="sub" id="statExpectedSub"></div><button type="button" class="box-export" data-boxexport="expected" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
+        <div class="stat clickable has-export" data-goto="earnings" title="Total outstanding + Expected from upcoming classes (money already received this month is not included)"><div class="label">Income Forecast for the Month</div><div class="value num v-a" id="statForecast">–</div><div class="stat-cmp" id="statForecastCmp"></div><div class="sub" id="statForecastSub"></div><button type="button" class="box-export" data-boxexport="forecast" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
       </div>
       <div class="stat-note" id="statNote" style="display:none"></div>
 
@@ -1620,7 +1680,7 @@
       </div>
 
       <div class="studio-pane" data-pane="personal">
-      <div class="mini-stats" style="grid-template-columns:repeat(5,1fr)" id="personalCards"></div>
+      <div class="mini-stats etiles" id="personalCards"></div>
       <div class="panel">
         <div class="panel-head">
           <h3>Monthly billing</h3>
@@ -1637,87 +1697,34 @@
         <div class="note">Only completed classes are billed, at each student’s own fee. A minus balance is an advance and moves to the next month.</div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Payment register</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="payFilterMonth" class="search-input" aria-label="Filter payments by month"></select><span class="hint" id="payTotalHint"></span></div></div>
-        <div class="tscroll"><table id="paymentsTable">
+        <div class="panel-head"><h3>Payment register</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" id="payTotalHint"></span><select id="payFilterStu" class="search-input" aria-label="Show payments of one student"></select><button type="button" class="btn small gold" id="payNewBtn">&#65291; Record payment</button></div></div>
+        <div class="tscroll"><table id="paymentsTable" class="tcards">
           <thead><tr><th>Date</th><th>Student</th><th>Billing month</th><th>Mode</th><th class="r">Amount</th><th class="r">Actions</th></tr></thead>
           <tbody></tbody>
         </table></div>
         <div class="empty" id="paymentsEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" font-family="inherit">₹</text></svg>No payments recorded yet.</div>
       </div>
-      <div class="panel" id="payFormPanel">
-        <div class="panel-head"><h3 id="payFormTitle">Record a payment</h3></div>
-        <div class="panel-body">
-          <div class="form-grid">
-            <div class="field"><label for="payStudent">Student</label><select id="payStudent"></select></div>
-            <div class="field"><label for="payMonth">Billing month</label><select id="payMonth"></select></div>
-            <div class="field"><label for="payDate">Date</label><input id="payDate" type="date"></div>
-            <div class="field"><label for="payAmount">Amount (₹)</label><input id="payAmount" type="number" min="1" placeholder="e.g. 3200"></div>
-            <div class="field"><label for="payMode">Mode</label><select id="payMode"><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select></div>
-            <div class="field"><label for="payRef">Reference no.</label><input id="payRef" placeholder="UPI / cheque ref"></div>
-            <div class="field span2">
-              <label for="payReceiptFile">Receipt / payment proof</label>
-              <input id="payReceiptFile" type="file" accept="image/*,application/pdf">
-              <div id="payReceiptChip" class="receipt-chip" style="display:none"></div>
-            </div>
-          </div>
-          <div style="display:flex;gap:10px;margin-top:16px">
-            <button class="btn gold" id="payAdd">Save payment</button>
-            <button class="btn" id="payCancelEdit" style="display:none">Cancel editing</button>
-          </div>
-        </div>
-      </div>
       </div>
 
       <div class="studio-pane" data-pane="raga" style="display:none">
-      <div class="mini-stats" style="grid-template-columns:repeat(4,1fr)" id="ragaCards"></div>
+      <div class="mini-stats etiles" id="ragaCards"></div>
       <div class="panel">
         <div class="panel-head"><h3>Monthly earnings</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ragaMonth" class="search-input" aria-label="Earnings month"></select><button class="btn small" id="btnStatement">Print statement</button></div></div>
-        <div class="tscroll"><table id="ragaEarnTable"><thead><tr><th>Student</th><th class="r">Completed</th><th class="r">Fee/class</th><th class="r">Earned</th><th class="r">Withdrawn</th><th class="r">Balance</th></tr></thead><tbody></tbody></table></div>
+        <div class="tscroll"><table id="ragaEarnTable" class="tcards"><thead><tr><th>Student</th><th class="r">Completed</th><th class="r">Fee/class</th><th class="r">Earned</th><th class="r">Withdrawn</th><th class="r">Balance</th></tr></thead><tbody></tbody></table></div>
         <div class="empty" id="ragaEarnEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="14" r="2.5"/></svg>No RAGA students yet — add one to start tracking earnings.</div>
         <div class="note">Earned when a RAGA class is marked completed, at the student’s RAGA rate.</div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Withdrawal register</h3><span class="hint" id="wdTotalHint"></span></div>
-        <div class="tscroll"><table id="wdTable"><thead><tr><th>Withdrawn</th><th>Received</th><th>Mode</th><th>Remarks</th><th class="r">Amount</th><th class="r">Actions</th></tr></thead><tbody></tbody></table></div>
+        <div class="panel-head"><h3>Withdrawal register</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" id="wdTotalHint"></span><button type="button" class="btn small gold" id="wdNewBtn">&#65291; Record withdrawal</button></div></div>
+        <div class="tscroll"><table id="wdTable" class="tcards"><thead><tr><th>Withdrawn</th><th>Received</th><th>Mode</th><th>Remarks</th><th class="r">Amount</th><th class="r">Actions</th></tr></thead><tbody></tbody></table></div>
         <div class="empty" id="wdEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" font-family="inherit">₹</text></svg>No withdrawals recorded yet — your first one starts the rolling 31-day cycle.</div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h3 id="wdFormTitle">Record a withdrawal</h3><span class="hint">money moved from the RAGA website to your account</span></div>
-        <div class="panel-body">
-          <div class="form-grid wd-form-grid">
-            <div class="field"><label for="wdDate">Withdrawal date</label><input id="wdDate" type="date"></div>
-            <div class="field"><label for="wdAmount">Amount (₹)</label><input id="wdAmount" type="number" min="1" placeholder="e.g. 4500"></div>
-            <div class="field"><label for="wdMode">Mode</label><select id="wdMode"><option>Bank Transfer</option><option>UPI</option><option>Cash</option><option>Cheque</option></select></div>
-            <div class="field" style="grid-column:1/-1">
-              <label>Received in bank</label>
-              <div id="wdReceiptRows"></div>
-              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-                <button type="button" class="btn tiny" id="wdAddReceiptRow">+ Add another receipt</button>
-                <label class="check" style="font-weight:400"><input type="checkbox" id="wdPending"> Not yet received in my bank</label>
-              </div>
-              <div class="tiny" id="wdReceiptSummary" style="color:var(--muted);margin-top:8px"></div>
-            </div>
-            <div class="field"><label for="wdRef">Reference no.</label><input id="wdRef" placeholder="UTR / txn ref"></div>
-            <div class="field span2"><label for="wdRemarks">Remarks</label><input id="wdRemarks" placeholder="e.g. June payout"></div>
-            <div class="field span2">
-              <label for="wdReceiptFile">Receipt / payout proof</label>
-              <input id="wdReceiptFile" type="file" accept="image/*,application/pdf">
-              <div id="wdReceiptChip" class="receipt-chip" style="display:none"></div>
-            </div>
-          </div>
-          <div class="note">The withdrawal date starts the 31-day cycle. Add a row for each bank credit; a blank amount means “the rest”.</div>
-          <div style="display:flex;gap:10px;margin-top:16px">
-            <button class="btn gold" id="wdAdd">Save withdrawal</button>
-            <button class="btn" id="wdCancelEdit" style="display:none">Cancel editing</button>
-          </div>
-        </div>
       </div>
       </div>
       <div class="studio-pane" data-pane="my-lessons" style="display:none">
-      <div class="mini-stats" style="grid-template-columns:repeat(4,1fr)" id="myLessonsCards"></div>
+      <div class="mini-stats etiles" id="myLessonsCards"></div>
       <div class="panel">
           <div class="panel-head"><h3>My lessons</h3><span class="hint" id="myLessonsHint"></span></div>
-          <div class="tscroll"><table id="myLessonsTable"><thead><tr><th>Date</th><th>Time</th><th>With</th><th class="r">Duration</th><th>Status</th><th class="r">Fee</th><th class="r">Actions</th></tr></thead><tbody></tbody></table></div>
+          <div class="tscroll"><table id="myLessonsTable" class="tcards"><thead><tr><th>Date</th><th>Time</th><th>With</th><th class="r">Duration</th><th>Status</th><th class="r">Fee</th><th class="r">Actions</th></tr></thead><tbody></tbody></table></div>
           <div class="empty" id="myLessonsEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>No lessons logged yet — schedule one from the Calendar ("My lesson with my Guru").</div>
           <div class="note">Your own lessons with your Gurus — kept separate from your teaching income.</div>
       </div>
@@ -2964,6 +2971,65 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="m-pay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payFormTitle" style="max-width:640px">
+    <h3 id="payFormTitle">Record a payment</h3>
+          <div class="form-grid">
+            <div class="field"><label for="payStudent">Student</label><select id="payStudent"></select></div>
+            <div class="field"><label for="payMonth">Billing month</label><select id="payMonth"></select></div>
+            <div class="field"><label for="payDate">Date</label><input id="payDate" type="date"></div>
+            <div class="field"><label for="payAmount">Amount (₹)</label><input id="payAmount" type="number" min="1" placeholder="e.g. 3200"></div>
+            <div class="field"><label for="payMode">Mode</label><select id="payMode"><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select></div>
+            <div class="field"><label for="payRef">Reference no.</label><input id="payRef" placeholder="UPI / cheque ref"></div>
+            <div class="field span2">
+              <label for="payReceiptFile">Receipt / payment proof</label>
+              <input id="payReceiptFile" type="file" accept="image/*,application/pdf">
+              <div id="payReceiptChip" class="receipt-chip" style="display:none"></div>
+            </div>
+          </div>
+    <div class="modal-foot"><div></div><div class="right"><button class="btn" id="payCancelEdit">Cancel</button><button class="btn gold" id="payAdd">Save payment</button></div></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="m-wd">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wdFormTitle" style="max-width:660px">
+    <h3 id="wdFormTitle">Record a withdrawal</h3>
+    <div class="sub">Money moved from the RAGA website to your account.</div>
+          <div class="form-grid wd-form-grid">
+            <div class="field"><label for="wdDate">Withdrawal date</label><input id="wdDate" type="date"></div>
+            <div class="field"><label for="wdAmount">Amount (₹)</label><input id="wdAmount" type="number" min="1" placeholder="e.g. 4500"></div>
+            <div class="field"><label for="wdMode">Mode</label><select id="wdMode"><option>Bank Transfer</option><option>UPI</option><option>Cash</option><option>Cheque</option></select></div>
+            <div class="field" style="grid-column:1/-1">
+              <label>Received in bank</label>
+              <div id="wdReceiptRows"></div>
+              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                <button type="button" class="btn tiny" id="wdAddReceiptRow">+ Add another receipt</button>
+                <label class="check" style="font-weight:400"><input type="checkbox" id="wdPending"> Not yet received in my bank</label>
+              </div>
+              <div class="tiny" id="wdReceiptSummary" style="color:var(--muted);margin-top:8px"></div>
+            </div>
+            <div class="field"><label for="wdRef">Reference no.</label><input id="wdRef" placeholder="UTR / txn ref"></div>
+            <div class="field span2"><label for="wdRemarks">Remarks</label><input id="wdRemarks" placeholder="e.g. June payout"></div>
+            <div class="field span2">
+              <label for="wdReceiptFile">Receipt / payout proof</label>
+              <input id="wdReceiptFile" type="file" accept="image/*,application/pdf">
+              <div id="wdReceiptChip" class="receipt-chip" style="display:none"></div>
+            </div>
+          </div>
+          <div class="note">The withdrawal date starts the 31-day cycle. Add a row for each bank credit; a blank amount means “the rest”.</div>
+    <div class="modal-foot"><div></div><div class="right"><button class="btn" id="wdCancelEdit">Cancel</button><button class="btn gold" id="wdAdd">Save withdrawal</button></div></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="m-wdrecv">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wrTitle" style="max-width:440px">
+    <h3 id="wrTitle">Mark as received</h3>
+    <div class="sub" id="wrSub"></div>
+    <div class="form-grid2" style="margin-top:12px">
+      <div class="field"><label for="wrDate">Received on</label><input id="wrDate" type="date"></div>
+      <div class="field"><label for="wrAmount">Amount (&#8377;)</label><input id="wrAmount" type="number" min="1"></div>
+    </div>
+    <div class="modal-foot"><div></div><div class="right"><button class="btn" data-close="m-wdrecv">Cancel</button><button class="btn gold" id="wrSave">&#10003; Mark received</button></div></div>
+  </div>
+</div>
 <div class="modal-backdrop" id="m-raganext">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rnTitle" style="max-width:440px">
     <h3 id="rnTitle">Next withdrawal date</h3>
@@ -4158,9 +4224,10 @@ const ragaEligible = () => ragaAccruedAll() - ragaWithdrawnAll();
 // nothing already saved changes meaning.
 function wdReceivedCellHTML(w){
   const rs = wdReceipts(w), out = wdOutstanding(w);
-  if(!rs.length) return '<span class="badge hold">Pending</span>';
+  const btn = out>0 ? ' <button type="button" class="btn tiny gold" data-wdrecv="'+w.wid+'">&#10003; Mark received</button>' : '';
+  if(!rs.length) return '<span class="badge hold">Pending</span>'+btn;
   let h = (rs.length===1 && !out) ? fmtD(rs[0].date) : rs.map(r=>fmtD(r.date)+' · '+RUPEE.format(r.amount)).join('<br>');
-  if(out) h += '<br><span class="badge hold">'+RUPEE.format(out)+' pending</span>';
+  if(out) h += '<br><span class="badge hold">'+RUPEE.format(out)+' pending</span>'+btn;
   return h;
 }
 function wdReceivedText(w){
@@ -4238,10 +4305,18 @@ $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>{
 
 $('#qaPay').addEventListener('click',e=>{
   e.stopImmediatePropagation();
-  goEarnings('personal');
-  setTimeout(()=>{ const f=$('#payFormTitle'); if(f && f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'start'});
-    const st=$('#payStudent'); if(st){ try{ st.focus({preventScroll:true}); }catch(_){ st.focus(); } } },250);
+  goEarnings('personal'); openPayNew();
 },true);
+function openPayNew(){
+  cancelPayEdit(); refreshPayStudents(); refreshMonthSelect($('#payMonth')); $('#payDate').value=TODAY;
+  openModal('m-pay');
+}
+function openWdNew(){
+  cancelWdEdit(); $('#wdDate').value=TODAY; wdUpdateSummary();
+  openModal('m-wd');
+}
+$('#payNewBtn').addEventListener('click',openPayNew);
+$('#wdNewBtn').addEventListener('click',openWdNew);
 
 let themePref='light';
 try{ themePref = localStorage.getItem(KEY+'.theme') || 'light'; }catch(e){}
@@ -5108,7 +5183,7 @@ function recordPaymentFor(sid, m){
   $('#payAmount').value = due>0 ? due : '';
   $('#payDate').value=TODAY; $('#payRef').value='';
   pendingPayReceiptFile=null; payReceiptRemoved=false; $('#payReceiptFile').value=''; $('#payReceiptChip').style.display='none';
-  setTimeout(()=>{ const pf=$('#payFormPanel'); if(pf){ pf.scrollIntoView({behavior:'smooth',block:'start'}); pf.classList.add('rem-highlight'); setTimeout(()=>pf.classList.remove('rem-highlight'),1800); } $('#payAmount').focus({preventScroll:true}); },250);
+  openModal('m-pay'); setTimeout(()=>$('#payAmount').focus({preventScroll:true}),120);
 }
 /* ---------- Monthly summary on WhatsApp (Personal students) ----------
    Information only: how many classes were taken in the month picked in Monthly billing, with the dates — split into Offline and Online for
@@ -5131,7 +5206,7 @@ function sendMonthSummary(sid, m){
   const st=sById(sid); if(!st) return;
   const text=monthSummaryText(st,m);
   if(!text){ toast('No classes taken by '+st.name+' in '+monthLabel(m)); return; }
-  const done=()=>waAskAfterOpen(monthLabel(m)+' summary sent to '+st.name+'?', ()=>{ st.monthSumSent ||= {}; st.monthSumSent[m]=Date.now(); st.updatedAt=Date.now(); renderAll(); });
+  const done=()=>waAskAfterOpen('Classes taken in '+monthLabel(m)+' sent to '+st.name+'?', ()=>{ st.monthSumSent ||= {}; st.monthSumSent[m]=Date.now(); st.updatedAt=Date.now(); renderAll(); });
   if(!st.waGroup && !waDigits(st.mobile)){ openWhatsApp(null, text, st.waApp); done(); return; }   // no number: pick the chat in WhatsApp
   waSendToStudent(st, text, done);
 }
@@ -7546,17 +7621,17 @@ function renderBilling(){
     const paid = bAll ? paidAllTime(s) : paidMonth(s.id,m);
     const bal = bAll ? outstandingFor(s) : due+cf-paid;
     billStats[s.id]={done,due,paid,bal,pend:bPend};
-    tb.insertAdjacentHTML('beforeend','<tr'+(s.archived?' style="opacity:.55"':'')+'>'+
-      '<td><input type="checkbox" data-billpick="'+s.id+'" aria-label="Select '+esc(s.name)+'"'+(billPicked.has(s.id)?' checked':'')+'></td>'+
-      '<td><b>'+esc(s.name)+'</b>'+(s.archived?'<div class="muted" style="font-size:.75rem">archived</div>':'')+'</td>'+
-      '<td class="r num">'+done+(bPend?' <span class="badge hold" title="awaiting ₹ entry">'+bPend+' ₹?</span>':'')+'</td>'+
-      '<td class="r num">'+fmtFee(s,s.fee)+'</td>'+
-      '<td class="r num">'+RUPEE.format(due)+convNoteHTML(s,m)+'</td>'+
-      '<td class="r num">'+(bAll?'<span class="muted">—</span>':(cf===0?'—':(cf<0?RUPEE.format(-cf)+' adv.':RUPEE.format(cf))))+'</td>'+
-      '<td class="r num">'+RUPEE.format(paid)+'</td>'+
-      '<td class="r num '+(bal>0?'amount-due':'amount-ok')+'">'+(bal<0?RUPEE.format(-bal)+' adv.':RUPEE.format(bal))+'</td>'+
-      '<td class="r"><div class="bill-acts">'+(bAll?'<span class="muted" title="Pick a specific month to invoice">—</span>':
-        ((bal>0 ? '<button class="btn tiny" data-billsum="'+s.id+'" title="'+((s.monthSumSent&&s.monthSumSent[m])?'Sent '+fmtDMY(dstr(new Date(s.monthSumSent[m])))+' \u2014 tap to send again':'WhatsApp the classes taken in '+monthLabel(m))+'">&#128172; Summary'+((s.monthSumSent&&s.monthSumSent[m])?' <span style="color:var(--green-ink)">\u2713</span>':'')+'</button>'+
+    tb.insertAdjacentHTML('beforeend','<tr class="'+(bal>0?'b-due':'b-ok')+'"'+(s.archived?' style="opacity:.55"':'')+'>'+
+      '<td class="b-pick"><input type="checkbox" data-billpick="'+s.id+'" aria-label="Select '+esc(s.name)+'"'+(billPicked.has(s.id)?' checked':'')+'></td>'+
+      '<td class="b-name"><b>'+esc(s.name)+'</b>'+(s.archived?'<div class="muted" style="font-size:.75rem">archived</div>':'')+'</td>'+
+      '<td class="r num b-sm" data-l="Classes">'+done+(bPend?' <span class="badge hold" title="awaiting ₹ entry">'+bPend+' ₹?</span>':'')+'</td>'+
+      '<td class="r num b-sm" data-l="Fee">'+fmtFee(s,s.fee)+'</td>'+
+      '<td class="r num b-sm" data-l="Due">'+RUPEE.format(due)+convNoteHTML(s,m)+'</td>'+
+      '<td class="r num b-sm'+((bAll||cf===0)?' b-zero':'')+'" data-l="Carried">'+(bAll?'<span class="muted">—</span>':(cf===0?'—':(cf<0?RUPEE.format(-cf)+' adv.':RUPEE.format(cf))))+'</td>'+
+      '<td class="r num b-sm" data-l="Paid">'+RUPEE.format(paid)+'</td>'+
+      '<td class="r num b-bal '+(bal>0?'amount-due':'amount-ok')+'">'+(bal<0?RUPEE.format(-bal)+' adv.':RUPEE.format(bal))+'</td>'+
+      '<td class="r b-acts"><div class="bill-acts">'+(bAll?'<span class="muted" title="Pick a specific month to invoice">—</span>':
+        ((bal>0 ? '<button class="btn tiny" data-billsum="'+s.id+'" title="'+((s.monthSumSent&&s.monthSumSent[m])?'Sent '+fmtDMY(dstr(new Date(s.monthSumSent[m])))+' \u2014 tap to send again':'WhatsApp the classes taken in '+monthLabel(m))+'">&#128172; Classes taken'+((s.monthSumSent&&s.monthSumSent[m])?' <span style="color:var(--green-ink)">\u2713</span>':'')+'</button>'+
                      '<button class="btn tiny gold" data-billrec="'+s.id+'" title="Record a payment for '+monthLabel(m)+'">&#8377; Record</button>' : '')+
          '<span class="row-more"><button class="btn tiny" data-billmore aria-label="More for '+esc(s.name)+'" aria-expanded="false">&#8943;</button><span class="dd-menu"><button type="button" data-inv="'+s.id+'">&#129534; Generate invoice</button></span></span>'))+'</div></td></tr>');
   });
@@ -7695,12 +7770,13 @@ function renderPersonalCards(){
   const collM = S.payments.filter(p=>monthKey(p.date)===CURM).reduce((t,p)=>t+p.amount,0);
   const collAll = S.payments.reduce((t,p)=>t+p.amount,0);
   const pend = personal.filter(s=>outstandingFor(s)>0).length;
+  const mS=parseD(CURM+'-01').toLocaleDateString('en-IN',{month:'short'});
   $('#personalCards').innerHTML =
-    '<div class="stat alert"><div class="label">Total outstanding</div><div class="value num">'+RUPEE.format(outT)+'</div><div class="sub"><b>'+pend+'</b> student'+(pend===1?'':'s')+' pending'+(pendP?' · <b>'+pendP+'</b> ₹ entr'+(pendP===1?'y':'ies')+' awaited':'')+'</div></div>'+
-    '<div class="stat"><div class="label">Billed this month</div><div class="value num">'+RUPEE.format(billedM)+'</div><div class="sub">completed classes × fee · '+monthLabel(CURM)+'</div></div>'+
-    '<div class="stat"><div class="label">Total income (all time)</div><div class="value num">'+RUPEE.format(billedAll)+'</div><div class="sub">every completed class × fee — received or not</div></div>'+
-    '<div class="stat money"><div class="label">Collected this month</div><div class="value num">'+RUPEE.format(collM)+'</div><div class="sub">payments dated '+monthLabel(CURM)+'</div></div>'+
-    '<div class="stat"><div class="label">Total collected</div><div class="value num">'+RUPEE.format(collAll)+'</div><div class="sub"><b>'+S.payments.length+'</b> payment'+(S.payments.length===1?'':'s')+' all time</div></div>';
+    '<div class="stat"><div class="label">Outstanding</div><div class="value num v-r">'+RUPEE.format(outT)+'</div><div class="sub"><b>'+pend+'</b> student'+(pend===1?'':'s')+' with fees pending, including dues carried forward from earlier months'+(pendP?' · <b>'+pendP+'</b> ₹ entr'+(pendP===1?'y':'ies')+' awaited':'')+'</div></div>'+
+    '<div class="stat"><div class="label">Billed \u00b7 '+mS+'</div><div class="value num v-k">'+RUPEE.format(billedM)+'</div><div class="sub">Completed classes \u00d7 each student\u2019s fee in '+monthLabel(CURM)+'</div></div>'+
+    '<div class="stat"><div class="label">Collected \u00b7 '+mS+'</div><div class="value num v-g">'+RUPEE.format(collM)+'</div><div class="sub"><b>'+S.payments.filter(p=>monthKey(p.date)===CURM).length+'</b> payment(s) received in '+monthLabel(CURM)+'</div></div>'+
+    '<div class="stat"><div class="label">All time</div><div class="value num v-k">'+RUPEE.format(billedAll)+'</div><div class="sub">Earned <b>'+RUPEE.format(billedAll)+'</b> from completed classes \u00b7 collected <b>'+RUPEE.format(collAll)+'</b> in <b>'+S.payments.length+'</b> payment'+(S.payments.length===1?'':'s')+'</div></div>';
+  if(window.refreshStatDetail) refreshStatDetail();
 }
 /* ---------- Payment / withdrawal receipt attachments ----------
    Shared by both the Personal payment form and the RAGA withdrawal form. A receipt is uploaded
@@ -7790,12 +7866,12 @@ $('#payAdd').addEventListener('click', async ()=>{
   if(editingPaymentId){
     Object.assign(S.payments.find(p=>p.pid===editingPaymentId), rec);
     toast('Payment updated — '+RUPEE.format(amt));
-    cancelPayEdit();
+    cancelPayEdit(); closeModal('m-pay');
   }else{
     S.payments.unshift({pid, ...rec});
     S.seq.pay++;
     toast('Payment saved — '+RUPEE.format(amt)+' from '+firstName(sid));
-    btn.textContent = 'Save payment';
+    btn.textContent = 'Save payment'; closeModal('m-pay');
   }
   pendingPayReceiptFile = null; payReceiptRemoved = false;
   $('#payReceiptFile').value=''; $('#payReceiptChip').style.display='none';
@@ -7821,8 +7897,7 @@ function startPayEdit(pid){
   }
   $('#payFormTitle').textContent='Edit payment';
   $('#payAdd').textContent='Update payment';
-  $('#payCancelEdit').style.display='';
-  $('#payAmount').focus();
+  openModal('m-pay'); setTimeout(()=>$('#payAmount').focus(),120);
 }
 function cancelPayEdit(){
   editingPaymentId=null;
@@ -7830,11 +7905,11 @@ function cancelPayEdit(){
   $('#payReceiptFile').value=''; $('#payReceiptChip').style.display='none';
   $('#payFormTitle').textContent='Record a payment';
   $('#payAdd').textContent='Save payment';
-  $('#payCancelEdit').style.display='none';
   $('#payAmount').value=''; $('#payRef').value='';
 }
-$('#payCancelEdit').addEventListener('click',cancelPayEdit);
-$('#payFilterMonth').addEventListener('change',renderPayments);
+$('#payCancelEdit').addEventListener('click',()=>{ cancelPayEdit(); closeModal('m-pay'); });
+$('#payFilterStu').addEventListener('change',renderPayments);
+let payShowOlder=false;
 function deletePayment(pid){
   const p=S.payments.find(x=>x.pid===pid); if(!p) return;
   const st=sById(p.studentId);
@@ -7847,32 +7922,48 @@ function deletePayment(pid){
   renderAll();
 }
 function refreshPayFilter(){
-  const sel=$('#payFilterMonth'); const cur=sel.value;
-  sel.innerHTML='<option value="">All months</option>';
-  monthsWithData().forEach(m=>sel.insertAdjacentHTML('beforeend','<option value="'+m+'">'+monthLabel(m)+'</option>'));
+  const sel=$('#payFilterStu'); const cur=sel.value;
+  const ids=[...new Set(S.payments.map(p=>p.studentId))].map(sById).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
+  sel.innerHTML='<option value="">All students</option>'+ids.map(st=>'<option value="'+st.id+'">'+esc(st.name)+'</option>').join('');
   if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
 }
+// Payment register: grouped by the month the money came in — this month and the 2 before on show, older ones behind "Older months"
 function renderPayments(){
   refreshPayStudents();
   refreshMonthSelect($('#payMonth'));
   refreshPayFilter();
   if(!$('#payDate').value) $('#payDate').value=TODAY;
-  const fm=$('#payFilterMonth').value;
-  const list = fm ? S.payments.filter(p=>p.month===fm) : S.payments;
+  const fs=$('#payFilterStu').value;
+  const list = fs ? S.payments.filter(p=>p.studentId===fs) : S.payments;
   const tb=$('#paymentsTable tbody'); tb.innerHTML='';
   $('#paymentsEmpty').style.display = list.length?'none':'';
   $('#paymentsTable').style.display = list.length?'':'none';
-  const sorted=[...list].sort((a,b)=> a.date<b.date?1:-1);
-  sorted.forEach(p=>{
-    const st=sById(p.studentId);
-    tb.insertAdjacentHTML('beforeend','<tr><td class="muted">'+fmtD(p.date)+'</td>'+
-      '<td>'+esc(st?st.name:'?')+(st&&st.archived?' <span class="badge archived">Archived</span>':'')+'</td>'+
-      '<td class="muted">'+monthLabel(p.month)+'</td><td>'+p.mode+(p.ref?' <span class="muted">· '+esc(p.ref)+'</span>':'')+'</td>'+
-      '<td class="r num amount-ok">'+RUPEE.format(p.amount)+(p.receiptName ? '<button class="receipt-icon-btn" data-preceipt="'+p.pid+'" title="View receipt: '+esc(p.receiptName)+'"><svg viewBox="0 0 24 24"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 01-7-7l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3l7.8-7.8"/></svg></button>' : '')+'</td>'+
-      '<td><div class="row-actions"><button class="btn tiny" data-pedit="'+p.pid+'">Edit</button>'+
-      '<button class="btn tiny danger" data-pdel="'+p.pid+'">Delete</button></div></td></tr>');
+  const sorted=[...list].sort((a,b)=> a.date<b.date?1:(a.date>b.date?-1:0));
+  const recent=new Set([CURM, addMonthsKey(CURM,-1), addMonthsKey(CURM,-2)]);
+  const groups={}; sorted.forEach(p=>{ const k=monthKey(p.date); (groups[k] ||= []).push(p); });
+  const keys=Object.keys(groups).sort().reverse();
+  const shownKeys = payShowOlder ? keys : keys.filter(k=>k>=addMonthsKey(CURM,-2));
+  const olderN = keys.length-shownKeys.length;
+  const forM = m => { const y=m.slice(0,4); return y===CURM.slice(0,4) ? parseD(m+'-01').toLocaleDateString('en-IN',{month:'long'}) : monthLabel(m); };
+  shownKeys.forEach(k=>{
+    const g=groups[k], tot=g.reduce((t,p)=>t+p.amount,0);
+    tb.insertAdjacentHTML('beforeend','<tr class="mon-row"><td colspan="6"><span>'+monthLabel(k)+'</span><span>'+RUPEE.format(tot)+' · '+g.length+' payment'+(g.length===1?'':'s')+'</span></td></tr>');
+    g.forEach(p=>{
+      const st=sById(p.studentId);
+      tb.insertAdjacentHTML('beforeend','<tr><td class="muted o6">'+fmtD(p.date)+'</td>'+
+        '<td class="o1"><b>'+esc(st?st.name:'?')+'</b>'+(st&&st.archived?' <span class="badge archived">Archived</span>':'')+'</td>'+
+        '<td class="muted o7">for '+forM(p.month)+'</td><td class="o8">'+esc(p.mode)+(p.ref?' <span class="muted">· '+esc(p.ref)+'</span>':'')+'</td>'+
+        '<td class="r num amount-ok o2">'+RUPEE.format(p.amount)+(p.receiptName ? '<button class="receipt-icon-btn" data-preceipt="'+p.pid+'" title="View receipt: '+esc(p.receiptName)+'"><svg viewBox="0 0 24 24"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 01-7-7l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3l7.8-7.8"/></svg></button>' : '')+'</td>'+
+        '<td class="r o3"><span class="row-more"><button class="btn tiny" data-billmore aria-label="More" aria-expanded="false">&#8943;</button><span class="dd-menu">'+
+          '<button type="button" data-pedit="'+p.pid+'">&#9998; Edit</button>'+
+          (p.receiptName?'<button type="button" data-preceipt="'+p.pid+'">&#128206; View receipt</button>':'')+
+          '<button type="button" data-pdel="'+p.pid+'" style="color:var(--red)">&#128465; Delete</button></span></span></td></tr>');
+    });
   });
-  $('#payTotalHint').textContent=(fm ? 'Total for '+monthLabel(fm)+': ' : 'Total received: ')+RUPEE.format(list.reduce((t,p)=>t+p.amount,0));
+  if(list.length && !shownKeys.length) tb.insertAdjacentHTML('beforeend','<tr class="mon-row"><td colspan="6"><span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">No payments in the last 3 months</span><span></span></td></tr>');
+  if(olderN || payShowOlder) tb.insertAdjacentHTML('beforeend','<tr class="mon-row more-row"><td colspan="6"><button type="button" class="link-btn" id="payOlderBtn">'+(payShowOlder?'▾ Show only the last 3 months':'▸ Older months ('+olderN+')')+'</button><span></span></td></tr>');
+  const ob=$('#payOlderBtn'); if(ob) ob.addEventListener('click',()=>{ payShowOlder=!payShowOlder; renderPayments(); });
+  $('#payTotalHint').textContent=(fs ? 'Total from '+firstName(fs)+': ' : 'Total received: ')+RUPEE.format(list.reduce((t,p)=>t+p.amount,0));
   tb.querySelectorAll('[data-pedit]').forEach(b=>b.addEventListener('click',()=>startPayEdit(b.dataset.pedit)));
   tb.querySelectorAll('[data-pdel]').forEach(b=>b.addEventListener('click',()=>deletePayment(b.dataset.pdel)));
   tb.querySelectorAll('[data-preceipt]').forEach(b=>b.addEventListener('click',(e)=>{
@@ -7881,6 +7972,7 @@ function renderPayments(){
     viewReceipt('payment-receipt:'+p.pid, p.receiptFileId, p.receiptMime, p.receiptName);
   }));
 }
+function addMonthsKey(m,n){ const d=new Date(+m.slice(0,4), +m.slice(5,7)-1+n, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
 
 /* =====================================================
    RAGA EARNINGS — withdrawals + monthly earnings
@@ -7895,6 +7987,7 @@ $('#wdReceiptFile').addEventListener('change', (e)=>{
     $('#wdReceiptFile').value=''; $('#wdReceiptChip').style.display='none';
   });
 });
+document.addEventListener('click',e=>{ if(!e.target.closest('[data-raganext]')) return; $('#ragaNextDateOverride').value = nextWithdrawDate() || ''; openModal('m-raganext'); });
 $('#ragaNextDateSave').addEventListener('click', ()=>{
   const v = $('#ragaNextDateOverride').value;
   if(!v){ toast('Pick a date first'); return; }
@@ -7946,13 +8039,13 @@ $('#wdAdd').addEventListener('click', async ()=>{
   if(editingWithdrawalId){
     Object.assign(S.withdrawals.find(w=>w.wid===editingWithdrawalId), rec);
     toast('Withdrawal updated — '+RUPEE.format(amt));
-    cancelWdEdit();
+    cancelWdEdit(); closeModal('m-wd');
   }else{
     S.withdrawals.unshift({wid, ...rec});
     S.seq.wd++;
     toast('Withdrawal recorded — '+RUPEE.format(amt)+'. Next window: '+fmtD(addDaysS(date,30)));
     btn.textContent = 'Save withdrawal';
-    wdResetReceiptUI();
+    wdResetReceiptUI(); closeModal('m-wd');
   }
   pendingWdReceiptFile = null; wdReceiptRemoved = false;
   $('#wdReceiptFile').value=''; $('#wdReceiptChip').style.display='none';
@@ -8036,8 +8129,7 @@ function startWdEdit(wid){
   }
   $('#wdFormTitle').textContent='Edit withdrawal';
   $('#wdAdd').textContent='Update withdrawal';
-  $('#wdCancelEdit').style.display='';
-  $('#wdAmount').focus();
+  openModal('m-wd'); setTimeout(()=>$('#wdAmount').focus(),120);
 }
 function cancelWdEdit(){
   editingWithdrawalId=null;
@@ -8045,11 +8137,30 @@ function cancelWdEdit(){
   $('#wdReceiptFile').value=''; $('#wdReceiptChip').style.display='none';
   $('#wdFormTitle').textContent='Record a withdrawal';
   $('#wdAdd').textContent='Save withdrawal';
-  $('#wdCancelEdit').style.display='none';
   $('#wdAmount').value=''; $('#wdRef').value=''; $('#wdRemarks').value='';
   wdResetReceiptUI();
 }
-$('#wdCancelEdit').addEventListener('click',cancelWdEdit);
+$('#wdCancelEdit').addEventListener('click',()=>{ cancelWdEdit(); closeModal('m-wd'); });
+let wrFor=null;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-wdrecv]'); if(!b) return;
+  const w=S.withdrawals.find(x=>x.wid===b.dataset.wdrecv); if(!w) return;
+  wrFor=w.wid; const out=wdOutstanding(w);
+  $('#wrSub').textContent='Withdrawal of '+RUPEE.format(w.amount)+' on '+fmtD(w.date)+(out<w.amount?' \u00b7 '+RUPEE.format(out)+' still to come':'');
+  $('#wrDate').value=TODAY; $('#wrAmount').value=out;
+  openModal('m-wdrecv');
+});
+$('#wrSave').addEventListener('click',()=>{
+  const w=S.withdrawals.find(x=>x.wid===wrFor); if(!w) return;
+  const out=wdOutstanding(w), amt=parseInt($('#wrAmount').value,10), d=$('#wrDate').value||TODAY;
+  if(isNaN(amt)||amt<=0){ toast('Enter the amount received'); return; }
+  if(amt>out){ toast('Only '+RUPEE.format(out)+' is still to come for this withdrawal'); return; }
+  const rs=wdReceipts(w).slice(); rs.push({date:d, amount:amt});
+  const got=rs.reduce((t,x)=>t+x.amount,0);
+  Object.assign(w,{receipts:rs, pending:got<w.amount, receivedDate:d, updatedAt:Date.now()});
+  closeModal('m-wdrecv'); renderAll();
+  toast(RUPEE.format(amt)+' marked received on '+fmtD(d));
+});
 function deleteWithdrawal(wid){
   const w=S.withdrawals.find(x=>x.wid===wid); if(!w) return;
   if(!confirm('Delete this withdrawal?\n\n'+RUPEE.format(w.amount)+' on '+fmtDFull(w.date)+'\n\nThe eligible amount and 31-day window will be recalculated.')) return;
@@ -8066,11 +8177,11 @@ function renderRaga(){
   const accr=ragaAccruedAll(), wdn=ragaWithdrawnAll(), bankPending=ragaBankPending();
   const totalDone=ragaStudents().reduce((t,s)=>t+ragaCompletedAll(s),0);
   $('#ragaCards').innerHTML =
-    '<div class="stat money"><div class="label">Eligible to withdraw</div><div class="value num">'+RUPEE.format(Math.max(0,elig))+'</div><div class="sub">'+(elig<0?'<b style="color:var(--red-ink,#b42318)">'+RUPEE.format(-elig)+' more withdrawn than recorded</b> \u2014 check for RAGA classes not marked completed \u00b7 ':'')+(open?'<a href="https://ragashiksha.com/" target="_blank" rel="noopener" class="raga-link"><b>window open</b></a> — withdraw on ragashiksha.com':'window opens '+fmtD(nd))+(pendAllR?' · <b style="color:var(--gold-ink)">'+pendAllR+'</b> class'+(pendAllR===1?'':'es')+' awaiting ₹ entry':'')+'</div></div>'+
-    '<div class="stat"><div class="label">Total income (all time)</div><div class="value num">'+RUPEE.format(accr)+'</div><div class="sub">from <b>'+totalDone+'</b> completed RAGA classes</div></div>'+
-    '<div class="stat"><div class="label">Total withdrawn</div><div class="value num">'+RUPEE.format(wdn)+'</div><div class="sub"><b>'+S.withdrawals.length+'</b> withdrawal'+(S.withdrawals.length===1?'':'s')+(bankPending?' · <b style="color:var(--gold-ink)">'+RUPEE.format(bankPending)+'</b> in transit':'')+'</div></div>'+
-    '<div class="stat" id="ragaNextBox" role="button" tabindex="0" style="cursor:pointer" title="Tap to change the date"><div class="label">Next withdrawal &#9998;</div><div class="value" style="font-size:1.3rem">'+(open?'Available now':fmtD(nd))+'</div><div class="sub">'+(open?(lw?'rolling 31 days from last ('+fmtD(lw.date)+')':'no withdrawals yet — anytime'):'in <b>'+daysUntil(nd)+'</b> days')+(S.meta.ragaNextWithdrawOverride?' \u00b7 set by you':'')+'</div></div>';
-  const rnb=$('#ragaNextBox'); if(rnb){ const op=()=>{ $('#ragaNextDateOverride').value = nextWithdrawDate() || ''; openModal('m-raganext'); }; rnb.addEventListener('click',op); rnb.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); op(); } }); }
+    '<div class="stat"><div class="label">Eligible to withdraw</div><div class="value num v-p">'+RUPEE.format(Math.max(0,elig))+'</div><div class="sub">'+(elig<0?'<b style="color:var(--red-ink,#b42318)">'+RUPEE.format(-elig)+' more withdrawn than recorded</b> \u2014 check for RAGA classes not marked completed \u00b7 ':'')+(open?'<a href="https://ragashiksha.com/" target="_blank" rel="noopener" class="raga-link"><b>window open</b></a> — withdraw on ragashiksha.com':'window opens '+fmtD(nd))+(pendAllR?' · <b style="color:var(--gold-ink)">'+pendAllR+'</b> class'+(pendAllR===1?'':'es')+' awaiting ₹ entry':'')+'</div></div>'+
+    '<div class="stat"><div class="label">Earned \u00b7 all time</div><div class="value num v-k">'+RUPEE.format(accr)+'</div><div class="sub">from <b>'+totalDone+'</b> completed RAGA classes</div></div>'+
+    '<div class="stat"><div class="label">Withdrawn</div><div class="value num v-g">'+RUPEE.format(wdn)+'</div><div class="sub"><b>'+S.withdrawals.length+'</b> withdrawal'+(S.withdrawals.length===1?'':'s')+(bankPending?' · <b style="color:var(--gold-ink)">'+RUPEE.format(bankPending)+'</b> in transit':'')+'</div></div>'+
+    '<div class="stat" id="ragaNextBox"><div class="label">Next withdrawal</div><div class="value v-a" style="font-size:1.3rem">'+(open?'Available now':fmtD(nd))+'</div><div class="sub">'+(open?(lw?'rolling 31 days from last ('+fmtD(lw.date)+')':'no withdrawals yet — anytime'):'in <b>'+daysUntil(nd)+'</b> days')+(S.meta.ragaNextWithdrawOverride?' \u00b7 date set by you':' \u00b7 last withdrawal + 31 days')+'<div style="margin-top:8px"><button type="button" class="btn tiny" data-raganext>&#9998; Change date</button></div></div></div>';
+  if(window.refreshStatDetail) refreshStatDetail();
   if(!$('#wdDate').value) $('#wdDate').value=TODAY;
   if(!$('#wdReceiptRows').children.length && !$('#wdPending').checked) wdAddRow(TODAY,'');
   wdUpdateSummary();
@@ -8078,13 +8189,14 @@ function renderRaga(){
   $('#wdEmpty').style.display = S.withdrawals.length?'none':'';
   $('#wdTable').style.display = S.withdrawals.length?'':'none';
   [...S.withdrawals].sort((a,b)=> a.date<b.date?1:-1).forEach(w=>{
-    tb.insertAdjacentHTML('beforeend','<tr><td class="muted">'+fmtD(w.date)+'</td>'+
-      '<td class="muted">'+wdReceivedCellHTML(w)+'</td>'+
-      '<td>'+w.mode+(w.ref?' <span class="muted">· '+esc(w.ref)+'</span>':'')+'</td>'+
-      '<td class="muted">'+esc(w.remarks||'—')+'</td>'+
-      '<td class="r num amount-ok">'+RUPEE.format(w.amount)+(w.receiptName ? '<button class="receipt-icon-btn" data-wreceipt="'+w.wid+'" title="View receipt: '+esc(w.receiptName)+'"><svg viewBox="0 0 24 24"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 01-7-7l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3l7.8-7.8"/></svg></button>' : '')+'</td>'+
-      '<td><div class="row-actions"><button class="btn tiny" data-wedit="'+w.wid+'">Edit</button>'+
-      '<button class="btn tiny danger" data-wdel="'+w.wid+'">Delete</button></div></td></tr>');
+    tb.insertAdjacentHTML('beforeend','<tr><td class="muted o1" data-lm="Withdrawn">'+fmtD(w.date)+'</td>'+
+      '<td class="muted o6" data-l="Received">'+wdReceivedCellHTML(w)+'</td>'+
+      '<td class="o7">'+w.mode+(w.ref?' <span class="muted">· '+esc(w.ref)+'</span>':'')+'</td>'+
+      '<td class="muted o8'+(w.remarks?'':' hide-m')+'">'+esc(w.remarks||'—')+'</td>'+
+      '<td class="r num amount-ok o2">'+RUPEE.format(w.amount)+(w.receiptName ? '<button class="receipt-icon-btn" data-wreceipt="'+w.wid+'" title="View receipt: '+esc(w.receiptName)+'"><svg viewBox="0 0 24 24"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 01-7-7l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3l7.8-7.8"/></svg></button>' : '')+'</td>'+
+      '<td class="r o3"><span class="row-more"><button class="btn tiny" data-billmore aria-label="More" aria-expanded="false">&#8943;</button><span class="dd-menu">'+
+        '<button type="button" data-wedit="'+w.wid+'">&#9998; Edit</button>'+
+        '<button type="button" data-wdel="'+w.wid+'" style="color:var(--red)">&#128465; Delete</button></span></span></td></tr>');
   });
   $('#wdTotalHint').textContent='Total withdrawn: '+RUPEE.format(wdn);
   if(document.activeElement!==$('#ragaNextDateOverride')) $('#ragaNextDateOverride').value = nd || '';
@@ -8114,14 +8226,14 @@ function renderRaga(){
     const rPend = pendingINR(s, rAll?null:m);
     mTotal+=earned; mWithdrawn+=withdrawn;
     etb.insertAdjacentHTML('beforeend','<tr'+(s.archived?' style="opacity:.55"':'')+'>'+
-      '<td><div class="name-cell">'+avatarHTML(s.name)+'<div><b class="stu-link" data-ropen="'+s.id+'">'+esc(s.name)+'</b>'+(s.archived?' <span class="badge archived">Archived</span>':'')+'</div></div></td>'+
-      '<td class="r num">'+done+'</td>'+
-      '<td class="r num">'+fmtFee(s,ragaRate(s))+'</td>'+
-      '<td class="r num">'+RUPEE.format(earned)+(rPend?' <span class="badge hold" title="awaiting ₹ entry">'+rPend+' ₹?</span>':'')+'</td>'+
-      '<td class="r num muted">'+RUPEE.format(withdrawn)+'</td>'+
-      '<td class="r num'+(balance>0?' amount-ok':'')+'">'+RUPEE.format(balance)+'</td></tr>');
+      '<td class="o1"><div class="name-cell">'+avatarHTML(s.name)+'<div><b class="stu-link" data-ropen="'+s.id+'">'+esc(s.name)+'</b>'+(s.archived?' <span class="badge archived">Archived</span>':'')+'</div></div></td>'+
+      '<td class="r num o6" data-l="Classes">'+done+'</td>'+
+      '<td class="r num o7" data-l="Rate">'+fmtFee(s,ragaRate(s))+'</td>'+
+      '<td class="r num o8" data-l="Earned">'+RUPEE.format(earned)+(rPend?' <span class="badge hold" title="awaiting ₹ entry">'+rPend+' ₹?</span>':'')+'</td>'+
+      '<td class="r num muted o9" data-l="Withdrawn">'+RUPEE.format(withdrawn)+'</td>'+
+      '<td class="r num o2'+(balance>0?' amount-ok':'')+'">'+RUPEE.format(balance)+'</td></tr>');
   });
-  if(rs.length) etb.insertAdjacentHTML('beforeend','<tr><td><b>Total — '+(rAll?'all months':monthLabel(m))+'</b></td><td></td><td></td><td class="r num"><b>'+RUPEE.format(mTotal)+'</b></td><td class="r num muted"><b>'+RUPEE.format(mWithdrawn)+'</b></td><td class="r num"><b>'+RUPEE.format(mTotal-mWithdrawn)+'</b></td></tr>');
+  if(rs.length) etb.insertAdjacentHTML('beforeend','<tr class="tot-row"><td class="o1"><b>Total — '+(rAll?'all months':monthLabel(m))+'</b></td><td class="hide-m"></td><td class="hide-m"></td><td class="r num o8" data-l="Earned"><b>'+RUPEE.format(mTotal)+'</b></td><td class="r num muted o9" data-l="Withdrawn"><b>'+RUPEE.format(mWithdrawn)+'</b></td><td class="r num o2"><b>'+RUPEE.format(mTotal-mWithdrawn)+'</b></td></tr>');
   etb.querySelectorAll('[data-ropen]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.ropen)));
   { const old=$('#ragaFold'); if(old) old.remove();
     if(rHidden || ragaShowAll) $('#ragaEarnTable').closest('.tscroll').insertAdjacentHTML('afterend','<div id="ragaFold" style="padding:8px 20px 4px"><button type="button" class="link-btn" id="ragaFoldBtn">'+(ragaShowAll?'\u25BE Hide students with no classes':'\u25B8 Show all students ('+rHidden+' with no classes '+(rAll?'yet':'this month')+')')+'</button></div>');
@@ -8161,15 +8273,15 @@ function renderMyLessons(){
     '<div class="stat"><div class="label">Total paid</div><div class="value num">'+RUPEE.format(totalPaid)+'</div><div class="sub">'+(paidBreakdown || 'no fees logged yet')+'</div></div>'+
     '<div class="stat"><div class="label">Classes attended</div><div class="value num">'+doneCount+'</div><div class="sub">'+(attendedBreakdown || (lessons.length ? 'none completed yet' : 'no lessons yet'))+(scheduledCount||cancelledCount ? ' · '+scheduledCount+' scheduled'+(cancelledCount?', '+cancelledCount+' cancelled':'') : '')+'</div></div>'+
     '<div class="stat"><div class="label">This month</div><div class="value num">'+RUPEE.format(monthPaid)+'</div><div class="sub"><b>'+monthAttended+'</b> attended in '+monthLabel(CURM)+'</div></div>'+
-    '<div class="stat"><div class="label">Next lesson</div><div class="value" style="font-size:1.3rem">'+(upcoming ? fmtD(upcoming.date) : 'None scheduled')+'</div><div class="sub">'+(upcoming ? esc(upcoming.withWhom||'')+' · '+fmtTime12(upcoming.time)+(upcoming.date===TODAY?' · today':' · in '+daysUntil(upcoming.date)+' days') : 'schedule one from the Calendar')+'</div></div>';
+    '<div class="stat"><div class="label">Next lesson</div><div class="value v-a" style="font-size:1.3rem">'+(upcoming ? fmtD(upcoming.date) : 'None scheduled')+'</div><div class="sub">'+(upcoming ? esc(upcoming.withWhom||'')+' · '+fmtTime12(upcoming.time)+(upcoming.date===TODAY?' · today':' · in '+daysUntil(upcoming.date)+' days') : 'schedule one from the Calendar')+'</div></div>';
   lessons.forEach(c=>{
     const status = sessionStatus(c);
-    tb.insertAdjacentHTML('beforeend','<tr style="cursor:pointer" data-mlopen="'+c.cid+'"><td class="muted">'+fmtD(c.date)+'</td>'+
-      '<td class="num">'+fmtTime12(c.time)+'</td><td>'+esc(c.withWhom||'—')+'</td>'+
-      '<td class="r num">'+c.dur+' min</td>'+
-      '<td><span class="badge '+(status==='completed'?'personal':status==='cancelled'?'archived':'own-lesson')+'">'+(c.ownStatus||'Scheduled')+'</span></td>'+
-      '<td class="r num">'+(c.feeAmount!=null ? RUPEE.format(c.feeAmount) : (c.ownStatus==='Completed' ? '<span class="ml-fee"><button class="btn tiny gold" data-mlfee="'+c.cid+'">&#8377; Add fee</button></span>' : '—'))+(c.feeReceiptName ? '<button class="receipt-icon-btn" data-mlreceipt="'+c.cid+'" title="View receipt: '+esc(c.feeReceiptName)+'"><svg viewBox="0 0 24 24"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 01-7-7l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3l7.8-7.8"/></svg></button>' : '')+'</td>'+
-      '<td class="r"><button class="btn tiny" data-mledit="'+c.cid+'">Manage</button></td></tr>');
+    tb.insertAdjacentHTML('beforeend','<tr style="cursor:pointer" data-mlopen="'+c.cid+'"><td class="muted o1">'+fmtD(c.date)+'</td>'+
+      '<td class="num o6">'+fmtTime12(c.time)+'</td><td class="o7">'+esc(c.withWhom||'—')+'</td>'+
+      '<td class="r num o8">'+c.dur+' min</td>'+
+      '<td class="o9"><span class="badge '+(status==='completed'?'personal':status==='cancelled'?'archived':'own-lesson')+'">'+(c.ownStatus||'Scheduled')+'</span></td>'+
+      '<td class="r num o2">'+(c.feeAmount!=null ? RUPEE.format(c.feeAmount) : (c.ownStatus==='Completed' ? '<span class="ml-fee"><button class="btn tiny gold" data-mlfee="'+c.cid+'">&#8377; Add fee</button></span>' : '—'))+(c.feeReceiptName ? '<button class="receipt-icon-btn" data-mlreceipt="'+c.cid+'" title="View receipt: '+esc(c.feeReceiptName)+'"><svg viewBox="0 0 24 24"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 01-7-7l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3l7.8-7.8"/></svg></button>' : '')+'</td>'+
+      '<td class="r o3"><button class="btn tiny" data-mledit="'+c.cid+'">Manage</button></td></tr>');
   });
   tb.querySelectorAll('[data-mlopen],[data-mledit]').forEach(el=>{
     el.addEventListener('click',(e)=>{ if(e.target.closest('.ml-fee')) return; e.stopPropagation(); openClassModal(el.dataset.mlopen||el.dataset.mledit); });
@@ -12066,10 +12178,7 @@ function goStudio(pane){
   go('studio');
   const pill=document.querySelector('#studioPills .studio-pill[data-pane="'+pane+'"]'); if(pill) showStudioPane(pane,pill);
 }
-$('#qaWithdraw').addEventListener('click',()=>{
-  goEarnings('raga');
-  setTimeout(()=>{ const t=$('#wdFormTitle'); if(t){ t.scrollIntoView({behavior:'smooth',block:'start'}); const d=$('#wdAmount'); if(d) d.focus({preventScroll:true}); } },80);
-});
+$('#qaWithdraw').addEventListener('click',()=>{ goEarnings('raga'); openWdNew(); });
 $('#qaNewRec').addEventListener('click',()=>{ goStudio('recordings'); $('#btnNewRecording').click(); });
 $('#qaNewComp').addEventListener('click',()=>{ goStudio('notation'); $('#btnAddNotation').click(); });
 $('#qaTanpura').addEventListener('click',()=>goStudio('tanpura'));
@@ -16822,7 +16931,7 @@ updateOfflineBar();
   const phone=window.matchMedia('(max-width:760px)');
   let openTile=null, passThrough=false;
   const DEST={earnings:'Open Earnings',personal:'Open Personal fees',raga:'Open Raga Shiksha',calendar:'Open Calendar'};
-  function close(){ const d=document.querySelector('#view-dashboard .stat-detail'); if(d) d.remove(); if(openTile) openTile.classList.remove('m-sel'); openTile=null; }
+  function close(){ document.querySelectorAll('.stat-detail.sd-tile').forEach(d=>d.remove()); if(openTile) openTile.classList.remove('m-sel'); openTile=null; }
   function fill(d,t){
     const sub=t.querySelector('.sub'), ex=t.querySelector('[data-boxexport]'), desc=t.getAttribute('title'), cmp=t.querySelector('.stat-cmp');
     d.innerHTML=(cmp&&cmp.innerHTML?'<div class="stat-cmp sd-cmp">'+cmp.innerHTML+'</div>':'')+'<div>'+(sub?sub.innerHTML:'')+'</div>'+(desc?'<div class="sd-desc">'+esc(desc)+'</div>':'')+
@@ -16835,12 +16944,13 @@ updateOfflineBar();
     const tiles=[...t.parentNode.querySelectorAll(':scope > .stat')], i=tiles.indexOf(t);
     const cols=Math.max(1,getComputedStyle(t.parentNode).gridTemplateColumns.split(' ').filter(Boolean).length);
     const after=tiles[Math.min(tiles.length-1, Math.floor(i/cols)*cols+cols-1)];
-    const d=document.createElement('div'); d.className='stat-detail'; fill(d,t); after.after(d);
+    const d=document.createElement('div'); d.className='stat-detail sd-tile'; fill(d,t); after.after(d);
   }
-  window.refreshStatDetail=function(){ if(!openTile) return; const d=document.querySelector('#view-dashboard .stat-detail'); if(d) fill(d,openTile); };
+  window.refreshStatDetail=function(){ if(!openTile) return; if(!openTile.isConnected){ openTile=null; return; } const d=document.querySelector('.stat-detail.sd-tile'); if(d) fill(d,openTile); };
   document.addEventListener('click',e=>{
     if(passThrough) return;
-    const t=e.target.closest('#view-dashboard .stat-row > .stat'); if(!t) return;
+    if(e.target.closest('.stat-detail a, .stat-detail button')) return;
+    const t=e.target.closest('#view-dashboard .stat-row > .stat, .etiles > .stat'); if(!t) return;
     e.stopPropagation(); e.preventDefault();
     if(openTile===t) close(); else open(t);
   },true);
