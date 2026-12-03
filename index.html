@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zw -->
+<!-- Build: 2026-12-31zx -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1836,8 +1836,8 @@
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M4 4h16v4H4zM4 10h16v4H4zM4 16h16v4H4z"/></svg></span>
-          <div class="rinfo"><b>Complete data export</b><span>Everything in one workbook, a sheet each</span></div>
-          <div class="rfilters"></div>
+          <div class="rinfo"><b>Complete data export</b><span>Everything in one workbook, a sheet each — all time, or one financial year</span></div>
+          <div class="rfilters"><select id="rAllFY" aria-label="Period"></select></div>
           <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="everything">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="everything">&#128196; PDF</button></span></span></div>
         </div>
         <div class="note">Money is shown against the month of the classes it is for, whenever it was paid or withdrawn.</div>
@@ -8480,6 +8480,7 @@ function renderReports(){
   fillMonthOpts($('#rClsMonth')); fillMonthOpts($('#rBillMonth')); fillMonthOpts($('#rRagaMonth')); fillMonthOpts($('#rMyLessonsMonth')); fillMonthOpts($('#rStmtMonth'),'all'); fillFYOpts($('#rFYSel'));
   fillStudentOpts($('#rStmtStudent'), false, false);
   fillMirRange();
+  { const sel=$('#rAllFY'), cur=sel.value; fillFYOpts(sel); sel.insertAdjacentHTML('afterbegin','<option value="">All time</option>'); sel.value = [...sel.options].some(o=>o.value===cur) ? cur : ''; }
   $('#xlsxStatus').textContent = (!window.ExcelJS && navigator.onLine===false) ? 'Offline \u2014 files will download as CSV' : '';
 }
 
@@ -9140,9 +9141,9 @@ function repMaster(){
       s.archived?'Archived':'Active',s.notes||'']));
   return {name:'raga-students', file:'Student master'+(cat?' \u2013 '+cat:'')+' \u2013 '+fmtDMY(TODAY), title:'Student Master'+(cat?' — '+cat:''), sheets:[{name:'Students', aoa, money:[10,11,12]}]};
 }
-function repClasses(){
-  const m=$('#rClsMonth').value, cat=$('#rClsCat').value;
-  const inM=c=>c.kind!=='own-lesson' && (m==='all'||monthKey(c.date)===m);
+function repClasses(mSet, mSetLabel){
+  const m=mSet?'all':$('#rClsMonth').value, cat=$('#rClsCat').value;
+  const inM=c=>c.kind!=='own-lesson' && (mSet ? mSet.has(monthKey(c.date)) : (m==='all'||monthKey(c.date)===m));
   const amtOf=(st,c,id)=> c.att[id]!=='Completed' ? '' : (isUSD(st) ? (classINR(c,id)!=null?classINR(c,id):'pending') : classAmount(st,c));
   const lines=[];
   S.classes.filter(inM).forEach(c=>c.studentIds.forEach(id=>{ const st=sById(id); if(!st || (cat && st.cat!==cat)) return; lines.push({c,id,st}); }));
@@ -9179,26 +9180,26 @@ function repClasses(){
     aoa.push(['Total','','','','','Completed: '+doneN,tot,'','','']);
     money=[7];
   }
-  const ml=(m==='all'?'All months':monthLabel(m));
+  const ml=mSetLabel||(m==='all'?'All months':monthLabel(m));
   return {name:'raga-class-register-'+(m==='all'?'all':m), file:'Class register \u2013 '+ml+(cat?' \u2013 '+cat:''),
     title:'Class Register \u2014 '+ml+(cat?' \u00b7 '+cat:''), sheets:[{name:'Classes', aoa, money}]};
 }
-function repMyLessons(){
-  const m=$('#rMyLessonsMonth').value;
+function repMyLessons(mSet, mSetLabel){
+  const m=mSet?'all':$('#rMyLessonsMonth').value;
   const aoa=[['Date','Time','With','Duration (min)','Status','Topic covered','Fee paid (₹)','Mode','Reference','Notes/feedback']];
-  S.classes.filter(c=>c.kind==='own-lesson' && (m==='all'||monthKey(c.date)===m))
+  S.classes.filter(c=>c.kind==='own-lesson' && (mSet ? mSet.has(monthKey(c.date)) : (m==='all'||monthKey(c.date)===m)))
     .sort((a,b)=> a.date===b.date?toMin(a.time)-toMin(b.time):(a.date<b.date?-1:1))
     .forEach(c=>{
       aoa.push([fmtDMY(c.date),c.time,c.withWhom||'',c.dur,c.ownStatus||'Scheduled',c.topic||'',c.feeAmount!=null?c.feeAmount:'',c.feeMode||'',c.feeRef||'',c.hw||'']);
     });
   const feeTot = aoa.slice(1).reduce((t,r)=> t + (typeof r[6]==='number' ? r[6] : 0), 0);
   if(feeTot) aoa.push(['','','','','Total ₹ paid','',feeTot,'','','']);
-  return {name:'raga-my-lessons-'+(m==='all'?'all':m), file:'My Lessons register \u2013 '+mLbl(m), title:'My Lessons Register — '+mLbl(m),
+  return {name:'raga-my-lessons-'+(m==='all'?'all':m), file:'My Lessons register \u2013 '+(mSetLabel||mLbl(m)), title:'My Lessons Register — '+(mSetLabel||mLbl(m)),
     sheets:[{name:'My Lessons', aoa, money:[7]}]};
 }
-function repBilling(){
-  const m=$('#rBillMonth').value;
-  const months = m==='all' ? monthsWithData().slice().sort() : [m];
+function repBilling(mSet, mSetLabel){
+  const m=mSet?'all':$('#rBillMonth').value;
+  const months = mSet ? monthsWithData().filter(x=>mSet.has(x)).sort() : (m==='all' ? monthsWithData().slice().sort() : [m]);
   const aoa=[['Month','Student','Completed classes','Fee/class','Conveyance','Billed for the month','Paid for the month','Balance']];
   let tDone=0, tBilled=0, tPaid=0, tConv=0;
   months.forEach(mm=>S.students.filter(s=>s.cat==='Personal').forEach(s=>{
@@ -9211,10 +9212,10 @@ function repBilling(){
   aoa.push(['Total','',tDone,'',tConv||'',tBilled,tPaid,tBilled-tPaid]);
   // Payments made FOR the month(s) chosen — whenever they were actually paid
   const pay=[['For month','Student','Paid on','Amount (₹)','Mode','Reference']];
-  S.payments.filter(p=>m==='all'||p.month===m).sort((a,b)=>a.month===b.month ? (a.date<b.date?-1:1) : (a.month<b.month?-1:1))
+  S.payments.filter(p=>mSet ? mSet.has(p.month) : (m==='all'||p.month===m)).sort((a,b)=>a.month===b.month ? (a.date<b.date?-1:1) : (a.month<b.month?-1:1))
     .forEach(p=>{ const st=sById(p.studentId); pay.push([monthLabel(p.month),st?st.name:p.studentId,fmtDMY(p.date),p.amount,p.mode,p.ref||'']); });
   pay.push(['Total','','',pay.slice(1).reduce((t,r)=>t+(r[3]||0),0),'','']);
-  const ml=mLbl(m);
+  const ml=mSetLabel||mLbl(m);
   return {name:'raga-billing-'+(m==='all'?'all':m), file:'Personal billing & payments \u2013 '+ml, title:'Personal Billing & Payments \u2014 '+ml,
     sheets:[{name:'Billing', aoa, money:[5,6,7,8], title:'Personal Billing \u2014 '+ml},
             {name:'Payments', aoa:pay, money:[4], title:'Payments made for '+ml}]};
@@ -9226,27 +9227,28 @@ function repPayments(){   // kept for the complete export — every payment, by 
   aoa.push(['Total','','',aoa.slice(1).reduce((t,r)=>t+(r[3]||0),0),'','']);
   return {name:'raga-payments-all', title:'Payment Register \u2014 All months', sheets:[{name:'Payments', aoa, money:[4]}]};
 }
-function repRaga(){
-  const m=$('#rRagaMonth').value, rAll=m==='all';
-  const months = rAll ? [...new Set(S.classes.filter(c=>c.kind!=='own-lesson').map(c=>monthKey(c.date)))].sort() : [m];
+function repRaga(mSet, mSetLabel){
+  const m=mSet?'all':$('#rRagaMonth').value, rAll=m==='all' && !mSet;
+  const months = mSet ? [...mSet].sort() : (rAll ? [...new Set(S.classes.filter(c=>c.kind!=='own-lesson').map(c=>monthKey(c.date)))].sort() : [m]);
+  const sumIn=(s,f)=>months.reduce((t,mm)=>t+f(s,mm),0);
   const R = months.length ? mirRaga(months) : {items:[],wds:[]};
   const e=[['Student','Rate','Completed classes','Earned (₹)','Withdrawn for these classes (₹)','Not yet withdrawn (₹)','Pending ₹ entries']];
   ragaStudents().forEach(s=>{
     const its=R.items.filter(it=>it.sid===s.id);
-    const done=rAll?ragaCompletedAll(s):completedCount(s.id,m);
-    const earned=rAll?sumCompleted(s,null):sumCompleted(s,m);
+    const done=mSet?sumIn(s,(x,mm)=>completedCount(x.id,mm)):(rAll?ragaCompletedAll(s):completedCount(s.id,m));
+    const earned=mSet?sumIn(s,(x,mm)=>sumCompleted(x,mm)):(rAll?sumCompleted(s,null):sumCompleted(s,m));
     const wd=its.reduce((t,it)=>t+it.wd,0);
     if(!done && !earned) return;
     e.push([s.name,isUSD(s)?'$'+ragaRate(s):ragaRate(s),done,earned,wd,{f:'D{rr}-E{rr}',v:earned-wd},pendingINR(s,rAll?null:m)||'']);
   });
   e.push(['Total','',e.slice(1).reduce((t,r)=>t+(r[2]||0),0),e.slice(1).reduce((t,r)=>t+(r[3]||0),0),e.slice(1).reduce((t,r)=>t+(r[4]||0),0),e.slice(1).reduce((t,r)=>t+cellVal(r[5]),0),'']);
-  const wdr=[['Withdrawn on','Withdrawal (₹)','Applied to '+(rAll?'these classes':monthLabel(m)+' classes')+' (₹)','Received in bank','Mode','Reference','Remarks']];
+  const wdr=[['Withdrawn on','Withdrawal (₹)','Applied to '+((rAll||mSet)?'these classes':monthLabel(m)+' classes')+' (₹)','Received in bank','Mode','Reference','Remarks']];
   R.wds.slice().sort((a,b)=>a.w.date<b.w.date?-1:1).forEach(x=>{ const w=x.w;
     wdr.push([fmtDMY(w.date),w.amount,x.applied,wdReceivedText(w),w.mode,w.ref||'',w.remarks||'']); });
   wdr.push(['Total','',wdr.slice(1).reduce((t,r)=>t+r[2],0),'','','','']);
   wdr.push(['','','','','','','']);
   wdr.push(['Withdrawals are applied to the oldest completed classes first, so a withdrawal can cover more than one month.','','','','','','']);
-  const ml=mLbl(m);
+  const ml=mSetLabel||mLbl(m);
   return {name:'raga-earnings-'+(rAll?'all':m), file:'RAGA earnings & withdrawals \u2013 '+ml, title:'RAGA Earnings \u2014 '+ml,
     sheets:[{name:'Earnings', aoa:e, money:[2,4,5,6], title:'RAGA Earnings \u2014 '+ml},
             {name:'Withdrawals', aoa:wdr, money:[2,3], title:'RAGA withdrawals covering '+ml}]};
@@ -9397,12 +9399,15 @@ function repEverything(){
   $('#rClsMonth').value='all'; $('#rClsCat').value='';
   $('#rBillMonth').value='all'; $('#rRagaMonth').value='all';
   $('#rMyLessonsMonth').value='all';
-  const subs=[repMaster(),repClasses(),repBilling(),repRaga(),repMyLessons()];
+  const fy=$('#rAllFY').value;
+  let mSet=null, per='All time';
+  if(fy){ mSet=new Set(); for(let i=0;i<12;i++){ const abs=(+fy)*12+3+i; mSet.add(Math.floor(abs/12)+'-'+pad((abs%12)+1)); } per=fyLabel(+fy); }
+  const subs=[repMaster(),repClasses(mSet,per),repBilling(mSet,per),repRaga(mSet,per),repMyLessons(mSet,per)];
   const sheets=[];
   const used=new Set();
   subs.forEach(sub=>sub.sheets.forEach(sh=>{ sh.title=sh.title||sub.title; let n=sh.name, k=2; while(used.has(n)) n=sh.name+' '+(k++); used.add(n); sh.name=n; sheets.push(sh); }));
   ids.forEach(id=>$('#'+id).value=keep[id]); $('#rMasterArch').checked=keepArch;
-  return {name:'raga-complete-export', file:'Complete data export \u2013 '+fmtDMY(TODAY), title:'Complete Data Export', sheets};
+  return {name:'raga-complete-export', file:'Complete data export \u2013 '+(fy?per:'All time \u2013 '+fmtDMY(TODAY)), title:'Complete Data Export \u2014 '+per, sheets};
 }
 $$('#view-reports [data-report]').forEach(b=>b.addEventListener('click',()=>{
   const builders={master:repMaster,classes:repClasses,mylessons:repMyLessons,billing:repBilling,payments:repPayments,raga:repRaga,statement:repStatement,fysummary:repFYSummary,monthlyreview:repMirRange,everything:repEverything};
