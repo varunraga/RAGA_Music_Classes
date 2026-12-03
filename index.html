@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-02c -->
+<!-- Build: 2027-01-02d -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -685,11 +685,10 @@
   .tp-playrow{padding:14px 4px 20px;text-align:center}
 
   /* ---------- Tanpura (Studio) ---------- */
-  .tp-layout{display:grid;grid-template-columns:1fr}
-  @media (min-width:1000px){ .tp-layout{grid-template-columns:1.15fr 1fr;align-items:start} .tp-left{border-right:1px solid var(--line-soft)} .tp-right{padding-top:6px} }
-  .tp-right{padding:0 4px 14px;min-width:0}
-  .tp-play{display:flex;align-items:center;gap:16px;padding:12px 14px 12px}
-  @media (min-width:1000px){ .tp-play{border-bottom:1px solid var(--line-soft);margin-bottom:6px;padding-bottom:16px} }
+  .tp-main{display:grid;grid-template-columns:1fr;padding:2px 6px 4px}
+  @media (min-width:900px){ .tp-main{grid-template-columns:1fr 1fr;column-gap:22px;padding:6px 10px 6px} }
+  .tp-col{min-width:0}
+  .tp-play{display:flex;align-items:center;gap:16px;padding:10px 14px 12px}
   .tp-pbtn{width:74px;height:74px;border-radius:50%;border:none;background:var(--gold);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;position:relative;box-shadow:0 6px 16px rgba(255,149,0,.35);transition:transform .12s,filter .15s;-webkit-tap-highlight-color:transparent}
   .tp-pbtn:hover{filter:brightness(1.05)} .tp-pbtn:active{transform:scale(.94)}
   .tp-pbtn:focus-visible{outline:3px solid var(--gold-bg);outline-offset:4px}
@@ -716,7 +715,7 @@
   .tp-sl b{color:var(--ink);letter-spacing:0;text-transform:none;font-size:.8rem}
   .tp-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
   .tp-chip{font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:5px 0 4px;text-align:center;background:var(--card);color:var(--ink);cursor:pointer;line-height:1.15;min-width:0}
-  .tp-chip .n{display:block;font-weight:800;font-size:.92rem}.tp-chip .k{display:block;font-size:.7rem;color:var(--muted)}
+  .tp-chip .n{display:block;font-weight:800;font-size:.92rem;color:inherit}.tp-chip .k{display:block;font-size:.7rem;color:var(--muted);font-weight:600}
   .tp-chip:hover{border-color:var(--gold)}
   .tp-chip.on{background:var(--gold);border-color:var(--gold);color:#fff}.tp-chip.on .k{color:#fff}
   [data-theme="dark"] .tp-chip.on,[data-theme="dark"] .tp-chip.on .k{color:#14181B}
@@ -727,20 +726,34 @@
   .tp-seg button.on{background:var(--gold);color:#fff}
   [data-theme="dark"] .tp-seg button.on{color:#14181B}
   .tp-seg button:disabled{opacity:.4;cursor:not-allowed}
-  .tp-right input[type=range]{width:100%;accent-color:var(--gold)}
+  .tp-main input[type=range]{width:100%;accent-color:var(--gold);margin:2px 0}
   .tp-note{font-size:.76rem;color:var(--muted);margin-top:6px;line-height:1.4}
   .tp-note:empty{display:none}
-  .tp-more{margin:6px 14px 2px;border-top:1px solid var(--line-soft);padding-top:10px}
-  .tp-more>summary{font-weight:800;font-size:.88rem;color:var(--gold-ink);cursor:pointer;list-style:none;padding:2px 0}
+  .tp-more{margin:8px 20px 18px}
+  .tp-more>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
   .tp-more>summary::-webkit-details-marker{display:none}
-  .tp-more>summary::after{content:" \25B8"}
-  .tp-more[open]>summary::after{content:" \25BE"}
-  .tp-more-body{padding-top:8px;display:flex;flex-direction:column;gap:12px}
-  .tp-ft{display:flex;align-items:center;gap:8px}
-  .tp-ft .btn{min-width:42px;font-weight:800;font-size:1rem;padding:6px 10px}
-  .tp-ftv{flex:1;text-align:center;font-weight:800;font-size:1.05rem}.tp-ftv small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}
-  .tp-more select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
-  .tp-dim{opacity:.45}
+  .tp-more>summary .t{font-weight:800;font-size:.9rem;color:var(--ink)}
+  .tp-more>summary .h{font-size:.78rem;color:var(--muted);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tp-more>summary .c{font-size:.8rem;color:var(--muted);transition:transform .15s;margin-left:auto}
+  .tp-more[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:var(--line-soft)}
+  .tp-more[open]>summary .c{transform:rotate(180deg)}
+  .tp-set{border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;background:var(--card)}
+  .tp-set-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:13px 14px}
+  .tp-set-row+.tp-set-row{border-top:1px solid var(--line-soft)}
+  .tp-set-text{flex:1 1 210px;min-width:0}
+  .tp-set-title{font-weight:700;font-size:.9rem;color:var(--ink)}
+  .tp-set-sub{font-size:.78rem;color:var(--muted);margin-top:2px;line-height:1.4}
+  .tp-set-ctl{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+  .tp-set-ctl .tp-seg{min-width:270px}
+  .tp-set-ctl .tp-seg button{padding:6px 12px;font-size:.82rem}
+  @media (max-width:600px){ .tp-set-text{flex:1 1 120px} .tp-set-row.tp-seg-row .tp-set-ctl{flex:1 1 100%} .tp-set-ctl .tp-seg{min-width:0;flex:1 1 auto} .tp-more{margin:8px 14px 16px} .tp-more>summary .h{display:none} }
+  .tp-stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+  .tp-stepper button{font:inherit;font-weight:800;font-size:1rem;width:38px;height:34px;border:none;background:transparent;color:var(--ink);cursor:pointer}
+  .tp-stepper button:hover{background:var(--gold-bg-subtle)}
+  .tp-stepper span{min-width:46px;text-align:center;font-weight:800;font-size:.9rem;border-left:1px solid var(--line-soft);border-right:1px solid var(--line-soft);line-height:34px}
+  .tp-linkbtn{font:inherit;font-size:.78rem;margin-left:4px;font-weight:700;color:var(--gold-ink);background:none;border:none;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+  .tp-set-row.tp-dim .tp-set-ctl{opacity:.45;pointer-events:none}
+  .tp-set-row.tp-dim .tp-set-title{color:var(--muted)}
   .quick.tp-on{background:var(--gold-bg-subtle);border-color:var(--gold);color:var(--gold-ink)}
   .btn.tp-shruti-btn{white-space:nowrap}
   .btn.tp-shruti-btn.on{background:var(--gold-bg-subtle);border-color:var(--gold);color:var(--gold-ink)}
@@ -2039,13 +2052,11 @@
       <div class="studio-pane" data-pane="tanpura">
         <div class="panel">
           <div class="panel-head"><h3>Tanpura</h3><span class="hint">drone for practice and class</span></div>
-          <div class="tp-layout">
-            <div class="tp-left">
-              <div class="studio-banner-wrap">
-                <img id="studioBannerImg" class="banner studio-banner" alt="Tanpura">
-              </div>
-            </div>
-            <div class="tp-right">
+          <div class="studio-banner-wrap">
+            <img id="studioBannerImg" class="banner studio-banner" alt="Tanpura">
+          </div>
+          <div class="tp-main">
+            <div class="tp-col">
               <div class="tp-play">
                 <button type="button" class="tp-pbtn" id="tpPlay" aria-label="Play tanpura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
                 <div class="tp-pinfo" id="tpNow">
@@ -2055,6 +2066,8 @@
                 </div>
               </div>
               <div class="tp-sec"><div class="tp-sl">Scale</div><div class="tp-chips" id="tpScaleChips" role="group" aria-label="Scale"></div></div>
+            </div>
+            <div class="tp-col">
               <div class="tp-sec tp-two">
                 <div><div class="tp-sl">First string</div><div class="tp-seg" id="tpStringSeg" role="group" aria-label="First string"><button type="button" data-v="pa">Pa</button><button type="button" data-v="ma">Ma</button><button type="button" data-v="sa">Sa</button></div></div>
                 <div><div class="tp-sl">Sound</div><div class="tp-seg" id="tpSourceSeg" role="group" aria-label="Sound"><button type="button" data-v="studio">Studio</button><button type="button" data-v="synth">Synth</button></div></div>
@@ -2062,38 +2075,46 @@
               <div class="tp-sec" style="padding-top:0"><div class="tp-note" id="tpSrcNote"></div></div>
               <div class="tp-sec" id="tpTempoField"><div class="tp-sl"><label for="tpTempo">Tempo</label><b id="tpTempoVal">Medium</b></div><input type="range" id="tpTempo" min="1" max="10" value="5" step="1"></div>
               <div class="tp-sec"><div class="tp-sl"><label for="tpVol">Volume</label><b id="tpVolVal">70%</b></div><input type="range" id="tpVol" min="0" max="100" value="70" step="1"></div>
-              <details class="tp-more" id="tpMore"><summary>More settings</summary>
-                <div class="tp-more-body">
-                  <div>
-                    <div class="tp-sl">Fine tune <b id="tpFineVal">0 cents</b></div>
-                    <div class="tp-ft"><button type="button" class="btn" id="tpFineDown" aria-label="Lower the pitch a little">&minus;</button><div class="tp-ftv"><span id="tpFineNum">0</span><small>&minus;50 &hellip; +50 cents</small></div><button type="button" class="btn" id="tpFineUp" aria-label="Raise the pitch a little">+</button><button type="button" class="btn small" id="tpFineReset">Reset</button></div>
-                    <div class="tp-note">For an instrument or a voice that sits slightly between two scales. Remembered for each scale.</div>
-                  </div>
-                  <div>
-                    <button type="button" class="btn small" id="tpMicMatch">&#127908; Match from mic</button>
-                    <div class="tp-note">Sing or play your Sa steadily for 3 seconds; the scale and fine tune are set for you.</div>
-                  </div>
-                  <div class="tp-two">
-                    <div id="tpToneField"><div class="tp-sl"><label for="tpCharacterSel">Tone</label></div>
-                      <select id="tpCharacterSel"><option value="classic" selected>Classic</option><option value="bright">Bright</option><option value="mellow">Mellow</option></select></div>
-                    <div id="tpPauseField"><div class="tp-sl"><label for="tpPause">Pause placement</label></div>
-                      <select id="tpPause"><option value="last">After last string</option><option value="first">After first string</option><option value="both">After first and last</option></select></div>
-                  </div>
-                  <div class="tp-note" id="tpSynthOnlyNote" style="margin-top:-6px">Tone and Pause placement apply to the synthesized sound.</div>
-                  <div><button type="button" class="btn small" id="btnManageTanpuraLoops">Manage studio recordings</button></div>
+            </div>
+          </div>
+          <details class="tp-more" id="tpMore">
+            <summary><span class="t">More settings</span><span class="h">Fine tune &middot; Match from mic &middot; Tone &middot; Pause &middot; Studio recordings</span><span class="c" aria-hidden="true">&#9662;</span></summary>
+            <div class="tp-set">
+              <div class="tp-set-row">
+                <div class="tp-set-text"><div class="tp-set-title">Fine tune</div><div class="tp-set-sub"><span id="tpFineVal">Sa 261.6 Hz</span> &middot; remembered for each scale <button type="button" class="tp-linkbtn" id="tpFineReset">Reset</button></div></div>
+                <div class="tp-set-ctl">
+                  <div class="tp-stepper"><button type="button" id="tpFineDown" aria-label="Lower the pitch by 5 cents">&minus;</button><span id="tpFineNum">0</span><button type="button" id="tpFineUp" aria-label="Raise the pitch by 5 cents">+</button></div>
                 </div>
-              </details>
-              <div style="display:none">
-                <select id="tpPitch" aria-hidden="true" tabindex="-1">
-                  <option value="A#">A#</option><option value="B">B</option><option value="C" selected>C</option>
-                  <option value="C#">C#</option><option value="D">D</option><option value="D#">D#</option>
-                  <option value="E">E</option><option value="F">F</option><option value="F#">F#</option>
-                  <option value="G">G</option><option value="G#">G#</option><option value="A">A</option>
-                </select>
-                <select id="tpTuning" aria-hidden="true" tabindex="-1"><option value="pa">Pa</option><option value="ma">Ma</option><option value="sa">Sa</option></select>
-                <select id="tpSource" aria-hidden="true" tabindex="-1"><option value="studio" selected>Studio recording</option><option value="synth">Synthesized</option></select>
+              </div>
+              <div class="tp-set-row">
+                <div class="tp-set-text"><div class="tp-set-title">Match from mic</div><div class="tp-set-sub">Sing or play your Sa steadily for 3 seconds; the scale and fine tune are set for you</div></div>
+                <div class="tp-set-ctl"><button type="button" class="btn small" id="tpMicMatch">&#127908; Listen</button></div>
+              </div>
+              <div class="tp-set-row tp-seg-row" id="tpToneField">
+                <div class="tp-set-text"><div class="tp-set-title">Tone</div><div class="tp-set-sub" data-synthnote>Character of the synthesized sound</div></div>
+                <div class="tp-set-ctl"><div class="tp-seg" id="tpToneSeg" role="group" aria-label="Tone"><button type="button" data-v="classic">Classic</button><button type="button" data-v="bright">Bright</button><button type="button" data-v="mellow">Mellow</button></div></div>
+              </div>
+              <div class="tp-set-row tp-seg-row" id="tpPauseField">
+                <div class="tp-set-text"><div class="tp-set-title">Pause placement</div><div class="tp-set-sub" data-synthnote>Where the synthesized tanpura takes its breath</div></div>
+                <div class="tp-set-ctl"><div class="tp-seg" id="tpPauseSeg" role="group" aria-label="Pause placement"><button type="button" data-v="last">After last</button><button type="button" data-v="first">After first</button><button type="button" data-v="both">Both</button></div></div>
+              </div>
+              <div class="tp-set-row">
+                <div class="tp-set-text"><div class="tp-set-title">Studio recordings</div><div class="tp-set-sub" id="tpRecCount">Recordings for each scale</div></div>
+                <div class="tp-set-ctl"><button type="button" class="btn small" id="btnManageTanpuraLoops">Manage</button></div>
               </div>
             </div>
+          </details>
+          <div style="display:none">
+            <select id="tpPitch" aria-hidden="true" tabindex="-1">
+              <option value="A#">A#</option><option value="B">B</option><option value="C" selected>C</option>
+              <option value="C#">C#</option><option value="D">D</option><option value="D#">D#</option>
+              <option value="E">E</option><option value="F">F</option><option value="F#">F#</option>
+              <option value="G">G</option><option value="G#">G#</option><option value="A">A</option>
+            </select>
+            <select id="tpTuning" aria-hidden="true" tabindex="-1"><option value="pa">Pa</option><option value="ma">Ma</option><option value="sa">Sa</option></select>
+            <select id="tpSource" aria-hidden="true" tabindex="-1"><option value="studio" selected>Studio recording</option><option value="synth">Synthesized</option></select>
+            <select id="tpCharacterSel" aria-hidden="true" tabindex="-1"><option value="classic" selected>Classic</option><option value="bright">Bright</option><option value="mellow">Mellow</option></select>
+            <select id="tpPause" aria-hidden="true" tabindex="-1"><option value="last">After last string</option><option value="first">After first string</option><option value="both">After first and last</option></select>
           </div>
         </div>
       </div>
@@ -13794,12 +13815,18 @@ function tpRenderControls(){
     note.textContent = t;
   }
   if($('#tpTempoField')) $('#tpTempoField').style.display = studio ? 'none' : '';
-  ['#tpToneField','#tpPauseField'].forEach(id=>{ const el=$(id); if(el) el.classList.toggle('tp-dim', studio); });
+  [['#tpToneSeg','#tpCharacterSel'],['#tpPauseSeg','#tpPause']].forEach(([seg,sel])=>{ const v=$(sel).value; $$(seg+' button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); });
+  [['#tpToneField','Character of the synthesized sound'],['#tpPauseField','Where the synthesized tanpura takes its breath']].forEach(([id,txt])=>{
+    const el=$(id); if(!el) return; el.classList.toggle('tp-dim', studio);
+    const n=el.querySelector('[data-synthnote]'); if(n) n.textContent = studio ? 'Used only with Synth (Studio is selected)' : txt; });
+  const nRec = Object.keys(S.meta.tanpuraStudioLoops||{}).length;
+  if($('#tpRecCount')) $('#tpRecCount').textContent = nRec ? nRec+' of 24 added (12 scales, Pa and Ma)' : 'None added yet';
   if($('#tpTempoVal')) $('#tpTempoVal').textContent = tpTempoWord($('#tpTempo').value);
   if($('#tpVolVal')) $('#tpVolVal').textContent = $('#tpVol').value+'%';
   const c = tpFineCents(pitch), hz = tpBaseSaFreq(pitch)*Math.pow(2, c/1200);
   if($('#tpFineNum')) $('#tpFineNum').textContent = (c>0?'+':'')+c;
   if($('#tpFineVal')) $('#tpFineVal').textContent = (c ? (c>0?'+':'')+c+' cents · ' : '')+'Sa '+hz.toFixed(1)+' Hz';
+  if($('#tpFineReset')) $('#tpFineReset').style.display = c ? '' : 'none';
   tpSyncUI();
 }
 // Play button, "now playing" line, Dashboard quick button, shruti buttons, floating pill.
@@ -14009,6 +14036,8 @@ if($('#tpPitch')){
   $('#tpScaleChips').addEventListener('click', e=>{ const b = e.target.closest('[data-tpscale]'); if(!b || b.dataset.tpscale===$('#tpPitch').value) return; $('#tpPitch').value = b.dataset.tpscale; $('#tpPitch').dispatchEvent(new Event('change')); });
   $('#tpStringSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===$('#tpTuning').value) return; $('#tpTuning').value = b.dataset.v; $('#tpTuning').dispatchEvent(new Event('change')); });
   $('#tpSourceSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled) return; tpForceStudio = false; $('#tpSource').value = b.dataset.v; $('#tpSource').dispatchEvent(new Event('change')); });
+  $('#tpToneSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===$('#tpCharacterSel').value) return; $('#tpCharacterSel').value = b.dataset.v; $('#tpCharacterSel').dispatchEvent(new Event('change')); });
+  $('#tpPauseSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===$('#tpPause').value) return; $('#tpPause').value = b.dataset.v; $('#tpPause').dispatchEvent(new Event('change')); });
   $('#tpFineDown').addEventListener('click', ()=>tpSetFine(tpFineCents()-5));
   $('#tpFineUp').addEventListener('click', ()=>tpSetFine(tpFineCents()+5));
   $('#tpFineReset').addEventListener('click', ()=>tpSetFine(0));
