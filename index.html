@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31v -->
+<!-- Build: 2026-12-31w -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -801,9 +801,11 @@
   .cal-band::before,.cal-band::after{content:'';flex:1;border-top:1px dashed var(--line)}
   .cal-band span{white-space:nowrap}
   .cal-band:hover{color:var(--gold-ink)}
+  .cal-band-shrink{color:var(--gold-ink)}
+  .cal-band-shrink::before,.cal-band-shrink::after{border-top-color:var(--gold)}
   .cal-band:hover::before,.cal-band:hover::after{border-top-color:var(--gold)}
   .cal-now{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--red);z-index:4;pointer-events:none}
-  .cal-now::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+  .cal-now.today::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
   /* classes whose time has passed but still have no status */
   .cal-ev.needs-status,.mcal .chip.needs-status{border:1.5px dashed #D97706!important}
   .ns-badge{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#D97706;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3}
@@ -2811,6 +2813,10 @@
       <div class="field" style="margin-bottom:8px"><label>Attendance</label></div>
       <div id="attRows"></div>
     </div>
+    <div id="matBlock" style="margin-top:14px;display:none">
+      <div class="field" style="margin-bottom:8px"><label>Material</label></div>
+      <div id="matRows"></div>
+    </div>
     <div id="topicHwBlock" style="margin-top:14px;display:none">
       <div class="form-grid2">
         <div class="field span2"><label for="cTopic">Topic covered</label><input id="cTopic" placeholder="e.g. Sarali Varisai, speed 2">
@@ -2818,10 +2824,6 @@
         <div class="field span2"><label for="cHw" id="cHwLabel">Homework</label><input id="cHw" placeholder="e.g. Practice at both speeds daily">
           <div class="tiny" id="cHwLast" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted)"></div></div>
       </div>
-    </div>
-    <div id="matBlock" style="margin-top:14px;display:none">
-      <div class="field" style="margin-bottom:8px"><label>Material</label></div>
-      <div id="matRows"></div>
     </div>
     <div id="rsBlock" style="margin-top:14px;display:none">
       <div class="field" style="margin-bottom:4px"><label>On the Raga Shiksha website</label></div>
@@ -6928,6 +6930,15 @@ function renderCalendar(){
   if(TODAY>=mon && TODAY<wkEnd) busy.add(new Date().getHours());
   const hourShort=h=>((h%12)||12)+' '+(h<12?'AM':'PM');
   let h=hStart;
+  if(calShowAllHours){
+    let anyFree=false; for(let k=hStart;k<hEnd;k++) if(!busy.has(k)){ anyFree=true; break; }
+    if(anyFree){
+      const sb=document.createElement('div'); sb.className='cal-band cal-band-shrink';
+      sb.innerHTML='<span>Showing every hour \u00b7 tap to shrink free hours \u25B4</span>'; sb.title='Shrink the free hours again';
+      sb.addEventListener('click',()=>{ calShowAllHours=false; renderCalendar(); });
+      grid.appendChild(sb);
+    }
+  }
   while(h<hEnd){
     if(!calShowAllHours && !busy.has(h)){
       let e=h; while(e<hEnd && !busy.has(e)) e++;
@@ -6936,7 +6947,7 @@ function renderCalendar(){
         const ti=(TODAY>=mon && TODAY<wkEnd) ? daysBetween(mon,TODAY) : -1;
         if(ti>=0){ const x0='calc(58px + (100% - 58px) * '+ti+' / 7)', x1='calc(58px + (100% - 58px) * '+(ti+1)+' / 7)', red='var(--today-tint)';
           band.style.background='linear-gradient(to right, transparent '+x0+', '+red+' '+x0+', '+red+' '+x1+', transparent '+x1+'), var(--card)'; }
-        band.innerHTML='<span>'+hourShort(h)+' \u2013 '+hourShort(e)+' \u00b7 free</span>'; band.title='Tap to show every hour';
+        band.innerHTML='<span>'+hourShort(h)+' \u2013 '+hourShort(e)+' \u00b7 free \u25BE</span>'; band.title='Tap to show every hour';
         band.addEventListener('click',()=>{ calShowAllHours=true; renderCalendar(); });
         grid.appendChild(band); h=e; continue;
       }
@@ -6977,9 +6988,10 @@ function classNeedsStatus(c){
 function placeCalNow(){
   $$('#calGrid .cal-now').forEach(x=>x.remove());
   if(calMode!=='week') return;
-  const n=new Date(), cell=document.querySelector('#calGrid .cal-cell[data-date="'+TODAY+'"][data-hour="'+n.getHours()+'"]');
-  if(!cell) return;
-  const ln=document.createElement('div'); ln.className='cal-now'; ln.style.top=(n.getMinutes()/60*52)+'px'; cell.appendChild(ln);
+  const n=new Date(), cells=[...document.querySelectorAll('#calGrid .cal-cell[data-hour="'+n.getHours()+'"]')];
+  if(!cells.some(c=>c.dataset.date===TODAY)) return;   // only in the week that contains today
+  const top=(n.getMinutes()/60*52)+'px';
+  cells.forEach(cell=>{ const ln=document.createElement('div'); ln.className='cal-now'+(cell.dataset.date===TODAY?' today':''); ln.style.top=top; cell.appendChild(ln); });
 }
 setInterval(()=>{ const v=$('#view-calendar'); if(v && v.classList.contains('active') && !document.hidden) placeCalNow(); },60000);
 function renderMonthCal(){
