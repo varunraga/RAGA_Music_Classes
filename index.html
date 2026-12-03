@@ -11112,9 +11112,11 @@ var driveCombinedOff=false;                // set if asking for Drive+Calendar t
 // Drive, plus Google Calendar when Calendar sync is on here — so opening the app asks Google ONCE, not once for each.
 function driveScopes(){ return 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file'+((typeof gcalOn==='function' && gcalOn() && !driveCombinedOff) ? ' '+GCAL_SCOPE : ''); }
 // The Google account this device syncs with, so Google picks it straight away instead of showing the account list
-function gAccountHint(){ try{ return localStorage.getItem('raga.gEmail')||''; }catch(e){ return ''; } }
+const RAGA_GOOGLE_ACCOUNT='musiccloudraga@gmail.com';   // the account this app always syncs with
+function gAccountHint(){ try{ return localStorage.getItem('raga.gEmail')||RAGA_GOOGLE_ACCOUNT; }catch(e){ return RAGA_GOOGLE_ACCOUNT; } }
 async function driveRememberAccount(){
-  if(gAccountHint() || !gToken) return;
+  try{ if(localStorage.getItem('raga.gEmail')) return; }catch(e){ return; }
+  if(!gToken) return;
   try{ const r=await dFetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)'); const j=await r.json(); const em=j && j.user && j.user.emailAddress; if(em) localStorage.setItem('raga.gEmail',em); }catch(e){}
 }
 var driveScopesInUse='';
