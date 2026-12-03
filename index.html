@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03a -->
+<!-- Build: 2027-01-03b -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -642,7 +642,6 @@
   .lib-src{max-width:460px;flex:1 1 320px}
   .lib-filterbar{align-items:center}
   .lib-filter-wrap{position:relative}
-  #notFilterBtn.on{border-color:var(--gold);background:var(--gold-bg-subtle);color:var(--gold-ink)}
   .lib-filter-panel{position:absolute;left:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px;width:min(320px,calc(100vw - 40px));display:grid;gap:10px}
   .lib-filter-panel[hidden]{display:none}
   .lib-filter-panel label{display:grid;gap:4px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -664,30 +663,72 @@
   .nt-tag.taught{color:var(--green-ink);border-color:var(--green-bg);background:rgba(0,200,83,.08)}
   /* composition view */
   #m-notation-view{z-index:75} #m-file-viewer,#m-notation-annotate,#m-notation-versions{z-index:80}
-  .nv-sec{margin-top:14px}
-  .nv-thumb{display:block;width:100%;max-height:320px;overflow:hidden;border:1px solid var(--line);border-radius:10px;padding:0;background:#fff;cursor:zoom-in;position:relative;margin:6px 0 8px}
-  .nv-thumb canvas{display:block}
-  .nv-pages{position:absolute;right:8px;bottom:8px;background:rgba(14,20,32,.72);color:#fff;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px}
-  .nv-btns{display:flex;gap:8px;flex-wrap:wrap}
-  .nv-recs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-  .nv-rec{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:5px 8px}
-  .nv-play{width:32px;height:32px;border-radius:50%;border:none;background:var(--gold);color:#fff;font-size:.8rem;cursor:pointer;flex:0 0 auto}
-  .nv-rtitle{flex:1 1 auto;min-width:0;text-align:left;font:inherit;font-size:.86rem;font-weight:700;background:none;border:none;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nv-modal{max-width:720px}
+  .nv-head{display:flex;align-items:flex-start;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+  .nv-head-main{flex:1 1 auto;min-width:0}
+  .nv-type{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:4px}
+  #notViewTitle{font-family:'Marcellus',serif;font-size:1.55rem;line-height:1.2;margin:0}
+  .nv-tags{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.86rem;color:var(--ink)}
+  .nv-tags span{display:inline-flex;gap:5px;align-items:baseline}
+  .nv-tags em{font-style:normal;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .nv-head-acts{display:flex;gap:6px;flex:0 0 auto}
+  .nv-ibtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.8rem;font-weight:700;padding:6px 11px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+  .nv-ibtn svg,.nv-btn svg,.nv-ref svg,.lib-tbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  .nv-ibtn:hover{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .nv-ibtn.danger{color:var(--red-ink)} .nv-ibtn.danger:hover{border-color:var(--red);background:var(--red-bg)}
+  .nv-card{margin-top:14px;border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;background:var(--card)}
+  .nv-card-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .nv-card-t{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .nv-card-s{font-size:.8rem;color:var(--muted);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nv-lyrics-card{background:linear-gradient(180deg,var(--gold-bg-subtle),var(--card) 70%);border-color:var(--gold-bg)}
+  .nv-lyrics{font-size:1rem;line-height:1.75;color:var(--ink);max-height:52vh;overflow:auto}
+  .nv-lyrics .nv-sh{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink);margin:6px 0 2px}
+  .nv-lyrics .nv-sh:first-child{margin-top:0}
+  .nv-lyrics .nv-gap{height:.6em}
+  .nv-meaning{font-size:.92rem;line-height:1.6;color:var(--ink);white-space:pre-wrap}
+  .nv-ref{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:.86rem;font-weight:700;color:var(--gold-ink);text-decoration:none}
+  .nv-empty{margin-top:16px;padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font-size:.88rem}
+  .nv-muted{font-size:.84rem;color:var(--muted)}
+  .nv-row{display:flex;gap:8px;flex-wrap:wrap}
+  .nv-btn{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:.84rem;font-weight:700;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+  .nv-btn svg{color:var(--gold-ink)}
+  .nv-btn:hover{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .nv-btn.primary{background:var(--gold);border-color:var(--gold);color:#fff} .nv-btn.primary svg{color:#fff}
+  [data-theme="dark"] .nv-btn.primary,[data-theme="dark"] .nv-btn.primary svg{color:#14181B}
+  .nv-btn.primary:hover{filter:brightness(1.05);background:var(--gold)}
+  .nv-caret{font-size:.7rem;color:var(--muted);margin-left:2px}
+  .nv-link{font:inherit;font-size:.78rem;font-weight:700;color:var(--gold-ink);background:none;border:none;cursor:pointer;padding:0;margin-left:auto}
+  .nv-recs{display:flex;flex-direction:column;gap:6px}
+  .nv-rec{display:flex;align-items:center;gap:10px;padding:4px 0}
+  .nv-play{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--gold);background:var(--card);color:var(--gold-ink);font-size:.78rem;cursor:pointer;flex:0 0 auto}
+  .nv-play:hover{background:var(--gold);color:#fff}
+  .nv-rtitle{flex:1 1 auto;min-width:0;display:flex;gap:8px;align-items:baseline;text-align:left;font:inherit;font-size:.9rem;font-weight:700;background:none;border:none;color:var(--ink);cursor:pointer;padding:0}
   .nv-rtitle span{font-weight:500;color:var(--muted);font-size:.78rem}
   .nv-rec select{flex:0 0 auto;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:.8rem}
-  .nv-taught{display:flex;flex-direction:column;margin-top:4px}
-  .nv-trow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line-soft)}
-  .nv-trow:first-child{border-top:none}
-  .nv-tname{font:inherit;font-weight:700;font-size:.9rem;background:none;border:none;color:var(--ink);cursor:pointer;padding:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-  .nv-tmeta{font-size:.8rem;color:var(--muted);flex:1 1 auto}
-  .nv-learnt{font:inherit;font-size:.76rem;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:3px 10px;cursor:pointer;flex:0 0 auto}
+  .nv-taught{display:flex;flex-direction:column}
+  .nv-trow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line-soft)}
+  .nv-trow:first-child{border-top:none;padding-top:0}
+  .nv-tname{font:inherit;font-weight:700;font-size:.9rem;background:none;border:none;color:var(--ink);cursor:pointer;padding:0;flex:0 0 auto}
+  .nv-tmeta{font-size:.8rem;color:var(--muted);flex:1 1 auto;min-width:0}
+  .nv-learnt{font:inherit;font-size:.74rem;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:3px 10px;cursor:pointer;flex:0 0 auto}
   .nv-learnt.on{background:var(--green-bg);border-color:var(--green-bg);color:var(--green-ink)}
+  @media (max-width:600px){ .nv-trow{flex-wrap:wrap} .nv-tmeta{flex-basis:100%;order:3} .nv-trow .nv-learnt{margin-left:auto} .nv-head-acts .nv-ibtn span{display:none} .nv-ibtn{padding:7px 9px} #notViewTitle{font-size:1.3rem} }
   .nv-matprompt{margin-top:14px;padding:10px 12px;border:1px dashed var(--gold);border-radius:10px;background:var(--gold-bg-subtle)}
   .nv-mp-q{font-size:.84rem;font-weight:700;margin-bottom:8px}
   .nv-mp-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .nv-foot{flex-wrap:wrap;gap:10px}
-  .nv-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .nv-acts .dd-menu button small{display:block;font-size:.72rem;color:var(--muted);font-weight:500;margin-top:1px}
+  .nv-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft)}
+  .nv-tools .nv-close{margin-left:auto}
+  .nv-tools .dd-menu button{display:block;text-align:left;font-weight:700}
+  .nv-tools .dd-menu button small{display:block;font-size:.74rem;color:var(--muted);font-weight:500;margin-top:2px;max-width:240px;white-space:normal}
+  /* library toolbar */
+  .lib-src{flex:1 1 100%;max-width:none}
+  .lib-bar{align-items:center}
+  .lib-bar .search-input{flex:1 1 240px;min-width:0;height:40px}
+  .lib-tbtn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;font:inherit;font-size:.86rem;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+  .lib-tbtn svg{color:var(--gold-ink)}
+  .lib-tbtn:hover,.lib-tbtn[aria-expanded="true"]{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  #notFilterBtn.on{border-color:var(--gold);background:var(--gold-bg-subtle);color:var(--gold-ink)}
+  @media (max-width:600px){ .lt-long{display:none} .lib-bar .search-input{flex-basis:100%} .lib-bar .lib-tbtn{flex:1 1 0;justify-content:center;padding:0 8px;font-size:.8rem} .lib-bar .lib-filter-wrap{flex:1 1 0;display:flex} .lib-bar .lib-filter-wrap .lib-tbtn{flex:1 1 auto} }
   /* add / edit form */
   #m-notation .modal-foot{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line);z-index:6;border-radius:0 0 14px 14px}
   .nf-for{display:flex;align-items:center;gap:10px;margin:2px 0 16px}
@@ -1918,7 +1959,7 @@
         </div>
       </div>
       <div class="panel" id="profRepPanel" style="display:none">
-        <div class="panel-head"><h3>Repertoire</h3><span class="hint" id="profRepHint"></span></div>
+        <div class="panel-head"><h3>Repertoire</h3><div style="display:flex;gap:10px;align-items:center"><span class="hint" id="profRepHint"></span><button type="button" class="nv-link" id="profRepAll">Mark all learnt</button></div></div>
         <div class="panel-body" id="profRepList"></div>
       </div>
     </section>
@@ -2224,15 +2265,13 @@
             <img id="notationBannerImg" class="banner studio-banner" alt="Notation">
           </div>
           <div class="not-toolbar">
-            <input id="notSearch" class="search-input" placeholder="Search title, raga, tala, composer, lyrics…" style="flex:1 1 220px;min-width:0">
-            <button class="btn gold" id="btnAddNotation">+ Add composition</button>
-            <button class="btn" id="notSelectBtn" title="Tick several compositions — or press and hold any one">&#9745; Select many</button>
-          </div>
-          <div class="not-toolbar" style="padding-top:8px">
             <div class="tp-seg lib-src" id="notSrcSeg" role="group" aria-label="Library"><button type="button" id="notSrcTeachingBtn" data-src="teaching">My Teaching</button><button type="button" id="notSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button></div>
           </div>
-          <div class="not-toolbar lib-filterbar" style="padding-top:10px">
-            <span class="row-more lib-filter-wrap"><button type="button" class="btn small" id="notFilterBtn" aria-expanded="false">&#9881; Filter &amp; sort <span id="notFilterCount"></span> &#9662;</button>
+          <div class="not-toolbar lib-bar">
+            <input id="notSearch" class="search-input" placeholder="Search title, raga, tala, composer, lyrics…">
+            <button type="button" class="lib-tbtn" id="btnAddNotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add<span class="lt-long"> composition</span></button>
+            <button type="button" class="lib-tbtn" id="notSelectBtn" title="Tick several compositions — or press and hold any one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select<span class="lt-long"> many</span></button>
+            <span class="row-more lib-filter-wrap"><button type="button" class="lib-tbtn" id="notFilterBtn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<span class="lt-long"> &amp; sort</span> <span id="notFilterCount"></span></button>
               <div class="lib-filter-panel" id="notFilterPanel" hidden>
                 <label>Sort<select id="notSortBy">
                   <option value="title">Alphabetical (A–Z)</option>
@@ -2251,6 +2290,8 @@
                 <div class="lib-filter-foot"><button type="button" class="tp-linkbtn" id="notFilterClear">Clear all</button><button type="button" class="btn small gold" id="notFilterDone">Done</button></div>
               </div>
             </span>
+          </div>
+          <div class="not-toolbar lib-filterbar" style="padding-top:8px">
             <span class="lib-chips" id="notChips"></span>
             <span class="lib-count" id="notCount"></span>
           </div>
@@ -2620,42 +2661,52 @@
 </div>
 
 <div class="modal-backdrop" id="m-notation-view">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="notViewTitle" style="max-width:720px">
-    <h3 id="notViewTitle"></h3>
-    <div class="sub" id="notViewTags"></div>
-    <div id="notPdfViewWrap" class="nv-sec" style="display:none">
-      <div class="not-read-label">Notation PDF</div>
-      <button type="button" class="nv-thumb" id="notPdfThumb" style="display:none" title="Open the PDF full screen"></button>
-      <div id="notPdfViewStatus" class="sub" style="margin:4px 0 8px">Loading…</div>
-      <div class="nv-btns"><button class="btn small" id="notPdfOpenBtn" style="display:none">&#128269; Open full screen</button><button class="btn small" id="notPdfDownloadBtn" style="display:none">&#11015; Download PDF</button></div>
-    </div>
-    <div id="notReadWrap" class="nv-sec"></div>
-    <div id="notLinkedRecWrap" class="nv-sec" style="display:none">
-      <div class="not-read-label">Recordings</div>
-      <div id="notLinkedRecList" class="nv-recs"></div>
-    </div>
-    <div id="notTaughtWrap" class="nv-sec" style="display:none">
-      <div class="not-read-label">Taught to</div>
-      <div id="notTaughtList" class="nv-taught"></div>
-    </div>
-    <div id="notMatPrompt" class="nv-matprompt" style="display:none"></div>
-    <div class="modal-foot nv-foot">
-      <div class="nv-acts">
-        <button class="btn small" id="notShareBtn" title="Send the title, raga, tala and lyrics on WhatsApp">&#128172; Share text</button>
-        <button class="btn small" id="notSharePdfBtn" style="display:none" title="Opens your phone's share sheet with the PDF attached — pick the student there">&#128196; Share PDF</button>
-        <span class="row-more"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Practice sheet &#9662;</button><span class="dd-menu">
-          <button type="button" id="notPracticeSheetBtn">Simple &mdash; lyrics &amp; meaning<small id="notPracticeSheetSub"> + your notation PDF</small></button>
-          <button type="button" id="notStyledSheetBtn" style="display:none">Styled &mdash; banner on every page<small> your PDF on the RAGA letterhead</small></button>
-        </span></span>
-        <span class="row-more"><button type="button" class="btn small" data-billmore aria-expanded="false" aria-label="More actions">&#8943;</button><span class="dd-menu">
-          <button type="button" id="notRecordBtn">&#127908; Record student singing this</button>
-          <button type="button" id="notAnnotateBtn" style="display:none">&#9998; Annotate PDF</button>
-          <button type="button" id="notVersionsBtn" style="display:none">&#128337; Version history</button>
-          <button type="button" id="notEditBtn">&#9998; Edit</button>
-          <button type="button" id="notDeleteBtn" style="color:var(--red)">&#128465; Delete</button>
-        </span></span>
+  <div class="modal nv-modal" role="dialog" aria-modal="true" aria-labelledby="notViewTitle">
+    <div class="nv-head">
+      <div class="nv-head-main">
+        <div class="nv-type" id="notViewType"></div>
+        <h3 id="notViewTitle"></h3>
+        <div class="nv-tags" id="notViewTags"></div>
       </div>
-      <div class="right"><button class="btn" data-close="m-notation-view">Close</button></div>
+      <div class="nv-head-acts">
+        <button type="button" class="nv-ibtn" id="notEditBtn" title="Edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg><span>Edit</span></button>
+        <button type="button" class="nv-ibtn danger" id="notDeleteBtn" title="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg><span>Delete</span></button>
+      </div>
+    </div>
+
+    <div id="notReadWrap"></div>
+
+    <section class="nv-card" id="notPdfViewWrap" style="display:none">
+      <div class="nv-card-h"><span class="nv-card-t">Notation</span><span class="nv-card-s" id="notViewPdfName"></span></div>
+      <div id="notPdfViewStatus" class="nv-muted">Loading…</div>
+      <div class="nv-row">
+        <button type="button" class="nv-btn primary" id="notPdfOpenBtn" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Open PDF</button>
+        <button type="button" class="nv-btn" id="notSharePdfBtn" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share</button>
+        <button type="button" class="nv-btn" id="notPdfDownloadBtn" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</button>
+      </div>
+    </section>
+
+    <section class="nv-card" id="notLinkedRecWrap" style="display:none">
+      <div class="nv-card-h"><span class="nv-card-t">Recordings</span></div>
+      <div id="notLinkedRecList" class="nv-recs"></div>
+    </section>
+
+    <section class="nv-card" id="notTaughtWrap" style="display:none">
+      <div class="nv-card-h"><span class="nv-card-t">Taught to</span><button type="button" class="nv-link" id="notLearntAll">Mark all learnt</button></div>
+      <div id="notTaughtList" class="nv-taught"></div>
+    </section>
+
+    <div id="notMatPrompt" class="nv-matprompt" style="display:none"></div>
+
+    <div class="nv-tools">
+      <span class="row-more"><button type="button" class="nv-btn" data-billmore aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>Practice sheet<span class="nv-caret">&#9662;</span></button><span class="dd-menu">
+        <button type="button" id="notPracticeSheetBtn">Simple<small id="notPracticeSheetSub">Lyrics and meaning, with your notation PDF</small></button>
+        <button type="button" id="notStyledSheetBtn" style="display:none">Styled<small>Your notation PDF with the RAGA banner on every page</small></button>
+      </span></span>
+      <button type="button" class="nv-btn" id="notRecordBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record student</button>
+      <button type="button" class="nv-btn" id="notAnnotateBtn" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Annotate</button>
+      <button type="button" class="nv-btn" id="notVersionsBtn" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4M12 8v4l3 2"/></svg>Versions</button>
+      <button type="button" class="nv-btn nv-close" data-close="m-notation-view">Close</button>
     </div>
   </div>
 </div>
@@ -14859,6 +14910,7 @@ function renderRepertoire(st){
   panel.style.display = '';
   const learnt = items.filter(x=>notLearnt(st, x.n.id)).length;
   $('#profRepHint').textContent = items.length+' composition'+(items.length===1?'':'s')+' · '+learnt+' learnt';
+  $('#profRepAll').textContent = learnt===items.length ? 'Unmark all' : 'Mark all learnt';
   const order = t=>{ const i = NOTATION_TYPES.indexOf(t); return i<0 ? 99 : i; };
   items.sort((a,b)=> order(a.n.type)-order(b.n.type) || (a.n.title||'').localeCompare(b.n.title||''));
   let html = '', last = null;
@@ -14873,6 +14925,10 @@ function renderRepertoire(st){
   $('#profRepList').innerHTML = html;
 }
 document.addEventListener('click', e=>{
+  if(e.target.closest('#profRepAll') && profileId){
+    const st = sById(profileId), ids = notActive().filter(n=>notTaughtInfo(n.id).some(o=>o.sid===st.id) || notLearnt(st,n.id)).map(n=>n.id);
+    const on = !ids.every(id=>notLearnt(st,id)); ids.forEach(id=>notSetLearnt(st.id, id, on)); renderRepertoire(sById(profileId));
+    toast(on ? 'All marked learnt' : 'Learnt marks cleared'); return; }
   const b = e.target.closest('[data-replearnt]'); if(!b || !profileId) return;
   const st = sById(profileId), nid = b.dataset.replearnt;
   notSetLearnt(profileId, nid, !notLearnt(st, nid)); renderRepertoire(sById(profileId));
@@ -15095,59 +15151,54 @@ var notTaughtAll = false;
 function notRenderTaught(id){
   const all = notTaughtInfo(id), info = notTaughtAll ? all : all.slice(0,5);
   $('#notTaughtWrap').style.display = all.length ? '' : 'none';
+  const allOn = all.length && all.every(o=>notLearnt(sById(o.sid), id));
+  $('#notLearntAll').textContent = allOn ? 'Unmark all' : 'Mark all learnt';
   $('#notTaughtList').innerHTML = info.map(o=>{ const st = sById(o.sid), on = notLearnt(st, id);
     return '<div class="nv-trow"><button type="button" class="nv-tname" data-nvstu="'+o.sid+'">'+esc(st.name)+'</button>'+
       '<span class="nv-tmeta">'+o.n+' class'+(o.n===1?'':'es')+' &middot; '+(o.first===o.last ? fmtD(o.first) : fmtD(o.first)+' &rarr; '+fmtD(o.last))+'</span>'+
-      '<button type="button" class="nv-learnt'+(on?' on':'')+'" data-nvlearnt="'+o.sid+'" aria-pressed="'+on+'">'+(on?'&#10003; Learnt':'Mark learnt')+'</button></div>'; }).join('') +
+      '<button type="button" class="nv-learnt'+(on?' on':'')+'" data-nvlearnt="'+o.sid+'" aria-pressed="'+on+'">'+(on?'&#10003; Learnt':'Learnt?')+'</button></div>'; }).join('') +
     (all.length>5 ? '<button type="button" class="tp-linkbtn" data-nvtaughtall style="margin-top:6px">'+(notTaughtAll ? 'Show the latest 5' : 'Show all ('+all.length+')')+'</button>' : '');
 }
-async function notRenderPdfThumb(blob){
-  const box = $('#notPdfThumb'); box.style.display = 'none'; box.innerHTML = '';
-  if(!window.pdfjsLib) return;
-  try{
-    if(typeof pdfjsWorkerConfigured!=='undefined' && !pdfjsWorkerConfigured){ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; pdfjsWorkerConfigured = true; }
-    const doc = await pdfjsLib.getDocument({data: await blob.arrayBuffer()}).promise;
-    const page = await doc.getPage(1), vp0 = page.getViewport({scale:1});
-    const w = Math.min(640, (box.parentElement.clientWidth||560)), scale = w/vp0.width*(window.devicePixelRatio||1);
-    const vp = page.getViewport({scale}), cv = document.createElement('canvas');
-    cv.width = vp.width; cv.height = vp.height; cv.style.width = '100%';
-    await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
-    box.appendChild(cv);
-    if(doc.numPages>1) box.insertAdjacentHTML('beforeend','<span class="nv-pages">'+doc.numPages+' pages &middot; tap to open</span>');
-    box.style.display = '';
-  }catch(e){ /* preview is a nice-to-have; the Open / Download buttons still work */ }
+function notLyricsHTML(text){
+  // section names (Pallavi, Anupallavi, Charanam…) on their own line become small headings
+  const SEC = /^(pallavi|anupallavi|charanam|charana|chittaswaram|chitta swaram|ettugada swaram|ettugada|madhyama kalam|madhyamakala|muktayi swaram|muktayi|swara sahityam|samashti charanam|charanam \d+|charana \d+|sahitya|swaram|jati|arohana|avarohana)\s*[:\-–]?\s*$/i;
+  return String(text).split('\n').map(l=>{
+    const t = l.trim();
+    if(SEC.test(t) || (/:\s*$/.test(t) && t.length<=28 && !/\s{2,}/.test(t))) return '<div class="nv-sh">'+esc(t.replace(/\s*[:\-–]\s*$/,''))+'</div>';
+    return t ? '<div>'+esc(l)+'</div>' : '<div class="nv-gap"></div>';
+  }).join('');
 }
 async function openNotationView(id){
   const n = S.notations.find(x=>x.id===id); if(!n) return;
   notStopRecAudio();
   if(viewingNotationId!==id) notTaughtAll = false;
   viewingNotationId = id;
+  $('#notViewType').textContent = n.type || '';
+  $('#notViewType').style.display = n.type ? '' : 'none';
   $('#notViewTitle').textContent = n.title || '(untitled)';
-  $('#notViewTags').textContent = notationTagsLine(n) || 'No tags added yet';
+  const tag = (k,v)=> v ? '<span><em>'+k+'</em>'+esc(v)+'</span>' : '';
+  $('#notViewTags').innerHTML = tag('Raga',n.raga)+tag('Tala',n.tala)+tag('Composer',n.composer)+tag('Deity',n.deity);
   let body = '';
-  if(n.lyrics) body += '<div class="not-read-label">Lyrics</div><div class="not-read">'+esc(n.lyrics)+'</div>';
-  if(n.meaning) body += '<div class="not-read-label">Meaning</div><div class="not-read">'+esc(n.meaning)+'</div>';
-  if(!n.lyrics && !n.meaning && !n.hasPdf) body = '<div class="empty" style="padding:16px 0">No lyrics, meaning or PDF added yet.</div>';
-  if(n.refLink) body += '<div style="margin-top:12px"><a href="'+esc(n.refLink)+'" target="_blank" rel="noopener" class="btn small" style="text-decoration:none;display:inline-block">&#9658; Listen to reference</a></div>';
+  if((n.lyrics||'').trim()) body += '<section class="nv-card nv-lyrics-card"><div class="nv-card-h"><span class="nv-card-t">Lyrics</span></div><div class="nv-lyrics">'+notLyricsHTML(n.lyrics)+'</div></section>';
+  if((n.meaning||'').trim()) body += '<section class="nv-card"><div class="nv-card-h"><span class="nv-card-t">Meaning</span></div><div class="nv-meaning">'+esc(n.meaning)+'</div></section>';
+  if(n.refLink) body += '<a class="nv-ref" href="'+esc(n.refLink)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>Listen to the reference</a>';
+  if(!body && !n.hasPdf) body = '<div class="nv-empty">No lyrics or notation added yet &mdash; tap Edit to add them.</div>';
   $('#notReadWrap').innerHTML = body;
-  $('#notReadWrap').style.display = body ? '' : 'none';
   const linkedRecs = (S.recordings||[]).filter(x=>x.linkedNotationId===id && !x.deletedAt).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   $('#notLinkedRecWrap').style.display = linkedRecs.length ? '' : 'none';
   $('#notLinkedRecList').innerHTML = linkedRecs.map(rec=>
     '<div class="nv-rec"><button type="button" class="nv-play" data-nvplay="'+rec.id+'" aria-label="Play">&#9654;</button>'+
-    '<button type="button" class="nv-rtitle" data-open-linked-rec="'+rec.id+'" title="Open the recording">'+esc(rec.title||'(untitled)')+' <span>'+fmtDuration(rec.durationSec)+'</span></button>'+
+    '<button type="button" class="nv-rtitle" data-open-linked-rec="'+rec.id+'" title="Open the recording">'+esc(rec.title||'(untitled)')+'<span>'+fmtDuration(rec.durationSec)+'</span></button>'+
     '<select data-nvspeed="'+rec.id+'" aria-label="Speed"><option value="0.75">0.75&times;</option><option value="1" selected>1&times;</option><option value="1.25">1.25&times;</option></select></div>').join('');
   notRenderTaught(id);
   $('#notMatPrompt').style.display = 'none'; $('#notMatPrompt').innerHTML = '';
-  $('#notSharePdfBtn').style.display = n.hasPdf ? '' : 'none';
   $('#notAnnotateBtn').style.display = n.hasPdf ? '' : 'none';
   $('#notStyledSheetBtn').style.display = n.hasPdf ? '' : 'none';
-  $('#notPracticeSheetSub').textContent = n.hasPdf ? ' + your notation PDF' : '';
+  $('#notPracticeSheetSub').textContent = n.hasPdf ? 'Lyrics and meaning, with your notation PDF' : 'Lyrics and meaning, on the RAGA letterhead';
   $('#notVersionsBtn').style.display = n.driveFileId ? '' : 'none';
-  $('#notPdfOpenBtn').style.display = 'none';
-  $('#notPdfDownloadBtn').style.display = 'none';
-  $('#notPdfThumb').style.display = 'none'; $('#notPdfThumb').innerHTML = '';
-  $('#notPdfOpenBtn').onclick = null; $('#notPdfDownloadBtn').onclick = null; $('#notPdfThumb').onclick = null;
+  ['#notPdfOpenBtn','#notPdfDownloadBtn','#notSharePdfBtn'].forEach(s=>{ $(s).style.display = 'none'; });
+  $('#notPdfOpenBtn').onclick = null; $('#notPdfDownloadBtn').onclick = null;
+  $('#notViewPdfName').textContent = n.hasPdf ? (n.pdfName||'notation.pdf') : '';
   openModal('m-notation-view');
   if(n.hasPdf){
     $('#notPdfViewWrap').style.display = '';
@@ -15160,12 +15211,12 @@ async function openNotationView(id){
       viewingNotationPdfBlob = rec.blob;
       const url = trackBlobUrl('notPdfView', URL.createObjectURL(rec.blob));
       const fname = n.pdfName || (n.title||'notation').replace(/[^\w\-]+/g,'_')+'.pdf';
-      const open = ()=> openFileViewer({title:n.title||'Notation PDF', url, mime:'application/pdf', filename:fname});
-      $('#notPdfOpenBtn').style.display = ''; $('#notPdfDownloadBtn').style.display = '';
       $('#notPdfViewStatus').style.display = 'none';
-      $('#notPdfOpenBtn').onclick = open; $('#notPdfThumb').onclick = open;
+      $('#notPdfOpenBtn').style.display = ''; $('#notPdfDownloadBtn').style.display = '';
+      // Share needs the phone's share sheet; on a computer Download does the job
+      if(navigator.share) $('#notSharePdfBtn').style.display = '';
+      $('#notPdfOpenBtn').onclick = ()=> openFileViewer({title:n.title||'Notation PDF', url, mime:'application/pdf', filename:fname});
       $('#notPdfDownloadBtn').onclick = ()=>{ const a=document.createElement('a'); a.href=url; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); };
-      notRenderPdfThumb(rec.blob);
     }).catch(e=>{
       if(viewingNotationId !== id) return;
       $('#notPdfViewStatus').textContent = 'Could not load the PDF ('+driveErrorDetail(e)+')';
@@ -15194,7 +15245,6 @@ function notOfferMatPrompt(){
     '<button type="button" class="tp-linkbtn" data-nvmat="">No thanks</button></div>';
   box.style.display = '';
 }
-$('#notShareBtn').addEventListener('click', ()=>setTimeout(notOfferMatPrompt, 400));
 $('#notSharePdfBtn').addEventListener('click', ()=>setTimeout(notOfferMatPrompt, 400));
 document.addEventListener('click', e=>{
   const mp = e.target.closest('[data-nvmat]');
@@ -15202,6 +15252,9 @@ document.addEventListener('click', e=>{
     if(!v){ $('#notMatPrompt').style.display='none'; return; }
     const [cid, sid] = v.split('|'); setMatStatus(cid, sid, 'sent'); renderAll(); toast('Material marked sent — '+firstName(sid));
     mp.remove(); if(!$('#notMatPrompt [data-nvmat]:not([data-nvmat=""])')) $('#notMatPrompt').style.display='none'; return; }
+  if(e.target.closest('#notLearntAll') && viewingNotationId){
+    const id = viewingNotationId, all = notTaughtInfo(id), on = !all.every(o=>notLearnt(sById(o.sid), id));
+    all.forEach(o=>notSetLearnt(o.sid, id, on)); notRenderTaught(id); toast(on ? 'Marked learnt for '+all.length+' student'+(all.length===1?'':'s') : 'Learnt marks cleared'); return; }
   if(e.target.closest('[data-nvtaughtall]') && viewingNotationId){ notTaughtAll = !notTaughtAll; notRenderTaught(viewingNotationId); return; }
   const pl = e.target.closest('[data-nvplay]'); if(pl){ notToggleRecPlay(pl.dataset.nvplay, pl); return; }
   const ln = e.target.closest('[data-nvlearnt]');
@@ -15222,10 +15275,6 @@ $('#notLinkedRecList').addEventListener('click', (e)=>{
   const rid = btn.getAttribute('data-open-linked-rec');
   closeModal('m-notation-view');
   openRecordingView(rid);
-});
-$('#notShareBtn').addEventListener('click', async ()=>{
-  const n = S.notations.find(x=>x.id===viewingNotationId); if(!n) return;
-  openWhatsApp(null, notationShareText(n));      // regular WhatsApp, pick the contact there
 });
 $('#notSharePdfBtn').addEventListener('click', async ()=>{
   const n = S.notations.find(x=>x.id===viewingNotationId); if(!n) return;
@@ -18452,7 +18501,6 @@ syncBrandDecor();
 // to download — relabel them so the UI isn't misleading.
 if(!navigator.share){
   if($('#recShareBtn')) $('#recShareBtn').textContent = 'Download audio';
-  if($('#notSharePdfBtn')) $('#notSharePdfBtn').textContent = 'Download PDF';
   if($('#talaExportShareBtn')) $('#talaExportShareBtn').textContent = 'Download video';
   if($('#talaVideoShareBtn')) $('#talaVideoShareBtn').textContent = 'Download video';
 }
