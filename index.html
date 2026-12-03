@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zf -->
+<!-- Build: 2026-12-31zg -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2186,7 +2186,8 @@
       <div class="field span2"><label for="fName">Name *</label><input id="fName" placeholder="Full name"></div>
       <div class="field"><label for="fMobile">Mobile</label><input id="fMobile" placeholder="10-digit mobile"></div>
       <div class="field"><label for="fWaGroup">WhatsApp group <span class="tiny" style="color:var(--muted);font-weight:400">(optional)</span></label><input id="fWaGroup" placeholder="Group name, if you message a group" maxlength="60"></div>
-      <label class="check span2" style="font-weight:600"><input type="checkbox" id="fAbroad"> Student lives abroad (different country / time zone)</label>
+      <div class="field span2"><label for="fWaApp">Send messages from</label><select id="fWaApp"><option value="">WhatsApp (regular)</option><option value="business">WhatsApp Business</option></select></div>
+      <label class="check span2" style="font-weight:600;white-space:normal"><input type="checkbox" id="fAbroad"> Student lives abroad (different country / time zone)</label>
       <div id="abroadFields" style="display:none">
       <div class="field"><label for="fCountry">Country</label><input id="fCountry" list="dlCountry" placeholder="e.g. USA, UK, UAE"><datalist id="dlCountry"></datalist></div>
       <div class="field span2" id="tzField"><label for="fTimezone">Time zone</label>
@@ -3775,7 +3776,7 @@ function waSendToStudent(st, text, afterOpen){
   const num=waDigits(st.mobile), grp=(st.waGroup||'').trim();
   if(!grp){
     if(!num){ toast(st.name+' has no mobile number saved'); return false; }
-    openWhatsApp(num, text); if(afterOpen) afterOpen(); return true;
+    openWhatsApp(num, text, st.waApp); if(afterOpen) afterOpen(); return true;
   }
   watoPending={st,text,afterOpen,num,grp};
   $('#watoTitle').textContent='Send to '+st.name;
@@ -3789,8 +3790,8 @@ function waSendToStudent(st, text, afterOpen){
 }
 $('#watoGroup').addEventListener('click',()=>{ const p=watoPending; if(!p) return; watoPending=null; closeModal('m-wato');
   try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(p.grp).catch(()=>{}); }catch(e){}   // so it can be pasted into WhatsApp's search
-  openWhatsApp(null,p.text); if(p.afterOpen) p.afterOpen(); });
-$('#watoNum').addEventListener('click',()=>{ const p=watoPending; if(!p||!p.num) return; watoPending=null; closeModal('m-wato'); openWhatsApp(p.num,p.text); if(p.afterOpen) p.afterOpen(); });
+  openWhatsApp(null,p.text,p.st.waApp); if(p.afterOpen) p.afterOpen(); });
+$('#watoNum').addEventListener('click',()=>{ const p=watoPending; if(!p||!p.num) return; watoPending=null; closeModal('m-wato'); openWhatsApp(p.num,p.text,p.st.waApp); if(p.afterOpen) p.afterOpen(); });
 /* ---------- "Did you send it?" — WhatsApp opens with the message ready, but only YOU know if you pressed send.
    So a tick (material messaged / credit reminder sent) is recorded only after you confirm here. */
 var waAsk=[];
@@ -3817,7 +3818,7 @@ function waAskShow(){
 }
 function matMarkMessaged(cls,sid){ const t=Date.now(); cls.forEach(c=>{ c.matMsg ||= {}; c.matMsg[sid]=t; c.updatedAt=t; }); renderAll(); if(typeof renderAllCompletedList==='function' && $('#m-allcompleted').classList.contains('open')) renderAllCompletedList(); }
 function sendMatWhatsApp(cls,sid){ const st=sById(sid); if(!st||!cls.length) return false;
-  if(!st.waGroup && !waDigits(st.mobile)){ openWhatsApp(null, matWaText(cls)); waAskAfterOpen('Material message sent to '+st.name+'?', ()=>matMarkMessaged(cls,sid)); return true; }   // no number: pick the chat in WhatsApp, as before
+  if(!st.waGroup && !waDigits(st.mobile)){ openWhatsApp(null, matWaText(cls), st.waApp); waAskAfterOpen('Material message sent to '+st.name+'?', ()=>matMarkMessaged(cls,sid)); return true; }   // no number: pick the chat in WhatsApp, as before
   return waSendToStudent(st, matWaText(cls), ()=>waAskAfterOpen('Material message sent to '+st.name+'?', ()=>matMarkMessaged(cls,sid))); }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-matwa]'); if(!b) return;
@@ -4607,6 +4608,7 @@ function openStudentModal(id){
   $('#fName').value = st ? st.name : '';
   $('#fMobile').value = st ? (st.mobile||'') : '';
   $('#fWaGroup').value = st ? (st.waGroup||'') : '';
+  $('#fWaApp').value = st && st.waApp==='business' ? 'business' : '';
   $('#fCat').value = st ? st.cat : 'Personal';
   $('#fMode').value = st ? st.mode : 'Offline';
   $('#fCountry').value = st ? (st.country||'') : '';
@@ -4711,7 +4713,7 @@ $('#stuSave').addEventListener('click',()=>{
   const dayVal = $('#fDay').value;
   const timeVal = $('#fTimeMode').value==='flexible' ? 'Flexible' : ($('#fTime').value||'17:00');
   const data = {
-    name, mobile, waGroup:$('#fWaGroup').value.trim(), cat, mode:$('#fMode').value, level:$('#fLevel').value,
+    name, mobile, waGroup:$('#fWaGroup').value.trim(), waApp:$('#fWaApp').value, cat, mode:$('#fMode').value, level:$('#fLevel').value,
     country: $('#fCountry').value.trim(), timezone: $('#fTimezone').value,
     day: dayVal==='any' ? 'any' : parseInt(dayVal,10), time:timeVal,
     dur:parseInt($('#fDur').value,10), fee, feeOnline, feeRaga, currency:$('#fCurrency').value, notes:$('#fNotes').value.trim(),
@@ -5128,7 +5130,7 @@ function sendMonthSummary(sid, m){
   const text=monthSummaryText(st,m);
   if(!text){ toast('No classes taken by '+st.name+' in '+monthLabel(m)); return; }
   const done=()=>waAskAfterOpen(monthLabel(m)+' summary sent to '+st.name+'?', ()=>{ st.monthSumSent ||= {}; st.monthSumSent[m]=Date.now(); st.updatedAt=Date.now(); renderAll(); });
-  if(!st.waGroup && !waDigits(st.mobile)){ openWhatsApp(null, text); done(); return; }   // no number: pick the chat in WhatsApp
+  if(!st.waGroup && !waDigits(st.mobile)){ openWhatsApp(null, text, st.waApp); done(); return; }   // no number: pick the chat in WhatsApp
   waSendToStudent(st, text, done);
 }
 $('#profOlder').addEventListener('click',()=>{ profOlderFor = profOlderFor===profileId ? null : profileId; renderProfile(); });
@@ -6689,11 +6691,15 @@ function remindEligible(c){
   return c.studentIds.some(id=>c.att[id]==='Scheduled' && sById(id));
 }
 const remindSids = c => c.studentIds.filter(id=>c.att[id]==='Scheduled' && sById(id));
+// On the day: "today's class" + time · the day before: "tomorrow's class" + time · earlier: date and time
 const remindText = (c,sid) => {
-  const when=parseD(c.date).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+' at '+fmtTime12(c.time), st=sById(sid);
-  return st && st.cat==='RAGA'
-    ? 'Hello '+firstName(sid)+', gentle reminder for the upcoming class. The class has been scheduled on '+when+'.'
-    : 'Hello '+firstName(sid)+', a gentle reminder of your upcoming class on '+when+'.';
+  const st=sById(sid), raga=st && st.cat==='RAGA', t=fmtTime12(c.time), hi='Hello '+firstName(sid)+', ';
+  const near = c.date===TODAY ? 'today\u2019s' : (c.date===addDaysS(TODAY,1) ? 'tomorrow\u2019s' : '');
+  if(near) return raga ? hi+'gentle reminder for '+near+' class. The class has been scheduled at '+t+'.'
+                       : hi+'a gentle reminder for '+near+' class at '+t+'.';
+  const when=parseD(c.date).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+' at '+t;
+  return raga ? hi+'gentle reminder for the upcoming class. The class has been scheduled on '+when+'.'
+              : hi+'a gentle reminder for the upcoming class on '+when+'.';
 };
 // One button per class: reminds the next student who hasn't had one yet; "✓ Reminded" once everyone has (tap to send again)
 function remindBtnHTML(c, cls){
@@ -6706,7 +6712,7 @@ function sendClassReminder(cid, sid){
   const c=S.classes.find(x=>x.cid===cid), st=sById(sid); if(!c || !st) return;
   const text=remindText(c,sid);
   const done=()=>waAskAfterOpen('Class reminder sent to '+st.name+'?', ()=>{ c.remind=Object.assign({},c.remind||{},{[sid]:Date.now()}); c.updatedAt=Date.now(); renderAll(); renderClsRemind(); });
-  if(!st.waGroup && !waDigits(st.mobile)){ openWhatsApp(null, text); done(); return; }   // no number: pick the chat in WhatsApp
+  if(!st.waGroup && !waDigits(st.mobile)){ openWhatsApp(null, text, st.waApp); done(); return; }   // no number: pick the chat in WhatsApp
   waSendToStudent(st, text, done);
 }
 // In Manage class: one button per student
@@ -12818,18 +12824,20 @@ function waDigits(mobile){
    Which ACCOUNT sends is whatever number is signed in to that app — it should be WA_MY_NUMBER. */
 const WA_MY_NUMBER = '919482742848';
 const WA_PACKAGE = 'com.whatsapp';
-function waLinks(num, text){
+function waLinks(num, text, app){
+  const biz = app==='business', pkg = biz ? 'com.whatsapp.w4b' : WA_PACKAGE;
   const enc=encodeURIComponent(text||''), n=num||'';
   const web='https://wa.me/'+n+'?text='+enc;
   const q=(n?'phone='+n+'&':'')+'text='+enc;
   const ua=(typeof navigator!=='undefined' && navigator.userAgent)||'';
-  if(/Android/i.test(ua)) return {kind:'android', web, url:'intent://send/?'+q+'#Intent;scheme=whatsapp;package='+WA_PACKAGE+';S.browser_fallback_url='+encodeURIComponent(web)+';end'};
-  if(/iPhone|iPad|iPod/i.test(ua)) return {kind:'ios', web, url:'whatsapp://send?'+q};
+  if(/Android/i.test(ua)) return {kind:'android', web, url:'intent://send/?'+q+'#Intent;scheme=whatsapp;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(web)+';end'};
+  if(/iPhone|iPad|iPod/i.test(ua)) return {kind:'ios', web, url:(biz?'whatsapp-business':'whatsapp')+'://send?'+q};
   return {kind:'web', web, url:web};
 }
 // num: digits with country code, or null/'' to let the person pick the contact inside WhatsApp.
-function openWhatsApp(num, text){
-  const l=waLinks(num,text);
+// app: 'business' opens WhatsApp Business (set per student); anything else the regular WhatsApp.
+function openWhatsApp(num, text, app){
+  const l=waLinks(num,text,app);
   if(l.kind==='web') window.open(l.url,'_blank');
   else window.location.href=l.url;            // an intent:// / whatsapp:// link has to be navigated to
   return l;
