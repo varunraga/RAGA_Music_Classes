@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-02b -->
+<!-- Build: 2027-01-02c -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1148,6 +1148,23 @@
   .early-card{border:1px solid var(--gold);border-left:4px solid var(--gold);background:linear-gradient(135deg,rgba(255,149,0,.10),transparent 60%),var(--card);border-radius:13px;box-shadow:var(--shadow);padding:14px 16px;margin:0 0 16px}
   .join-card{border:1px solid var(--blue);border-left:4px solid var(--blue);background:linear-gradient(135deg,rgba(0,122,255,.09),transparent 60%),var(--card);border-radius:13px;box-shadow:var(--shadow);padding:12px 16px;margin:0 0 14px}
   .join-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0}
+  .live-card{border:1px solid var(--green);border-left:4px solid var(--green);background:linear-gradient(135deg,rgba(0,200,83,.09),transparent 60%),var(--card);border-radius:13px;box-shadow:var(--shadow);padding:12px 16px;margin:0 0 14px}
+  .live-card+.live-card{margin-top:-4px}
+  .live-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .live-head h4{font-family:'Marcellus',serif;font-weight:400;font-size:1.02rem;margin:0;flex:1 1 auto}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(0,200,83,.6);animation:liveDot 1.8s ease-out infinite;flex:0 0 auto}
+  @keyframes liveDot{0%{box-shadow:0 0 0 0 rgba(0,200,83,.55)}100%{box-shadow:0 0 0 9px rgba(0,200,83,0)}}
+  @media (prefers-reduced-motion:reduce){ .live-dot{animation:none} }
+  .live-timer{font-size:.86rem;color:var(--green-ink)}
+  .live-timer b{font-weight:800}
+  .live-who{font-size:.9rem;margin-top:4px}
+  .live-hw{font-size:.84rem;margin-top:8px;padding:7px 10px;border-radius:9px;background:var(--gold-bg-subtle);color:var(--ink)}
+  .live-hw b{font-weight:700}
+  .live-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .live-fine{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:9px;padding:2px 4px;font-weight:800;font-size:.82rem}
+  .live-fine span{min-width:28px;text-align:center}
+  .live-fine .btn{border:none;padding:3px 8px;font-weight:800}
+  .live-done{margin-left:auto}
   .join-row+.join-row{border-top:1px solid var(--line-soft)}
   .join-row .who{flex:1 1 180px;min-width:0}
   .join-row .who small{display:block;color:var(--muted);font-size:.8rem}
@@ -1663,6 +1680,7 @@
         <button type="button" class="btn" id="btnRagaTracker" title="All upcoming Raga Shiksha classes by student. The number shows classes not yet scheduled on the website, including those waiting on student credits.">&#127760; Raga Shiksha tracker <span class="badge hold" id="ragaTrackerCount" style="display:none;margin-left:4px"></span></button>
         <button type="button" class="btn" id="btnHeadsUp" title="Reopen the Heads Up pop-up: today, tomorrow, pending status, material, backup and unscheduled students">&#128276; Heads Up <span class="badge hold" id="headsUpCount" style="display:none;margin-left:4px"></span></button>
       </div>
+      <div id="liveCard"></div>
       <div id="joinCard"></div>
       <div id="syncAlert"></div>
       <div id="earlyCard"></div>
@@ -8705,8 +8723,12 @@ function earlyCardHTML(inHeadsUp){
 /* ---------- "Join next class": from 15 min before an online class until 10 min after it starts ---------- */
 function joinClasses(){
   const now=new Date(), today=dstr(now), nowMin=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
-  return S.classes.filter(c=>c.date===today && c.mode==='Online' && c.time && sessionScheduled(c) && (toMin(c.time)-nowMin)<=15 && (nowMin-toMin(c.time))<=10)
-    .sort((a,b)=>toMin(a.time)-toMin(b.time));
+  return S.classes.filter(c=>{
+    if(c.date!==today || !c.time || !/^\d\d:\d\d$/.test(c.time) || !sessionScheduled(c) || c.startedAt) return false;
+    const st=toMin(c.time), teach=c.kind!=='own-lesson';
+    if(c.mode==='Online') return (st-nowMin)<=15 && (nowMin-st) <= (teach ? Math.max(10, c.dur||60) : 10);
+    return teach && nowMin>=st && nowMin-st <= (c.dur||60);       // offline: only from the class time, to start it
+  }).sort((a,b)=>toMin(a.time)-toMin(b.time));
 }
 // Where "Join" goes: RAGA Shiksha classes open the RAGA Shiksha dashboard; Personal classes and your own lessons open the class link.
 function joinTarget(c){
@@ -8714,6 +8736,7 @@ function joinTarget(c){
   const l=(c.link||'').trim(); return /^https?:\/\//i.test(l) ? l : '';
 }
 function renderJoinCard(){
+  renderLiveCard();
   const el=$('#joinCard'); if(!el) return;
   const list=joinClasses(); if(!list.length){ el.innerHTML=''; return; }
   const now=new Date(), nowMin=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
@@ -8721,13 +8744,74 @@ function renderJoinCard(){
     const d=Math.round(toMin(c.time)-nowMin), link=joinTarget(c);
     const when = d>0 ? 'starts in '+d+' min' : (d===0 ? 'starting now' : 'started '+(-d)+' min ago');
     const who = c.kind==='own-lesson' ? 'My lesson — '+(c.withWhom||'') : sessionNames(c);
-    const btn = link
+    const online = c.mode==='Online';
+    const btn = !online ? '' : link
       ? '<a class="btn join" href="'+esc(link)+'" target="_blank" rel="noopener">&#127909; Join</a>'
       : '<button type="button" class="btn small" data-joinaddlink="'+c.cid+'">+ Add link</button>';
-    const tpb = c.kind!=='own-lesson' && typeof tpShrutiButtons==='function' ? tpShrutiButtons(c.studentIds) : '';
+    // "Started" appears once the scheduled time has come (Personal and RAGA classes)
+    const tpb = c.kind!=='own-lesson' && d<=0 ? '<button type="button" class="btn small gold" data-clsstart="'+c.cid+'">&#10003; Started</button>' : '';
+    if(!online) return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span> · Offline class</small></div>'+tpb+'</div>';
     return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span>'+(link?' · '+esc(link===RAGA_SITE_URL?'RAGA Shiksha dashboard':link.replace(/^https?:\/\//,'').split('/')[0]):' · no link saved')+'</small></div>'+btn+tpb+'</div>';
   }).join('')+'</div>';
 }
+/* ---------- "Class in progress": from tapping Started until Class done (or 15 min after the planned end) ---------- */
+function liveClasses(){
+  const now=Date.now();
+  return S.classes.filter(c=>c.startedAt && c.kind!=='own-lesson' && c.studentIds.some(sid=>c.att[sid]==='Scheduled')
+    && now < c.startedAt + ((c.dur||60)+15)*60000 && now >= c.startedAt - 60000)
+    .sort((a,b)=>a.startedAt-b.startedAt);
+}
+function liveLastHomework(c){
+  // homework from the immediately previous class each student actually had (shown only if some was given)
+  const seen={}, out=[];
+  c.studentIds.forEach(sid=>{
+    const prev=S.classes.filter(x=>x.cid!==c.cid && x.kind!=='own-lesson' && x.studentIds.includes(sid) && x.att[sid]==='Completed' &&
+        (x.date<c.date || (x.date===c.date && toMin(x.time||'00:00')<toMin(c.time||'00:00'))))
+      .sort((a,b)=> a.date===b.date ? toMin(b.time||'00:00')-toMin(a.time||'00:00') : (a.date<b.date?1:-1))[0];
+    if(!prev || seen[prev.cid]) return; seen[prev.cid]=1;
+    const hw=(prev.hw||'').trim(); if(!hw) return;
+    out.push({who: c.studentIds.length>1 ? firstName(sid) : '', date: prev.date, hw});
+  });
+  return out;
+}
+var liveWarned = {};
+function renderLiveCard(){
+  const el=$('#liveCard'); if(!el) return;
+  const list=liveClasses(); if(!list.length){ el.innerHTML=''; return; }
+  const now=Date.now();
+  el.innerHTML=list.map(c=>{
+    const end=c.startedAt+(c.dur||60)*60000, left=Math.ceil((end-now)/60000);
+    const endTxt=fmtTime12(hmOf(new Date(end).getHours()*60+new Date(end).getMinutes()));
+    const startTxt=fmtTime12(hmOf(new Date(c.startedAt).getHours()*60+new Date(c.startedAt).getMinutes()));
+    const timer = left>0 ? '<b>'+left+' min</b> left &middot; ends '+endTxt : '<b>Time&rsquo;s up</b> &middot; ended '+endTxt;
+    if(left<=5 && left>0 && !liveWarned[c.cid]){
+      liveWarned[c.cid]=1;
+      try{ if(navigator.vibrate) navigator.vibrate([250,120,250]); }catch(e){}
+      toast('5 minutes left \u2014 '+sessionNames(c));
+    }
+    const hw=liveLastHomework(c).map(h=>'<div class="live-hw">&#128221; Homework given last class'+(h.who?' ('+esc(h.who)+')':'')+' &middot; '+fmtD(h.date)+': <b>'+esc(h.hw)+'</b></div>').join('');
+    let tp = typeof tpShrutiButtons==='function' ? tpShrutiButtons(c.studentIds) : '';
+    if(!tp){
+      const p=$('#tpPitch') ? $('#tpPitch').value : 'C', t=$('#tpTuning') ? $('#tpTuning').value : 'pa';
+      tp='<button type="button" class="btn small tp-shruti-btn" data-tpshruti="'+p+'|'+t+'" title="No shruti saved for this student \u2014 plays your last scale. Set it in Edit student.">&#9654; Tanpura &middot; '+p+'</button>';
+    }
+    const fine=typeof tpFineCents==='function' ? tpFineCents() : 0;
+    return '<div class="live-card"><div class="live-head"><span class="live-dot" aria-hidden="true"></span><h4>Class in progress</h4><span class="live-timer">'+timer+'</span></div>'+
+      '<div class="live-who"><b>'+esc(sessionNames(c))+'</b> &middot; '+esc(c.mode||'')+' &middot; started '+startTxt+'</div>'+hw+
+      '<div class="live-acts">'+tp+
+        '<span class="live-fine" title="Fine tune the tanpura"><button type="button" class="btn tiny" data-livefine="-5" aria-label="Lower the tanpura a little">&minus;</button><small style="font-weight:700;color:var(--muted)">Fine</small> <span data-livefineval>'+(fine>0?'+':'')+fine+'</span><button type="button" class="btn tiny" data-livefine="5" aria-label="Raise the tanpura a little">+</button></span>'+
+        '<button type="button" class="btn small gold live-done" data-clsdone="'+c.cid+'">&#10003; Class done</button></div></div>';
+  }).join('');
+  try{ tpSyncUI(); }catch(e){}
+}
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-clsstart]');
+  if(s){ e.preventDefault(); const c=S.classes.find(x=>x.cid===s.dataset.clsstart); if(!c) return; c.startedAt=Date.now(); c.updatedAt=Date.now(); renderAll(); renderJoinCard(); return; }
+  const d=e.target.closest('[data-clsdone]');
+  if(d){ e.preventDefault(); if(typeof tpPlaying!=='undefined' && tpPlaying) tpStop(); quickStatus(d.dataset.clsdone,'Completed'); renderJoinCard(); return; }
+  const f=e.target.closest('[data-livefine]');
+  if(f){ e.preventDefault(); tpSetFine(tpFineCents()+(+f.dataset.livefine)); }
+});
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-joinaddlink]'); if(!b) return; e.preventDefault(); openClassModal(b.dataset.joinaddlink); setTimeout(()=>{ const l=$('#cLink'); if(l) l.focus(); },300); });
 setInterval(()=>{ if(!document.hidden) renderJoinCard(); }, 20000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renderJoinCard(); });
@@ -13756,6 +13840,7 @@ function tpSyncUI(){
     const txt = mine ? '■ Stop tanpura' : '▶ Tanpura · '+p+(t!=='pa' ? ' '+TP_STR_LABEL[t] : '');
     if(el.textContent!==txt) el.textContent = txt;
   });
+  $$('[data-livefineval]').forEach(x=>{ x.textContent = (fine>0?'+':'')+fine; });
   const bar = $('#tpFloatBar');
   if(bar){
     bar.style.display = tpPlaying && !tpOnTanpuraPage() ? 'flex' : 'none';
