@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-02g -->
+<!-- Build: 2027-01-02h -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -8500,7 +8500,15 @@ function renderRaga(){
   const tb=$('#wdTable tbody'); tb.innerHTML='';
   $('#wdEmpty').style.display = S.withdrawals.length?'none':'';
   $('#wdTable').style.display = S.withdrawals.length?'':'none';
-  [...S.withdrawals].sort((a,b)=> a.date<b.date?1:-1).forEach(w=>{
+  // latest 10 on show; the rest behind "Show earlier"
+  const wdSorted=[...S.withdrawals].sort((a,b)=> a.date<b.date?1:-1), WD_SHOW=10;
+  { const old=$('#wdFold'); if(old) old.remove(); }
+  if(wdSorted.length>WD_SHOW){
+    $('#wdTable').closest('.tscroll').insertAdjacentHTML('afterend','<div id="wdFold" style="padding:8px 20px 4px"><button type="button" class="link-btn" id="wdFoldBtn">'+
+      (wdShowAll ? '\u25B4 Show only the latest '+WD_SHOW : '\u25BE Show earlier withdrawals ('+(wdSorted.length-WD_SHOW)+')')+'</button></div>');
+    $('#wdFoldBtn').addEventListener('click',()=>{ wdShowAll=!wdShowAll; renderRaga(); });
+  }
+  (wdShowAll ? wdSorted : wdSorted.slice(0,WD_SHOW)).forEach(w=>{
     tb.insertAdjacentHTML('beforeend','<tr><td class="muted o1" data-lm="Withdrawn">'+fmtD(w.date)+'</td>'+
       '<td class="muted o6" data-l="Received">'+wdReceivedCellHTML(w)+'</td>'+
       '<td class="o7">'+w.mode+(w.ref?' <span class="muted">· '+esc(w.ref)+'</span>':'')+'</td>'+
@@ -8551,7 +8559,7 @@ function renderRaga(){
     if(rHidden || ragaShowAll) $('#ragaEarnTable').closest('.tscroll').insertAdjacentHTML('afterend','<div id="ragaFold" style="padding:8px 20px 4px"><button type="button" class="link-btn" id="ragaFoldBtn">'+(ragaShowAll?'\u25BE Hide students with no classes':'\u25B8 Show all students ('+rHidden+' with no classes '+(rAll?'yet':'this month')+')')+'</button></div>');
     const fb=$('#ragaFoldBtn'); if(fb) fb.addEventListener('click',()=>{ ragaShowAll=!ragaShowAll; renderRaga(); }); }
 }
-var ragaShowAll=false;
+var ragaShowAll=false, wdShowAll=false;
 $('#ragaMonth').addEventListener('change',renderRaga);
 function renderMyLessons(){
   const lessons = S.classes.filter(c=>c.kind==='own-lesson').sort((a,b)=> a.date===b.date?toMin(b.time)-toMin(a.time):(a.date<b.date?1:-1));
