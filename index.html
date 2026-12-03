@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zr -->
+<!-- Build: 2026-12-31zs -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -330,6 +330,12 @@
   .modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
   /* ---- Class pop-up ---- */
   #m-class .modal{position:relative}
+  #m-student .modal-foot{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line);z-index:6;border-radius:0 0 14px 14px}
+  .time-flex{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
+  .time-flex input[type=time]{flex:1 1 110px;min-width:110px}
+  .time-flex #fTimeFlexTxt{flex:1 1 auto;color:var(--muted);font-size:.9rem;padding:9px 2px}
+  #m-student .time-flex label.check{display:inline-flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-weight:600;text-transform:none;letter-spacing:0;font-size:.88rem;color:var(--ink)}
+  #m-student .time-flex label.check input{width:18px;height:18px;accent-color:var(--gold)}
   #m-class .modal-foot{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line);z-index:6;border-radius:0 0 14px 14px}
   .cls-top-more{position:absolute;top:18px;right:18px;z-index:7}
   .cls-top-more .btn{font-weight:800;letter-spacing:1px;padding:4px 10px}
@@ -2209,29 +2215,31 @@
     <h3 id="stuModalTitle">Add student</h3>
     <div class="sub" id="stuModalSub">A student is entered once and reused everywhere.</div>
     <div class="form-grid2">
-      <div class="form-sec span2">Contact</div>
+      <div class="form-sec span2">Student</div>
       <div class="field span2"><label for="fName">Name *</label><input id="fName" placeholder="Full name"></div>
+      <div class="field"><label for="fCat">Category *</label><select id="fCat"><option>Personal</option><option>RAGA</option></select></div>
+      <div class="field"><label for="fLevel">Level</label><select id="fLevel"><option>Fundamental</option><option>Intermediate</option><option>Advanced</option></select></div>
+      <div class="form-sec span2">Contact &amp; WhatsApp</div>
       <div class="field"><label for="fMobile">Mobile</label><input id="fMobile" placeholder="10-digit mobile"></div>
-      <div class="field"><label for="fWaGroup">WhatsApp group <span class="tiny" style="color:var(--muted);font-weight:400">(optional)</span></label><input id="fWaGroup" placeholder="Group name, if you message a group" maxlength="60"></div>
-      <div class="field span2"><label for="fWaApp">Send messages from</label><select id="fWaApp"><option value="">WhatsApp (regular)</option><option value="business">WhatsApp Business</option></select></div>
+      <div class="field"><label for="fWaApp">Send messages from</label><select id="fWaApp"><option value="">WhatsApp</option><option value="business">WhatsApp Business</option></select></div>
+      <div class="field span2"><label for="fWaGroup">WhatsApp group <span class="tiny" style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label><input id="fWaGroup" placeholder="Group name, if you message a group" maxlength="60"></div>
       <label class="check span2" style="font-weight:600;white-space:normal"><input type="checkbox" id="fAbroad"> Student lives abroad</label>
       <div id="abroadFields" style="display:none">
       <div class="field"><label for="fCountry">Country</label><input id="fCountry" list="dlCountry" placeholder="e.g. USA, UK, UAE"><datalist id="dlCountry"></datalist></div>
+      <div class="field"><label for="fCurrency">Fee currency</label><select id="fCurrency"><option value="INR">₹ INR</option><option value="USD">$ USD</option></select></div>
       <div class="field span2" id="tzField" style="display:none"><label for="fTimezone">Time zone</label>
         <select id="fTimezone"><option value="">— same as India (IST) —</option></select>
         <div class="tiny" id="fTimezoneHint" style="color:var(--muted);margin-top:4px"></div>
       </div>
       </div>
       <div class="form-sec span2">Usual class</div>
-      <div class="field"><label for="fCat">Category *</label><select id="fCat"><option>Personal</option><option>RAGA</option></select></div>
       <div class="field"><label for="fMode">Mode *</label><select id="fMode"><option>Offline</option><option>Online</option></select></div>
-      <div class="field"><label for="fLevel">Level</label><select id="fLevel"><option>Fundamental</option><option>Intermediate</option><option>Advanced</option></select></div>
       <div class="field"><label for="fDay">Preferred day</label><select id="fDay"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option><option value="any">Any Day</option></select></div>
       <div class="field"><label for="fTimeMode">Preferred time</label>
-        <select id="fTimeMode" style="margin-bottom:6px"><option value="specific">Specific time</option><option value="flexible">Flexible</option></select>
-        <input id="fTime" type="time" value="17:00">
+        <select id="fTimeMode" style="display:none"><option value="specific">Specific time</option><option value="flexible">Flexible</option></select>
+        <div class="time-flex"><input id="fTime" type="time" value="17:00"><span id="fTimeFlexTxt" style="display:none">Any time</span><label class="check"><input type="checkbox" id="fFlex"> Flexible</label></div>
       </div>
-      <div class="field"><label for="fDur">Duration (min)</label><select id="fDur"><option>30</option><option>45</option><option selected>60</option><option>90</option></select></div>
+      <div class="field"><label for="fDur">Duration (min)</label><select id="fDur"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option><option>150</option><option>180</option></select></div>
       <div class="field span2" id="slotFinderWrap">
         <button type="button" class="btn small" id="slotFinderBtn">&#128269; Find free slots in my week</button>
         <div id="slotFinderPanel" style="display:none;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px">
@@ -2246,9 +2254,8 @@
         </div>
       </div>
       <div class="form-sec span2">Fees</div>
-      <div class="field"><label for="fCurrency">Fee currency</label><select id="fCurrency"><option value="INR">₹ INR</option><option value="USD">$ USD</option></select></div>
       <div class="field" id="feeField"><label for="fFee">Offline fee per class (₹) *</label><input id="fFee" type="number" min="0" placeholder="e.g. 800"></div>
-      <div class="field" id="feeOnlineField"><label for="fFeeOnline">Online fee per class (₹)</label><input id="fFeeOnline" type="number" min="0" placeholder="same as offline if left blank"></div>
+      <div class="field" id="feeOnlineField"><label for="fFeeOnline">Online fee per class (₹)</label><input id="fFeeOnline" type="number" min="0" placeholder="same as offline"></div>
       <div id="convField" style="display:none;grid-column:1/-1">
         <label class="check" style="font-weight:600"><input type="checkbox" id="fConvOn"> Monthly conveyance / travel charge</label>
         <div id="fConvFields" style="display:none;margin-top:8px">
@@ -2264,9 +2271,9 @@
       <div class="field span2" id="partnerField" style="display:none"><label for="fPartner">Batch partner (usual class-mate)</label><select id="fPartner"></select>
         <div class="tiny" style="color:var(--muted);margin-top:4px">When scheduling either of them, the other is added automatically — swap to solo any time in the class form.</div>
       </div>
-      <div class="tiny" style="grid-column:1/-1;color:var(--muted)">Fee changes — including the online rate — apply to future classes only, based on each class's own mode; completed classes keep the rate at which they were taught.</div>
+      <div class="tiny" style="grid-column:1/-1;color:var(--muted);font-size:.78rem">New fees apply to future classes only; completed classes keep their rate.</div>
       <div class="form-sec span2">Notes</div>
-      <div class="field span2"><label for="fNotes">Notes / remarks</label><textarea id="fNotes" placeholder="e.g. prefers evening slots, exam in Dec, parent: 98xxx xxxxx"></textarea></div>
+      <div class="field span2"><textarea id="fNotes" aria-label="Notes" placeholder="e.g. prefers evening slots, exam in Dec, parent: 98xxx xxxxx"></textarea></div>
     </div>
     <div class="modal-foot">
       <div class="right">
@@ -4778,7 +4785,7 @@ function toggleFeeFields(){
   $('#feeField').style.display = isPersonal ? '' : 'none';
   $('#feeOnlineField').style.display = isPersonal ? '' : 'none';
   $('#feeRagaField').style.display = isPersonal ? 'none' : '';
-  $('#convField').style.display = (isPersonal && $('#fCurrency').value!=='USD') ? '' : 'none';
+  $('#convField').style.display = (isPersonal && $('#fCurrency').value!=='USD' && ($('#fMode').value==='Offline' || $('#fConvOn').checked)) ? '' : 'none';
   $('#partnerField').style.display = isPersonal ? 'none' : '';
   if(!isPersonal) populatePartnerOptions();
 }
@@ -4792,12 +4799,16 @@ function populatePartnerOptions(){
   if(cur) sel.value=cur;
 }
 function toggleTimeMode(){
-  $('#fTime').style.display = $('#fTimeMode').value==='flexible' ? 'none' : '';
+  const flex=$('#fTimeMode').value==='flexible';
+  $('#fTime').style.display = flex ? 'none' : '';
+  $('#fTimeFlexTxt').style.display = flex ? '' : 'none';
+  $('#fFlex').checked = flex;
 }
+$('#fFlex').addEventListener('change',()=>{ $('#fTimeMode').value = $('#fFlex').checked ? 'flexible' : 'specific'; toggleTimeMode(); });
 function updateFeeLabels(){
   const usd = $('#fCurrency').value==='USD';
-  $('#feeField label').textContent = 'Offline fee per class ('+(usd?'$':'₹')+') *';
-  $('#feeOnlineField label').textContent = 'Online fee per class ('+(usd?'$':'₹')+')';
+  $('#feeField label').textContent = 'Offline fee ('+(usd?'$':'₹')+') *';
+  $('#feeOnlineField label').textContent = 'Online fee ('+(usd?'$':'₹')+')';
   $('#feeRagaField label').textContent = usd
     ? 'Fee per class ($) — RAGA credits the INR equivalent after each class'
     : 'Fee per class (reference only — RAGA students are not billed through this app)';
@@ -4805,10 +4816,11 @@ function updateFeeLabels(){
 $('#fCurrency').addEventListener('change',()=>{ updateFeeLabels(); toggleFeeFields(); });
 $('#fConvOn').addEventListener('change',()=>{ $('#fConvFields').style.display = $('#fConvOn').checked ? '' : 'none'; });
 $('#fCat').addEventListener('change',toggleFeeFields);
+$('#fMode').addEventListener('change',toggleFeeFields);
 $('#fTimeMode').addEventListener('change',toggleTimeMode);
 $('#fAbroad').addEventListener('change',()=>{
   const on=$('#fAbroad').checked; $('#abroadFields').style.display = on ? 'contents' : 'none';
-  if(!on){ $('#fCountry').value=''; $('#fTimezone').value=''; $('#fTimezone').dispatchEvent(new Event('change')); }
+  if(!on){ $('#fCountry').value=''; $('#fTimezone').value=''; $('#fTimezone').dispatchEvent(new Event('change')); if($('#fCurrency').value!=='INR'){ $('#fCurrency').value='INR'; updateFeeLabels(); toggleFeeFields(); } }
 });
 $('#stuSave').addEventListener('click',()=>{
   const name = $('#fName').value.trim();
