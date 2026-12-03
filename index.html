@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zv -->
+<!-- Build: 2026-12-31zw -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1107,6 +1107,7 @@
   .report-row .rfilters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .report-row .racts{margin-left:auto;display:flex;gap:8px}
   .dl-wrap .dd-menu{min-width:180px}
+  .report-row .rlbl{font-size:.78rem;font-weight:700;color:var(--muted)}
   .report-row [data-report]{min-width:112px}
   .rep-group{padding:14px 20px 6px;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);background:var(--paper);border-bottom:1px solid var(--line-soft)}
   .ricon{color:var(--gold-ink);opacity:.85;flex:0 0 auto;display:flex;align-items:center}
@@ -1817,7 +1818,7 @@
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 16V9M10 16V5M14 16v-6M18 16V8"/></svg></span>
           <div class="rinfo"><b>Monthly income review</b><span>Earned in the months chosen, and what was received for them</span></div>
-          <div class="rfilters"><select id="rMirFrom" title="From month" aria-label="From month"></select><select id="rMirTo" title="To month" aria-label="To month"></select></div>
+          <div class="rfilters"><span class="rlbl">From</span><select id="rMirFrom" title="From month" aria-label="From month"></select><span class="rlbl">To</span><select id="rMirTo" title="To month" aria-label="To month"></select></div>
           <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="monthlyreview">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="monthlyreview">&#128196; PDF</button></span></span></div>
         </div>
         <div class="report-row">
@@ -9150,18 +9151,18 @@ function repClasses(){
   const doneN=lines.filter(l=>l.c.att[l.id]==='Completed').length, offN=lines.length-doneN-lines.filter(l=>l.c.att[l.id]==='Scheduled').length;
   let aoa, money;
   if(cat==='Personal'){
-    aoa=[['Date','Time','Student','Mode','Status','Fee (₹)','Batch with','Topic','Homework']];
+    aoa=[['Date','Time','Student','Mode','Status','Fee (₹)','Topic','Homework']];
     const studs=[...new Set(lines.map(l=>l.id))].map(sById).sort((a,b)=>a.name.localeCompare(b.name));
     let tot=0;
     studs.forEach(st=>{
       const mine=lines.filter(l=>l.id===st.id).sort(byTime); let sub=0, n=0;
       mine.forEach(l=>{ const a=amtOf(st,l.c,l.id); if(typeof a==='number'){ sub+=a; } if(l.c.att[l.id]==='Completed') n++;
-        aoa.push([fmtDMY(l.c.date),fmtTime12(l.c.time),st.name,l.c.mode,l.c.att[l.id],a,withWho(l.c,l.id),l.c.topic||'',l.c.hw||'']); });
+        aoa.push([fmtDMY(l.c.date),fmtTime12(l.c.time),st.name,l.c.mode,l.c.att[l.id],a,l.c.topic||'',l.c.hw||'']); });
       const cv=(m!=='all')?convAmt(st,m):0;
-      if(cv){ aoa.push(['','',st.name,'','Conveyance',cv,'','','']); sub+=cv; }
-      aoa.push(['','',st.name+' \u2014 '+n+' class'+(n===1?'':'es')+' (subtotal)','','',sub,'','','']); tot+=sub;
+      if(cv){ aoa.push(['','',st.name,'','Conveyance',cv,'','']); sub+=cv; }
+      aoa.push(['','',st.name+' \u2014 '+n+' class'+(n===1?'':'es')+' (subtotal)','','',sub,'','']); tot+=sub;
     });
-    aoa.push(['Total','','','','Completed: '+doneN,tot,'','','']);
+    aoa.push(['Total','','','','Completed: '+doneN,tot,'','']);
     money=[6];
   } else if(cat==='RAGA'){
     aoa=[['Date','Time','Student','Mode','Status','Amount (₹)','Batch with','Topic','Homework']];
@@ -9390,12 +9391,17 @@ document.addEventListener('click',e=>{
   showPrintDoc(r.title, reportDocHTML(r));
 });
 function repEverything(){
+  // build with every filter on 'all', then put your choices back
+  const ids=['rMasterCat','rClsMonth','rClsCat','rBillMonth','rRagaMonth','rMyLessonsMonth'], keep={}; ids.forEach(id=>keep[id]=$('#'+id).value); const keepArch=$('#rMasterArch').checked;
   $('#rMasterCat').value=''; $('#rMasterArch').checked=true;
   $('#rClsMonth').value='all'; $('#rClsCat').value='';
   $('#rBillMonth').value='all'; $('#rRagaMonth').value='all';
-  const subs=[repMaster(),repClasses(),repBilling(),repPayments(),repRaga()];
+  $('#rMyLessonsMonth').value='all';
+  const subs=[repMaster(),repClasses(),repBilling(),repRaga(),repMyLessons()];
   const sheets=[];
-  subs.forEach(sub=>sub.sheets.forEach(sh=>{ sh.title=sh.title||sub.title; sheets.push(sh); }));
+  const used=new Set();
+  subs.forEach(sub=>sub.sheets.forEach(sh=>{ sh.title=sh.title||sub.title; let n=sh.name, k=2; while(used.has(n)) n=sh.name+' '+(k++); used.add(n); sh.name=n; sheets.push(sh); }));
+  ids.forEach(id=>$('#'+id).value=keep[id]); $('#rMasterArch').checked=keepArch;
   return {name:'raga-complete-export', file:'Complete data export \u2013 '+fmtDMY(TODAY), title:'Complete Data Export', sheets};
 }
 $$('#view-reports [data-report]').forEach(b=>b.addEventListener('click',()=>{
