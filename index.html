@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-02h -->
+<!-- Build: 2027-01-03a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -637,6 +637,88 @@
   .studio-pill.on{background:var(--gold);color:#fff;border-color:var(--gold)}
   .banner-placeholder{width:100%;aspect-ratio:3/1;border:1.5px dashed var(--line);border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.82rem;background:var(--paper);text-align:center;padding:10px}
   .not-toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:16px 20px 0}
+
+  /* ---------- Notation library ---------- */
+  .lib-src{max-width:460px;flex:1 1 320px}
+  .lib-filterbar{align-items:center}
+  .lib-filter-wrap{position:relative}
+  #notFilterBtn.on{border-color:var(--gold);background:var(--gold-bg-subtle);color:var(--gold-ink)}
+  .lib-filter-panel{position:absolute;left:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px;width:min(320px,calc(100vw - 40px));display:grid;gap:10px}
+  .lib-filter-panel[hidden]{display:none}
+  .lib-filter-panel label{display:grid;gap:4px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .lib-filter-panel select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;text-transform:none;letter-spacing:0;font-weight:500}
+  .lib-filter-foot{display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid var(--line-soft)}
+  .lib-chips{display:inline-flex;flex-wrap:wrap;gap:6px}
+  .lib-chip{font:inherit;font-size:.78rem;border:1px solid var(--gold-bg);background:var(--gold-bg-subtle);color:var(--gold-ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .lib-chip b{font-weight:700;color:var(--ink)}
+  .lib-count{margin-left:auto;font-size:.8rem;color:var(--muted)}
+  #notationList{display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:900px){ #notationList{grid-template-columns:1fr 1fr} }
+  #notationList .not-card{margin-bottom:0}
+  .not-group{grid-column:1/-1;font-family:'Marcellus',serif;font-size:1rem;margin:10px 2px 0;padding-bottom:4px;border-bottom:2px solid var(--gold);display:flex;gap:8px;align-items:baseline}
+  .not-group:first-child{margin-top:2px}
+  .not-group span{font-family:'Karla',system-ui,sans-serif;font-size:.74rem;color:var(--muted)}
+  .nt-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .nt-tag{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--paper);border:1px solid var(--line-soft);color:var(--muted)}
+  .nt-tag.pdf{color:var(--gold-ink);border-color:var(--gold-bg);background:var(--gold-bg-subtle)}
+  .nt-tag.taught{color:var(--green-ink);border-color:var(--green-bg);background:rgba(0,200,83,.08)}
+  /* composition view */
+  #m-notation-view{z-index:75} #m-file-viewer,#m-notation-annotate,#m-notation-versions{z-index:80}
+  .nv-sec{margin-top:14px}
+  .nv-thumb{display:block;width:100%;max-height:320px;overflow:hidden;border:1px solid var(--line);border-radius:10px;padding:0;background:#fff;cursor:zoom-in;position:relative;margin:6px 0 8px}
+  .nv-thumb canvas{display:block}
+  .nv-pages{position:absolute;right:8px;bottom:8px;background:rgba(14,20,32,.72);color:#fff;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px}
+  .nv-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .nv-recs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .nv-rec{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+  .nv-play{width:32px;height:32px;border-radius:50%;border:none;background:var(--gold);color:#fff;font-size:.8rem;cursor:pointer;flex:0 0 auto}
+  .nv-rtitle{flex:1 1 auto;min-width:0;text-align:left;font:inherit;font-size:.86rem;font-weight:700;background:none;border:none;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nv-rtitle span{font-weight:500;color:var(--muted);font-size:.78rem}
+  .nv-rec select{flex:0 0 auto;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:.8rem}
+  .nv-taught{display:flex;flex-direction:column;margin-top:4px}
+  .nv-trow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line-soft)}
+  .nv-trow:first-child{border-top:none}
+  .nv-tname{font:inherit;font-weight:700;font-size:.9rem;background:none;border:none;color:var(--ink);cursor:pointer;padding:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+  .nv-tmeta{font-size:.8rem;color:var(--muted);flex:1 1 auto}
+  .nv-learnt{font:inherit;font-size:.76rem;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:3px 10px;cursor:pointer;flex:0 0 auto}
+  .nv-learnt.on{background:var(--green-bg);border-color:var(--green-bg);color:var(--green-ink)}
+  .nv-matprompt{margin-top:14px;padding:10px 12px;border:1px dashed var(--gold);border-radius:10px;background:var(--gold-bg-subtle)}
+  .nv-mp-q{font-size:.84rem;font-weight:700;margin-bottom:8px}
+  .nv-mp-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .nv-foot{flex-wrap:wrap;gap:10px}
+  .nv-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .nv-acts .dd-menu button small{display:block;font-size:.72rem;color:var(--muted);font-weight:500;margin-top:1px}
+  /* add / edit form */
+  #m-notation .modal-foot{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line);z-index:6;border-radius:0 0 14px 14px}
+  .nf-for{display:flex;align-items:center;gap:10px;margin:2px 0 16px}
+  .nf-for-lbl{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .nf-for .tp-seg{flex:1 1 auto;max-width:380px}
+  .nf-hint{font-size:.78rem;color:var(--gold-ink);margin-top:5px}
+  .nf-hint:empty{display:none}
+  .nf-insert{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .nf-pdf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .nf-pdf-name{font-size:.86rem;font-weight:700;color:var(--ink)}
+  .nf-pdf-name.none{font-weight:500;color:var(--muted)}
+  /* class pop-up topic suggestions + links */
+  .nf-suggest{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px;background:var(--card);box-shadow:var(--shadow)}
+  .nf-suggest:empty{display:none}
+  .nf-suggest button{font:inherit;font-size:.84rem;text-align:left;padding:8px 12px;border:none;background:none;color:var(--muted);cursor:pointer}
+  .nf-suggest button+button{border-top:1px solid var(--line-soft)}
+  .nf-suggest button b{color:var(--ink)}
+  .nf-suggest button:hover{background:var(--gold-bg-subtle)}
+  .cls-notlinks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .cls-notlinks:empty{display:none}
+  .cls-notlbl{font-size:.74rem;color:var(--muted);font-weight:700}
+  .cls-notchip{display:inline-flex;border:1px solid var(--gold-bg);background:var(--gold-bg-subtle);border-radius:999px;overflow:hidden}
+  .cls-notchip button{font:inherit;font-size:.78rem;font-weight:700;border:none;background:none;color:var(--gold-ink);padding:3px 4px 3px 10px;cursor:pointer}
+  .cls-notchip button+button{padding:3px 9px 3px 5px;font-weight:800}
+  /* Repertoire */
+  .rep-type{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 2px}
+  .rep-type:first-child{margin-top:0}
+  .rep-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line-soft)}
+  .rep-title{font:inherit;font-weight:700;font-size:.92rem;background:none;border:none;color:var(--ink);cursor:pointer;padding:0;text-align:left;flex:1 1 200px}
+  .rep-title small{display:block;font-weight:500;font-size:.76rem;color:var(--muted);margin-top:1px}
+  .rep-meta{font-size:.8rem;color:var(--muted)}
   #notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{min-width:170px}
   #notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{white-space:nowrap}
   @media(max-width:480px){#notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{flex:1 1 auto;min-width:0;padding:9px 8px;font-size:.82rem}}
@@ -1835,6 +1917,10 @@
           <div id="profPaySel" style="display:none;margin:10px 16px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.88rem"></div>
         </div>
       </div>
+      <div class="panel" id="profRepPanel" style="display:none">
+        <div class="panel-head"><h3>Repertoire</h3><span class="hint" id="profRepHint"></span></div>
+        <div class="panel-body" id="profRepList"></div>
+      </div>
     </section>
 
     <!-- ======== CALENDAR ======== -->
@@ -2133,7 +2219,7 @@
 
       <div class="studio-pane" data-pane="notation" style="display:none">
         <div class="panel">
-          <div class="panel-head"><h3>Notation library</h3><span class="hint">your composition library — lyrics, meaning and notation PDFs, for what you teach and what you're learning yourself</span></div>
+          <div class="panel-head"><h3>Notation library</h3><span class="hint">your composition library</span></div>
           <div class="studio-banner-wrap">
             <img id="notationBannerImg" class="banner studio-banner" alt="Notation">
           </div>
@@ -2143,23 +2229,30 @@
             <button class="btn" id="notSelectBtn" title="Tick several compositions — or press and hold any one">&#9745; Select many</button>
           </div>
           <div class="not-toolbar" style="padding-top:8px">
-            <button type="button" class="btn gold" id="notSrcTeachingBtn" data-src="teaching">My Teaching</button>
-            <button type="button" class="btn" id="notSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button>
+            <div class="tp-seg lib-src" id="notSrcSeg" role="group" aria-label="Library"><button type="button" id="notSrcTeachingBtn" data-src="teaching">My Teaching</button><button type="button" id="notSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button></div>
           </div>
-          <div class="not-toolbar" style="padding-top:10px">
-            <select id="notSortBy" title="Sort by">
-              <option value="title">Sort: Alphabetical (A–Z)</option>
-              <option value="type">Sort: Type</option>
-              <option value="raga">Sort: Raga</option>
-              <option value="tala">Sort: Tala</option>
-              <option value="composer">Sort: Composer</option>
-              <option value="createdAt">Sort: Date added (newest first)</option>
-              <option value="createdAtAsc">Sort: Date added (oldest first)</option>
-            </select>
-            <select id="notFilterType"><option value="">All types</option></select>
-            <select id="notFilterRaga"><option value="">All ragas</option></select>
-            <select id="notFilterTala"><option value="">All talas</option></select>
-            <select id="notFilterComposer"><option value="">All composers</option></select>
+          <div class="not-toolbar lib-filterbar" style="padding-top:10px">
+            <span class="row-more lib-filter-wrap"><button type="button" class="btn small" id="notFilterBtn" aria-expanded="false">&#9881; Filter &amp; sort <span id="notFilterCount"></span> &#9662;</button>
+              <div class="lib-filter-panel" id="notFilterPanel" hidden>
+                <label>Sort<select id="notSortBy">
+                  <option value="title">Alphabetical (A–Z)</option>
+                  <option value="type">Type</option>
+                  <option value="raga">Raga</option>
+                  <option value="tala">Tala</option>
+                  <option value="composer">Composer</option>
+                  <option value="createdAt">Date added (newest first)</option>
+                  <option value="createdAtAsc">Date added (oldest first)</option>
+                </select></label>
+                <label>Type<select id="notFilterType"><option value="">All types</option></select></label>
+                <label>Raga<select id="notFilterRaga"><option value="">All ragas</option></select></label>
+                <label>Tala<select id="notFilterTala"><option value="">All talas</option></select></label>
+                <label>Composer<select id="notFilterComposer"><option value="">All composers</option></select></label>
+                <label>Taught to<select id="notFilterTaught"><option value="">Any student</option></select></label>
+                <div class="lib-filter-foot"><button type="button" class="tp-linkbtn" id="notFilterClear">Clear all</button><button type="button" class="btn small gold" id="notFilterDone">Done</button></div>
+              </div>
+            </span>
+            <span class="lib-chips" id="notChips"></span>
+            <span class="lib-count" id="notCount"></span>
           </div>
           <div class="not-list" id="notationList"></div>
           <div class="empty" id="notationEmpty" style="display:none">
@@ -2483,38 +2576,38 @@
 <div class="modal-backdrop" id="m-notation">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="notModalTitle">
     <h3 id="notModalTitle">Add composition</h3>
-    <div class="sub">Title, raga, tala, composer and deity tag it for search. Lyrics and meaning stay as searchable text — attach the notation PDF you've already made from Word, if you have it.</div>
-    <div class="form-grid2" style="margin-bottom:20px">
-      <button type="button" class="btn small gold" id="notModalSrcTeachingBtn" data-src="teaching">My Teaching</button>
-      <button type="button" class="btn small" id="notModalSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button>
-    </div>
+    <div class="sub">Tags make it easy to find; attach the notation PDF if you have one.</div>
+    <div class="nf-for"><span class="nf-for-lbl">For</span><div class="tp-seg" id="notModalSrcSeg" role="group" aria-label="Library"><button type="button" id="notModalSrcTeachingBtn" data-src="teaching">My Teaching</button><button type="button" id="notModalSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button></div></div>
     <div class="form-grid2">
-      <div class="field span2"><label for="notTitle">Title *</label><input id="notTitle" placeholder="e.g. Vatapi Ganapatim"></div>
-      <div class="field"><label for="notRaga">Raga</label><input id="notRaga" list="dlRaga" placeholder="e.g. Hamsadhwani"><datalist id="dlRaga"></datalist></div>
-      <div class="field"><label for="notTala">Tala</label><input id="notTala" list="dlTala" placeholder="e.g. Adi"><datalist id="dlTala"></datalist></div>
-      <div class="field"><label for="notComposer">Composer</label><input id="notComposer" list="dlComposer" placeholder="e.g. Muthuswami Dikshitar"><datalist id="dlComposer"></datalist></div>
-      <div class="field"><label for="notDeity">Deity</label><input id="notDeity" list="dlDeity" placeholder="e.g. Ganesha"><datalist id="dlDeity"></datalist></div>
+      <div class="field span2"><label for="notTitle">Title *</label><input id="notTitle" placeholder="e.g. Vatapi Ganapatim"><div class="nf-hint" id="notTitleDup"></div></div>
       <div class="field span2"><label for="notType">Type</label>
         <select id="notType">
           <option value="">— select —</option>
-          <option>Varase &amp; Alankaras</option>
-          <option>Kriti</option><option>Varnam</option><option>Geetham</option><option>Swarajathi</option>
-          <option>Padam</option><option>Javali</option><option>Thillana</option><option>Devarnama</option>
-          <option>Abhang</option><option value="__other">Other</option>
+          <option>Varase &amp; Alankaras</option><option>Geetham</option><option>Swarajathi</option><option>Varnam</option><option>Kriti</option>
+          <option>Padam</option><option>Javali</option><option>Thillana</option><option>Devarnama</option><option>Abhang</option>
+          <option>Ashtapadi</option><option>Bhajan</option><option>Ugabhoga/Virutham</option><option>Tiruppugazh</option><option>Thiruppavai</option><option>Nottuswaram</option>
+          <option value="__other">Other</option>
         </select>
         <input id="notTypeOther" placeholder="Type it in" style="display:none;margin-top:6px">
       </div>
-      <div class="field span2"><label for="notLyrics">Lyrics (sahitya)</label><textarea id="notLyrics" maxlength="10000" placeholder="Pallavi, anupallavi, charanam…" style="min-height:120px"></textarea></div>
+      <div class="field"><label for="notRaga">Raga</label><input id="notRaga" list="dlRaga" placeholder="e.g. Hamsadhwani" autocomplete="off"><datalist id="dlRaga"></datalist><div class="nf-hint" data-nfhint="raga"></div></div>
+      <div class="field"><label for="notTala">Tala</label><input id="notTala" list="dlTala" placeholder="e.g. Adi" autocomplete="off"><datalist id="dlTala"></datalist><div class="nf-hint" data-nfhint="tala"></div></div>
+      <div class="field"><label for="notComposer">Composer</label><input id="notComposer" list="dlComposer" placeholder="e.g. Muthuswami Dikshitar" autocomplete="off"><datalist id="dlComposer"></datalist><div class="nf-hint" data-nfhint="composer"></div></div>
+      <div class="field"><label for="notDeity">Deity</label><input id="notDeity" list="dlDeity" placeholder="e.g. Ganesha" autocomplete="off"><datalist id="dlDeity"></datalist><div class="nf-hint" data-nfhint="deity"></div></div>
+      <div class="field span2"><label for="notLyrics">Lyrics (sahitya)</label>
+        <div class="nf-insert"><button type="button" class="btn tiny" data-nfins="Pallavi">+ Pallavi</button><button type="button" class="btn tiny" data-nfins="Anupallavi">+ Anupallavi</button><button type="button" class="btn tiny" data-nfins="Charanam">+ Charanam</button><button type="button" class="btn tiny" data-nfins="Chittaswaram">+ Chittaswaram</button></div>
+        <textarea id="notLyrics" maxlength="10000" placeholder="Pallavi, anupallavi, charanam…" style="min-height:120px"></textarea></div>
       <div class="field span2"><label for="notMeaning">Meaning</label><textarea id="notMeaning" maxlength="10000" placeholder="Optional — the meaning, in your own words"></textarea></div>
-      <div class="field span2"><label for="notRefLink">Reference link (optional)</label><input id="notRefLink" type="url" placeholder="YouTube video, audio link, etc. — e.g. https://youtube.com/watch?v=..."></div>
-      <div class="field span2"><label for="notPdf">Notation PDF (optional)</label>
-        <input id="notPdf" type="file" accept="application/pdf">
-        <div class="tiny" id="notPdfCurrent" style="color:var(--muted);margin-top:4px"></div>
+      <div class="field span2"><label for="notRefLink">Reference link (optional)</label><input id="notRefLink" type="url" placeholder="YouTube video, audio link, etc."></div>
+      <div class="field span2"><label>Notation PDF (optional)</label>
+        <input id="notPdf" type="file" accept="application/pdf" style="display:none">
+        <div class="nf-pdf"><button type="button" class="btn small" id="notPdfPick">&#128206; Attach notation PDF</button><span id="notPdfName" class="nf-pdf-name"></span><button type="button" class="tp-linkbtn" id="notPdfRemove" style="display:none">Remove</button></div>
+        <div class="tiny" id="notPdfCurrent" style="display:none"></div>
         <div id="notPdfUploadProgress" style="display:none;margin-top:6px">
           <div class="tala-export-progress-track"><div class="tala-export-progress-fill" id="notPdfUploadFill"></div></div>
           <div class="tiny" id="notPdfUploadStatus" style="color:var(--muted)">Uploading to Drive…</div>
         </div>
-        <div class="tiny" style="color:var(--muted);margin-top:4px">Saved to your Google Drive — available on every device you sign in on.</div>
+        <div class="tiny" style="color:var(--muted);margin-top:6px">Saved to your Google Drive — available on every device you sign in on.</div>
       </div>
     </div>
     <div class="modal-foot">
@@ -2527,40 +2620,46 @@
 </div>
 
 <div class="modal-backdrop" id="m-notation-view">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="notViewTitle" style="max-width:680px">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="notViewTitle" style="max-width:720px">
     <h3 id="notViewTitle"></h3>
     <div class="sub" id="notViewTags"></div>
-    <div id="notReadWrap"></div>
-    <div id="notPdfViewWrap" style="display:none;margin-top:14px">
+    <div id="notPdfViewWrap" class="nv-sec" style="display:none">
       <div class="not-read-label">Notation PDF</div>
+      <button type="button" class="nv-thumb" id="notPdfThumb" style="display:none" title="Open the PDF full screen"></button>
       <div id="notPdfViewStatus" class="sub" style="margin:4px 0 8px">Loading…</div>
-      <button class="btn" id="notPdfOpenBtn" style="display:none">Open PDF</button>
-      <button class="btn" id="notPdfDownloadBtn" style="display:none">Download PDF</button>
+      <div class="nv-btns"><button class="btn small" id="notPdfOpenBtn" style="display:none">&#128269; Open full screen</button><button class="btn small" id="notPdfDownloadBtn" style="display:none">&#11015; Download PDF</button></div>
     </div>
-    <div id="notLinkedRecWrap" style="display:none;margin-top:14px">
-      <div class="not-read-label">Linked recordings</div>
-      <div id="notLinkedRecList" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
+    <div id="notReadWrap" class="nv-sec"></div>
+    <div id="notLinkedRecWrap" class="nv-sec" style="display:none">
+      <div class="not-read-label">Recordings</div>
+      <div id="notLinkedRecList" class="nv-recs"></div>
     </div>
-    <div class="modal-foot" style="flex-wrap:wrap;gap:10px">
-      <div class="not-share-row">
-        <select id="notMsgStudent"><option value="">— pick a student —</option></select>
-        <button class="btn" id="notMsgBtn">Message student</button>
-        <button class="btn" id="notShareBtn">Share text</button>
-        <button class="btn" id="notSharePdfBtn" style="display:none">Share PDF</button>
-        <button class="btn" id="notRecordBtn">Record student singing this</button>
-        <button class="btn" id="notAnnotateBtn" style="display:none">Annotate</button>
-        <button class="btn" id="notVersionsBtn" style="display:none">Version history</button>
-        <button class="btn gold" id="notPracticeSheetBtn">Download practice sheet</button>
-        <button class="btn gold" id="notStyledSheetBtn" style="display:none">Download styled practice sheet</button>
+    <div id="notTaughtWrap" class="nv-sec" style="display:none">
+      <div class="not-read-label">Taught to</div>
+      <div id="notTaughtList" class="nv-taught"></div>
+    </div>
+    <div id="notMatPrompt" class="nv-matprompt" style="display:none"></div>
+    <div class="modal-foot nv-foot">
+      <div class="nv-acts">
+        <button class="btn small" id="notShareBtn" title="Send the title, raga, tala and lyrics on WhatsApp">&#128172; Share text</button>
+        <button class="btn small" id="notSharePdfBtn" style="display:none" title="Opens your phone's share sheet with the PDF attached — pick the student there">&#128196; Share PDF</button>
+        <span class="row-more"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Practice sheet &#9662;</button><span class="dd-menu">
+          <button type="button" id="notPracticeSheetBtn">Simple &mdash; lyrics &amp; meaning<small id="notPracticeSheetSub"> + your notation PDF</small></button>
+          <button type="button" id="notStyledSheetBtn" style="display:none">Styled &mdash; banner on every page<small> your PDF on the RAGA letterhead</small></button>
+        </span></span>
+        <span class="row-more"><button type="button" class="btn small" data-billmore aria-expanded="false" aria-label="More actions">&#8943;</button><span class="dd-menu">
+          <button type="button" id="notRecordBtn">&#127908; Record student singing this</button>
+          <button type="button" id="notAnnotateBtn" style="display:none">&#9998; Annotate PDF</button>
+          <button type="button" id="notVersionsBtn" style="display:none">&#128337; Version history</button>
+          <button type="button" id="notEditBtn">&#9998; Edit</button>
+          <button type="button" id="notDeleteBtn" style="color:var(--red)">&#128465; Delete</button>
+        </span></span>
       </div>
-      <div class="right" style="display:flex;gap:8px">
-        <button class="btn" id="notEditBtn">Edit</button>
-        <button class="btn" id="notDeleteBtn" style="color:var(--red)">Delete</button>
-        <button class="btn" data-close="m-notation-view">Close</button>
-      </div>
+      <div class="right"><button class="btn" data-close="m-notation-view">Close</button></div>
     </div>
   </div>
 </div>
+
 
 <div class="modal-backdrop" id="m-notation-versions">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="notVersionsTitle">
@@ -5352,6 +5451,7 @@ $('#profPayAll').addEventListener('change',e=>{
 function renderProfile(){
   const st=sById(profileId);
   if(!st){ profileId=null; go('students'); return; }
+  try{ renderRepertoire(st); }catch(e){}
   if(profSelFor!==profileId){ profSelFor=profileId; profSelClasses.clear(); profSelPays.clear(); }
   profStudent=st;
   const out = st.cat==='Personal' ? outstandingFor(st) : 0;
@@ -5706,6 +5806,7 @@ function openClassModal(cid, presetDate, presetStu, presetTime){
   $('#cMode').value = c ? c.mode : 'Offline';
   $('#cLink').value = c ? (c.link||'') : ''; $('#cLink').dataset.auto=''; $('#cLinkHint').textContent='';
   $('#cTopic').value = c ? (c.topic||'') : '';
+  clsNotReset(c);
   $('#cHw').value = c ? (c.hw||'') : '';
   refreshLastLesson(c);
   $('#cRepeat').value='none'; $('#cRepBy').value='n'; $('#cWeeks').value='4'; $('#cUntil').value='';
@@ -6278,7 +6379,8 @@ $('#clsSave').addEventListener('click', async ()=>{
     if(matNewlySent.length) setTimeout(()=>offerMatWhatsApp(matNewlySent),300);
     const oldLink=(c.link||'').trim();
     Object.assign(c,{kind:'teaching', studentIds:ids, att:newAtt, inr:newInr, mat:newMat, rs:rsCollect(ids,c.rs), date, time, dur, mode, link,
-      topic:$('#cTopic').value.trim(), hw:$('#cHw').value.trim(), updatedAt:Date.now()});
+      topic:$('#cTopic').value.trim(), hw:$('#cHw').value.trim(), updatedAt:Date.now(),
+      notationIds: clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff), notationOff: clsNotOff.slice()});
     let seriesCount = 0;
     if($('#cApplySeries').checked && c.seriesId){
       seriesCount = applyToFutureSeries(c, {studentIds:ids.slice(), time, dur, mode, link});
@@ -7102,7 +7204,7 @@ function renderClsRemind(){
   const box=$('#clsRemind'); if(!box) return;
   const c=editingClassId ? S.classes.find(x=>x.cid===editingClassId) : null;
   // the student's tanpura (shruti) button sits on the same row as the reminder
-  let tpHTML=''; try{ tpHTML = c && c.kind!=='own-lesson' ? tpShrutiButtons(c.studentIds) : ''; }catch(e){}
+  let tpHTML=''; try{ tpHTML = c && c.kind!=='own-lesson' ? tpShrutiButtons(c.studentIds) + notButtonsForClass(c) : ''; }catch(e){}
   if(!remindEligible(c)){ box.innerHTML=tpHTML; try{ tpSyncUI(); }catch(e){} return; }
   const ids=remindSids(c), done=c.remind||{};
   box.innerHTML=tpHTML+ids.map(id=>done[id]
@@ -8845,6 +8947,7 @@ function renderLiveCard(){
       tp='<button type="button" class="btn small tp-shruti-btn" data-tpshruti="'+p+'|'+t+'" title="No shruti saved for this student \u2014 plays your last scale. Set it in Edit student.">&#9654; Tanpura &middot; '+p+'</button>';
     }
     const fine=typeof tpFineCents==='function' ? tpFineCents() : 0;
+    try{ tp += notButtonsForClass(c); }catch(e){}
     return '<div class="live-card"><div class="live-head"><span class="live-dot" aria-hidden="true"></span><h4>Class in progress</h4><span class="live-timer">'+timer+'</span></div>'+
       '<div class="live-who"><b>'+esc(sessionNames(c))+'</b> &middot; '+esc(c.mode||'')+' &middot; started '+startTxt+'</div>'+hw+
       '<div class="live-acts">'+tp+
@@ -9581,6 +9684,7 @@ function repStatement(){
     [...cms].sort().forEach(mm=>{ const a=convAmt(st,mm); if(a){ cls.push(['','','Conveyance \u2014 '+monthLabel(mm),a,convOfflineDone(st,mm)+' Offline classes','','']); clsTot+=a; } });
   }
   cls.push(['','','Total',clsTot,'','','']);
+  { const comps=stmtCompositions(st,'all'); if(comps.length) cls.push(['','','Compositions covered','',comps.join(', '),'','']); }
   const pay=[['Billing month','Payment date','Amount','Mode','Reference']];
   S.payments.filter(p=>p.studentId===sid).sort((a,b)=>a.date<b.date?-1:1)
     .forEach(p=>pay.push([monthLabel(p.month),fmtDMY(p.date),p.amount,p.mode,p.ref||'']));
@@ -9611,6 +9715,7 @@ function repStatementMonth(st,m){
   D.cls.forEach(c=>{ const f=D.fee(c); cls.push([fmtDMY(c.date),fmtTime12(c.time),c.att[st.id],f==null?'':f,c.topic||'',c.hw||'',c.studentIds.filter(x=>x!==st.id).map(firstName).join(', ')]); });
   if(D.cv) cls.push(['','','Conveyance',D.cv,'','','']);
   cls.push(['','','Total',D.billed,'','','']);
+  { const comps=stmtCompositions(st,m); if(comps.length) cls.push(['','','Compositions covered','',comps.join(', '),'','']); }
   const pay=[['For month','Paid on','Amount','Mode','Reference']];
   D.pays.forEach(p=>pay.push([monthLabel(p.month),fmtDMY(p.date),p.amount,p.mode,p.ref||'']));
   pay.push(['Total paid','',D.paid,'','']);
@@ -9641,6 +9746,7 @@ function statementDocHTML(st,m){
     '<h4 style="margin:14px 0 6px">Classes</h4>'+
     '<table><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Status</th><th>Topic</th><th class="r">Fee</th></tr></thead><tbody>'+(body||'<tr><td colspan="6">No classes.</td></tr>')+
       (cv?'<tr><td></td><td colspan="4">Conveyance</td><td class="r num">'+R(cv)+'</td></tr>':'')+'</tbody></table>'+
+    (stmtCompositions(st,m).length ? '<p style="margin:8px 0 0"><b>Compositions covered:</b> '+esc(stmtCompositions(st,m).join(', '))+'</p>' : '')+
     (st.cat==='Personal' ? '<h4 style="margin:16px 0 6px">Payments'+(all?'':' for '+monthLabel(m))+'</h4>'+
       '<table><thead><tr><th>Paid on</th><th>For month</th><th>Mode</th><th class="r">Amount</th></tr></thead><tbody>'+(pbody||'<tr><td colspan="4">No payments yet.</td></tr>')+'</tbody></table>' : '')+
     '<table style="margin-top:12px"><tbody>'+
@@ -14146,7 +14252,7 @@ $$('.studio-pill').forEach(b=>b.addEventListener('click', ()=>showStudioPane(b.d
 /* =====================================================
    NOTATION LIBRARY
    ===================================================== */
-const NOTATION_TYPES = ['Varase & Alankaras','Kriti','Varnam','Geetham','Swarajathi','Padam','Javali','Thillana','Devarnama','Abhang'];
+const NOTATION_TYPES = ['Varase & Alankaras','Geetham','Swarajathi','Varnam','Kriti','Padam','Javali','Thillana','Devarnama','Abhang','Ashtapadi','Bhajan','Ugabhoga/Virutham','Tiruppugazh','Thiruppavai','Nottuswaram'];
 let notSearchQuery = '', notTypeFilter = '', notRagaFilter = '', notTalaFilter = '', notComposerFilter = '', notSortBy = 'title', notSourceFilter = 'teaching', editingNotationId = null, viewingNotationId = null;
 // Shared by the Notation and Recording libraries. 'title' and 'createdAt' are a straight sort;
 // the tag fields (type/raga/tala/composer) group items sharing that tag together — alphabetically
@@ -14521,65 +14627,265 @@ function practiceSheetHTML(n){
 function refreshNotationDatalists(){
   const fill=(id,field,extraSources)=>{
     const sources = [S.notations, ...(extraSources||[])];
-    const vals = Array.from(new Set(sources.flat().map(n=>n[field]).filter(Boolean)));
-    $('#'+id).innerHTML = vals.map(v=>'<option value="'+esc(v)+'">').join('');
+    const own = Array.from(new Set(sources.flat().filter(n=>n && !n.deletedAt).map(n=>n[field]).filter(Boolean)));
+    // your own spellings first, then built-in names not already there (in any spelling)
+    const ownKeys = new Set(own.map(looseKey));
+    const builtin = (NOT_BUILTIN[field]||[]).filter(v=>!ownKeys.has(looseKey(v)));
+    $('#'+id).innerHTML = [...own, ...builtin].map(v=>'<option value="'+esc(v)+'">').join('');
   };
   fill('dlRaga','raga',[S.recordings]); fill('dlTala','tala',[S.recordings]); fill('dlComposer','composer',[S.recordings]); fill('dlDeity','deity');
 }
+/* ---------- Notation: loose spelling, built-in names, links to classes ---------- */
+// Carnatic names are spelt many ways (Thyagaraja / Tyagaraja, Shankarabharanam / Sankarabharanam). This key ignores
+// case, accents, spaces and punctuation, every "h", doubled letters, ee/i, oo/u and w/v, so those spellings meet.
+function looseKey(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^a-z0-9ऀ-෿]+/g,'').replace(/h/g,'').replace(/ee/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/(.)\1+/g,'$1');
+}
+var NOT_BUILTIN = {
+  raga: ['Kanakangi','Ratnangi','Ganamurthi','Vanaspati','Manavati','Tanarupi','Senavati','Hanumatodi','Dhenuka','Natakapriya','Kokilapriya','Rupavati','Gayakapriya','Vakulabharanam','Mayamalavagowla','Chakravakam','Suryakantam','Hatakambari','Jhankaradhwani','Natabhairavi','Keeravani','Kharaharapriya','Gowrimanohari','Varunapriya','Mararanjani','Charukesi','Sarasangi','Harikambhoji','Dheerasankarabharanam','Naganandini','Yagapriya','Ragavardhini','Gangeyabhushani','Vagadheeswari','Shulini','Chalanata','Salagam','Jalarnavam','Jhalavarali','Navaneetam','Pavani','Raghupriya','Gavambhodi','Bhavapriya','Shubhapantuvarali','Shadvidamargini','Suvarnangi','Divyamani','Dhavalambari','Namanarayani','Kamavardhini','Ramapriya','Gamanashrama','Vishwambari','Shamalangi','Shanmukhapriya','Simhendramadhyamam','Hemavati','Dharmavati','Neetimati','Kantamani','Rishabhapriya','Latangi','Vachaspati','Mechakalyani','Chitrambari','Sucharitra','Jyotiswarupini','Dhatuvardhani','Nasikabhushani','Kosalam','Rasikapriya',
+    'Shankarabharanam','Kalyani','Todi','Mohanam','Hamsadhwani','Abhogi','Bilahari','Bhairavi','Kambhoji','Begada','Sri','Saveri','Arabhi','Nata','Gowla','Varali','Atana','Kedaragowla','Kapi','Kanada','Darbar','Darbari Kanada','Sahana','Surati','Madhyamavati','Anandabhairavi','Reetigowla','Hindolam','Hamsanandi','Malahari','Mohanakalyani','Hamir Kalyani','Yamuna Kalyani','Behag','Sindhubhairavi','Kuntalavarali','Amritavarshini','Vasanta','Bowli','Revati','Sriranjani','Abheri','Natakurinji','Nilambari','Kedaram','Purvikalyani','Saranga','Dhanyasi','Mukhari','Huseni','Yadukula Kambhoji','Khamas','Navaroj','Ahiri','Asaveri','Punnagavarali','Kalyana Vasantam','Vasanta Bhairavi','Ranjani','Kadanakutuhalam','Hamsavinodini','Bindumalini','Brindavana Saranga','Madhuvanti','Desh','Sama','Shuddha Saveri','Shuddha Dhanyasi','Janaranjani','Kannada','Kannada Gowla','Gambheeranata','Valaji','Lalitha','Bahudari','Nalinakanti','Andolika','Malayamarutam','Bhupalam','Saurashtram','Natanamakriya','Manirangu','Devagandhari','Kurinji','Navarasa Kannada','Udayaravichandrika','Jaganmohini','Dwijavanti','Paras','Pahadi','Bageshri','Tilang','Maand','Shivaranjani','Kalavati','Ragamalika'],
+  tala: ['Adi','Rupaka','Mishra Chapu','Khanda Chapu','Tishra Chapu','Sankeerna Chapu','Desadi','Madhyadi','Tishra Ekam','Chatusra Ekam','Khanda Ekam','Mishra Ekam','Sankeerna Ekam','Tishra Triputa','Khanda Triputa','Mishra Triputa','Sankeerna Triputa','Chatusra Triputa','Khanda Jhampa','Mishra Jhampa','Tishra Jhampa','Chatusra Jhampa','Sankeerna Jhampa','Khanda Ata','Tishra Ata','Chatusra Ata','Mishra Ata','Sankeerna Ata','Chatusra Dhruva','Tishra Dhruva','Khanda Dhruva','Mishra Dhruva','Sankeerna Dhruva','Chatusra Matya','Tishra Matya','Khanda Matya','Mishra Matya','Sankeerna Matya','Chatusra Rupaka','Tishra Rupaka','Khanda Rupaka','Mishra Rupaka','Sankeerna Rupaka'],
+  composer: ['Tyagaraja','Muthuswami Dikshitar','Shyama Shastri','Purandara Dasa','Kanaka Dasa','Vijaya Dasa','Jagannatha Dasa','Gopala Dasa','Vyasaraja','Sripadaraja','Swathi Thirunal','Papanasam Sivan','Annamacharya','Kshetrayya','Narayana Tirtha','Jayadeva','Sadashiva Brahmendra','Bhadrachala Ramadasu','Mysore Vasudevachar','Harikesanallur Muthiah Bhagavathar','Gopalakrishna Bharathi','Oothukkadu Venkata Kavi','Arunachala Kavi','Neelakanta Sivan','Patnam Subramania Iyer','Mysore Sadashiva Rao','Veena Kuppayyar','Tiruvottiyur Tyagayyar','Ramanathapuram Srinivasa Iyengar','Mangalampalli Balamuralikrishna','Lalgudi Jayaraman','Periyasami Thooran','Ambujam Krishna','Jayachamaraja Wadiyar','Koteeswara Iyer','Subbaraya Shastri','Ponnaiah Pillai','Chinnaiah','Sivanandam','Vadivelu','Arunagirinathar','Andal','Tulasidas','Meerabai','Surdas','Kabir','Sant Tukaram','Sant Namdev','Sant Jnaneshwar','Kalyani Varadarajan','Spencer Venugopal','Mysore Chowdiah','Dr. M. Balamuralikrishna'],
+  deity: ['Ganesha','Shiva','Vishnu','Rama','Krishna','Devi','Saraswati','Lakshmi','Parvati','Subrahmanya','Hanuman','Venkateswara','Narasimha','Ranganatha','Kamakshi','Meenakshi','Guru','Nadopasana']
+};
+function notActive(){ return (S.notations||[]).filter(n=>!n.deletedAt); }
+function notById(id){ return (S.notations||[]).find(n=>n.id===id && !n.deletedAt); }
+// compositions whose title appears in a class topic (titles of 5+ letters, loose spelling)
+function notDetectInTopic(topic){
+  const t = looseKey(topic); if(t.length<4) return [];
+  return notActive().filter(n=>{ const k = looseKey(n.title); return k.length>=5 && t.includes(k); }).map(n=>n.id);
+}
+// classes, per student, linked to a composition (completed classes = "taught")
+function notTaughtInfo(nid){
+  const out = {};
+  S.classes.forEach(c=>{
+    if(c.kind==='own-lesson' || !(c.notationIds||[]).includes(nid)) return;
+    c.studentIds.forEach(sid=>{
+      if(c.att[sid]!=='Completed') return;
+      const o = out[sid] || (out[sid] = {sid, n:0, first:c.date, last:c.date});
+      o.n++; if(c.date<o.first) o.first=c.date; if(c.date>o.last) o.last=c.date;
+    });
+  });
+  return Object.values(out).filter(o=>sById(o.sid)).sort((a,b)=>a.last<b.last?1:-1);
+}
+function notLearnt(st, nid){ return !!(st && st.learnt && st.learnt[nid]); }
+function notSetLearnt(sid, nid, on){
+  const st = sById(sid); if(!st) return;
+  st.learnt = st.learnt || {};
+  if(on) st.learnt[nid] = TODAY; else delete st.learnt[nid];
+  st.updatedAt = Date.now(); persist();
+}
+// a class's links = compositions picked + titles found in its topic − ones removed by hand
+function clsNotationIds(topic, picked, off){
+  const ids = [...new Set([...(picked||[]), ...notDetectInTopic(topic)])];
+  return ids.filter(id=>notById(id) && !(off||[]).includes(id));
+}
+// one time: link past classes whose topic names a composition already in the library
+function notAutoLinkPast(onlyId){
+  let nCls = 0; const used = new Set();
+  const snap = [];
+  S.classes.forEach(c=>{
+    if(c.kind==='own-lesson' || !(c.topic||'').trim()) return;
+    let found = notDetectInTopic(c.topic).filter(id=>!(c.notationOff||[]).includes(id));
+    if(onlyId) found = found.filter(id=>id===onlyId);
+    const cur = c.notationIds || [];
+    const add = found.filter(id=>!cur.includes(id));
+    if(!add.length) return;
+    snap.push({c, before: c.notationIds ? cur.slice() : undefined});
+    c.notationIds = [...cur, ...add]; add.forEach(id=>used.add(id)); nCls++;
+  });
+  return {nCls, nNot: used.size, undo: ()=>snap.forEach(x=>{ if(x.before===undefined) delete x.c.notationIds; else x.c.notationIds = x.before; })};
+}
+function notLinkPastOnce(){
+  if(!S.meta || S.meta.notLinkV1 || !notActive().length) return;
+  S.meta.notLinkV1 = 1;
+  const r = notAutoLinkPast();
+  persistLazy();
+  if(r.nCls) renderAll();
+  if(r.nCls) setTimeout(()=>undoToast('Linked '+r.nCls+' past class'+(r.nCls===1?'':'es')+' to '+r.nNot+' composition'+(r.nNot===1?'':'s')+' from their topics', ()=>{ r.undo(); renderAll(); }), 1500);
+}
+function notButtonsForClass(c){
+  if(!c || c.kind==='own-lesson') return '';
+  let ids = (c.notationIds||[]).filter(id=>notById(id));
+  if(!ids.length){
+    // nothing linked yet (class just started): what this student was on in their previous class
+    const prev = S.classes.filter(x=>x.cid!==c.cid && x.kind!=='own-lesson' && x.studentIds.some(s=>c.studentIds.includes(s)) && (x.notationIds||[]).length &&
+      (x.date<c.date || (x.date===c.date && toMin(x.time||'00:00')<toMin(c.time||'00:00')))).sort((a,b)=>a.date===b.date ? toMin(b.time||'00:00')-toMin(a.time||'00:00') : (a.date<b.date?1:-1))[0];
+    ids = prev ? prev.notationIds.filter(id=>notById(id)) : [];
+  }
+  return ids.slice(0,3).map(id=>{ const n = notById(id); return '<button type="button" class="btn small" data-opennot="'+id+'" title="Open the notation">&#128196; '+esc(n.title)+'</button>'; }).join('');
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-opennot]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  openNotationView(b.dataset.opennot);
+}, true);
+var notTaughtFilter = '';
+function notInSource(n){ return !n.deletedAt && (n.source||'teaching')===notSourceFilter; }
 function renderNotationFilters(){
   const sel = $('#notFilterType'); if(!sel) return;
-  const current = sel.value;
-  const used = Array.from(new Set((S.notations||[]).map(n=>n.type).filter(Boolean)));
-  const ordered = [...NOTATION_TYPES.filter(t=>used.includes(t)), ...used.filter(t=>!NOTATION_TYPES.includes(t))];
-  sel.innerHTML = '<option value="">All types</option>' + ordered.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');
-  if(ordered.includes(current)) sel.value = current;
-  else notTypeFilter = '';
-  const fill=(id,field,varSet)=>{
-    const s = $('#'+id); if(!s) return;
-    const cur = s.value;
-    const vals = Array.from(new Set((S.notations||[]).map(n=>n[field]).filter(Boolean))).sort();
-    s.innerHTML = '<option value="">All '+varSet+'</option>' + vals.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
-    if(vals.includes(cur)) s.value = cur;
+  const pool = (S.notations||[]).filter(notInSource);              // only this library's values (My Teaching / My Lessons)
+  const keep = (selEl, vals, label, cur)=>{
+    selEl.innerHTML = '<option value="">'+label+'</option>' + vals.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+    if(vals.includes(cur)){ selEl.value = cur; return cur; }
+    selEl.value = ''; return '';                                   // a filter that no longer exists is switched off, not left hidden
   };
-  fill('notFilterRaga','raga','ragas'); fill('notFilterTala','tala','talas'); fill('notFilterComposer','composer','composers');
+  const used = Array.from(new Set(pool.map(n=>n.type).filter(Boolean)));
+  const ordered = [...NOTATION_TYPES.filter(t=>used.includes(t)), ...used.filter(t=>!NOTATION_TYPES.includes(t))];
+  notTypeFilter = keep(sel, ordered, 'All types', notTypeFilter);
+  const vals = f=>Array.from(new Set(pool.map(n=>n[f]).filter(Boolean))).sort((a,b)=>a.localeCompare(b));
+  notRagaFilter = keep($('#notFilterRaga'), vals('raga'), 'All ragas', notRagaFilter);
+  notTalaFilter = keep($('#notFilterTala'), vals('tala'), 'All talas', notTalaFilter);
+  notComposerFilter = keep($('#notFilterComposer'), vals('composer'), 'All composers', notComposerFilter);
+  const taughtIds = new Set(); pool.forEach(n=>notTaughtInfo(n.id).forEach(o=>taughtIds.add(o.sid)));
+  const tsel = $('#notFilterTaught');
+  if(tsel){
+    const studs = [...taughtIds].map(sById).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
+    tsel.innerHTML = '<option value="">Any student</option>'+studs.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');
+    if(taughtIds.has(notTaughtFilter)) tsel.value = notTaughtFilter; else { tsel.value=''; notTaughtFilter=''; }
+  }
+  $('#notSortBy').value = notSortBy;
+  // counts on the library switch
+  const cnt = src=>(S.notations||[]).filter(n=>!n.deletedAt && (n.source||'teaching')===src).length;
+  $('#notSrcTeachingBtn').textContent = 'My Teaching · '+cnt('teaching');
+  $('#notSrcOwnBtn').textContent = 'My Lessons/Practice · '+cnt('own-practice');
+  $$('#notSrcSeg button').forEach(b=>{ const on=b.dataset.src===notSourceFilter; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
 }
 function matchesNotationFilters(n){
-  if(n.deletedAt) return false; // soft-deleted — lives in Recently Deleted instead
-  if((n.source||'teaching')!==notSourceFilter) return false;
+  if(!notInSource(n)) return false;
   if(notTypeFilter && n.type!==notTypeFilter) return false;
   if(notRagaFilter && n.raga!==notRagaFilter) return false;
   if(notTalaFilter && n.tala!==notTalaFilter) return false;
   if(notComposerFilter && n.composer!==notComposerFilter) return false;
+  if(notTaughtFilter && !notTaughtInfo(n.id).some(o=>o.sid===notTaughtFilter)) return false;
   if(notSearchQuery){
-    const q = notSearchQuery.toLowerCase();
-    const hay = [n.title,n.raga,n.tala,n.composer,n.deity,n.lyrics,n.meaning].filter(Boolean).join(' ').toLowerCase();
-    if(!hay.includes(q)) return false;
+    const q = looseKey(notSearchQuery);
+    const hay = looseKey([n.title,n.raga,n.tala,n.composer,n.deity,n.type,n.lyrics,n.meaning].filter(Boolean).join(' '));
+    if(q && !hay.includes(q)) return false;
   }
   return true;
 }
+function notRenderChips(){
+  const chips = [];
+  const add = (lbl, val, clear)=>{ if(val) chips.push('<button type="button" class="lib-chip" data-clr="'+clear+'">'+lbl+': <b>'+esc(val)+'</b> &#10005;</button>'); };
+  add('Type', notTypeFilter, 'type'); add('Raga', notRagaFilter, 'raga'); add('Tala', notTalaFilter, 'tala'); add('Composer', notComposerFilter, 'composer');
+  add('Taught to', notTaughtFilter ? (sById(notTaughtFilter)||{}).name : '', 'taught');
+  $('#notChips').innerHTML = chips.join('');
+  $('#notFilterCount').textContent = chips.length ? '('+chips.length+')' : '';
+  $('#notFilterBtn').classList.toggle('on', chips.length>0);
+}
 function renderNotationList(){
   const listEl = $('#notationList'); if(!listEl) return;
-  const list = (S.notations||[]).filter(matchesNotationFilters).sort((a,b)=>libSortCompare(a,b,notSortBy));
+  const pool = (S.notations||[]).filter(notInSource);
+  const list = pool.filter(matchesNotationFilters).sort((a,b)=>libSortCompare(a,b,notSortBy));
   listEl.innerHTML = '';
+  notRenderChips();
+  const withPdf = list.filter(n=>n.hasPdf).length, filtered = list.length!==pool.length;
+  $('#notCount').textContent = list.length ? (list.length+(filtered?' of '+pool.length:'')+' composition'+(list.length===1&&!filtered?'':'s')+' · '+withPdf+' with PDF') : '';
   const empty = $('#notationEmpty');
   if(!list.length){
     empty.style.display = '';
-    $('#notationEmptyMsg').textContent = (S.notations||[]).length ? 'Nothing matches this search or filter.' : 'No compositions yet — add your first one above.';
-  } else {
-    empty.style.display = 'none';
-  }
+    $('#notationEmptyMsg').textContent = pool.length ? 'Nothing matches this search or filter.' : 'No compositions yet — add your first one above.';
+  } else empty.style.display = 'none';
+  const groupBy = ['type','raga','tala','composer'].includes(notSortBy) ? notSortBy : '';
+  let lastGroup = null;
+  const recCount = {}; (S.recordings||[]).forEach(r=>{ if(r.linkedNotationId && !r.deletedAt) recCount[r.linkedNotationId]=(recCount[r.linkedNotationId]||0)+1; });
   list.forEach(n=>{
+    if(groupBy){
+      const g = n[groupBy] || 'Not set';
+      if(g!==lastGroup){ lastGroup = g; const cnt = list.filter(x=>(x[groupBy]||'Not set')===g).length;
+        listEl.insertAdjacentHTML('beforeend','<div class="not-group">'+esc(g)+' <span>'+cnt+'</span></div>'); }
+    }
     const card = document.createElement('div');
     card.className = 'not-card';
     const sub = [n.raga,n.tala,n.composer].filter(Boolean).map(esc).join(' · ');
+    const taught = notTaughtInfo(n.id), tags = [];
+    if(n.hasPdf) tags.push('<span class="nt-tag pdf">&#128196; PDF</span>');
+    if((n.lyrics||'').trim()) tags.push('<span class="nt-tag">Lyrics &#10003;</span>');
+    if(recCount[n.id]) tags.push('<span class="nt-tag">&#127925; '+recCount[n.id]+' recording'+(recCount[n.id]===1?'':'s')+'</span>');
+    if(taught.length) tags.push('<span class="nt-tag taught">Taught to '+taught.length+' &middot; last '+fmtD(taught[0].last)+'</span>');
     card.innerHTML =
       (n.type ? '<div class="not-type-tag">'+esc(n.type)+'</div>' : '') +
-      '<div class="not-title">'+(n.hasPdf?'<i class="not-pdf-icon">&#128206;</i>':'')+esc(n.title||'(untitled)')+'</div>'+
-      (sub ? '<div class="not-sub">'+sub+'</div>' : '');
+      '<div class="not-title">'+esc(n.title||'(untitled)')+'</div>'+
+      (sub ? '<div class="not-sub">'+sub+'</div>' : '')+
+      (tags.length ? '<div class="nt-tags">'+tags.join('')+'</div>' : '');
     libAttachSelection('notation', n.id, card, ()=>openNotationView(n.id));
     listEl.appendChild(card);
   });
 }
+function setNotSourceFilter(src){
+  notSourceFilter = src;
+  renderNotationFilters(); renderNotationList();
+}
+/* ---- class pop-up: suggest compositions in the Topic box and keep the class linked to them ---- */
+var clsNotPicked = [], clsNotOff = [];
+function clsNotReset(c){ clsNotPicked = c && c.notationIds ? c.notationIds.slice() : []; clsNotOff = c && c.notationOff ? c.notationOff.slice() : []; clsRenderNotLinks(); const s=$('#cTopicSug'); if(s) s.innerHTML=''; }
+function clsTopicSegment(v){ const parts = v.split(/[,;—–]| - /); return parts[parts.length-1]; }
+function clsRenderNotLinks(){
+  const box = $('#cNotLinks'); if(!box) return;
+  const ids = clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff);
+  box.innerHTML = ids.map(id=>{ const n = notById(id); return '<span class="cls-notchip"><button type="button" data-opennot="'+id+'" title="Open the notation">&#128196; '+esc(n.title)+'</button><button type="button" data-clsnotx="'+id+'" aria-label="Unlink '+esc(n.title)+'">&#10005;</button></span>'; }).join('');
+  if(ids.length) box.insertAdjacentHTML('afterbegin','<span class="cls-notlbl">Linked:</span>');
+}
+function clsRenderTopicSug(){
+  const box = $('#cTopicSug'); if(!box) return;
+  const seg = clsTopicSegment($('#cTopic').value), q = looseKey(seg);
+  if(q.length<2){ box.innerHTML = ''; return; }
+  const linked = clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff);
+  const hits = notActive().filter(n=>(n.source||'teaching')==='teaching' && !linked.includes(n.id) && looseKey(n.title).includes(q)).slice(0,5);
+  box.innerHTML = hits.map(n=>'<button type="button" data-clsnotpick="'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga,n.tala].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('');
+}
+document.addEventListener('click', e=>{
+  const p = e.target.closest('[data-clsnotpick]');
+  if(p){ const id = p.dataset.clsnotpick, n = notById(id), inp = $('#cTopic'), v = inp.value, seg = clsTopicSegment(v);
+    inp.value = v.slice(0, v.length-seg.length) + (v.length>seg.length && !/\s$/.test(v.slice(0, v.length-seg.length)) ? ' ' : '') + n.title;
+    if(!clsNotPicked.includes(id)) clsNotPicked.push(id); clsNotOff = clsNotOff.filter(x=>x!==id);
+    $('#cTopicSug').innerHTML=''; clsRenderNotLinks(); inp.focus(); return; }
+  const x = e.target.closest('[data-clsnotx]');
+  if(x){ const id = x.dataset.clsnotx; clsNotPicked = clsNotPicked.filter(v=>v!==id); if(!clsNotOff.includes(id)) clsNotOff.push(id); clsRenderNotLinks(); }
+});
+if($('#cTopic')){
+  $('#cTopic').insertAdjacentHTML('afterend','<div class="nf-suggest" id="cTopicSug"></div><div class="cls-notlinks" id="cNotLinks"></div>');
+  $('#cTopic').addEventListener('input', ()=>{ clsRenderTopicSug(); clsRenderNotLinks(); });
+  $('#cTopic').addEventListener('blur', ()=>setTimeout(()=>{ const s=$('#cTopicSug'); if(s) s.innerHTML=''; }, 200));
+  $('#topicHwBlock').addEventListener('click', e=>{ if(e.target.closest('[data-samelast="topic"]')) setTimeout(clsRenderNotLinks, 0); });
+}
+/* ---- student profile: Repertoire ---- */
+function renderRepertoire(st){
+  const panel = $('#profRepPanel'); if(!panel || !st) return;
+  const items = notActive().map(n=>{ const t = notTaughtInfo(n.id).find(o=>o.sid===st.id); return (t || notLearnt(st,n.id)) ? {n, t} : null; }).filter(Boolean);
+  if(!items.length){ panel.style.display = 'none'; return; }
+  panel.style.display = '';
+  const learnt = items.filter(x=>notLearnt(st, x.n.id)).length;
+  $('#profRepHint').textContent = items.length+' composition'+(items.length===1?'':'s')+' · '+learnt+' learnt';
+  const order = t=>{ const i = NOTATION_TYPES.indexOf(t); return i<0 ? 99 : i; };
+  items.sort((a,b)=> order(a.n.type)-order(b.n.type) || (a.n.title||'').localeCompare(b.n.title||''));
+  let html = '', last = null;
+  items.forEach(({n,t})=>{
+    const g = n.type || 'Other';
+    if(g!==last){ last = g; html += '<div class="rep-type">'+esc(g)+'</div>'; }
+    const on = notLearnt(st, n.id);
+    html += '<div class="rep-row"><button type="button" class="rep-title" data-opennot="'+n.id+'">'+esc(n.title)+'<small>'+[n.raga,n.tala].filter(Boolean).map(esc).join(' · ')+'</small></button>'+
+      '<span class="rep-meta">'+(t ? t.n+' class'+(t.n===1?'':'es')+' · '+(t.first===t.last?fmtD(t.first):fmtD(t.first)+' → '+fmtD(t.last)) : '')+'</span>'+
+      '<button type="button" class="nv-learnt'+(on?' on':'')+'" data-replearnt="'+n.id+'" aria-pressed="'+on+'">'+(on?'&#10003; Learnt':'Mark learnt')+'</button></div>';
+  });
+  $('#profRepList').innerHTML = html;
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-replearnt]'); if(!b || !profileId) return;
+  const st = sById(profileId), nid = b.dataset.replearnt;
+  notSetLearnt(profileId, nid, !notLearnt(st, nid)); renderRepertoire(sById(profileId));
+});
+/* ---- statements: just the song titles covered ---- */
+function stmtCompositions(st, m){
+  const ids = [];
+  S.classes.forEach(c=>{ if(c.kind==='own-lesson' || !c.studentIds.includes(st.id) || c.att[st.id]!=='Completed') return; if(m && m!=='all' && monthKey(c.date)!==m) return;
+    (c.notationIds||[]).forEach(id=>{ if(!ids.includes(id) && notById(id)) ids.push(id); }); });
+  return ids.map(id=>notById(id).title);
+}
+
+setTimeout(()=>{ try{ notLinkPastOnce(); }catch(e){} }, 2500);
 function openNotationModal(id){
   editingNotationId = id || null;
   const n = id ? S.notations.find(x=>x.id===id) : null;
@@ -14598,8 +14904,8 @@ function openNotationModal(id){
   $('#notLyrics').value = n ? (n.lyrics||'') : '';
   $('#notMeaning').value = n ? (n.meaning||'') : '';
   $('#notRefLink').value = n ? (n.refLink||'') : '';
-  $('#notPdf').value = '';
-  $('#notPdfCurrent').textContent = n && n.hasPdf ? ('Current file: '+(n.pdfName||'notation.pdf')+' — choosing a new one replaces it') : '';
+  $('#notPdf').value = ''; notPdfRemoveFlag = false; notFormPdfUI(n);
+  $('#notTitleDup').innerHTML = ''; $$('#m-notation [data-nfhint]').forEach(h=>{ h.innerHTML=''; });
   refreshNotationDatalists();
   openModal('m-notation');
 }
@@ -14607,8 +14913,7 @@ $('#notType').addEventListener('change', ()=>{ $('#notTypeOther').style.display 
 let notModalSrc = 'teaching';
 function setNotModalSrc(src){
   notModalSrc = src;
-  $('#notModalSrcTeachingBtn').className = 'btn small'+(src==='teaching'?' gold':'');
-  $('#notModalSrcOwnBtn').className = 'btn small'+(src==='own-practice'?' gold':'');
+  $$('#notModalSrcSeg button').forEach(b=>{ const on=b.dataset.src===src; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
 }
 $('#notModalSrcTeachingBtn').addEventListener('click', ()=>setNotModalSrc('teaching'));
 $('#notModalSrcOwnBtn').addEventListener('click', ()=>setNotModalSrc('own-practice'));
@@ -14620,6 +14925,60 @@ function setRecModalSrc(src){
   $('#recModalSrcOwnBtn').className = 'btn small'+(src==='own-practice'?' gold':'');
 }
 $('#recModalSrcTeachingBtn').addEventListener('click', ()=>setRecModalSrc('teaching'));
+/* ---- add / edit form helpers ---- */
+var notPdfRemoveFlag = false;
+function notFormPdfUI(n){
+  const f = $('#notPdf').files[0];
+  const name = f ? f.name : (!notPdfRemoveFlag && n && n.hasPdf ? (n.pdfName||'notation.pdf') : '');
+  $('#notPdfName').textContent = name ? (f ? name+' (new)' : name) : 'No PDF attached';
+  $('#notPdfName').classList.toggle('none', !name);
+  $('#notPdfPick').innerHTML = name ? '&#128206; Replace PDF' : '&#128206; Attach notation PDF';
+  $('#notPdfRemove').style.display = name ? '' : 'none';
+}
+function notFormKnown(field){
+  // your own spellings first, then the built-in list
+  const own = Array.from(new Set(notActive().map(n=>n[field]).filter(Boolean)));
+  const extra = field==='composer' ? (S.recordings||[]).map(r=>r.composer).filter(Boolean) : [];
+  return {own:[...new Set([...own, ...extra])], builtin:(NOT_BUILTIN[field]||[])};
+}
+function notDidYouMean(field){
+  const input = $('#not'+field.charAt(0).toUpperCase()+field.slice(1)), hint = $('[data-nfhint="'+field+'"]');
+  if(!input || !hint) return;
+  const v = input.value.trim(); hint.innerHTML = '';
+  if(!v) return;
+  const k = looseKey(v), {own, builtin} = notFormKnown(field);
+  if(own.includes(v) || builtin.includes(v)) return;
+  const hitOwn = own.find(x=>looseKey(x)===k), hit = hitOwn || builtin.find(x=>looseKey(x)===k);
+  if(!hit || hit===v) return;
+  hint.innerHTML = 'Did you mean <b>'+esc(hit)+'</b>'+(hitOwn?' (in your library)':'')+'? <button type="button" class="tp-linkbtn" data-nfuse="'+field+'">Use it</button>';
+  hint.dataset.val = hit;
+}
+function notCheckDupTitle(){
+  const box = $('#notTitleDup'), v = $('#notTitle').value.trim(); box.innerHTML = '';
+  if(v.length<3) return;
+  const k = looseKey(v), d = notActive().find(n=>n.id!==editingNotationId && looseKey(n.title)===k);
+  if(d) box.innerHTML = '&#9888; Already in your library: <b>'+esc(d.title)+'</b>'+(d.type?' ('+esc(d.type)+')':'')+' &mdash; <button type="button" class="tp-linkbtn" data-nfopen="'+d.id+'">open it</button>';
+}
+['raga','tala','composer','deity'].forEach(f=>{
+  const el = $('#not'+f.charAt(0).toUpperCase()+f.slice(1));
+  if(el){ el.addEventListener('change', ()=>notDidYouMean(f)); el.addEventListener('blur', ()=>notDidYouMean(f)); el.addEventListener('input', ()=>{ const h=$('[data-nfhint="'+f+'"]'); if(h) h.innerHTML=''; }); }
+});
+let notDupT = null;
+$('#notTitle').addEventListener('input', ()=>{ clearTimeout(notDupT); notDupT = setTimeout(notCheckDupTitle, 250); });
+document.addEventListener('click', e=>{
+  const u = e.target.closest('[data-nfuse]');
+  if(u){ const f = u.dataset.nfuse, hint = $('[data-nfhint="'+f+'"]'); $('#not'+f.charAt(0).toUpperCase()+f.slice(1)).value = hint.dataset.val; hint.innerHTML=''; return; }
+  const o = e.target.closest('[data-nfopen]');
+  if(o){ const id = o.dataset.nfopen; closeModal('m-notation'); openNotationView(id); return; }
+  const ins = e.target.closest('[data-nfins]');
+  if(ins){ const ta = $('#notLyrics'), head = ins.dataset.nfins+':\n', pos = ta.selectionStart!=null ? ta.selectionStart : ta.value.length;
+    const before = ta.value.slice(0,pos), after = ta.value.slice(pos), pre = before && !/\n\n$/.test(before) ? (/\n$/.test(before)?'\n':'\n\n') : '';
+    ta.value = before+pre+head+after; const np = (before+pre+head).length; ta.focus(); ta.setSelectionRange(np, np); return; }
+});
+$('#notPdfPick').addEventListener('click', ()=>$('#notPdf').click());
+$('#notPdf').addEventListener('change', ()=>{ notPdfRemoveFlag = false; notFormPdfUI(editingNotationId ? S.notations.find(x=>x.id===editingNotationId) : null); });
+$('#notPdfRemove').addEventListener('click', ()=>{ $('#notPdf').value = ''; notPdfRemoveFlag = true; notFormPdfUI(editingNotationId ? S.notations.find(x=>x.id===editingNotationId) : null); });
+
 $('#recModalSrcOwnBtn').addEventListener('click', ()=>setRecModalSrc('own-practice'));
 $('#btnAddNotation').addEventListener('click', ()=>openNotationModal());
 $('#notSave').addEventListener('click', async ()=>{
@@ -14640,6 +14999,11 @@ $('#notSave').addEventListener('click', async ()=>{
     S.notations.push({id, hasPdf:false, pdfName:null, createdAt:Date.now(), ...data});
   }
   const file = $('#notPdf').files[0];
+  if(!file && notPdfRemoveFlag){
+    const rec = S.notations.find(x=>x.id===id);
+    if(rec && rec.hasPdf){ rec.hasPdf = false; rec.pdfName = null; rec.driveFileId = null; rec.driveModifiedTime = null; try{ await mediaDelete('notation-pdf:'+id); }catch(e){} }
+  }
+  notPdfRemoveFlag = false;
   if(file){
     if(file.type!=='application/pdf'){ toast('That file is not a PDF — the rest of the entry was saved'); }
     else{
@@ -14699,44 +15063,91 @@ $('#notSave').addEventListener('click', async ()=>{
     if(targetRec){ targetRec.linkedNotationId = id; targetRec.updatedAt = Date.now(); linkedBackMsg = ' — linked to "'+targetRec.title+'"'; }
     notationLinkTargetRecordingId = null;
   }
-  toast((wasEditing ? 'Composition updated' : 'Composition added — '+title) + linkedBackMsg);
+  let linkMsg = '';
+  if(!wasEditing){ const r = notAutoLinkPast(id); if(r.nCls) linkMsg = ' \u00b7 linked to '+r.nCls+' past class'+(r.nCls===1?'':'es'); }
+  toast((wasEditing ? 'Composition updated' : 'Composition added — '+title) + linkedBackMsg + linkMsg);
   renderAll();
 });
 function notationTagsLine(n){
   return [n.type, n.raga, n.tala, n.composer, n.deity].filter(Boolean).join(' · ');
 }
+var notRecAudio = null, notRecPlayingId = null;
+function notStopRecAudio(){ if(notRecAudio){ try{ notRecAudio.pause(); }catch(e){} } notRecPlayingId = null; $$('#notLinkedRecList [data-nvplay]').forEach(b=>{ b.innerHTML='&#9654;'; }); }
+async function notToggleRecPlay(rid, btn){
+  if(notRecPlayingId===rid && notRecAudio && !notRecAudio.paused){ notStopRecAudio(); return; }
+  notStopRecAudio();
+  const rec = (S.recordings||[]).find(r=>r.id===rid); if(!rec) return;
+  btn.textContent = '…';
+  try{
+    const m = await mediaGetWithDriveFallback('recording-audio:'+rid, rec.driveFileId);
+    if(!m){ toast('This recording is not on this device or in Drive'); btn.innerHTML='&#9654;'; return; }
+    if(!notRecAudio){ notRecAudio = new Audio(); notRecAudio.addEventListener('ended', notStopRecAudio); }
+    if(notRecAudio.src) URL.revokeObjectURL(notRecAudio.src);
+    notRecAudio.src = URL.createObjectURL(m.blob);
+    const sp = $('#notLinkedRecList [data-nvspeed="'+rid+'"]');
+    notRecAudio.playbackRate = sp ? +sp.value : 1;
+    try{ notRecAudio.preservesPitch = true; }catch(e){}
+    await notRecAudio.play();
+    notRecPlayingId = rid; btn.innerHTML = '&#10074;&#10074;';
+  }catch(e){ btn.innerHTML='&#9654;'; toast('Could not play the recording ('+(e&&e.message||e)+')'); }
+}
+var notTaughtAll = false;
+function notRenderTaught(id){
+  const all = notTaughtInfo(id), info = notTaughtAll ? all : all.slice(0,5);
+  $('#notTaughtWrap').style.display = all.length ? '' : 'none';
+  $('#notTaughtList').innerHTML = info.map(o=>{ const st = sById(o.sid), on = notLearnt(st, id);
+    return '<div class="nv-trow"><button type="button" class="nv-tname" data-nvstu="'+o.sid+'">'+esc(st.name)+'</button>'+
+      '<span class="nv-tmeta">'+o.n+' class'+(o.n===1?'':'es')+' &middot; '+(o.first===o.last ? fmtD(o.first) : fmtD(o.first)+' &rarr; '+fmtD(o.last))+'</span>'+
+      '<button type="button" class="nv-learnt'+(on?' on':'')+'" data-nvlearnt="'+o.sid+'" aria-pressed="'+on+'">'+(on?'&#10003; Learnt':'Mark learnt')+'</button></div>'; }).join('') +
+    (all.length>5 ? '<button type="button" class="tp-linkbtn" data-nvtaughtall style="margin-top:6px">'+(notTaughtAll ? 'Show the latest 5' : 'Show all ('+all.length+')')+'</button>' : '');
+}
+async function notRenderPdfThumb(blob){
+  const box = $('#notPdfThumb'); box.style.display = 'none'; box.innerHTML = '';
+  if(!window.pdfjsLib) return;
+  try{
+    if(typeof pdfjsWorkerConfigured!=='undefined' && !pdfjsWorkerConfigured){ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; pdfjsWorkerConfigured = true; }
+    const doc = await pdfjsLib.getDocument({data: await blob.arrayBuffer()}).promise;
+    const page = await doc.getPage(1), vp0 = page.getViewport({scale:1});
+    const w = Math.min(640, (box.parentElement.clientWidth||560)), scale = w/vp0.width*(window.devicePixelRatio||1);
+    const vp = page.getViewport({scale}), cv = document.createElement('canvas');
+    cv.width = vp.width; cv.height = vp.height; cv.style.width = '100%';
+    await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+    box.appendChild(cv);
+    if(doc.numPages>1) box.insertAdjacentHTML('beforeend','<span class="nv-pages">'+doc.numPages+' pages &middot; tap to open</span>');
+    box.style.display = '';
+  }catch(e){ /* preview is a nice-to-have; the Open / Download buttons still work */ }
+}
 async function openNotationView(id){
   const n = S.notations.find(x=>x.id===id); if(!n) return;
+  notStopRecAudio();
+  if(viewingNotationId!==id) notTaughtAll = false;
   viewingNotationId = id;
   $('#notViewTitle').textContent = n.title || '(untitled)';
   $('#notViewTags').textContent = notationTagsLine(n) || 'No tags added yet';
   let body = '';
   if(n.lyrics) body += '<div class="not-read-label">Lyrics</div><div class="not-read">'+esc(n.lyrics)+'</div>';
   if(n.meaning) body += '<div class="not-read-label">Meaning</div><div class="not-read">'+esc(n.meaning)+'</div>';
-  if(!n.lyrics && !n.meaning) body = '<div class="empty" style="padding:16px 0">No lyrics or meaning added — just the tags above.</div>';
-  if(n.refLink) body += '<div style="margin-top:12px"><a href="'+esc(n.refLink)+'" target="_blank" rel="noopener" class="btn tiny gold" style="text-decoration:none;display:inline-block">&#9658; Listen to reference</a></div>';
+  if(!n.lyrics && !n.meaning && !n.hasPdf) body = '<div class="empty" style="padding:16px 0">No lyrics, meaning or PDF added yet.</div>';
+  if(n.refLink) body += '<div style="margin-top:12px"><a href="'+esc(n.refLink)+'" target="_blank" rel="noopener" class="btn small" style="text-decoration:none;display:inline-block">&#9658; Listen to reference</a></div>';
   $('#notReadWrap').innerHTML = body;
-  const linkedRecs = (S.recordings||[]).filter(x=>x.linkedNotationId===id).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  if(linkedRecs.length){
-    $('#notLinkedRecWrap').style.display = '';
-    $('#notLinkedRecList').innerHTML = linkedRecs.map(rec=>
-      '<button class="btn tiny" data-open-linked-rec="'+rec.id+'" style="justify-content:flex-start;text-align:left">&#127925; '+esc(rec.title||'(untitled)')+' · '+fmtDuration(rec.durationSec)+'</button>'
-    ).join('');
-  } else {
-    $('#notLinkedRecWrap').style.display = 'none';
-    $('#notLinkedRecList').innerHTML = '';
-  }
-  studentOptions($('#notMsgStudent'), false);
-  $('#notMsgStudent').insertAdjacentHTML('afterbegin', '<option value="">— pick a student —</option>');
-  $('#notMsgStudent').value = '';
+  $('#notReadWrap').style.display = body ? '' : 'none';
+  const linkedRecs = (S.recordings||[]).filter(x=>x.linkedNotationId===id && !x.deletedAt).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  $('#notLinkedRecWrap').style.display = linkedRecs.length ? '' : 'none';
+  $('#notLinkedRecList').innerHTML = linkedRecs.map(rec=>
+    '<div class="nv-rec"><button type="button" class="nv-play" data-nvplay="'+rec.id+'" aria-label="Play">&#9654;</button>'+
+    '<button type="button" class="nv-rtitle" data-open-linked-rec="'+rec.id+'" title="Open the recording">'+esc(rec.title||'(untitled)')+' <span>'+fmtDuration(rec.durationSec)+'</span></button>'+
+    '<select data-nvspeed="'+rec.id+'" aria-label="Speed"><option value="0.75">0.75&times;</option><option value="1" selected>1&times;</option><option value="1.25">1.25&times;</option></select></div>').join('');
+  notRenderTaught(id);
+  $('#notMatPrompt').style.display = 'none'; $('#notMatPrompt').innerHTML = '';
   $('#notSharePdfBtn').style.display = n.hasPdf ? '' : 'none';
   $('#notAnnotateBtn').style.display = n.hasPdf ? '' : 'none';
   $('#notStyledSheetBtn').style.display = n.hasPdf ? '' : 'none';
+  $('#notPracticeSheetSub').textContent = n.hasPdf ? ' + your notation PDF' : '';
   $('#notVersionsBtn').style.display = n.driveFileId ? '' : 'none';
   $('#notPdfOpenBtn').style.display = 'none';
   $('#notPdfDownloadBtn').style.display = 'none';
-  $('#notPdfOpenBtn').onclick = null;
-  $('#notPdfDownloadBtn').onclick = null;
+  $('#notPdfThumb').style.display = 'none'; $('#notPdfThumb').innerHTML = '';
+  $('#notPdfOpenBtn').onclick = null; $('#notPdfDownloadBtn').onclick = null; $('#notPdfThumb').onclick = null;
   openModal('m-notation-view');
   if(n.hasPdf){
     $('#notPdfViewWrap').style.display = '';
@@ -14744,19 +15155,17 @@ async function openNotationView(id){
     $('#notPdfViewStatus').textContent = 'Loading…';
     viewingNotationPdfBlob = null;
     mediaGetWithDriveFallback('notation-pdf:'+id, n.driveFileId).then(rec=>{
-      if(viewingNotationId !== id) return; // the person moved on to another view before this arrived
+      if(viewingNotationId !== id) return;
       if(!rec){ $('#notPdfViewStatus').textContent = 'PDF not found on this device or in Drive'; return; }
       viewingNotationPdfBlob = rec.blob;
       const url = trackBlobUrl('notPdfView', URL.createObjectURL(rec.blob));
       const fname = n.pdfName || (n.title||'notation').replace(/[^\w\-]+/g,'_')+'.pdf';
-      $('#notPdfOpenBtn').style.display = '';
-      $('#notPdfDownloadBtn').style.display = '';
+      const open = ()=> openFileViewer({title:n.title||'Notation PDF', url, mime:'application/pdf', filename:fname});
+      $('#notPdfOpenBtn').style.display = ''; $('#notPdfDownloadBtn').style.display = '';
       $('#notPdfViewStatus').style.display = 'none';
-      $('#notPdfOpenBtn').onclick = ()=> openFileViewer({title:n.title||'Notation PDF', url, mime:'application/pdf', filename:fname});
-      $('#notPdfDownloadBtn').onclick = ()=>{
-        const a=document.createElement('a'); a.href=url; a.download=fname;
-        document.body.appendChild(a); a.click(); a.remove();
-      };
+      $('#notPdfOpenBtn').onclick = open; $('#notPdfThumb').onclick = open;
+      $('#notPdfDownloadBtn').onclick = ()=>{ const a=document.createElement('a'); a.href=url; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); };
+      notRenderPdfThumb(rec.blob);
     }).catch(e=>{
       if(viewingNotationId !== id) return;
       $('#notPdfViewStatus').textContent = 'Could not load the PDF ('+driveErrorDetail(e)+')';
@@ -14765,6 +15174,43 @@ async function openNotationView(id){
     $('#notPdfViewWrap').style.display = 'none';
   }
 }
+// after sharing: offer to mark the material sent for a recent class
+function notOfferMatPrompt(){
+  const id = viewingNotationId, box = $('#notMatPrompt'); if(!id || !box) return;
+  const since = addDaysS(TODAY, -14), cands = [];
+  S.classes.forEach(c=>{
+    if(c.kind==='own-lesson' || c.date<since || c.date>TODAY) return;
+    c.studentIds.forEach(sid=>{
+      if(c.att[sid]!=='Completed' && c.date!==TODAY) return;
+      const m = matStatus(c, sid); if(m==='sent' || m==='na') return;
+      cands.push({c, sid, linked:(c.notationIds||[]).includes(id)});
+    });
+  });
+  cands.sort((a,b)=> (b.linked-a.linked) || (a.c.date<b.c.date?1:-1));
+  const top = cands.slice(0,4);
+  if(!top.length) return;
+  box.innerHTML = '<div class="nv-mp-q">Sent it to a student? Mark the material sent for their class:</div><div class="nv-mp-btns">'+
+    top.map(x=>'<button type="button" class="btn small" data-nvmat="'+x.c.cid+'|'+x.sid+'">&#9835; '+esc(firstName(x.sid))+' &middot; '+fmtD(x.c.date)+'</button>').join('')+
+    '<button type="button" class="tp-linkbtn" data-nvmat="">No thanks</button></div>';
+  box.style.display = '';
+}
+$('#notShareBtn').addEventListener('click', ()=>setTimeout(notOfferMatPrompt, 400));
+$('#notSharePdfBtn').addEventListener('click', ()=>setTimeout(notOfferMatPrompt, 400));
+document.addEventListener('click', e=>{
+  const mp = e.target.closest('[data-nvmat]');
+  if(mp){ const v = mp.dataset.nvmat;
+    if(!v){ $('#notMatPrompt').style.display='none'; return; }
+    const [cid, sid] = v.split('|'); setMatStatus(cid, sid, 'sent'); renderAll(); toast('Material marked sent — '+firstName(sid));
+    mp.remove(); if(!$('#notMatPrompt [data-nvmat]:not([data-nvmat=""])')) $('#notMatPrompt').style.display='none'; return; }
+  if(e.target.closest('[data-nvtaughtall]') && viewingNotationId){ notTaughtAll = !notTaughtAll; notRenderTaught(viewingNotationId); return; }
+  const pl = e.target.closest('[data-nvplay]'); if(pl){ notToggleRecPlay(pl.dataset.nvplay, pl); return; }
+  const ln = e.target.closest('[data-nvlearnt]');
+  if(ln && viewingNotationId){ const sid = ln.dataset.nvlearnt, on = !notLearnt(sById(sid), viewingNotationId); notSetLearnt(sid, viewingNotationId, on); notRenderTaught(viewingNotationId); if(typeof renderProfile==='function' && profileId===sid) renderProfile(); return; }
+  const ns = e.target.closest('[data-nvstu]');
+  if(ns){ notStopRecAudio(); closeModal('m-notation-view'); $$('.modal-backdrop.open').forEach(m=>closeModal(m.id)); openProfile(ns.dataset.nvstu); }
+});
+document.addEventListener('change', e=>{ const sp = e.target.closest('[data-nvspeed]'); if(sp && notRecAudio && notRecPlayingId===sp.dataset.nvspeed) notRecAudio.playbackRate = +sp.value; });
+new MutationObserver(()=>{ const m=$('#m-notation-view'); if(m && !m.classList.contains('open')) notStopRecAudio(); }).observe($('#m-notation-view'), {attributes:true, attributeFilter:['class']});
 $('#notRecordBtn').addEventListener('click', ()=>{
   const n = S.notations.find(x=>x.id===viewingNotationId); if(!n) return;
   pendingRecordingTags = {raga:n.raga||'', tala:n.tala||'', composer:n.composer||'', type:n.type||'', title:n.title||'', notationId:n.id};
@@ -14776,13 +15222,6 @@ $('#notLinkedRecList').addEventListener('click', (e)=>{
   const rid = btn.getAttribute('data-open-linked-rec');
   closeModal('m-notation-view');
   openRecordingView(rid);
-});
-$('#notMsgBtn').addEventListener('click', ()=>{
-  const n = S.notations.find(x=>x.id===viewingNotationId); if(!n) return;
-  const sid = $('#notMsgStudent').value;
-  if(!sid){ toast('Pick a student first'); return; }
-  const st = sById(sid); if(!st){ toast('Could not find that student'); return; }
-  waSendToStudent(st, notationShareText(n));
 });
 $('#notShareBtn').addEventListener('click', async ()=>{
   const n = S.notations.find(x=>x.id===viewingNotationId); if(!n) return;
@@ -15154,12 +15593,6 @@ $('#notDeleteBtn').addEventListener('click', async ()=>{
   renderNotationFilters(); renderNotationList();
 });
 $('#notSearch').addEventListener('input', e=>{ notSearchQuery = e.target.value.trim(); renderNotationList(); });
-function setNotSourceFilter(src){
-  notSourceFilter = src;
-  $('#notSrcTeachingBtn').className = 'btn'+(src==='teaching'?' gold':'');
-  $('#notSrcOwnBtn').className = 'btn'+(src==='own-practice'?' gold':'');
-  renderNotationFilters(); renderNotationList();
-}
 $('#notSrcTeachingBtn').addEventListener('click', ()=>setNotSourceFilter('teaching'));
 $('#notSrcOwnBtn').addEventListener('click', ()=>setNotSourceFilter('own-practice'));
 $('#notFilterType').addEventListener('change', e=>{ notTypeFilter = e.target.value; renderNotationList(); });
@@ -15167,6 +15600,18 @@ $('#notFilterRaga').addEventListener('change', e=>{ notRagaFilter = e.target.val
 $('#notFilterTala').addEventListener('change', e=>{ notTalaFilter = e.target.value; renderNotationList(); });
 $('#notFilterComposer').addEventListener('change', e=>{ notComposerFilter = e.target.value; renderNotationList(); });
 $('#notSortBy').addEventListener('change', e=>{ notSortBy = e.target.value; renderNotationList(); });
+$('#notFilterTaught').addEventListener('change', e=>{ notTaughtFilter = e.target.value; renderNotationList(); });
+(function(){ // the Filter & sort panel
+  const btn=$('#notFilterBtn'), panel=$('#notFilterPanel');
+  const close=()=>{ panel.hidden=true; btn.setAttribute('aria-expanded','false'); };
+  btn.addEventListener('click', e=>{ e.stopPropagation(); const open=panel.hidden; panel.hidden=!open; btn.setAttribute('aria-expanded', open?'true':'false'); });
+  $('#notFilterDone').addEventListener('click', close);
+  $('#notFilterClear').addEventListener('click', ()=>{ notTypeFilter=notRagaFilter=notTalaFilter=notComposerFilter=notTaughtFilter=''; renderNotationFilters(); renderNotationList(); });
+  document.addEventListener('click', e=>{ if(!panel.hidden && !e.target.closest('#notFilterPanel') && !e.target.closest('#notFilterBtn')) close(); });
+  $('#notChips').addEventListener('click', e=>{ const c=e.target.closest('[data-clr]'); if(!c) return; const k=c.dataset.clr;
+    if(k==='type') notTypeFilter=''; if(k==='raga') notRagaFilter=''; if(k==='tala') notTalaFilter=''; if(k==='composer') notComposerFilter=''; if(k==='taught') notTaughtFilter='';
+    renderNotationFilters(); renderNotationList(); });
+})();
 
 /* =====================================================
    RECORDINGS LIBRARY
