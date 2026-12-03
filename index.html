@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zl -->
+<!-- Build: 2026-12-31zm -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1287,7 +1287,9 @@
   .stat-detail{display:block;grid-column:1/-1;background:var(--card);border:1.5px solid var(--gold);border-radius:12px;padding:13px 18px;font-size:.88rem;line-height:1.5;color:var(--ink)}
   .stat-detail .sd-desc{color:var(--muted);font-size:.78rem;margin-top:5px}
   .stat-detail .sd-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-  #view-earnings .mini-stats.etiles{grid-template-columns:repeat(4,1fr)!important;gap:12px}
+  #view-earnings .mini-stats.etiles{grid-template-columns:repeat(4,1fr)!important;gap:12px;margin-bottom:12px}
+  .pane-acts{display:flex;justify-content:flex-end;gap:10px;margin:0 0 18px}
+  @media (max-width:760px){ .pane-acts .btn{flex:1;justify-content:center} }
   .etiles .stat{padding:15px 18px;position:relative;cursor:pointer}
   .etiles .stat .sub{display:none}
   .etiles .stat .label{padding-right:16px}
@@ -1685,6 +1687,7 @@
 
       <div class="studio-pane" data-pane="personal">
       <div class="mini-stats etiles" id="personalCards"></div>
+      <div class="pane-acts"><button type="button" class="btn gold" id="payNewBtn">&#65291; Record payment</button></div>
       <div class="panel">
         <div class="panel-head">
           <h3>Monthly billing</h3>
@@ -1701,7 +1704,7 @@
         <div class="note">Only completed classes are billed, at each student’s own fee. A minus balance is an advance and moves to the next month.</div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Payment register</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" id="payTotalHint"></span><select id="payFilterStu" class="search-input" aria-label="Show payments of one student"></select><button type="button" class="btn small gold" id="payNewBtn">&#65291; Record payment</button></div></div>
+        <div class="panel-head"><h3>Payment register</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" id="payTotalHint"></span><select id="payFilterStu" class="search-input" aria-label="Show payments of one student"></select></div></div>
         <div class="tscroll"><table id="paymentsTable" class="tcards">
           <thead><tr><th>Date</th><th>Student</th><th>Billing month</th><th>Mode</th><th class="r">Amount</th><th class="r">Actions</th></tr></thead>
           <tbody></tbody>
@@ -1712,6 +1715,7 @@
 
       <div class="studio-pane" data-pane="raga" style="display:none">
       <div class="mini-stats etiles" id="ragaCards"></div>
+      <div class="pane-acts"><button type="button" class="btn gold" id="wdNewBtn">&#65291; Record withdrawal</button></div>
       <div class="panel">
         <div class="panel-head"><h3>Monthly earnings</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ragaMonth" class="search-input" aria-label="Earnings month"></select><button class="btn small" id="btnStatement">Print statement</button></div></div>
         <div class="tscroll"><table id="ragaEarnTable" class="tcards"><thead><tr><th>Student</th><th class="r">Completed</th><th class="r">Fee/class</th><th class="r">Earned</th><th class="r">Withdrawn</th><th class="r">Balance</th></tr></thead><tbody></tbody></table></div>
@@ -1719,7 +1723,7 @@
         <div class="note">Earned when a RAGA class is marked completed, at the student’s RAGA rate.</div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Withdrawal register</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" id="wdTotalHint"></span><button type="button" class="btn small gold" id="wdNewBtn">&#65291; Record withdrawal</button></div></div>
+        <div class="panel-head"><h3>Withdrawal register</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" id="wdTotalHint"></span></div></div>
         <div class="tscroll"><table id="wdTable" class="tcards"><thead><tr><th>Withdrawn</th><th>Received</th><th>Mode</th><th>Remarks</th><th class="r">Amount</th><th class="r">Actions</th></tr></thead><tbody></tbody></table></div>
         <div class="empty" id="wdEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" font-family="inherit">₹</text></svg>No withdrawals recorded yet — your first one starts the rolling 31-day cycle.</div>
       </div>
@@ -4254,7 +4258,13 @@ function lastWithdrawal(){ return S.withdrawals.length ? S.withdrawals.reduce((a
 // Shiksha's own site sometimes shows a slightly different date (their exact cycle logic isn't
 // public), so a manual override lets the user type in whatever date the RAGA site is showing
 // and have the app match it, until the next withdrawal resets the cycle.
-function nextWithdrawDate(){ if(S.meta.ragaNextWithdrawOverride) return S.meta.ragaNextWithdrawOverride; const lw=lastWithdrawal(); return lw ? addDaysS(lw.date,31) : null; }
+function nextWithdrawDate(){
+  const lw=lastWithdrawal(), ov=S.meta.ragaNextWithdrawOverride;
+  // A date set by hand belongs to the current cycle only: once a later withdrawal is recorded (on any device) it no longer applies
+  if(ov && (!lw || ov>lw.date)) return ov;
+  return lw ? addDaysS(lw.date,31) : null;
+}
+const ragaOverrideActive = () => { const lw=lastWithdrawal(), ov=S.meta.ragaNextWithdrawOverride; return !!(ov && (!lw || ov>lw.date)); };
 function withdrawOpen(){ const nd=nextWithdrawDate(); return !nd || TODAY>=nd; }
 function daysUntil(s){ return Math.round((parseD(s)-parseD(TODAY))/86400000); }
 
@@ -4290,6 +4300,27 @@ function go(view, fromPop){
     }
   }
 }
+(function(){
+  const view=document.getElementById('view-earnings'); if(!view) return;
+  const ORDER=['personal','raga','my-lessons'];
+  let x0=null, y0=0, t0=0;
+  view.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1 || e.target.closest('input,select,textarea,.dd-menu,.modal')){ x0=null; return; }
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now();
+  },{passive:true});
+  view.addEventListener('touchend',e=>{
+    if(x0===null) return;
+    const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
+    if(Date.now()-t0>700 || Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*1.6) return;
+    const cur=(document.querySelector('#earningsPills .studio-pill.on')||{}).dataset;
+    const i=ORDER.indexOf(cur?cur.pane:'personal'), j=i+(dx<0?1:-1);
+    if(j<0 || j>=ORDER.length) return;
+    const pill=document.querySelector('#earningsPills .studio-pill[data-pane="'+ORDER[j]+'"]');
+    if(pill) showStudioPane(ORDER[j], pill);
+    const top=document.getElementById('earningsPills').getBoundingClientRect().top;
+    if(top<0) window.scrollBy({top:top-12, behavior:'smooth'});
+  },{passive:true});
+})();
 function goEarnings(pane){
   go('earnings');
   const pill = document.querySelector('#earningsPills .studio-pill[data-pane="'+pane+'"]');
@@ -8184,7 +8215,7 @@ function renderRaga(){
     '<div class="stat"><div class="label">Eligible to withdraw</div><div class="value num v-p">'+RUPEE.format(Math.max(0,elig))+'</div><div class="sub">'+(elig<0?'<b style="color:var(--red-ink,#b42318)">'+RUPEE.format(-elig)+' more withdrawn than recorded</b> \u2014 check for RAGA classes not marked completed \u00b7 ':'')+(open?'<a href="https://ragashiksha.com/" target="_blank" rel="noopener" class="raga-link"><b>window open</b></a> — withdraw on ragashiksha.com':'window opens '+fmtD(nd))+(pendAllR?' · <b style="color:var(--gold-ink)">'+pendAllR+'</b> class'+(pendAllR===1?'':'es')+' awaiting ₹ entry':'')+'</div></div>'+
     '<div class="stat"><div class="label">Earned \u00b7 all time</div><div class="value num v-k">'+RUPEE.format(accr)+'</div><div class="sub">from <b>'+totalDone+'</b> completed RAGA classes</div></div>'+
     '<div class="stat"><div class="label">Withdrawn</div><div class="value num v-g">'+RUPEE.format(wdn)+'</div><div class="sub"><b>'+S.withdrawals.length+'</b> withdrawal'+(S.withdrawals.length===1?'':'s')+(bankPending?' · <b style="color:var(--gold-ink)">'+RUPEE.format(bankPending)+'</b> in transit':'')+'</div></div>'+
-    '<div class="stat" id="ragaNextBox"><div class="label">Next withdrawal</div><div class="value v-a" style="font-size:1.3rem">'+(open?'Available now':fmtD(nd))+'</div><div class="sub">'+(open?(lw?'rolling 31 days from last ('+fmtD(lw.date)+')':'no withdrawals yet — anytime'):'in <b>'+daysUntil(nd)+'</b> days')+(S.meta.ragaNextWithdrawOverride?' \u00b7 date set by you':' \u00b7 last withdrawal + 31 days')+'<div style="margin-top:8px"><button type="button" class="btn tiny" data-raganext>&#9998; Change date</button></div></div></div>';
+    '<div class="stat" id="ragaNextBox"><div class="label">Next withdrawal</div><div class="value v-a" style="font-size:1.3rem">'+(open?'Available now':fmtD(nd))+'</div><div class="sub">'+(open?(lw?'rolling 31 days from last ('+fmtD(lw.date)+')':'no withdrawals yet — anytime'):'in <b>'+daysUntil(nd)+'</b> days')+(ragaOverrideActive()?' \u00b7 date set by you':' \u00b7 last withdrawal + 31 days')+'<div style="margin-top:8px"><button type="button" class="btn tiny" data-raganext>&#9998; Change date</button></div></div></div>';
   if(window.refreshStatDetail) refreshStatDetail();
   if(!$('#wdDate').value) $('#wdDate').value=TODAY;
   if(!$('#wdReceiptRows').children.length && !$('#wdPending').checked) wdAddRow(TODAY,'');
@@ -8204,8 +8235,8 @@ function renderRaga(){
   });
   $('#wdTotalHint').textContent='Total withdrawn: '+RUPEE.format(wdn);
   if(document.activeElement!==$('#ragaNextDateOverride')) $('#ragaNextDateOverride').value = nd || '';
-  $('#ragaNextDateReset').style.display = S.meta.ragaNextWithdrawOverride ? '' : 'none';
-  $('#ragaNextDateHint').textContent = S.meta.ragaNextWithdrawOverride ? 'manually set' : 'auto-calculated (last withdrawal + 31 days)';
+  $('#ragaNextDateReset').style.display = ragaOverrideActive() ? '' : 'none';
+  $('#ragaNextDateHint').textContent = ragaOverrideActive() ? 'manually set' : 'auto-calculated (last withdrawal + 31 days)';
   tb.querySelectorAll('[data-wedit]').forEach(b=>b.addEventListener('click',()=>startWdEdit(b.dataset.wedit)));
   tb.querySelectorAll('[data-wdel]').forEach(b=>b.addEventListener('click',()=>deleteWithdrawal(b.dataset.wdel)));
   tb.querySelectorAll('[data-wreceipt]').forEach(b=>b.addEventListener('click',(e)=>{
