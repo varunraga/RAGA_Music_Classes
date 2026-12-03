@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zq -->
+<!-- Build: 2026-12-31zr -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2214,10 +2214,10 @@
       <div class="field"><label for="fMobile">Mobile</label><input id="fMobile" placeholder="10-digit mobile"></div>
       <div class="field"><label for="fWaGroup">WhatsApp group <span class="tiny" style="color:var(--muted);font-weight:400">(optional)</span></label><input id="fWaGroup" placeholder="Group name, if you message a group" maxlength="60"></div>
       <div class="field span2"><label for="fWaApp">Send messages from</label><select id="fWaApp"><option value="">WhatsApp (regular)</option><option value="business">WhatsApp Business</option></select></div>
-      <label class="check span2" style="font-weight:600;white-space:normal"><input type="checkbox" id="fAbroad"> Student lives abroad (different country / time zone)</label>
+      <label class="check span2" style="font-weight:600;white-space:normal"><input type="checkbox" id="fAbroad"> Student lives abroad</label>
       <div id="abroadFields" style="display:none">
       <div class="field"><label for="fCountry">Country</label><input id="fCountry" list="dlCountry" placeholder="e.g. USA, UK, UAE"><datalist id="dlCountry"></datalist></div>
-      <div class="field span2" id="tzField"><label for="fTimezone">Time zone</label>
+      <div class="field span2" id="tzField" style="display:none"><label for="fTimezone">Time zone</label>
         <select id="fTimezone"><option value="">— same as India (IST) —</option></select>
         <div class="tiny" id="fTimezoneHint" style="color:var(--muted);margin-top:4px"></div>
       </div>
@@ -5128,6 +5128,7 @@ function renderProfile(){
     '<div class="badges">'+
       '<span class="badge '+(st.cat==='RAGA'?'raga':'personal')+'">'+st.cat+'</span>'+
       '<span class="badge '+(st.mode==='Online'?'online':'offline')+'">'+st.mode+'</span>'+
+      ((st.country||'').trim() ? '<span class="badge archived" title="Lives abroad">&#127757; '+esc(st.country.trim())+'</span>' : '')+
       '<span class="badge scheduled">'+st.level+'</span>'+
       (st.archived?'<span class="badge archived">Archived</span>':'')+
     '</div></div>'+
@@ -5295,6 +5296,7 @@ function studentOptions(sel, includeNone, current, placeholder){
 }
 function updateTzComputedLines(){
   const box = $('#tzComputedLines');
+  box.style.display='none'; box.innerHTML=''; return;   // time-zone lines are no longer shown
   const dateVal = $('#cDate').value, timeVal = $('#cTime').value;
   if(!dateVal || !timeVal || !/^\d{2}:\d{2}$/.test(timeVal)){ box.style.display='none'; box.innerHTML=''; return; }
   const [y,m,d] = dateVal.split('-').map(Number);
