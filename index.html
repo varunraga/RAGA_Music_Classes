@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zj -->
+<!-- Build: 2026-12-31zk -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -503,6 +503,7 @@
   #billingTable td.b-sm{order:4;font-size:.82rem;color:var(--ink)}
   #billingTable td.b-sm::before{content:attr(data-l) ' ';color:var(--muted)}
   #billingTable td.b-sm{font-family:inherit}
+  .ml-fee,.ml-fee .btn{font-family:'Karla',system-ui,sans-serif}
   #m-pay h3 + .form-grid{margin-top:14px}
   #m-wd label.check{display:inline-flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.88rem;font-weight:500;color:var(--ink);width:auto;white-space:normal}
   #m-wd label.check input{width:18px;height:18px;flex:0 0 auto;accent-color:var(--gold)}
@@ -530,7 +531,7 @@
     table.tcards td.o3{order:3}
     table.tcards tr::after{content:'';order:5;flex-basis:100%;height:0}
     table.tcards td.o6{order:6} table.tcards td.o7{order:7} table.tcards td.o8{order:8} table.tcards td.o9{order:9}
-    table.tcards td.o6,table.tcards td.o7,table.tcards td.o8,table.tcards td.o9{font-size:.8rem;color:var(--muted)}
+    table.tcards td.o6,table.tcards td.o7,table.tcards td.o8,table.tcards td.o9{font-size:.8rem;color:var(--muted);font-family:inherit}
     table.tcards td[data-l]::before{content:attr(data-l) ' ';color:var(--muted);font-weight:400}
     table.tcards td[data-lm]::before{content:attr(data-lm) ' ';font-weight:400;color:var(--muted)}
     table.tcards td.hide-m{display:none!important}
@@ -8273,7 +8274,7 @@ function renderMyLessons(){
     '<div class="stat"><div class="label">Total paid</div><div class="value num">'+RUPEE.format(totalPaid)+'</div><div class="sub">'+(paidBreakdown || 'no fees logged yet')+'</div></div>'+
     '<div class="stat"><div class="label">Classes attended</div><div class="value num">'+doneCount+'</div><div class="sub">'+(attendedBreakdown || (lessons.length ? 'none completed yet' : 'no lessons yet'))+(scheduledCount||cancelledCount ? ' · '+scheduledCount+' scheduled'+(cancelledCount?', '+cancelledCount+' cancelled':'') : '')+'</div></div>'+
     '<div class="stat"><div class="label">This month</div><div class="value num">'+RUPEE.format(monthPaid)+'</div><div class="sub"><b>'+monthAttended+'</b> attended in '+monthLabel(CURM)+'</div></div>'+
-    '<div class="stat"><div class="label">Next lesson</div><div class="value v-a" style="font-size:1.3rem">'+(upcoming ? fmtD(upcoming.date) : 'None scheduled')+'</div><div class="sub">'+(upcoming ? esc(upcoming.withWhom||'')+' · '+fmtTime12(upcoming.time)+(upcoming.date===TODAY?' · today':' · in '+daysUntil(upcoming.date)+' days') : 'schedule one from the Calendar')+'</div></div>';
+    '<div class="stat"><div class="label">Next lesson</div><div class="value '+(upcoming?'v-a':'muted')+'" style="font-size:1.3rem">'+(upcoming ? fmtD(upcoming.date) : 'None scheduled')+'</div><div class="sub">'+(upcoming ? esc(upcoming.withWhom||'')+' · '+fmtTime12(upcoming.time)+(upcoming.date===TODAY?' · today':' · in '+daysUntil(upcoming.date)+' days') : 'schedule one from the Calendar')+'</div></div>';
   lessons.forEach(c=>{
     const status = sessionStatus(c);
     tb.insertAdjacentHTML('beforeend','<tr style="cursor:pointer" data-mlopen="'+c.cid+'"><td class="muted o1">'+fmtD(c.date)+'</td>'+
