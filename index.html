@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zc -->
+<!-- Build: 2026-12-31zd -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5529,13 +5529,15 @@ function suggestedLinkFor(sid, date, excludeCid){
   return (best||cls[cls.length-1]).link.trim();
 }
 const classLinkPeople = () => [$('#cStu1').value,$('#cStu2').value].filter(Boolean).map(sById).filter(st=>st && st.cat==='Personal');
-function prefillClassLink(){
+function prefillClassLink(ev){
   const el=$('#cLink'), hint=$('#cLinkHint'); if(!el) return;
-  if(editingClassId || clsKind!=='teaching' || $('#cMode').value!=='Online'){ hint.textContent=''; refreshLinkSend(); return; }
+  // An existing class gets a link filled in only when you switch it to Online and it has none yet
+  const editSwitch = !!editingClassId && !!(ev && ev.target && ev.target.id==='cMode') && !el.value.trim();
+  if((editingClassId && !editSwitch) || clsKind!=='teaching' || $('#cMode').value!=='Online'){ if(!editingClassId) hint.textContent=''; refreshLinkSend(); return; }
   const cur=el.value.trim();
   if(cur && cur!==(el.dataset.auto||'')){ refreshLinkSend(); return; }            // you typed / pasted your own: leave it
   const date=$('#cDate').value||TODAY; let link='', from=null;
-  for(const st of classLinkPeople()){ link=suggestedLinkFor(st.id,date); if(link){ from=st; break; } }
+  for(const st of classLinkPeople()){ link=suggestedLinkFor(st.id,date,editingClassId); if(link){ from=st; break; } }
   el.value=link; el.dataset.auto=link;
   hint.textContent = link ? 'Filled in from '+firstName(from.id)+'\u2019s earlier class \u2014 change it if the link has expired.' : '';
   refreshLinkSend();
