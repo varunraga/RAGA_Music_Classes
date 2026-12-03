@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31x -->
+<!-- Build: 2026-12-31y -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -777,6 +777,23 @@
   #calSummary .cs-tile.m-sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
   #calSummary .cs-tile.m-sel::after{transform:rotate(-135deg);top:17px}
   #calSummary .stat-detail .cs-extra{display:inline!important}
+  .cal-sd{padding:14px 16px}
+  .cal-sd .sd-title{font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:10px}
+  .sd-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+  .sd-pill{border-radius:10px;padding:9px 12px;border:1px solid var(--line);border-left-width:4px;background:var(--card)}
+  .sd-pill .sd-pl{display:block;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .sd-pill b{display:block;font-size:1.2rem;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+  .sd-pill small{display:block;font-size:.7rem;color:var(--muted);margin-top:1px}
+  .sd-pill.g{border-left-color:var(--green)} .sd-pill.g b{color:var(--green)}
+  .sd-pill.o{border-left-color:var(--gold)} .sd-pill.o b{color:var(--gold-ink)}
+  .sd-pill.r{border-left-color:var(--red)} .sd-pill.r b{color:var(--red)}
+  .sd-pill.n{border-left-color:var(--ink)}
+  .sd-bar{display:flex;height:8px;border-radius:6px;overflow:hidden;background:var(--line-soft);margin-top:10px}
+  .sd-bar i{display:block;height:100%} .sd-bar i.g{background:var(--green)} .sd-bar i.o{background:var(--gold)} .sd-bar i.r{background:var(--red)}
+  .sd-split{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:.84rem}
+  .sd-split span{display:inline-flex;align-items:center;gap:6px}
+  .sd-split .dot{width:9px;height:9px;border-radius:50%;display:inline-block} .sd-split .dot.p{background:var(--green)} .sd-split .dot.rg{background:var(--purple)}
+  @media (max-width:760px){ .sd-pills{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .sd-pill{padding:7px 8px} .sd-pill b{font-size:1rem} .sd-pill .sd-pl{font-size:.56rem;letter-spacing:.03em} .sd-pill small{display:none} }
   #weekCheckPanel .panel-head{padding-top:10px;padding-bottom:8px}
   #weekCheckPanel .wchk-body{padding:8px 16px}
   #weekCheckPanel.wchk-done .panel-head{display:none}
@@ -826,7 +843,6 @@
   .dv-st.completed{color:var(--green)} .dv-st.cancelled{color:var(--red)} .dv-st.ns{color:#D97706}
   .dv-now{display:flex;align-items:center;gap:8px;color:var(--red);font-size:.74rem;font-weight:800;margin:2px 0 10px}
   .dv-now::before,.dv-now::after{content:'';flex:1;border-top:2px solid var(--red)}
-  .dv-free{display:flex;align-items:center;gap:10px;border:1.5px dashed rgba(46,139,103,.55);background:rgba(46,139,103,.06);color:var(--green);border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:.84rem;font-weight:700;cursor:pointer}
   .dv-empty{text-align:center;color:var(--muted);padding:22px 10px;border:1px dashed var(--line);border-radius:12px}
   .brk-banner{display:flex;align-items:center;gap:8px;background:var(--line-soft);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-weight:700;font-size:.86rem}
   /* Holidays & breaks */
@@ -836,8 +852,12 @@
   .mcal .mcell.brk{background:var(--line-soft)}
   .mcal .mcell .brk-name{display:block;font-size:.62rem;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
   .slot-summary{font-size:.84rem;margin:2px 0 6px}
+  .cfree-panel{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .cfree-head{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+  .cfree-head span{font-size:.76rem;color:var(--muted)}
+  .slot-day .slot-n{display:block;font-size:.64rem;font-weight:600;color:var(--muted)}
   .slot-day{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
-  .slot-day>b{width:40px;flex:0 0 auto;padding-top:3px}
+  .slot-day>b{width:58px;flex:0 0 auto;padding-top:3px}
   .slot-wins{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
   .slot-wins .slot-open{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
   .slot-starts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 8px;border-radius:9px;background:var(--paper);margin-top:2px}
@@ -850,10 +870,6 @@
   .brk-item .who span{font-size:.8rem;color:var(--muted)}
   .brk-item .acts{display:flex;gap:6px;flex-wrap:wrap}
   /* Free slots in Week view */
-  #calFreeBtn.on{background:rgba(46,139,103,.14);border-color:var(--green);color:var(--green);font-weight:800}
-  .free-ov{position:absolute;left:2px;right:2px;background:rgba(46,139,103,.10);border-left:3px solid rgba(46,139,103,.55);z-index:1;cursor:pointer}
-  .free-ov:hover{background:rgba(46,139,103,.18)}
-  .free-ov span{display:block;font-size:.64rem;font-weight:800;color:var(--green);padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:760px){
     #calDayBtn{display:inline-flex}
     #view-calendar.cal-day-mode .cal-swipe-hint{display:none}
@@ -887,7 +903,7 @@
     #calSched{margin-left:0}
     #calWeekBtn,#calMonthBtn,#calToday,#calDayBtn{min-width:0;padding-left:12px;padding-right:12px}
     #calNavRow{gap:6px!important}
-    #calNavRow .lg{display:none}
+    #calNavRow .wlg{display:none}
     #calKeyBtn{margin-left:auto}
   }
   .cs-tile.t-due{border-left:3px solid var(--red);background:linear-gradient(135deg,rgba(255,59,48,.07),transparent 55%),var(--card)}
@@ -1520,10 +1536,9 @@
               <button class="btn small" id="calToday">Today</button>
               <button class="btn small" id="calNext" aria-label="Next week">›</button>
               <button type="button" class="btn small cal-key-btn" id="calKeyBtn" aria-expanded="false">Key &#9662;</button>
-              <button type="button" class="btn small" id="calFreeBtn" aria-pressed="false" title="Shade the times you are free this week">&#9711; Free<span class="lg"> slots</span></button>
-              <button type="button" class="btn small gold" id="calSched">Schedule<span class="lg"> class</span></button>
+              <button type="button" class="btn small gold" id="calSched">Schedule<span class="wlg"> class</span></button>
               <div class="dd-wrap" id="calMoreWrap">
-                <button type="button" class="btn small gold" id="calMore" aria-expanded="false" aria-haspopup="menu">More<span class="lg"> actions</span> &#9662;</button>
+                <button type="button" class="btn small gold" id="calMore" aria-expanded="false" aria-haspopup="menu">More<span class="wlg"> actions</span> &#9662;</button>
                 <div class="dd-menu" id="calMoreMenu" role="menu"></div>
               </div>
             </div>
@@ -2849,6 +2864,10 @@
       <div class="field span2" id="tzComputedLines" style="display:none"></div>
       <div class="field"><label for="cDur">Duration (min)</label><select id="cDur"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option><option>150</option><option>180</option></select></div>
       <div class="field"><label for="cMode">Mode</label><select id="cMode"><option>Offline</option><option>Online</option></select></div>
+      <div class="field span2" id="cFreeWrap">
+        <button type="button" class="btn small" id="cFreeBtn" aria-expanded="false">&#128269; Free slots on this day</button>
+        <div id="cFreePanel" class="cfree-panel" style="display:none"></div>
+      </div>
     </div>
     <div id="repeatBlock" style="margin-top:14px">
       <div class="form-grid2">
@@ -4480,6 +4499,8 @@ function renderSlotFinder(){
   const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
   let total=0;
   let best=null;
+  // classes per weekday (average over the next 4 weeks, rounded) — shows how full each day already is
+  const busyCount={}; { const end=addDaysS(TODAY,28), cnt={}; S.classes.forEach(c=>{ if(c.date<TODAY||c.date>=end||sessionStatus(c)==='cancelled') return; const w=parseD(c.date).getDay(); cnt[w]=(cnt[w]||0)+1; }); for(const k in cnt) busyCount[k]=Math.round(cnt[k]/4); }
   list.innerHTML=[1,2,3,4,5,6,0].map(d=>{
     const w=free[d]; total+=w.length;
     w.forEach(([a,b])=>{ if(!best || b-a>best.b-best.a) best={d,a,b}; });
@@ -4492,7 +4513,8 @@ function renderSlotFinder(){
       const opts=[]; for(let t=slotPick.a; t+dur<=slotPick.b && opts.length<24; t+=30) opts.push(t);
       starts='<div class="slot-starts"><span class="tiny" style="color:var(--muted)">Start at:</span>'+opts.map(t=>'<button type="button" class="btn tiny'+(d===curDay&&curT===t?' gold':'')+'" data-slotpickday="'+d+'" data-slotpickt="'+t+'">'+fmtTime12(hm(t))+'</button>').join('')+'</div>';
     }
-    return '<div class="slot-day"><b>'+DAYS[d].slice(0,3)+'</b><div class="slot-wins">'+chips+starts+'</div></div>';
+    const nb=(busyCount[d]||0);
+    return '<div class="slot-day"><b>'+DAYS[d].slice(0,3)+'<span class="slot-n">'+(nb?nb+' class'+(nb===1?'':'es'):'free day')+'</span></b><div class="slot-wins">'+chips+starts+'</div></div>';
   }).join('');
   $('#slotFinderSummary').innerHTML = total ? '<b>'+total+'</b> free window'+(total===1?'':'s')+' this week'+(best?' \u00b7 longest: <b>'+DAYS[best.d].slice(0,3)+' '+fmtTime12(hm(best.a))+' \u2013 '+fmtTime12(hm(best.b))+'</b>':'') : 'No free windows in these hours \u2014 try widening the time range.';
   $('#slotFinderNote').textContent='Free windows for a '+dur+'-minute class, checked against every class in the next 4 weeks. Tap a window, then pick the exact start time.';
@@ -5234,6 +5256,7 @@ function openClassModal(cid, presetDate, presetStu){
   $('#clsTopMore').style.display = 'none';
   clsPlaceDetails(!!c);
   clsStu2Forced=false; clsTopicForced=false;
+  cFreePick=null; $('#cFreePanel').style.display='none'; $('#cFreeBtn').setAttribute('aria-expanded','false'); $('#cFreeBtn').innerHTML='&#128269; Free slots on this day';
   studentOptions($('#cStu1'), false, c ? c.studentIds[0] : undefined);
   studentOptions($('#cStu2'), true,  c ? (c.studentIds[1]||'') : '');
   $('#cGuru').value = c && c.kind==='own-lesson' ? (MY_GURUS.find(g=>g.name===c.withWhom)?.id || 'ranjani') : 'ranjani';
@@ -5338,6 +5361,40 @@ function clsSyncMat(){
   $('#clsMoreDelete').addEventListener('click',()=>{ close(); $('#clsDelete').click(); });
   document.addEventListener('click',e=>{ if(menu.classList.contains('open') && !e.target.closest('#clsTopMore')) close(); });
 })();
+// "Free slots on this day": your free windows on the chosen date (for the chosen duration). Tap a window, then a start time.
+let cFreePick=null;
+function renderClassFreeSlots(){
+  const panel=$('#cFreePanel'); if(!panel || panel.style.display==='none') return;
+  const d=$('#cDate').value, dur=+$('#cDur').value||60;
+  if(!d){ panel.innerHTML='<div class="tiny" style="color:var(--muted)">Pick a date first.</div>'; return; }
+  const dayName=parseD(d).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});
+  if(d<TODAY){ panel.innerHTML='<div class="tiny" style="color:var(--muted)">'+dayName+' has already passed.</div>'; return; }
+  const bk=breakOn(d), w=freeWindowsOn(d, dur, editingClassId), curT=toMin($('#cTime').value||'00:00'), n=S.classes.filter(c=>c.date===d && c.cid!==editingClassId && sessionStatus(c)!=='cancelled' && !isAbsentClass(c)).length;
+  let h='<div class="cfree-head"><b>'+dayName+'</b><span>'+n+' class'+(n===1?'':'es')+' already \u00b7 '+dur+'-min class \u00b7 between '+fmtTime12(S.meta.slotFrom||'06:00')+' and '+fmtTime12(S.meta.slotTo||'21:30')+'</span></div>';
+  if(bk) h+='<div class="brk-banner" style="margin:6px 0">&#127796; '+esc(bk.name||'Break')+' \u2014 you marked this day as a break</div>';
+  if(!w.length) h+='<div class="tiny" style="color:var(--muted);padding:4px 0">No free window long enough on this day.</div>';
+  else h+='<div class="slot-wins">'+w.map(([a,b])=>{
+      const on = curT>=a && curT+dur<=b, open = cFreePick && cFreePick[0]===a;
+      return '<button type="button" class="btn tiny'+(on?' gold':'')+(open?' slot-open':'')+'" data-cfree="'+a+'" data-cfreeend="'+b+'">'+fmtMin(a)+' \u2013 '+fmtMin(b)+'</button>'; }).join('')+
+    (cFreePick ? '<div class="slot-starts"><span class="tiny" style="color:var(--muted)">Start at:</span>'+(()=>{ const o=[]; for(let t=cFreePick[0]; t+dur<=cFreePick[1] && o.length<30; t+=30) o.push(t); return o.map(t=>'<button type="button" class="btn tiny'+(t===curT?' gold':'')+'" data-cfreet="'+t+'">'+fmtMin(t)+'</button>').join(''); })()+'</div>' : '')+'</div>';
+  panel.innerHTML=h;
+}
+$('#cFreeBtn').addEventListener('click',()=>{
+  const p=$('#cFreePanel'), open=p.style.display==='none';
+  p.style.display=open?'':'none'; $('#cFreeBtn').setAttribute('aria-expanded',open?'true':'false');
+  $('#cFreeBtn').innerHTML = open ? '&#128269; Hide free slots' : '&#128269; Free slots on this day';
+  cFreePick=null; renderClassFreeSlots();
+});
+$('#cFreePanel').addEventListener('click',e=>{
+  const t=e.target.closest('[data-cfreet]');
+  if(t){ const m=+t.dataset.cfreet; $('#cTime').value=pad(Math.floor(m/60))+':'+pad(m%60); $('#cTime').dispatchEvent(new Event('change')); renderClassFreeSlots(); toast('Time set to '+fmtMin(m)); return; }
+  const w=e.target.closest('[data-cfree]'); if(!w) return;
+  const a=+w.dataset.cfree, b=+w.dataset.cfreeend;
+  cFreePick = (cFreePick && cFreePick[0]===a) ? null : [a,b];
+  $('#cTime').value=pad(Math.floor(a/60))+':'+pad(a%60); $('#cTime').dispatchEvent(new Event('change'));
+  renderClassFreeSlots();
+});
+['cDate','cDur'].forEach(id=>$('#'+id).addEventListener('change',()=>{ cFreePick=null; renderClassFreeSlots(); }));
 function renderAttRows(c){
   const box = $('#attRows'); box.innerHTML=''; $('#matRows').innerHTML='';
   c.studentIds.forEach(sid=>{
@@ -6966,6 +7023,7 @@ function calPeriodStats(from,to){
 function renderCalSummary(){
   const el=$('#calSummary'); if(!el) return;
   const per=calPeriod(), x=calPeriodStats(per.from,per.to);
+  calSumLast={per,x};
   const earned=x.earned.p+x.earned.r, toCome=x.toCome.p+x.toCome.r, filt=calCatFilter.size||calStatusFilter.size;
   const raga=x.earned.r+x.toCome.r;
   el.innerHTML=
@@ -6982,16 +7040,34 @@ function renderCalSummary(){
   calSumDetail();
 }
 // Calendar summary tiles: tap to open their lines (and the Excel download) in a panel under the row; tap again to close
-var calSumOpen=null;
+var calSumOpen=null, calSumLast=null;
+function calSumDetailHTML(k){
+  const L=calSumLast; if(!L) return '';
+  const x=L.x, R=RUPEE.format, pill=(lbl,val,cls,sub)=>'<div class="sd-pill '+cls+'"><span class="sd-pl">'+lbl+'</span><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+  let h='<div class="sd-title">'+esc(L.per.label)+'</div><div class="sd-pills">';
+  if(k==='cls'){
+    const tot=x.done+x.left+x.off;
+    h+=pill('Done',x.done,'g')+pill('Still to come',x.left,'o')+pill('Cancelled / absent',x.off,'r')+'</div>';
+    if(tot){ const w=v=>(v/tot*100).toFixed(1)+'%'; h+='<div class="sd-bar"><i class="g" style="width:'+w(x.done)+'"></i><i class="o" style="width:'+w(x.left)+'"></i><i class="r" style="width:'+w(x.off)+'"></i></div>'; }
+  } else if(k==='hrs'){
+    h+=pill('Taught',fmtHrs(x.minDone),'g')+pill('Still to teach',fmtHrs(x.minLeft),'o')+pill('Total',fmtHrs(x.minDone+x.minLeft),'n')+'</div>';
+  } else {
+    const earned=x.earned.p+x.earned.r, toCome=x.toCome.p+x.toCome.r;
+    h+=pill('Earned so far',R(earned),'g','classes completed')+pill('Still to come',R(toCome),'o','classes booked')+'</div>';
+    if(x.earned.r+x.toCome.r) h+='<div class="sd-split"><span><i class="dot p"></i>Personal <b>'+R(x.earned.p+x.toCome.p)+'</b></span><span><i class="dot rg"></i>RAGA <b>'+R(x.earned.r+x.toCome.r)+'</b></span></div>';
+    if(x.est||x.usd) h+='<div class="sd-desc">'+(x.est?x.est+' USD class'+(x.est===1?'':'es')+' estimated at the last class\u2019s rupee amount. ':'')+(x.usd?x.usd+' USD class'+(x.usd===1?'':'es')+' not counted (no earlier class).':'')+'</div>';
+  }
+  return h;
+}
 function calSumDetail(){
   const box=$('#calSummary'); if(!box) return;
   const old=box.querySelector('.stat-detail'); if(old) old.remove();
   box.querySelectorAll('.cs-tile').forEach(t=>t.classList.toggle('m-sel', t.dataset.k===calSumOpen));
   const t=calSumOpen && box.querySelector('.cs-tile[data-k="'+calSumOpen+'"]'); if(!t){ calSumOpen=null; return; }
-  const sub=t.querySelector('.cs-sub'), ex=t.querySelector('[data-boxexport]'), desc=t.getAttribute('title');
-  const d=document.createElement('div'); d.className='stat-detail';
-  d.innerHTML='<div>'+(sub?sub.innerHTML:'')+'</div>'+(desc&&t.dataset.k!=='inc'?'<div class="sd-desc">'+esc(desc)+'</div>':'')+
-    (ex?'<div class="sd-acts"><button type="button" class="btn tiny" data-boxexport="'+ex.dataset.boxexport+'">&#11015; Download workings</button></div>':'');
+  const ex=t.querySelector('[data-boxexport]');
+  const d=document.createElement('div'); d.className='stat-detail cal-sd';
+  d.innerHTML=calSumDetailHTML(t.dataset.k)+
+    (ex?'<div class="sd-acts"><button type="button" class="btn tiny" data-boxexport="'+ex.dataset.boxexport+'">&#11015; Download workings in Excel</button></div>':'');
   box.appendChild(d);
 }
 document.addEventListener('click',e=>{
@@ -7003,8 +7079,6 @@ function renderCalendar(){
   $('#view-calendar').classList.toggle('cal-month', calMode==='month');
   $('#view-calendar').classList.toggle('cal-day-mode', calMode==='day');
   { const now = calMode==='week' ? weekOffset===0 : (calMode==='day' ? calDaySel===TODAY : monthOffset===0); $('#calToday').classList.toggle('on', now); $('#calToday').setAttribute('aria-pressed', now?'true':'false'); }
-  $('#calFreeBtn').classList.toggle('on', calFreeOn); $('#calFreeBtn').setAttribute('aria-pressed', calFreeOn?'true':'false');
-  $('#calFreeBtn').style.display = calMode==='month' ? 'none' : '';
   $('#calDayBtn').classList.toggle('on', calMode==='day'); $('#calDayBtn').setAttribute('aria-pressed', calMode==='day');
   renderCalLegend();
   renderCalSummary();
@@ -7037,8 +7111,8 @@ function renderCalendar(){
   if(TODAY>=mon && TODAY<wkEnd) busy.add(new Date().getHours());
   const hourShort=h=>((h%12)||12)+' '+(h<12?'AM':'PM');
   let h=hStart;
-  const showAllH = calShowAllHours || calFreeOn;   // free-slot shading needs every hour visible
-  if(calShowAllHours && !calFreeOn){
+  const showAllH = calShowAllHours;
+  if(calShowAllHours){
     let anyFree=false; for(let k=hStart;k<hEnd;k++) if(!busy.has(k)){ anyFree=true; break; }
     if(anyFree){
       const sb=document.createElement('div'); sb.className='cal-band cal-band-shrink';
@@ -7083,16 +7157,14 @@ function renderCalendar(){
     }
     h++;
   }
-  paintFreeSlots(mon);
   placeCalNow();
 }
 var calShowAllHours=false;
-var calFreeOn=false; try{ calFreeOn = localStorage.getItem('raga.calFree')==='1'; }catch(_){}
 // Free windows on one date (within your teaching hours, at least an hour long), past times excluded
-function freeWindowsOn(d){
-  const from=toMin(S.meta.slotFrom||'06:00'), to=toMin(S.meta.slotTo||'21:30'), gap=+S.meta.slotGap||0, dur=60;
-  if(d<TODAY || breakOn(d)) return [];
-  const iv=S.classes.filter(c=>c.date===d && c.time && /^\d\d:\d\d$/.test(c.time) && sessionStatus(c)!=='cancelled' && !isAbsentClass(c))
+function freeWindowsOn(d, dur, skipCid){
+  const from=toMin(S.meta.slotFrom||'06:00'), to=toMin(S.meta.slotTo||'21:30'), gap=+S.meta.slotGap||0; dur=dur||60;
+  if(d<TODAY) return [];
+  const iv=S.classes.filter(c=>c.date===d && c.cid!==skipCid && c.time && /^\d\d:\d\d$/.test(c.time) && sessionStatus(c)!=='cancelled' && !isAbsentClass(c))
     .map(c=>{ const a=toMin(c.time); return [a-gap, a+(c.dur||60)+gap]; }).sort((x,y)=>x[0]-y[0]);
   const merged=[]; iv.forEach(x=>{ const l=merged[merged.length-1]; if(l && x[0]<=l[1]) l[1]=Math.max(l[1],x[1]); else merged.push(x.slice()); });
   let cur=from;
@@ -7103,24 +7175,6 @@ function freeWindowsOn(d){
   return out;
 }
 const fmtMin = m => fmtTime12(pad(Math.floor(m/60)%24)+':'+pad(m%60));
-function paintFreeSlots(mon){
-  if(!calFreeOn) return;
-  for(let i=0;i<7;i++){
-    const d=addDaysS(mon,i);
-    freeWindowsOn(d).forEach(([a,b])=>{
-      document.querySelectorAll('#calGrid .cal-cell[data-date="'+d+'"]').forEach(cell=>{
-        const h=+cell.dataset.hour, s0=Math.max(a,h*60), e0=Math.min(b,(h+1)*60); if(e0<=s0) return;
-        const ov=document.createElement('div'); ov.className='free-ov';
-        ov.style.top=((s0-h*60)/60*52)+'px'; ov.style.height=((e0-s0)/60*52)+'px';
-        if(s0===a) ov.innerHTML='<span>Free \u00b7 '+fmtMin(a)+' \u2013 '+fmtMin(b)+'</span>';
-        ov.title='Free '+fmtMin(a)+' \u2013 '+fmtMin(b)+' \u2014 tap to schedule at '+fmtMin(s0);
-        ov.addEventListener('click',e=>{ e.stopPropagation(); openClassModal(null,d); $('#cTime').value=pad(Math.floor(s0/60))+':'+pad(s0%60); });
-        cell.prepend(ov);
-      });
-    });
-  }
-}
-$('#calFreeBtn').addEventListener('click',()=>{ calFreeOn=!calFreeOn; try{ localStorage.setItem('raga.calFree',calFreeOn?'1':'0'); }catch(_){} renderCalendar(); if(calFreeOn) toast('Free time shaded green \u2014 tap a green area to schedule there'); });
 function classNeedsStatus(c){
   if(sessionStatus(c)!=='scheduled' || !c.time || !/^\d\d:\d\d$/.test(c.time)) return false;
   if(c.date<TODAY) return true;
@@ -7156,14 +7210,12 @@ function renderDayView(){
   if(bk) h+='<div class="brk-banner">&#127796; '+esc(bk.name||'Break')+' \u00b7 '+fmtD(bk.from)+(bk.to!==bk.from?' \u2013 '+fmtD(bk.to):'')+'</div>';
   const list=S.classes.filter(c=>c.date===day && calEventVisible(c)).sort((a,b)=>toMin(a.time)-toMin(b.time));
   const items=list.map(c=>({t:toMin(c.time)||0, c}));
-  if(calFreeOn) freeWindowsOn(day).forEach(w=>items.push({t:w[0], free:w}));
   const nowM = day===TODAY ? (()=>{ const n=new Date(); return n.getHours()*60+n.getMinutes(); })() : -1;
   items.sort((a,b)=>a.t-b.t);
   let nowDone = nowM<0;
   const nowLine=()=>'<div class="dv-now">now '+fmtMin(nowM)+'</div>';
   items.forEach(it=>{
     if(!nowDone && it.t>nowM){ h+=nowLine(); nowDone=true; }
-    if(it.free){ const [a,b]=it.free; h+='<div class="dv-free" data-dvfree="'+a+'">&#9711; Free \u00b7 '+fmtMin(a)+' \u2013 '+fmtMin(b)+'<span style="margin-left:auto;font-weight:600">+ Schedule</span></div>'; return; }
     const c=it.c, st=sessionStatus(c), ns=classNeedsStatus(c), cat=sessionCategory(c), end=hmOf((toMin(c.time)+(c.dur||60))%1440);
     const stLbl = st==='completed' ? '\u2713 Completed' : (st==='cancelled' ? (isAbsentClass(c)?'Absent':'Cancelled') : (ns?'! Update status':''));
     h+='<div class="dv-card '+cat+(ns?' needs-status':'')+'" data-dvcid="'+c.cid+'">'+
@@ -7181,7 +7233,6 @@ $('#calDayView').addEventListener('click',e=>{
   const ch=e.target.closest('[data-dvday]'); if(ch){ calDaySel=ch.dataset.dvday; renderCalendar(); return; }
   if(e.target.closest('[data-rs-quick]')) return;
   const card=e.target.closest('[data-dvcid]'); if(card){ openClassModal(card.dataset.dvcid); return; }
-  const fr=e.target.closest('[data-dvfree]'); if(fr){ const a=+fr.dataset.dvfree; openClassModal(null,calDaySel); $('#cTime').value=pad(Math.floor(a/60))+':'+pad(a%60); return; }
   const sc=e.target.closest('[data-dvsched]'); if(sc){ openClassModal(null,sc.dataset.dvsched); }
 });
 $('#calDayBtn').addEventListener('click',()=>{ calMode='day'; renderCalendar(); });
