@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zb -->
+<!-- Build: 2026-12-31zc -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -336,6 +336,28 @@
   .cls-top-more .dd-menu{min-width:180px}
 
   .cls-badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+  .kind-seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:4px 0 18px}
+  .kind-seg button{border:0;background:none;border-radius:9px;padding:9px 8px;font:inherit;font-size:.86rem;font-weight:600;color:var(--muted);cursor:pointer;line-height:1.25}
+  .kind-seg button.on{background:var(--gold);color:#fff;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  [data-theme="dark"] .kind-seg button.on{color:#14181B}
+  .lbl-day{font-weight:600;color:var(--gold-ink);text-transform:none;letter-spacing:0}
+  .cls-slotinfo{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin-top:-4px}
+  .usual-chip{border:1px dashed var(--gold);background:var(--gold-bg-subtle);color:var(--gold-ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+  .clash-line{font-size:.82rem;font-weight:600;color:var(--red-ink,#b42318);background:rgba(220,38,38,.07);border-radius:8px;padding:6px 10px;line-height:1.4}
+  .clash-line.brk-note{color:var(--ink);background:var(--paper)}
+  .rep-sum{grid-column:1/-1;font-size:.84rem;color:var(--muted)}
+  .rep-sum b{color:var(--ink)}
+  .rep-sum .warn{color:var(--red-ink,#b42318);font-weight:600}
+  .bulk-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px;font-size:.84rem;color:var(--muted)}
+  .bulk-row{display:grid;grid-template-columns:auto minmax(0,1fr) 150px 120px;gap:8px 12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line-soft)}
+  .bulk-row .who b{display:block;font-size:.92rem}
+  .bulk-row .who span{font-size:.78rem;color:var(--muted)}
+  .bulk-row input[type=date],.bulk-row input[type=time]{font:inherit;font-size:.85rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;min-width:0;box-sizing:border-box}
+  .bulk-row input[type=checkbox],#bulkAll{width:18px;height:18px;accent-color:var(--gold)}
+  .bulk-row .bulk-warn{grid-column:2/-1;font-size:.78rem;font-weight:600;color:var(--red-ink,#b42318)}
+  .bulk-row .bulk-warn:empty{display:none}
+  .bulk-row.off .who,.bulk-row.off input[type=date],.bulk-row.off input[type=time]{opacity:.5}
+  @media (max-width:600px){ .bulk-row{grid-template-columns:auto 1fr 1fr} .bulk-row .who{grid-column:2/-1} .bulk-row input[type=date]{grid-column:2} .bulk-row .bulk-warn{grid-column:2/-1} }
   .cls-badges:empty{display:none}
   .cls-sec-toggle{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:11px 14px;margin:4px 0 6px;cursor:pointer;text-align:left}
   .cls-sec-toggle:hover{border-color:var(--gold)}
@@ -1563,7 +1585,7 @@
         </div>
         <div class="unupd-banner" id="calUnupdated" style="display:none" role="button" tabindex="0" title="Show the classes still waiting for a status"></div>
         <div class="panel" id="weekCheckPanel" style="margin:0 0 16px">
-          <div class="panel-head"><h3>This week&#39;s scheduling</h3><span class="hint" id="weekCheckHint"></span></div>
+          <div class="panel-head"><h3>This week&#39;s scheduling</h3><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" id="weekCheckHint"></span><button type="button" class="btn tiny gold" id="wchkBulk" style="display:none">Schedule all&hellip;</button></span></div>
           <div class="wchk-body" id="weekCheckList"></div>
         </div>
         <div class="cal-summary" id="calSummary"></div>
@@ -2852,9 +2874,9 @@
     <h3 id="clsModalTitle">Schedule class</h3>
     <div class="sub" id="clsModalSub">Pick one student, or two for a batch class.</div>
     <div class="cls-badges" id="clsBadges"></div>
-    <div class="form-grid2" id="clsKindToggle" style="margin-bottom:20px">
-      <button type="button" class="btn small gold" id="kindTeachingBtn" data-kind="teaching">Class with a student</button>
-      <button type="button" class="btn small" id="kindOwnBtn" data-kind="own-lesson">My lesson with my Guru</button>
+    <div class="kind-seg" id="clsKindToggle" role="group" aria-label="Type of class">
+      <button type="button" class="on" id="kindTeachingBtn" data-kind="teaching" aria-pressed="true">Class with a student</button>
+      <button type="button" id="kindOwnBtn" data-kind="own-lesson" aria-pressed="false">My lesson with my Guru</button>
     </div>
     <div id="clsDetailsWrap">
     <button type="button" class="cls-sec-toggle" id="clsDetailsToggle" aria-expanded="false"><span class="cds-text"><span class="cds-label">Class details &middot; tap to change</span><span class="cds-sum" id="clsDetailsSum"></span></span><span class="arr">&#9662;</span></button>
@@ -2866,9 +2888,10 @@
         <div class="tiny" id="cPartnerHint" style="color:var(--muted);margin-top:4px;display:none">Usual batch partner added automatically — pick "none" above to schedule solo.</div>
       </div>
       <div class="field span2" id="cGuruField" style="display:none"><label for="cGuru">Guru *</label><select id="cGuru"><option value="ranjani">Ranjani Akka</option><option value="gayatri">Gayatri Akka</option></select></div>
-      <div class="field"><label for="cDate">Date *</label><input id="cDate" type="date"></div>
+      <div class="field"><label for="cDate">Date * <span class="lbl-day" id="cDateDay"></span></label><input id="cDate" type="date"></div>
       <div class="field"><label for="cTime">Time *</label><input id="cTime" type="time" value="17:00"></div>
       <div class="field span2" id="tzComputedLines" style="display:none"></div>
+      <div class="field span2 cls-slotinfo" id="cSlotInfo" style="display:none"><button type="button" class="usual-chip" id="cUsualChip" style="display:none"></button><div class="clash-line" id="cClashLine" style="display:none"></div></div>
       <div class="field"><label for="cDur">Duration (min)</label><select id="cDur"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option><option>150</option><option>180</option></select></div>
       <div class="field"><label for="cMode">Mode</label><select id="cMode"><option>Offline</option><option>Online</option></select></div>
       <div class="field span2" id="cFreeWrap">
@@ -2879,8 +2902,10 @@
     <div id="repeatBlock" style="margin-top:14px">
       <div class="form-grid2">
         <div class="field"><label for="cRepeat">Repeat</label><select id="cRepeat"><option value="none">Does not repeat</option><option value="weekly">Weekly</option></select></div>
-        <div class="field" id="repN" style="display:none"><label for="cWeeks">Occurrences (incl. first)</label><input id="cWeeks" type="number" min="2" max="52" value="4"></div>
-        <div class="field" id="repUntil" style="display:none"><label for="cUntil">…or repeat until</label><input id="cUntil" type="date"></div>
+        <div class="field" id="repBy" style="display:none"><label for="cRepBy">Repeat for</label><select id="cRepBy"><option value="n">A number of classes</option><option value="until">Until a date</option></select></div>
+        <div class="field" id="repN" style="display:none"><label for="cWeeks">Number of classes (incl. this one)</label><input id="cWeeks" type="number" min="2" max="52" value="4"></div>
+        <div class="field" id="repUntil" style="display:none"><label for="cUntil">Repeat until</label><input id="cUntil" type="date"></div>
+        <div class="rep-sum" id="repSum" style="display:none"></div>
       </div>
       <div class="tiny" id="repEditHint" style="display:none;color:var(--muted);margin-top:6px">Choosing Weekly adds the following weeks as new classes after this one and links them as a series. This class keeps its own details.</div>
     </div>
@@ -2938,6 +2963,15 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="m-bulk">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkTitle" style="max-width:720px">
+    <h3 id="bulkTitle">Schedule this week</h3>
+    <div class="sub" id="bulkSub">Everyone who still needs a class this week, filled in with their usual day and time. Change any date or time, untick anyone to leave out, then save.</div>
+    <div class="bulk-tools"><label class="check"><input type="checkbox" id="bulkAll"> Select all</label><span id="bulkCount"></span></div>
+    <div id="bulkList"></div>
+    <div class="modal-foot"><div></div><div class="right"><button class="btn" data-close="m-bulk">Cancel</button><button class="btn gold" id="bulkSave">Schedule selected</button></div></div>
+  </div>
+</div>
 <div class="modal-backdrop" id="m-breaks">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="brkTitle" style="max-width:620px">
     <h3 id="brkTitle">Holidays &amp; breaks</h3>
@@ -5105,12 +5139,16 @@ $('#cOwnFeeReceiptFile').addEventListener('change', (e)=>{
     $('#cOwnFeeReceiptFile').value=''; $('#cOwnFeeReceiptChip').style.display='none';
   });
 });
-function studentOptions(sel, includeNone, current){
-  sel.innerHTML = includeNone ? '<option value="">— none (solo class) —</option>' : '';
-  activeStudents().forEach(s=>{
-    const o=document.createElement('option');
-    o.value=s.id; o.textContent = s.name+' — '+s.cat;
-    sel.appendChild(o);
+function studentOptions(sel, includeNone, current, placeholder){
+  sel.innerHTML = includeNone ? '<option value="">— none (solo class) —</option>' : (placeholder ? '<option value="">'+esc(placeholder)+'</option>' : '');
+  // Grouped Personal / RAGA (then anything else), each A–Z
+  const list=activeStudents().slice().sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
+  const cats=['Personal','RAGA'].concat([...new Set(list.map(s=>s.cat))].filter(c=>c!=='Personal' && c!=='RAGA'));
+  cats.forEach(cat=>{
+    const grp=list.filter(s=>s.cat===cat); if(!grp.length) return;
+    const og=document.createElement('optgroup'); og.label=cat;
+    grp.forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; og.appendChild(o); });
+    sel.appendChild(og);
   });
   if(current) sel.value = current;
 }
@@ -5247,7 +5285,9 @@ $('#topicHwBlock').addEventListener('click',e=>{
   if(input.value.trim() && input.value.trim()!==last && !confirm('Replace what is already written here with the last class\u2019s text?')) return;
   input.value=last; input.focus();
 });
-function openClassModal(cid, presetDate, presetStu){
+// Set when the date / time came from a slot you tapped (or you changed them yourself): picking a student then keeps them.
+let clsFixDate=false, clsFixTime=false;
+function openClassModal(cid, presetDate, presetStu, presetTime){
   editingClassId = cid || null;
   const c = cid ? S.classes.find(x=>x.cid===cid) : null;
   if(!cid && !activeStudents().length){ toast('Add a student first — the class form needs one'); openStudentModal(); return; }
@@ -5264,7 +5304,7 @@ function openClassModal(cid, presetDate, presetStu){
   clsPlaceDetails(!!c);
   clsStu2Forced=false; clsTopicForced=false;
   cFreePick=null; $('#cFreePanel').style.display='none'; $('#cFreeBtn').setAttribute('aria-expanded','false'); $('#cFreeBtn').innerHTML='&#128269; Free slots on this day';
-  studentOptions($('#cStu1'), false, c ? c.studentIds[0] : undefined);
+  studentOptions($('#cStu1'), false, c ? c.studentIds[0] : undefined, c ? '' : '\u2014 Pick a student \u2014');
   studentOptions($('#cStu2'), true,  c ? (c.studentIds[1]||'') : '');
   $('#cGuru').value = c && c.kind==='own-lesson' ? (MY_GURUS.find(g=>g.name===c.withWhom)?.id || 'ranjani') : 'ranjani';
   $('#cOwnStatus').value = c && c.kind==='own-lesson' ? (c.ownStatus||'Scheduled') : 'Scheduled';
@@ -5281,14 +5321,15 @@ function openClassModal(cid, presetDate, presetStu){
     $('#cOwnFeeReceiptChip').style.display = 'none';
   }
   $('#cDate').value = c ? c.date : (presetDate||TODAY);
-  $('#cTime').value = c ? c.time : '17:00';
+  $('#cTime').value = c ? c.time : (presetTime||'17:00');
+  clsFixDate = !c && !!presetDate; clsFixTime = !c && !!presetTime;
   $('#cDur').value  = c ? String(c.dur) : '60';
   $('#cMode').value = c ? c.mode : 'Offline';
   $('#cLink').value = c ? (c.link||'') : ''; $('#cLink').dataset.auto=''; $('#cLinkHint').textContent='';
   $('#cTopic').value = c ? (c.topic||'') : '';
   $('#cHw').value = c ? (c.hw||'') : '';
   refreshLastLesson(c);
-  $('#cRepeat').value='none'; $('#cWeeks').value='4'; $('#cUntil').value='';
+  $('#cRepeat').value='none'; $('#cRepBy').value='n'; $('#cWeeks').value='4'; $('#cUntil').value='';
   // New classes always get the Repeat controls. An existing class gets them too as long as it isn't
   // already part of a series — that's how a one-off class is turned into a repeating one later.
   $('#repeatBlock').style.display = (!c || !c.seriesId) ? '' : 'none';
@@ -5302,7 +5343,7 @@ function openClassModal(cid, presetDate, presetStu){
   if(!c) autofillFromPrimary();
   prefillClassLink();
   updateTzComputedLines();
-  clsSyncStu2(); toggleLinkField(); clsSyncTopic(); clsSyncMat();
+  clsSyncStu2(); toggleLinkField(); clsSyncTopic(); clsSyncMat(); clsRefreshSlotInfo();
   // Only meaningful when editing an existing class that's actually part of a recurring series,
   // and only future classes ever get touched — past/completed ones in the series keep whatever
   // actually happened, same principle as fee changes never touching already-completed classes.
@@ -5335,7 +5376,7 @@ function clsPlaceDetails(isEdit){
   if(isEdit){ $('#clsBadges').after(wrap); body.style.display='none'; tg.style.display=''; tg.setAttribute('aria-expanded','false'); }
   else { $('#clsKindToggle').after(wrap); body.style.display=''; tg.style.display='none'; }
   wrap.after($('#clsLinkWrap'));
-  $('#clsModalSub').style.display = isEdit ? 'none' : '';
+  $('#clsModalSub').style.display = 'none';
 }
 $('#clsDetailsToggle').addEventListener('click',()=>{ const b=$('#clsDetailsBody'), on=b.style.display==='none'; b.style.display=on?'':'none'; $('#clsDetailsToggle').setAttribute('aria-expanded',on?'true':'false'); });
 function clsSyncStu2(){
@@ -5526,8 +5567,8 @@ $('#cMode').addEventListener('change',toggleLinkField);
 let clsKind = 'teaching';
 function setClsKind(kind, isEdit){
   clsKind = kind;
-  $('#kindTeachingBtn').className = 'btn small'+(kind==='teaching'?' gold':'');
-  $('#kindOwnBtn').className = 'btn small'+(kind==='own-lesson'?' gold':'');
+  $('#kindTeachingBtn').classList.toggle('on',kind==='teaching'); $('#kindTeachingBtn').setAttribute('aria-pressed',kind==='teaching'?'true':'false');
+  $('#kindOwnBtn').classList.toggle('on',kind==='own-lesson'); $('#kindOwnBtn').setAttribute('aria-pressed',kind==='own-lesson'?'true':'false');
   const teaching = kind==='teaching';
   $('#cStu1Field').style.display = teaching ? '' : 'none';
   $('#cStu2Field').style.display = teaching ? '' : 'none';
@@ -5539,23 +5580,50 @@ function setClsKind(kind, isEdit){
   $('#cHwLabel').textContent = teaching ? 'Homework' : 'Notes / feedback from Guru';
   $('#cHw').placeholder = teaching ? 'e.g. Practice at both speeds daily' : 'e.g. Focus on gamakas in Todi next time';
   refreshRsBlock();
+  if(!isEdit){
+    // A student's Zoom link never carries over into your own lesson (and there's nobody to send it to)
+    if(!teaching){ $('#cLink').value=''; $('#cLink').dataset.auto=''; $('#cLinkHint').textContent=''; }
+    else if(typeof prefillClassLink==='function') prefillClassLink();
+    if(typeof refreshLinkSend==='function') refreshLinkSend();
+    if(typeof toggleLinkField==='function') toggleLinkField();
+    if(typeof clsRefreshSlotInfo==='function') clsRefreshSlotInfo();
+  }
 }
 $('#kindTeachingBtn').addEventListener('click', ()=>{ if(!editingClassId) setClsKind('teaching', false); });
 $('#kindOwnBtn').addEventListener('click', ()=>{ if(!editingClassId) setClsKind('own-lesson', false); });
 function toggleRepeatFields(){
-  const weekly = $('#cRepeat').value==='weekly';
-  $('#repN').style.display = weekly ? '' : 'none';
-  $('#repUntil').style.display = weekly ? '' : 'none';
+  const weekly = $('#cRepeat').value==='weekly', byUntil = $('#cRepBy').value==='until';
+  $('#repBy').style.display = weekly ? '' : 'none';
+  $('#repN').style.display = (weekly && !byUntil) ? '' : 'none';
+  $('#repUntil').style.display = (weekly && byUntil) ? '' : 'none';
+  if(weekly && byUntil && !$('#cUntil').value && $('#cDate').value) $('#cUntil').value = addDaysS($('#cDate').value, 21);
   $('#repEditHint').style.display = (weekly && editingClassId) ? '' : 'none';
+  updateRepSum();
+}
+// "4 classes · last one Tue, 29 Dec" under the Repeat controls
+function updateRepSum(){
+  const box=$('#repSum'); if(!box) return;
+  const date=$('#cDate').value;
+  if($('#cRepeat').value!=='weekly' || !date){ box.style.display='none'; return; }
+  box.style.display='';
+  const r=weeklyDatesCalc(date);
+  if(r.error){ box.innerHTML='<span class="warn">'+esc(r.error)+'</span>'; return; }
+  const n=r.dates.length, last=r.dates[n-1], time=$('#cTime').value, dur=parseInt($('#cDur').value,10)||60;
+  const cl = time ? r.dates.slice(1).filter(d=>overlapWarning(d,time,dur,editingClassId)).length : 0;
+  box.innerHTML='<b>'+n+' class'+(n===1?'':'es')+'</b> \u00b7 last one <b>'+esc(parseD(last).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}))+'</b>'+
+    (r.skipped?' \u00b7 '+r.skipped+' break date'+(r.skipped===1?'':'s')+' skipped':'')+
+    (cl?' \u00b7 <span class="warn">\u26a0 '+cl+' later date'+(cl===1?'':'s')+' clash</span>':'');
 }
 $('#cRepeat').addEventListener('change',toggleRepeatFields);
+$('#cRepBy').addEventListener('change',toggleRepeatFields);
+['cWeeks','cUntil'].forEach(id=>{ $('#'+id).addEventListener('input',updateRepSum); $('#'+id).addEventListener('change',updateRepSum); });
 function autofillFromPrimary(){
   const st = sById($('#cStu1').value);
   if(!st) return;
   $('#cDur').value = String(st.dur);
   $('#cMode').value = st.mode;
-  if(st.time && st.time!=='Flexible') $('#cTime').value = st.time;
-  else $('#cTime').value = '';
+  if(!clsFixTime){ $('#cTime').value = (st.time && st.time!=='Flexible') ? st.time : ''; }
+  if(!clsFixDate){ const nd=nextUsualDate(st); if(nd) $('#cDate').value=nd; }
   toggleLinkField();
   // A partner that was filled in automatically belongs to the *previous* primary student, so drop it
   // and work it out again for the new one (otherwise switching from a paired to an unpaired student
@@ -5576,7 +5644,63 @@ function autofillFromPrimary(){
     }
   }
 }
-$('#cStu1').addEventListener('change',()=>{ if(!editingClassId){ autofillFromPrimary(); prefillClassLink(); } });
+$('#cStu1').addEventListener('change',()=>{ if(!editingClassId){ autofillFromPrimary(); prefillClassLink(); updateTzComputedLines(); cFreePick=null; renderClassFreeSlots(); } clsRefreshSlotInfo(); });
+// The student's next usual class day from today (today only if their usual time hasn't passed yet); skips breaks.
+function nextUsualDate(st){
+  if(!st || st.day==='any' || st.day==null || st.day==='') return null;
+  const dow=+st.day; if(isNaN(dow)) return null;
+  const now=new Date(), nowM=now.getHours()*60+now.getMinutes();
+  for(let i=0;i<63;i++){
+    const d=addDaysS(TODAY,i);
+    if(parseD(d).getDay()!==dow) continue;
+    if(i===0 && st.time && st.time!=='Flexible' && toMin(st.time)<=nowM) continue;
+    if(breakOn(d)) continue;
+    return d;
+  }
+  return null;
+}
+// Weekday next to the date, the "Usual: Mon · 6:30 AM" chip and the live clash line
+function clsRefreshSlotInfo(){
+  const d=$('#cDate').value, t=$('#cTime').value, dur=parseInt($('#cDur').value,10)||60;
+  $('#cDateDay').textContent = d ? '\u00b7 '+parseD(d).toLocaleDateString('en-IN',{weekday:'long'})+(d===TODAY?' (today)':'') : '';
+  const chip=$('#cUsualChip'), line=$('#cClashLine');
+  // Usual-slot chip (new class with a student only)
+  let chipOn=false;
+  const st = (!editingClassId && clsKind==='teaching') ? sById($('#cStu1').value) : null;
+  if(st){
+    const hasDay = !(st.day==='any' || st.day==null || st.day==='') && !isNaN(+st.day), hasTime = st.time && st.time!=='Flexible';
+    const dayOk = !hasDay || (d && parseD(d).getDay()===+st.day), timeOk = !hasTime || t===st.time;
+    if((hasDay||hasTime) && !(dayOk && timeOk)){
+      chip.textContent = 'Usual: '+(hasDay?DAYS[+st.day].slice(0,3):'any day')+' \u00b7 '+(hasTime?fmtTime12(st.time):'flexible time')+' \u2014 tap to use';
+      chipOn=true;
+    }
+  }
+  chip.style.display = chipOn ? '' : 'none';
+  // Clashes (and breaks) on the chosen date / time
+  let msg='', brk=false;
+  if(d && t && /^\d{2}:\d{2}$/.test(t) && (!editingClassId || d>=TODAY)){
+    const a1=toMin(t), a2=a1+dur;
+    const hits=S.classes.filter(c=>{
+      if(c.cid===editingClassId || c.date!==d) return false;
+      const ss=sessionStatus(c); if(ss==='cancelled' || ss==='completed') return false;
+      const b1=toMin(c.time), b2=b1+(c.dur||60); return a1<b2 && b1<a2;
+    }).sort(byDateTime);
+    if(hits.length) msg='\u26a0 Clashes with '+hits.map(c=>esc(sessionNames(c))+' \u00b7 '+fmtTime12(c.time)+' \u2013 '+fmtTime12(hmOf((toMin(c.time)+(c.dur||60))%1440))).join('; ');
+  }
+  if(!msg && d){ const bk=breakOn(d); if(bk){ msg='&#127796; '+esc(bk.name||'Break')+' \u2014 you marked this day as a break'; brk=true; } }
+  line.innerHTML=msg; line.style.display = msg ? '' : 'none'; line.classList.toggle('brk-note',brk);
+  $('#cSlotInfo').style.display = (chipOn || msg) ? '' : 'none';
+  updateRepSum();
+}
+$('#cUsualChip').addEventListener('click',()=>{
+  const st=sById($('#cStu1').value); if(!st) return;
+  const nd=nextUsualDate(st); if(nd){ $('#cDate').value=nd; $('#cDate').dispatchEvent(new Event('change')); }
+  if(st.time && st.time!=='Flexible'){ $('#cTime').value=st.time; $('#cTime').dispatchEvent(new Event('change')); }
+  clsRefreshSlotInfo();
+  toast('Set to the usual slot'+(nd?' \u2014 '+fmtD(nd):''));
+});
+['cDate','cTime'].forEach(id=>['input','change'].forEach(ev=>$('#'+id).addEventListener(ev,()=>{ if(id==='cDate') clsFixDate=true; else clsFixTime=true; clsRefreshSlotInfo(); })));
+$('#cDur').addEventListener('change',clsRefreshSlotInfo);
 
 function overlapWarning(date,time,dur,excludeCid){
   const a1=toMin(time), a2=a1+dur;
@@ -5591,7 +5715,14 @@ function overlapWarning(date,time,dur,excludeCid){
 }
 // Weekly dates from the Repeat controls (first entry = the class's own date), or {error}.
 function weeklyDatesFromForm(date){
-  const until=$('#cUntil').value;
+  const r=weeklyDatesCalc(date);
+  if(r.error) return r;
+  if(r.skipped) setTimeout(()=>toast('Skipped '+r.skipped+' date'+(r.skipped===1?'':'s')+' that fall in a holiday / break'),400);
+  return {dates:r.dates};
+}
+function weeklyDatesCalc(date){
+  const until = $('#cRepBy').value==='until' ? $('#cUntil').value : '';
+  if($('#cRepBy').value==='until' && !until) return {error:'Pick the date to repeat until'};
   let dates=[];
   if(until){
     if(until<=date) return {error:'"Repeat until" must be after the first date'};
@@ -5599,14 +5730,13 @@ function weeklyDatesFromForm(date){
     while(d<=until && guard<53){ dates.push(d); d=addDaysS(d,7); guard++; }
   }else{
     let n=parseInt($('#cWeeks').value,10);
-    if(isNaN(n)||n<2) return {error:'Occurrences must be at least 2 (or choose "Does not repeat")'};
+    if(isNaN(n)||n<2) return {error:'Number of classes must be at least 2 (or choose "Does not repeat")'};
     n=Math.min(n,52);
     for(let i=0;i<n;i++) dates.push(addDaysS(date,7*i));
   }
   if(dates.length<2) return {error:'"Repeat until" must be at least a week after the class date'};
-  const kept=dates.filter((d,i)=>i===0 || !breakOn(d)), skippedN=dates.length-kept.length;
-  if(skippedN) setTimeout(()=>toast('Skipped '+skippedN+' date'+(skippedN===1?'':'s')+' that fall in a holiday / break'),400);
-  return {dates:kept};
+  const kept=dates.filter((d,i)=>i===0 || !breakOn(d));
+  return {dates:kept, skipped:dates.length-kept.length};
 }
 // Turns an already-saved one-off class into the first of a weekly series: gives it a seriesId and
 // adds fresh classes (nothing carried over from it — no attendance, fee, topic or homework) for
@@ -5688,17 +5818,9 @@ $('#clsSave').addEventListener('click', async ()=>{
     }
     let dates=[date];
     if($('#cRepeat').value==='weekly'){
-      const until=$('#cUntil').value;
-      if(until){
-        if(until<=date){ toast('"Repeat until" must be after the first date'); return; }
-        let d=date, guard=0; dates=[];
-        while(d<=until && guard<53){ dates.push(d); d=addDaysS(d,7); guard++; }
-      }else{
-        let n=parseInt($('#cWeeks').value,10);
-        if(isNaN(n)||n<2){ toast('Occurrences must be at least 2 (or choose "Does not repeat")'); return; }
-        n=Math.min(n,52);
-        dates=[]; for(let i=0;i<n;i++) dates.push(addDaysS(date,7*i));
-      }
+      const r=weeklyDatesFromForm(date);
+      if(r.error){ toast(r.error); return; }
+      dates=r.dates;
     }
     const clashes = dates.map(d=>({d,w:overlapWarning(d,time,dur,null)})).filter(x=>x.w);
     if(clashes.length){
@@ -5798,18 +5920,9 @@ $('#clsSave').addEventListener('click', async ()=>{
   // build list of dates (one-off or weekly)
   let dates=[date];
   if($('#cRepeat').value==='weekly'){
-    const until=$('#cUntil').value;
-    if(until){
-      if(until<=date){ toast('"Repeat until" must be after the first date'); return; }
-      let d=date, guard=0;
-      dates=[];
-      while(d<=until && guard<53){ dates.push(d); d=addDaysS(d,7); guard++; }
-    }else{
-      let n=parseInt($('#cWeeks').value,10);
-      if(isNaN(n)||n<2){ toast('Occurrences must be at least 2 (or choose "Does not repeat")'); return; }
-      n=Math.min(n,52);
-      dates=[]; for(let i=0;i<n;i++) dates.push(addDaysS(date,7*i));
-    }
+    const r=weeklyDatesFromForm(date);
+    if(r.error){ toast(r.error); return; }
+    dates=r.dates;
   }
   const clashes = dates.map(d=>({d,w:overlapWarning(d,time,dur,null)})).filter(x=>x.w);
   if(clashes.length){
@@ -7145,7 +7258,7 @@ function renderCalendar(){
       const d=addDaysS(mon,i);
       const cell=document.createElement('div'); cell.className='cal-cell'+(d===TODAY?' today':'')+(breakOn(d)?' brk':''); cell.dataset.date=d; cell.dataset.hour=h;
       cell.title='Click to schedule at '+fmtTime12(pad(h)+':00');
-      const hr=h; cell.addEventListener('dblclick',()=>{ openClassModal(null,d); $('#cTime').value=pad(hr)+':00'; });
+      const hr=h; cell.addEventListener('dblclick',()=>openClassModal(null,d,undefined,pad(hr)+':00'));
       S.classes.filter(c=>c.date===d && Math.floor(toMin(c.time)/60)===h && calEventVisible(c)).forEach(c=>{
         const ev=document.createElement('div');
         const cat=sessionCategory(c), status=sessionStatus(c);
@@ -9337,6 +9450,7 @@ function renderWeekCheck(){
     .sort((a,b)=>a.name<b.name?-1:1);
   const skipped = active.filter(s=>skip.includes(s.id)).sort((a,b)=>a.name<b.name?-1:1);
   $('#weekCheckHint').textContent = pending.length ? pending.length+' still need a class this week' : '';
+  $('#wchkBulk').style.display = pending.length>=2 ? '' : 'none';
   panel.classList.toggle('wchk-done', !pending.length && !skipped.length);
   if(!pending.length && !skipped.length){
     $('#weekCheckList').innerHTML = '<div class="wchk-all-done">✓ Everyone\'s scheduled for the week</div>';
@@ -9370,6 +9484,101 @@ function renderWeekCheck(){
     renderAll();
   }));
 }
+
+/* ---------- Schedule several students at once (this week) ---------- */
+let bulkUnits=[];
+function openBulkSchedule(){
+  const mon=mondayOf(0), sun=addDaysS(mon,6), skip=S.meta.weekSkip[weekKeyOf(mon)]||[];
+  const pending=S.students.filter(s=>!s.archived && !studentScheduledDay(s,mon) && !skip.includes(s.id) && !usualDayOnBreak(s,mon))
+    .sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
+  if(!pending.length){ toast('Everyone\u2019s scheduled for the week'); return; }
+  const used=new Set(); bulkUnits=[];
+  pending.forEach(s=>{
+    if(used.has(s.id)) return; used.add(s.id);
+    const ids=[s.id];
+    const p = s.partnerId ? pending.find(x=>x.id===s.partnerId && !used.has(x.id)) : null;
+    if(p){ ids.push(p.id); used.add(p.id); }
+    const hasDay = !(s.day==='any' || s.day==null || s.day==='') && !isNaN(+s.day), hasTime = s.time && s.time!=='Flexible';
+    let date = hasDay ? addDaysS(mon, ((+s.day)+6)%7) : (TODAY>mon ? TODAY : mon), passed=false;
+    if(date<TODAY){ passed=true; date = TODAY<=sun ? TODAY : date; }
+    bulkUnits.push({ids, dur:+s.dur||60, mode:s.mode||'Offline', date, time:hasTime?s.time:'', on:!!hasTime, passed, usual:usualSlot(s)});
+  });
+  $('#bulkSub').textContent='Everyone who still needs a class this week ('+fmtD(mon)+' \u2013 '+fmtD(sun)+'), filled in with their usual day and time. Change any date or time, untick anyone to leave out, then save.';
+  renderBulkList(); openModal('m-bulk');
+}
+function renderBulkList(){
+  $('#bulkList').innerHTML=bulkUnits.map((u,i)=>{
+    const names=u.ids.map(id=>(sById(id)||{}).name||id).join(' & '), p=sById(u.ids[0])||{};
+    return '<div class="bulk-row'+(u.on?'':' off')+'" data-bi="'+i+'">'+
+      '<input type="checkbox" data-bon'+(u.on?' checked':'')+' aria-label="Include '+esc(names)+'">'+
+      '<div class="who"><b>'+esc(names)+(u.ids.length>1?' <span style="font-weight:400;color:var(--muted)">(batch)</span>':'')+'</b><span>'+esc(p.cat||'')+' \u00b7 '+esc(u.mode)+' \u00b7 '+u.dur+' min \u00b7 usual '+esc(u.usual)+(u.passed?' (has passed this week)':'')+'</span></div>'+
+      '<input type="date" data-bdate value="'+u.date+'" aria-label="Date for '+esc(names)+'">'+
+      '<input type="time" data-btime value="'+u.time+'" aria-label="Time for '+esc(names)+'">'+
+      '<div class="bulk-warn" data-bwarn></div></div>';
+  }).join('');
+  bulkCheck();
+}
+function bulkCheck(){
+  const on=bulkUnits.filter(u=>u.on);
+  bulkUnits.forEach((u,i)=>{
+    const row=$('#bulkList [data-bi="'+i+'"]'); if(!row) return;
+    row.classList.toggle('off',!u.on);
+    let w='';
+    if(u.on){
+      if(!u.date) w='Pick a date';
+      else if(!u.time) w='Pick a time';
+      else {
+        const ex=overlapWarning(u.date,u.time,u.dur,null);
+        if(ex) w='\u26a0 Clashes with '+ex;
+        else {
+          const a1=toMin(u.time), a2=a1+u.dur;
+          const o=on.find(v=>v!==u && v.date===u.date && v.time && toMin(v.time)<a2 && a1<toMin(v.time)+v.dur);
+          if(o) w='\u26a0 Clashes with '+o.ids.map(firstName).join(' & ')+' at '+fmtTime12(o.time)+' (in this list)';
+          else { const bk=breakOn(u.date); if(bk) w='\u{1F334} '+(bk.name||'Break')+' \u2014 marked as a break'; }
+        }
+      }
+    }
+    row.querySelector('[data-bwarn]').textContent=w;
+  });
+  const n=on.length;
+  $('#bulkSave').textContent='Schedule selected ('+n+')'; $('#bulkSave').disabled=!n;
+  $('#bulkAll').checked = n===bulkUnits.length; $('#bulkAll').indeterminate = n>0 && n<bulkUnits.length;
+  $('#bulkCount').textContent = n+' of '+bulkUnits.length+' ticked';
+}
+$('#bulkList').addEventListener('input',e=>{
+  const row=e.target.closest('[data-bi]'); if(!row) return; const u=bulkUnits[+row.dataset.bi];
+  if(e.target.matches('[data-bdate]')) u.date=e.target.value;
+  if(e.target.matches('[data-btime]')){ u.time=e.target.value; if(u.time && !u.on){ u.on=true; row.querySelector('[data-bon]').checked=true; } }
+  if(e.target.matches('[data-bon]')) u.on=e.target.checked;
+  bulkCheck();
+});
+$('#bulkList').addEventListener('change',e=>{
+  const row=e.target.closest('[data-bi]'); if(!row) return; const u=bulkUnits[+row.dataset.bi];
+  if(e.target.matches('[data-bon]')) u.on=e.target.checked;
+  if(e.target.matches('[data-bdate]')) u.date=e.target.value;
+  if(e.target.matches('[data-btime]')) u.time=e.target.value;
+  bulkCheck();
+});
+$('#bulkAll').addEventListener('change',()=>{ const v=$('#bulkAll').checked; bulkUnits.forEach(u=>u.on=v); $('#bulkList').querySelectorAll('[data-bon]').forEach(x=>x.checked=v); bulkCheck(); });
+$('#bulkSave').addEventListener('click',()=>{
+  const sel=bulkUnits.filter(u=>u.on); if(!sel.length) return;
+  const bad=sel.find(u=>!u.date || !u.time);
+  if(bad){ toast('Pick a date and time for '+bad.ids.map(firstName).join(' & ')); return; }
+  const warns=[...$('#bulkList').querySelectorAll('.bulk-row:not(.off) [data-bwarn]')].map(x=>x.textContent).filter(t=>t.indexOf('\u26a0')===0);
+  if(warns.length && !confirm(warns.length+' of these clash with another class:\n\n'+warns.slice(0,5).join('\n')+'\n\nSchedule anyway?')) return;
+  sel.forEach(u=>{
+    const att={}; u.ids.forEach(sid=>att[sid]= u.date < TODAY ? 'Completed' : 'Scheduled');
+    const inr0={}; u.ids.forEach(sid=>{ const st=sById(sid); if(st && !isUSD(st) && att[sid]==='Completed') inr0[sid]=unitFee(st,u.mode); });
+    let link='';
+    if(u.mode==='Online'){ for(const sid of u.ids){ const st=sById(sid); if(st && st.cat==='Personal'){ link=suggestedLinkFor(sid,u.date); if(link) break; } } }
+    S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0'), kind:'teaching', studentIds:u.ids.slice(), att, date:u.date, time:u.time, dur:u.dur, mode:u.mode,
+      link, inr:inr0, mat:{}, rs:{}, topic:'', hw:'', seriesId:null, updatedAt:Date.now()});
+    S.seq.cls++;
+  });
+  closeModal('m-bulk'); renderAll();
+  toast(sel.length+' class'+(sel.length===1?'':'es')+' scheduled');
+});
+$('#wchkBulk').addEventListener('click',openBulkSchedule);
 
 /* =====================================================
    REMINDERS + NAV BADGE
