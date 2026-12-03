@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-02e -->
+<!-- Build: 2027-01-02f -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -9404,17 +9404,19 @@ async function aoaDownload(name, title, sheets){
 }
 const mLbl = m => m==='all' ? 'All months' : monthLabel(m);
 const fmtDMY = s => s ? s.split('-').reverse().join('-') : '';
+// the student's shruti for reports: the scale only (C, C#, D …), never Pa / Ma / Sa
+function repShruti(st){ return st && st.shruti && st.shruti.pitch ? st.shruti.pitch : ''; }
 function repMaster(){
   const cat=$('#rMasterCat').value, arch=$('#rMasterArch').checked;
-  const aoa=[['ID','Name','Category','Mode','Level','Mobile','Preferred day','Preferred time','Duration (min)','Offline fee/class','Online fee/class','RAGA rate','Batch partner','Status','Notes']];
+  const aoa=[['ID','Name','Category','Mode','Level','Shruti','Mobile','Preferred day','Preferred time','Duration (min)','Offline fee/class','Online fee/class','RAGA rate','Batch partner','Status','Notes']];
   S.students.filter(s=>(arch||!s.archived)&&(!cat||s.cat===cat)).forEach(s=>
-    aoa.push([s.id,s.name,s.cat,s.mode,s.level,s.mobile||'',dayLabel(s.day),s.time,s.dur,
+    aoa.push([s.id,s.name,s.cat,s.mode,s.level,repShruti(s),s.mobile||'',dayLabel(s.day),s.time,s.dur,
       s.cat==='Personal'?(isUSD(s)?'$'+s.fee:s.fee):'',
       s.cat==='Personal'&&typeof s.feeOnline==='number'?(isUSD(s)?'$'+s.feeOnline:s.feeOnline):'',
       s.cat==='RAGA'?(s.feeRaga?(isUSD(s)?'$'+s.feeRaga:s.feeRaga):''):'' ,
       s.partnerId ? (sById(s.partnerId)?.name||'') : '',
       s.archived?'Archived':'Active',s.notes||'']));
-  return {name:'raga-students', file:'Student master'+(cat?' \u2013 '+cat:'')+' \u2013 '+fmtDMY(TODAY), title:'Student Master'+(cat?' — '+cat:''), sheets:[{name:'Students', aoa, money:[10,11,12]}]};
+  return {name:'raga-students', file:'Student master'+(cat?' \u2013 '+cat:'')+' \u2013 '+fmtDMY(TODAY), title:'Student Master'+(cat?' — '+cat:''), sheets:[{name:'Students', aoa, money:[11,12,13]}]};
 }
 function repClasses(mSet, mSetLabel){
   const m=mSet?'all':$('#rClsMonth').value, cat=$('#rClsCat').value;
@@ -9563,7 +9565,7 @@ function repStatement(){
   pay.push(['','','','','']);
   pay.push(['Prepared by','','Varun M Kaginagolli','','']);
   return {name:'raga-statement-'+st.id, file:'Statement \u2013 '+st.name+' \u2013 '+fmtDMY(TODAY), title:'Student Statement — '+st.name,
-    sheets:[{name:'Classes', aoa:cls, money:[4], title:'Class History — '+st.name},
+    sheets:[{name:'Classes', aoa:cls, money:[4], title:'Class History — '+st.name+(repShruti(st)?' \u00b7 Shruti '+repShruti(st):'')},
             {name:'Payments', aoa:pay, money:[3], title:'Payments — '+st.name}]};
 }
 // One month of a student's statement: that month's classes, and the payments made for that month
@@ -9585,7 +9587,7 @@ function repStatementMonth(st,m){
   pay.push(['Total paid','',D.paid,'','']);
   if(st.cat==='Personal') pay.push(['Outstanding for '+monthLabel(m),'',{v:D.billed-D.paid,keep:true},'','']);
   return {name:'raga-statement-'+st.id+'-'+m, file:'Statement \u2013 '+st.name+' \u2013 '+monthLabel(m), title:'Student Statement \u2014 '+st.name+' \u00b7 '+monthLabel(m),
-    sheets:[{name:'Classes', aoa:cls, money:[4], title:'Classes \u2014 '+st.name+' \u00b7 '+monthLabel(m)},
+    sheets:[{name:'Classes', aoa:cls, money:[4], title:'Classes \u2014 '+st.name+(repShruti(st)?' \u00b7 Shruti '+repShruti(st):'')+' \u00b7 '+monthLabel(m)},
             {name:'Payments', aoa:pay, money:[3], title:'Payments for '+monthLabel(m)+' \u2014 '+st.name}]};
 }
 // PDF: a printable statement in the same style as the invoices
@@ -9606,7 +9608,7 @@ function statementDocHTML(st,m){
   const bal=billed-paid;
   return bannerDoc()+
     '<div style="color:#666;font-size:.85rem;margin-bottom:8px">Statement \u00b7 '+(all?'All classes':monthLabel(m))+' \u00b7 generated '+fmtDFull(TODAY)+'</div>'+
-    '<p><b>'+esc(st.name)+'</b> \u00b7 '+esc(st.level||'')+' \u00b7 '+esc(st.cat)+(st.mobile?' \u00b7 '+esc(st.mobile):'')+'</p>'+
+    '<p><b>'+esc(st.name)+'</b> \u00b7 '+esc(st.level||'')+' \u00b7 '+esc(st.cat)+(repShruti(st)?' \u00b7 Shruti '+esc(repShruti(st)):'')+(st.mobile?' \u00b7 '+esc(st.mobile):'')+'</p>'+
     '<h4 style="margin:14px 0 6px">Classes</h4>'+
     '<table><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Status</th><th>Topic</th><th class="r">Fee</th></tr></thead><tbody>'+(body||'<tr><td colspan="6">No classes.</td></tr>')+
       (cv?'<tr><td></td><td colspan="4">Conveyance</td><td class="r num">'+R(cv)+'</td></tr>':'')+'</tbody></table>'+
