@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-01a -->
+<!-- Build: 2027-01-02a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2482,7 +2482,7 @@
 <div class="modal-backdrop" id="m-tanpura-loops">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tpLoopsTitle" style="max-width:560px">
     <h3 id="tpLoopsTitle">Studio recordings</h3>
-    <div class="sub">Add the finished loop file for any scale here — it uploads straight to your Google Drive and becomes available as a Sound source for that scale, on every device you're signed into.</div>
+    <div class="sub">Add a tanpura recording for any scale. A long recording is fine: the app finds the best loop point itself, so the repeat flows without a gap or a missed pluck. It is saved to your Google Drive and becomes a Sound source for that scale on every device you're signed into.</div>
     <div id="tpLoopsList" style="margin:12px 0;max-height:420px;overflow-y:auto"></div>
     <input type="file" id="tpLoopFileInput" accept="audio/*" style="display:none">
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-tanpura-loops">Close</button></div></div>
@@ -4392,6 +4392,7 @@ function go(view, fromPop){
   $('#btnScheduleTop').style.display = TOPBAR_ACTIONS_VIEWS.includes(view) ? '' : 'none';
   $('#btnAddStudentTop').style.display = TOPBAR_ACTIONS_VIEWS.includes(view) ? '' : 'none';
   if(window.syncMTools) syncMTools();
+  if(view==='studio' && typeof tpPrewarmSoon==='function') tpPrewarmSoon();
   if(view!=='student'){ S.meta.lastView = view; persistLazy(); } // 'student' is a transient drill-down, not a home base worth restoring to
   if(!fromPop){
     const state = view==='student' ? {t:'view', view:'student', studentId:profileId} : {t:'view', view};
@@ -12660,37 +12661,6 @@ document.addEventListener('keydown',e=>{
    ===================================================== */
 const TP_PITCH_SEMITONE = {'A#':1,'B':2,'C':3,'C#':4,'D':5,'D#':6,'E':7,'F':8,'F#':9,'G':10,'G#':11,'A':12};
 
-/* ---------- Studio-recorded Tanpura loops — any scale, Drive-backed ---------- */
-/* Real studio recordings, trimmed from long originals down to a seamless crossfaded loop.
-   Nothing is built-in anymore — every scale (including C) is optional and lives in Drive via
-   S.meta.tanpuraStudioLoops. Scales/tunings with nothing added always fall back to the
-   synthesized engine above — no faking coverage. */
-let tpStudioSrcNode = null, tpStudioGainNode = null; // Web Audio path (recording-mix only now)
-let tpBgAudioA = null, tpBgAudioB = null; // two <audio> elements, alternated for gapless looping (see tpStartStudioLoop)
-let tpBgGainA = null, tpBgGainB = null; // paired GainNodes — see tpBgSetVol() for why volume goes through these, not .volume
-let tpBgActiveIsA = true; // which one is currently the primary (fully faded-in) one
-let tpBgSwapTimer = null; // watches the active element and crossfades to the standby one just before it ends
-let tpBgAudioUrl = null; // blob URL shared by both elements (same clip), so we can revoke it on stop
-let tpBgTargetVol = 1; // current target volume (0..1, already includes headroom) — kept in sync by the volume slider
-let tpBgSwapping = false; // true only during the brief crossfade window between two loop iterations
-// Converts a seamless-looped AudioBuffer into a WAV blob that an <audio> element can play.
-// This is the bridge between the in-memory crossfade (which needs Web Audio's decodeAudioData)
-// and the <audio> element (which needs a real file URL) — the crossfade is baked in, so the
-// <audio loop> seam is inaudible, exactly as it was with BufferSource.
-let tpStudioBlobCache = {}; // keyed same as tpStudioBufCache — avoids re-encoding the same buffer every play
-async function tpGetStudioBlob(scale, tuning){
-  const key = tpStudioLoopKey(scale, tuning);
-  if(tpStudioBlobCache[key]) return tpStudioBlobCache[key];
-  const buf = tpStudioBufferFor(scale, tuning);
-  if(!buf) return null;
-  // Gapless looping is handled by alternating two <audio> elements (see tpStartStudioLoop) —
-  // one is always started just before the other ends, so there's never a stop/seek/restart
-  // moment for the browser to glitch on. That means the blob only needs the single seamless
-  // (crossfaded head/tail) buffer, not a doubled copy — simpler, and half the size.
-  const blob = pcmToWavBlob(buf);
-  tpStudioBlobCache[key] = blob;
-  return blob;
-}
 function tpBaseSaFreq(pitchOverride){
   const pitch = pitchOverride || ($('#tpPitch') ? $('#tpPitch').value : 'C');
   const semi = TP_PITCH_SEMITONE[pitch] ?? 3;
@@ -12751,8 +12721,8 @@ function tpTuningFreqs(tuning, pitchOverride){
   if(tuning==='ma') return [maLow, saMid, saMid, saLow];
   return [saLow, saMid, saMid, saLow]; // all-Sa
 }
-function tpGapSeconds(){
-  const t = +$('#tpTempo').value; // 1 (slow) .. 10 (fast)
+function tpGapSeconds(tempo){
+  const t = tempo!=null ? +tempo : +$('#tpTempo').value; // 1 (slow) .. 10 (fast)
   return 2.6 - (t-1)*(2.0/9); // maps to ~2.6s down to ~0.6s between strings
 }
 function tpPluck(freq, when, vol, opts, ctxArg, gainArg){
@@ -12854,58 +12824,29 @@ function tpPluck(freq, when, vol, opts, ctxArg, gainArg){
     });
   }
 }
-function tpRunScheduler(state, ctx, destGain, cfg){
-  // core scheduling logic shared by the live Tanpura tab and the recording-mix engine —
-  // identical acoustic behaviour, just parameterized on state/context/gain/settings
-  // so two independent instances (with independent scale/tuning/pause/tone) can run at once
+// Plays one string and moves on to the next. Shared by the live engine, the recording mix and the loop
+// renderer, so all three keep exactly the same rhythm (pause placement included).
+function tpScheduleOne(state, ctx, destGain, p){
+  const idx = state.nextStringIdx, when = state.nextTime;
+  tpPluck(p.freqs[idx], when, p.vol, {allFreqs: p.freqs, character: p.character}, ctx, destGain);
+  let advance = p.gap;
+  if((p.pause==='first' || p.pause==='both') && idx===0) advance += p.gap; // the "breath"
+  if((p.pause==='last' || p.pause==='both') && idx===3) advance += p.gap;
+  state.nextTime += advance;
+  state.nextStringIdx = (idx+1)%4;
+}
+function tpSchedParams(cfg){
   cfg = cfg || {};
   const tuning = cfg.tuning !== undefined ? cfg.tuning : $('#tpTuning').value;
   const pause = cfg.pause !== undefined ? cfg.pause : $('#tpPause').value;
   const pitch = cfg.pitch !== undefined ? cfg.pitch : undefined; // undefined -> tpTuningFreqs falls back to the live tab
-  const freqs = tpTuningFreqs(tuning, pitch);
-  const vol = (+$(cfg.volElId).value)/100 * 0.35; // headroom so 4 partial-stacks don't clip
-  const gap = tpGapSeconds();
-  const pauseExtra = gap; // the "breath" — roughly one extra gap's worth of silence
-  while(state.nextTime < ctx.currentTime + TP_LOOKAHEAD){
-    const idx = state.nextStringIdx;
-    const when = state.nextTime;
-    tpPluck(freqs[idx], when, vol, {allFreqs: freqs, character: cfg.character}, ctx, destGain);
-    let advance = gap;
-    if((pause==='first' || pause==='both') && idx===0) advance += pauseExtra;
-    if((pause==='last' || pause==='both') && idx===3) advance += pauseExtra;
-    state.nextTime += advance;
-    state.nextStringIdx = (idx+1)%4;
-  }
+  return { freqs: tpTuningFreqs(tuning, pitch), pause, character: cfg.character, gap: tpGapSeconds(cfg.tempo),
+    vol: cfg.fixedVol!=null ? cfg.fixedVol : (+$(cfg.volElId).value)/100 * 0.35 }; // headroom so 4 partial-stacks don't clip
 }
-function tpScheduler(){
-  const state = { nextTime: tpNextTime, nextStringIdx: tpNextStringIdx };
-  tpRunScheduler(state, tpCtx, tpMasterGain, { volElId: '#tpVol' });
-  tpNextTime = state.nextTime; tpNextStringIdx = state.nextStringIdx;
-}
-// Makes a recording loop with no audible seam. Native looping just jumps from the last sample
-// straight back to the first — if those two moments in the original recording weren't already a
-// perfect match, that jump is exactly the "cut" you hear on every repeat. This blends a short
-// window (equal-power crossfade, gentler than a straight-line fade) from the very end of the
-// recording into the very start, so the actual loop point moves to somewhere the tanpura was
-// already playing continuously — nothing artificial to hear there at all. Costs a fraction of a
-// second off the loop length (the blended window is shared rather than doubled), which is
-// inaudible on a continuous drone.
-function makeSeamlessLoopBuffer(ctx, buffer, crossfadeSec){
-  const xfSamples = Math.min(Math.floor(crossfadeSec * buffer.sampleRate), Math.floor(buffer.length/4));
-  if(xfSamples <= 0) return buffer;
-  const newLength = buffer.length - xfSamples;
-  const out = ctx.createBuffer(buffer.numberOfChannels, newLength, buffer.sampleRate);
-  for(let ch=0; ch<buffer.numberOfChannels; ch++){
-    const src = buffer.getChannelData(ch);
-    const dst = out.getChannelData(ch);
-    for(let i=0;i<xfSamples;i++){
-      const t = i/xfSamples;
-      const fadeIn = Math.sin(t*Math.PI/2), fadeOut = Math.cos(t*Math.PI/2);
-      dst[i] = src[i]*fadeIn + src[buffer.length-xfSamples+i]*fadeOut;
-    }
-    for(let i=xfSamples;i<newLength;i++) dst[i] = src[i];
-  }
-  return out;
+function tpRunScheduler(state, ctx, destGain, cfg){
+  // used by the recording mix (its own scale/tuning/volume); the Tanpura tab plays loops (see the engine below)
+  const p = tpSchedParams(cfg);
+  while(state.nextTime < ctx.currentTime + TP_LOOKAHEAD) tpScheduleOne(state, ctx, destGain, p);
 }
 function tpStudioLoopKey(scale, tuning){ return scale+'_'+tuning; }
 // Every scale — including C — is optional and Drive-backed. This just checks whether one's
@@ -12913,25 +12854,190 @@ function tpStudioLoopKey(scale, tuning){ return scale+'_'+tuning; }
 function tpStudioAvailableFor(scale, tuning){
   return (tuning==='pa' || tuning==='ma') && !!(S.meta.tanpuraStudioLoops && S.meta.tanpuraStudioLoops[tpStudioLoopKey(scale,tuning)]);
 }
-let tpStudioBufCache = {}; // decoded, seamless-looped AudioBuffers, keyed by "Scale_tuning"
-let tpStudioLoadingKeys = new Set();
-async function tpEnsureStudioLoaded(scale, tuning){
-  if(!tpCtx) tpCtx = getSharedAudioCtx();
-  // Fetched from Drive (cached locally after the first time), with the same seamless-loop
-  // treatment applied on decode for every scale, so they all behave identically.
-  const key = tpStudioLoopKey(scale, tuning);
-  if(tpStudioBufCache[key] || tpStudioLoadingKeys.has(key)) return;
-  const entry = S.meta.tanpuraStudioLoops && S.meta.tanpuraStudioLoops[key];
-  if(!entry || !entry.driveFileId) return; // nothing added for this scale+tuning yet
-  tpStudioLoadingKeys.add(key);
-  try{
-    const rec = await mediaGetWithDriveFallback('tanpura-studio-loop:'+key, entry.driveFileId);
-    if(rec){
-      const raw = await talaDecodeAudioDataCompat(tpCtx, await rec.blob.arrayBuffer());
-      tpStudioBufCache[key] = makeSeamlessLoopBuffer(tpCtx, raw, 0.2);
+/* ---- studio recordings: load, find the best loop, build the seamless loop ---- */
+let tpStudioBufCache = {};   // key "Scale_tuning" -> the finished seamless loop (AudioBuffer)
+let tpStudioLoading = {};    // key -> promise while loading
+const TP_LOOP_VER = 1;
+function tpYield(){ return new Promise(r=>setTimeout(r, 0)); }
+function tpLoopInfoValid(info, raw){
+  return !!(info && info.v===TP_LOOP_VER && info.l>1 && info.x>0 && (info.s+info.l+info.x) <= raw.duration+0.02);
+}
+// Equal-power blend of the stretch right after the loop's end into its start, so the end flows into the
+// start exactly as the recording itself carried on (see tpFindStudioLoop for how the points are chosen).
+function tpBuildStudioLoop(ctx, raw, info){
+  const sr = raw.sampleRate;
+  let S = Math.round(info.s*sr), L = Math.round(info.l*sr), X = Math.round(info.x*sr);
+  if(S+L+X > raw.length){ S = Math.max(0, raw.length-L-X); }
+  if(S+L+X > raw.length){ X = Math.max(1, raw.length-S-L); }
+  const out = ctx.createBuffer(raw.numberOfChannels, L, sr);
+  for(let ch=0; ch<raw.numberOfChannels; ch++){
+    const src = raw.getChannelData(ch), dst = out.getChannelData(ch);
+    for(let i=0;i<L;i++){
+      if(i < X){ const t = i/X; dst[i] = src[S+i]*Math.sin(t*Math.PI/2) + src[S+L+i]*Math.cos(t*Math.PI/2); }
+      else dst[i] = src[S+i];
     }
-  }catch(e){ /* leave uncached — callers fall back to synthesized honestly */ }
-  tpStudioLoadingKeys.delete(key);
+  }
+  return out;
+}
+function tpFFT(re, im){
+  const n = re.length;
+  for(let i=1, j=0; i<n; i++){ let bit = n>>1; for(; j & bit; bit >>= 1) j ^= bit; j ^= bit; if(i<j){ let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; } }
+  for(let len=2; len<=n; len<<=1){
+    const ang = -2*Math.PI/len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for(let i=0; i<n; i+=len){
+      let cr = 1, ci = 0;
+      for(let k=0; k<len/2; k++){
+        const a = i+k, b = a+len/2, xr = re[b]*cr - im[b]*ci, xi = re[b]*ci + im[b]*cr;
+        re[b] = re[a]-xr; im[b] = im[a]-xi; re[a] += xr; im[a] += xi;
+        const ncr = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = ncr;
+      }
+    }
+  }
+}
+// Finds where to loop a tanpura recording so the repeat keeps the rhythm (Pa-Sa-Sa-Sa) and the sound:
+// 1. describe every 20 ms by its sound (energy in 24 pitch bands, changes emphasised);
+// 2. find loop lengths at which the recording most resembles itself (whole rounds of plucks);
+// 3. for the best few, find the place where the start and the end match best, preferring longer loops;
+// 4. put the half-second blend in the quiet between plucks, and line it up to the millisecond.
+async function tpFindStudioLoop(raw){
+  const sr = raw.sampleRate, len = Math.min(raw.length, Math.floor(sr*150)), dur = len/sr;
+  const XF = 0.5;
+  const simple = ()=>{ const x = Math.min(XF, Math.max(0.05, dur/6)); return {v:TP_LOOP_VER, s:0, l:+(dur-x).toFixed(5), x, q:0}; };
+  if(dur < 12) return simple();
+  const mono = new Float32Array(len), nCh = raw.numberOfChannels;
+  for(let ch=0; ch<nCh; ch++){ const d = raw.getChannelData(ch); for(let i=0;i<len;i++) mono[i] += d[i]/nCh; }
+  // 1. features
+  const N = 2048, hop = Math.round(sr*0.02), F = Math.floor((len-N)/hop)+1, B = 24;
+  const win = new Float32Array(N); for(let i=0;i<N;i++) win[i] = 0.5-0.5*Math.cos(2*Math.PI*i/(N-1));
+  const fLo = 70, fHi = Math.min(8000, sr*0.45), edges = [];
+  for(let b=0;b<=B;b++) edges.push(Math.max(1, Math.round(fLo*Math.pow(fHi/fLo, b/B)*N/sr)));
+  const raw20 = new Float32Array(F*B), re = new Float64Array(N), im = new Float64Array(N);
+  for(let f=0; f<F; f++){
+    const o = f*hop;
+    for(let i=0;i<N;i++){ re[i] = mono[o+i]*win[i]; im[i] = 0; }
+    tpFFT(re, im);
+    for(let b=0;b<B;b++){ let e = 1e-10; for(let k=edges[b]; k<Math.max(edges[b+1], edges[b]+1); k++) e += re[k]*re[k]+im[k]*im[k]; raw20[f*B+b] = 10*Math.log10(e); }
+    if(f % 300 === 299) await tpYield();
+  }
+  const onset = new Float32Array(F);
+  for(let f=1; f<F; f++){ let s = 0; for(let b=0;b<B;b++){ const d = raw20[f*B+b]-raw20[(f-1)*B+b]; if(d>0) s += d; } onset[f] = s; }
+  const mean = new Float32Array(B); for(let f=0;f<F;f++) for(let b=0;b<B;b++) mean[b] += raw20[f*B+b]/F;
+  const fn = new Float32Array(F*B);
+  for(let f=0; f<F; f++){
+    let nrm = 0; for(let b=0;b<B;b++){ const v = raw20[f*B+b]-mean[b]; fn[f*B+b] = v; nrm += v*v; }
+    nrm = Math.sqrt(nrm) || 1; for(let b=0;b<B;b++) fn[f*B+b] /= nrm;
+  }
+  const dot = (a, c)=>{ let s = 0; a *= B; c *= B; for(let b=0;b<B;b++) s += fn[a+b]*fn[c+b]; return s; };
+  // 2. loop lengths (coarse: 40 ms steps)
+  // The comparison window spans a whole round (Pa Sa Sa Sa + pause), since two of the strings are the same
+  // Sa: a shorter window could match one string early or late.
+  const Xf = Math.round(XF/0.02), lagMin = Math.round(5/0.02);
+  const W = Math.max(150, Math.min(500, Math.floor((F - lagMin - Xf - 2)*0.6)));
+  const lagMax = Math.min(Math.round(60/0.02), F - W - Xf - 2);
+  if(lagMax <= lagMin+10) return simple();
+  const score = new Float32Array(lagMax+1);
+  for(let L=lagMin; L<=lagMax; L+=2){
+    let s = 0, c = 0;
+    for(let k=0; k+L<F; k+=4){ s += dot(k, k+L); c++; }
+    score[L] = c ? s/c : -1;
+    if(L % 200 === 0) await tpYield();
+  }
+  let smax = -1; for(let L=lagMin; L<=lagMax; L+=2) if(score[L] > smax) smax = score[L];
+  const peaks = [];
+  for(let L=lagMin+4; L<=lagMax-4; L+=2){
+    if(score[L] >= score[L-2] && score[L] >= score[L+2] && score[L] >= score[L-4] && score[L] >= score[L+4] && score[L] >= smax-0.12) peaks.push(L);
+  }
+  if(!peaks.length) return simple();
+  peaks.sort((a,b)=>score[b]-score[a]);
+  const cands = [];
+  for(const L of peaks){ if(cands.every(c=>Math.abs(c-L) > 60)) cands.push(L); if(cands.length>=6) break; }
+  // 3. best place for each candidate length (fine: 20 ms), preferring longer loops a little
+  const d = new Float32Array(F);
+  let best = null;
+  // the player's tempo drifts, so the best length at a given place can differ from the overall one: search +-1.2 s
+  const tryLag = L=>{
+      if(L < lagMin || L > lagMax) return;
+      const n = F-L; for(let k=0;k<n;k++) d[k] = dot(k, k+L);
+      let run = 0; for(let k=0;k<W;k++) run += d[k];
+      for(let a=0; a+W<n-Xf; a++){
+        const j = run/W, val = j + 0.08*(L/lagMax);
+        if(!best || val > best.val) best = {val, j, L, a: a + (W>>1)};
+        run += d[a+W] - d[a];
+      }
+  };
+  for(const Lc of cands){
+    for(let L=Lc-60; L<=Lc+60; L+=2) tryLag(L);
+    await tpYield();
+  }
+  if(best){ const L0 = best.L; tryLag(L0-1); tryLag(L0+1); }
+  if(!best || best.j < 0.2) return simple();
+  // 4. Join, to the millisecond. Pluck starts are found on a 1 ms envelope. For each candidate place for the
+  // half-second blend (quietest first): find the first pluck after the blend, then the recording's own
+  // matching pluck one loop-length later, and set the loop length so the two land on the same millisecond.
+  // A place is accepted only if, at that final length, no pluck starts inside the blend in either copy.
+  const ms = Math.max(1, Math.round(sr/1000)), envN = Math.floor(len/ms), env = new Float32Array(envN);
+  let acc = 0; for(let i=0;i<envN;i++){ let m = 0; for(let k=0;k<ms;k++){ const v = Math.abs(mono[i*ms+k]); if(v>m) m = v; } acc = acc*0.6 + m*0.4; env[i] = acc; }
+  const o20 = new Float32Array(envN);   // pluck-start strength over the last 20 ms
+  { const dEnv = new Float32Array(envN); for(let i=1;i<envN;i++) dEnv[i] = Math.max(0, env[i]-env[i-1]);
+    let run = 0; for(let i=0;i<envN;i++){ run += dEnv[i]; if(i>=20) run -= dEnv[i-20]; o20[i] = run; } }
+  const wmax = []; for(let w=0; w+2000<=envN; w+=2000){ let m = 0; for(let i=w;i<w+2000;i++) if(o20[i]>m) m = o20[i]; wmax.push(m); }
+  wmax.sort((a,b)=>a-b);
+  const pluckLvl = 0.35*(wmax.length ? wmax[wmax.length>>1] : 0);
+  const peakFrom = i=>{ let pk = i; for(let k=i; k<Math.min(i+40, envN); k++) if(o20[k]>o20[pk]) pk = k; return pk; };
+  const firstPluck = (from, to)=>{ for(let i=Math.max(0,from); i<Math.min(to,envN); i++) if(o20[i]>=pluckLvl) return peakFrom(i); return -1; };
+  const strongestNear = (c, r)=>{ let pk = -1, m = -1; for(let i=Math.max(0,c-r); i<=Math.min(envN-1,c+r); i++) if(o20[i]>m){ m = o20[i]; pk = i; } return pk; };
+  const quiet = (a, b)=>{ for(let i=Math.max(0,a); i<Math.min(b,envN); i++) if(o20[i]>=pluckLvl) return false; return true; };
+  const base = Math.round(best.L*hop/ms), xMs = Math.round(XF*1000);
+  const places = [];
+  for(let b = Math.max(2, best.a-75); b <= Math.min(F-best.L-Xf-3, best.a+75); b++){
+    let mx = 0;
+    for(let i=b-3; i<=b+Xf+3; i++){ const v = Math.max(onset[i]||0, onset[i+best.L]||0); if(v > mx) mx = v; }
+    places.push({b, val: mx + Math.abs(b-best.a)*0.02});
+  }
+  places.sort((p,q)=>p.val-q.val);
+  let pick = null, fallback = null;
+  for(const p of places.slice(0, 40)){
+    const sMs = Math.round(p.b*hop/ms);
+    const t1 = firstPluck(sMs + xMs + 20, sMs + xMs + 6500);
+    if(t1 < 0) continue;
+    const t2 = strongestNear(t1 + base, 250);
+    if(t2 < 0 || o20[t2] < pluckLvl) continue;
+    const Lms = t2 - t1;                           // first pluck after the blend -> its own counterpart
+    const cand = {b:p.b, sMs, Lms};
+    if(!fallback) fallback = cand;
+    if(quiet(sMs - 40, sMs + xMs + 20) && quiet(sMs + Lms - 40, sMs + Lms + xMs + 20)){ pick = cand; break; }
+  }
+  pick = pick || fallback;
+  if(!pick) return simple();
+  const S = pick.b*hop, Lsamp = pick.Lms*ms, X = Xf*hop;
+  if(S + Lsamp + X > len || Lsamp < sr*3) return simple();
+  return {v:TP_LOOP_VER, s:+(S/sr).toFixed(5), l:+(Lsamp/sr).toFixed(5), x:+(X/sr).toFixed(5), q:+Math.max(0, Math.min(1, best.j)).toFixed(3)};
+}
+function tpEnsureStudioLoaded(scale, tuning){
+  const key = tpStudioLoopKey(scale, tuning);
+  if(tpStudioBufCache[key]) return Promise.resolve(true);
+  if(tpStudioLoading[key]) return tpStudioLoading[key];
+  const entry = S.meta.tanpuraStudioLoops && S.meta.tanpuraStudioLoops[key];
+  if(!entry || !entry.driveFileId) return Promise.resolve(false);
+  tpCtx = tpCtx || getSharedAudioCtx();
+  const p = (async()=>{
+    try{
+      const rec = await mediaGetWithDriveFallback('tanpura-studio-loop:'+key, entry.driveFileId);
+      if(!rec) return false;
+      const raw = await talaDecodeAudioDataCompat(tpCtx, await rec.blob.arrayBuffer());
+      let info = tpLoopInfoValid(entry.loop, raw) ? entry.loop : null;
+      if(!info){
+        info = await tpFindStudioLoop(raw);
+        const cur = S.meta.tanpuraStudioLoops && S.meta.tanpuraStudioLoops[key];
+        if(cur && cur.driveFileId===entry.driveFileId){ cur.loop = info; persistLazy(); }
+      }
+      tpStudioBufCache[key] = tpBuildStudioLoop(tpCtx, raw, info);
+      return true;
+    }catch(e){ debugLog('Studio tanpura load failed: '+(e&&e.message||e)); return false; }
+    finally{ delete tpStudioLoading[key]; }
+  })();
+  tpStudioLoading[key] = p;
+  return p;
 }
 function tpStudioBufferFor(scale, tuning){
   return tpStudioBufCache[tpStudioLoopKey(scale,tuning)] || null;
@@ -12957,142 +13063,310 @@ function updateTpSourceVisibility(){
   if($('#tpPauseField')) $('#tpPauseField').style.display = usingStudio ? 'none' : '';
   if($('#tpTempoField')) $('#tpTempoField').style.display = usingStudio ? 'none' : '';
 }
-async function tpStartStudioLoop(){
-  const pitch = $('#tpPitch').value;
-  const tuning = $('#tpTuning').value;
-  await tpEnsureStudioLoaded(pitch, tuning);
+/* ---------- Tanpura playback engine ----------
+   Everything the Tanpura tab plays is a ready-made loop that the audio hardware repeats on its own
+   (AudioBufferSourceNode with loop on). That repeat is sample-accurate, so a join can never gap or
+   click, and once it is running no JavaScript has to keep feeding it: a locked screen, a busy page or
+   a slow phone cannot starve it.
+   - Synthesized: a few rounds of the drone are rendered into a loop in the background (small natural
+     variations kept, wrapped so the end flows straight into the start). Until that loop is ready the
+     live note-by-note engine plays, and it hands over exactly on the next first string, so the switch
+     can't be heard.
+   - Studio recording: cut at a smart join point (tpFindStudioLoop) and repeated the same way.
+   Each sound (a "voice") has its own gain, so stopping or switching fades just that voice out: nothing
+   lined up from before can leak into what plays next. */
+const TP_SYNTH_LEVEL = 0.35;    // per-note level the drone is played/rendered at
+const TP_STUDIO_LEVEL = 1.26;   // studio loop level: 70% on the slider sounds as loud as it always did
+const TP_TAIL_SEC = 7.3;        // longest a pluck keeps ringing (decay + variation + stop margin)
+let tpSynthBus=null, tpStudioBus=null, tpGraphReady=false;
+let tpVoice=null, tpGen=0, tpHeld=false, tpHeldTimer=null;
+function tpEnsureGraph(){
+  tpCtx = tpCtx || getSharedAudioCtx();
+  if(tpGraphReady) return;
+  const ctx = tpCtx;
+  // Gentle limiter (a safety net that mostly stays out of the way) for the synthesized drone, then a hard
+  // never-clip ceiling (transparent below ~0.92) shared by both sources.
+  const lim = ctx.createDynamicsCompressor();
+  lim.threshold.value = -3; lim.knee.value = 6; lim.ratio.value = 4; lim.attack.value = 0.003; lim.release.value = 0.25;
+  const safety = ctx.createWaveShaper();
+  const n = 4096, curve = new Float32Array(n), ceiling = 0.92;
+  for(let i=0;i<n;i++){ const x=(i/(n-1))*2-1, ax=Math.abs(x); curve[i] = ax<=ceiling ? x : Math.sign(x)*(ceiling+(1-ceiling)*Math.tanh((ax-ceiling)/(1-ceiling))); }
+  safety.curve = curve; safety.oversample = '2x';
+  tpSynthBus = ctx.createGain(); tpStudioBus = ctx.createGain();
+  tpSynthBus.connect(lim); lim.connect(safety); tpStudioBus.connect(safety); safety.connect(ctx.destination);
+  ctx.addEventListener('statechange', tpCtxStateChanged);
+  tpGraphReady = true;
+  tpApplyVolume(true);
+}
+// One volume curve for both sources, applied in one smooth step (squared, so the slider feels even to the ear).
+function tpApplyVolume(instant){
+  if(!tpGraphReady) return;
+  const v = (+$('#tpVol').value)/100, g = v*v, now = tpCtx.currentTime;
+  [[tpSynthBus, g], [tpStudioBus, g*TP_STUDIO_LEVEL]].forEach(([node,val])=>{
+    const p = node.gain;
+    p.cancelScheduledValues(now);
+    if(instant) p.setValueAtTime(val, now);
+    else { p.setValueAtTime(p.value, now); p.setTargetAtTime(val, now, 0.04); }
+  });
+}
+function tpEqCurve(from, to){
+  const c = new Float32Array(48);
+  for(let i=0;i<c.length;i++){ const x=i/(c.length-1); c[i] = to>=from ? from+(to-from)*Math.sin(x*Math.PI/2) : to+(from-to)*Math.cos(x*Math.PI/2); }
+  return c;
+}
+// Equal-power fade of a gain param (no loudness dip in the middle of a crossfade).
+function tpFadeParam(p, to, dur){
+  const now = tpCtx.currentTime, d = Math.max(0.02, dur);
+  try{
+    if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(now); else p.cancelScheduledValues(now);
+    const from = p.value;
+    p.setValueCurveAtTime(tpEqCurve(from, to), now+0.005, d);
+  }catch(e){
+    try{ p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); p.setTargetAtTime(to, now, d/4); }catch(e2){ p.value = to; }
+  }
+}
+function tpVoiceGain(bus, startVal){ const g = tpCtx.createGain(); g.gain.value = startVal==null ? 1 : startVal; g.connect(bus); return g; }
+function tpFadeOutGain(g, fade, keepSec){
+  if(!g) return;
+  tpFadeParam(g.gain, 0, fade);
+  setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, (fade + 0.3 + (keepSec||0))*1000);
+}
+function tpRetireVoice(v, fade){
+  if(!v || v.dead) return;
+  v.dead = true;
+  if(v.timer){ clearInterval(v.timer); v.timer = null; }
+  const f = Math.max(0.03, fade||0.3);
+  // a live voice may have notes lined up a few seconds ahead: they keep playing into this gain, now silent
+  tpFadeOutGain(v.gain, f, v.kind==='live' ? TP_LOOKAHEAD+TP_TAIL_SEC : 0);
+  if(v.src){ try{ v.src.stop(tpCtx.currentTime + f + 0.1); }catch(e){} }
+  if(v.prev){ tpFadeOutGain(v.prev.gain, f, TP_LOOKAHEAD+TP_TAIL_SEC+14); v.prev = null; }
+}
+function tpSynthCfg(pitch, tuning){
+  const character = $('#tpCharacterSel') ? $('#tpCharacterSel').value : 'classic';
+  const pause = $('#tpPause') ? $('#tpPause').value : 'last';
+  const tempo = $('#tpTempo') ? +$('#tpTempo').value : 5;
+  return {kind:'synth', pitch, tuning, character, pause, tempo, key:['synth',pitch,tuning,character,pause,tempo].join('|')};
+}
+function tpCurrentCfg(){
+  const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C';
+  const tuning = $('#tpTuning') ? $('#tpTuning').value : 'pa';
+  if(tpShouldUseStudio()) return {kind:'studio', pitch, tuning, key:'studio|'+tpStudioLoopKey(pitch,tuning)};
+  return tpSynthCfg(pitch, tuning);
+}
+function tpStartLiveVoice(cfg){
+  const v = {kind:'live', key:cfg.key, cfg, gain:tpVoiceGain(tpSynthBus),
+    state:{nextTime: tpCtx.currentTime+0.05, nextStringIdx:0},
+    params: tpSchedParams({fixedVol:TP_SYNTH_LEVEL, tuning:cfg.tuning, pitch:cfg.pitch, pause:cfg.pause, tempo:cfg.tempo, character:cfg.character})};
+  const tick = ()=>{
+    if(v.dead) return;
+    const now = tpCtx.currentTime;
+    if(v.state.nextTime < now-0.05) v.state.nextTime = now+0.05; // the page was frozen: carry on, don't burst
+    while(v.state.nextTime < now + TP_LOOKAHEAD) tpScheduleOne(v.state, tpCtx, v.gain, v.params);
+  };
+  tick(); v.timer = setInterval(tick, TP_SCHED_INTERVAL);
+  return v;
+}
+function tpStartLoopVoice(entry, cfg, bus, at, fadeIn){
+  const src = tpCtx.createBufferSource();
+  src.buffer = entry.buffer; src.loop = true;
+  if(entry.loopEnd){ src.loopStart = entry.loopStart; src.loopEnd = entry.loopEnd; }
+  const g = tpVoiceGain(bus, fadeIn ? 0 : 1);
+  src.connect(g);
+  const t = Math.max(at||0, tpCtx.currentTime+0.03);
+  src.start(t);
+  if(fadeIn) g.gain.setValueCurveAtTime(tpEqCurve(0,1), t, fadeIn);
+  return {kind:'loop', key:cfg.key, cfg, src, gain:g};
+}
+// Live engine -> loop, with no audible join: finish the current round, then start the loop exactly where
+// its first string is due. The live notes already lined up ring out naturally underneath.
+function tpHandover(v, entry){
+  clearInterval(v.timer); v.timer = null;
+  let guard = 0;
+  while(v.state.nextStringIdx!==0 && guard++<4) tpScheduleOne(v.state, tpCtx, v.gain, v.params);
+  const nv = tpStartLoopVoice(entry, v.cfg, tpSynthBus, v.state.nextTime - entry.firstPluck, 0);
+  v.dead = true;
+  nv.prev = v;   // if stopped/switched before the live notes finish, they are faded out with the loop
+  const ringFor = Math.max(0, v.state.nextTime - tpCtx.currentTime) + TP_TAIL_SEC + 1;
+  setTimeout(()=>{ if(nv.prev===v){ nv.prev = null; try{ v.gain.disconnect(); }catch(e){} } }, ringFor*1000);
+  return nv;
+}
+/* ---- rendering the synthesized drone into a seamless loop ---- */
+const tpSynthCache = new Map(), tpSynthPending = new Map();
+const TP_SYNTH_VER = 1, TP_LOOP_STORE = 'raga-tanpura-loops-v1';
+let tpRenderChain = Promise.resolve();
+// Finished loops are also kept in the browser's cache storage (not in the app data or backups), so the
+// scales you use are ready instantly next time without being prepared again. Last 8 kept.
+function tpStoreKeyUrl(key){ return 'https://raga-tanpura-loops.invalid/v'+TP_SYNTH_VER+'/'+encodeURIComponent(key); } // a cache key only, never fetched
+async function tpLoadStoredLoop(key){
+  try{
+    if(!window.caches) return null;
+    const c = await caches.open(TP_LOOP_STORE), r = await c.match(tpStoreKeyUrl(key));
+    if(!r) return null;
+    const meta = JSON.parse(r.headers.get('x-tp-meta')||'null');
+    tpCtx = tpCtx || getSharedAudioCtx();
+    if(!meta || meta.sr !== tpCtx.sampleRate) return null;
+    const pcm = new Int16Array(await r.arrayBuffer());
+    if(pcm.length !== meta.n) return null;
+    const buffer = tpCtx.createBuffer(1, meta.n, meta.sr), d = buffer.getChannelData(0);
+    for(let i=0;i<pcm.length;i++) d[i] = pcm[i]/32767;
+    return {buffer, loopStart:meta.ls, loopEnd:meta.le, firstPluck:meta.fp, period:meta.le-meta.ls};
+  }catch(e){ return null; }
+}
+async function tpSaveStoredLoop(key, e){
+  try{
+    if(!window.caches) return;
+    const d = e.buffer.getChannelData(0), pcm = new Int16Array(d.length);
+    for(let i=0;i<d.length;i++){ const v = Math.max(-1, Math.min(1, d[i])); pcm[i] = Math.round(v*32767); }
+    const meta = {sr:e.buffer.sampleRate, n:d.length, ls:e.loopStart, le:e.loopEnd, fp:e.firstPluck};
+    const c = await caches.open(TP_LOOP_STORE);
+    await c.put(tpStoreKeyUrl(key), new Response(pcm.buffer, {headers:{'content-type':'application/octet-stream','x-tp-meta':JSON.stringify(meta)}}));
+    let list = []; try{ list = JSON.parse(localStorage.getItem('raga.tpLoops')||'[]'); }catch(x){}
+    list = list.filter(k=>k!==key); list.push(key);
+    while(list.length > 8){ const old = list.shift(); try{ await c.delete(tpStoreKeyUrl(old)); }catch(x){} }
+    try{ localStorage.setItem('raga.tpLoops', JSON.stringify(list)); }catch(x){}
+  }catch(x){}
+}
+// Only prepare what is still wanted (the scale/settings showing now), one at a time, so quickly
+// changing settings never piles up work on the phone.
+function tpLoopWanted(key){
+  const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C', tuning = $('#tpTuning') ? $('#tpTuning').value : 'pa';
+  return tpSynthCfg(pitch, tuning).key === key;
+}
+function tpCacheLoop(key, e){
+  tpSynthCache.delete(key); tpSynthCache.set(key, e);
+  while(tpSynthCache.size > 4) tpSynthCache.delete(tpSynthCache.keys().next().value);
+  return e;
+}
+function tpPrng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1 | seed); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
+function tpRenderSynthLoop(cfg, force){
+  if(tpSynthCache.has(cfg.key)) return Promise.resolve(tpCacheLoop(cfg.key, tpSynthCache.get(cfg.key)));
+  if(tpSynthPending.has(cfg.key)) return tpSynthPending.get(cfg.key);
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if(!OAC) return Promise.resolve(null);
+  const p = (async()=>{
+    const stored = await tpLoadStoredLoop(cfg.key);
+    if(stored) return tpCacheLoop(cfg.key, stored);
+    const job = tpRenderChain.then(()=>(force || tpLoopWanted(cfg.key)) ? tpRenderSynthNow(cfg, OAC) : null);
+    tpRenderChain = job.catch(()=>null);
+    const e = await job;
+    if(e){ tpCacheLoop(cfg.key, e); tpSaveStoredLoop(cfg.key, e); }
+    return e;
+  })();
+  tpSynthPending.set(cfg.key, p);
+  const clear = ()=>tpSynthPending.delete(cfg.key);
+  p.then(clear, clear);
+  return p.catch(e=>{ debugLog('Tanpura loop render failed: '+(e&&e.message||e)); return null; });
+}
+async function tpRenderSynthNow(cfg, OAC){
+  {
+    tpCtx = tpCtx || getSharedAudioCtx();
+    const sr = tpCtx.sampleRate, gap = tpGapSeconds(cfg.tempo);
+    const pFirst = cfg.pause==='first' || cfg.pause==='both', pLast = cfg.pause==='last' || cfg.pause==='both';
+    const offs = [0]; offs[1] = gap + (pFirst ? gap : 0); offs[2] = offs[1]+gap; offs[3] = offs[2]+gap;
+    const cycle = offs[3] + gap + (pLast ? gap : 0);
+    const cycles = Math.max(2, Math.ceil(15/cycle));            // about 15-20 s before anything repeats
+    const periodS = Math.round(cycles*cycle*sr), period = periodS/sr, k = period/(cycles*cycle);
+    const tailS = Math.ceil(TP_TAIL_SEC*sr), totalS = tailS + periodS, total = totalS/sr, lead = 0.03;
+    // Buffer = [natural start ... tail | one full period]. Playback starts at 0 (plucks begin from silence,
+    // like a real tanpura) and then repeats [tail, tail+period) for ever. Plucks at the same place in each
+    // period are identical (seeded variation), so that region is exactly periodic: the repeat is seamless.
+    const off = new OAC(1, totalS, sr);
+    const dest = off.createGain(); dest.connect(off.destination);
+    const freqs = tpTuningFreqs(cfg.tuning, cfg.pitch), N = 4*cycles;
+    ensureTpNoiseBuffer();                                          // made before randomness is seeded
+    const seedBase = 1000 + TP_ALL_SCALES.indexOf(cfg.pitch)*97 + (cfg.tuning==='ma'?13:cfg.tuning==='sa'?29:0);
+    const orig = Math.random;
+    try{
+      for(let j=0; ; j++){
+        const m = j % N, t = lead + Math.floor(j/N)*period + (Math.floor(m/4)*cycle + offs[m%4])*k;
+        if(t >= total) break;
+        Math.random = tpPrng(seedBase + m*7919);
+        tpPluck(freqs[m%4], t, TP_SYNTH_LEVEL, {allFreqs:freqs, character:cfg.character}, off, dest);
+      }
+    } finally { Math.random = orig; }
+    const buffer = await new Promise((res, rej)=>{
+      off.oncomplete = e=>res(e.renderedBuffer);
+      const r = off.startRendering(); if(r && r.then) r.then(res, rej);
+    });
+    return {buffer, loopStart: tailS/sr, loopEnd: totalS/sr, firstPluck: lead, period};
+  }
+}
+/* ---- choosing / switching what plays ---- */
+function tpStartSynthVoice(cfg, isStart, gen){
+  const entry = tpSynthCache.get(cfg.key);
+  if(entry){ tpVoice = tpStartLoopVoice(entry, cfg, tpSynthBus, 0, isStart ? 0 : 0.04); return; }
+  tpVoice = tpStartLiveVoice(cfg);
+  tpRenderSynthLoop(cfg).then(e=>{
+    if(e && gen===tpGen && tpPlaying && tpVoice && tpVoice.kind==='live' && tpVoice.key===cfg.key && !tpVoice.dead) tpVoice = tpHandover(tpVoice, e);
+  });
+}
+function tpPlayCurrent(isStart){
   if(!tpPlaying) return;
-  const blob = await tpGetStudioBlob(pitch, tuning);
-  if(!blob){
-    toast('Studio recording unavailable — using synthesized tanpura instead');
-    tpNextStringIdx = 0; tpNextTime = tpCtx.currentTime+0.05; tpScheduler();
-    tpSchedTimer = setInterval(tpScheduler, TP_SCHED_INTERVAL);
+  const cfg = tpCurrentCfg(), old = tpVoice;
+  if(old && !old.dead && old.key===cfg.key) return;
+  const gen = ++tpGen;
+  if(cfg.kind==='synth'){
+    tpRetireVoice(old, isStart ? 0.05 : 0.35);
+    tpStartSynthVoice(cfg, isStart, gen);
     return;
   }
-  if(tpBgSwapTimer){ clearInterval(tpBgSwapTimer); tpBgSwapTimer=null; }
-  const newUrl = URL.createObjectURL(blob);
-  if(tpBgAudioUrl) URL.revokeObjectURL(tpBgAudioUrl);
-  tpBgAudioUrl = newUrl;
-  tpBgTargetVol = (+$('#tpVol').value)/100 * 0.88;
-  if(!tpBgAudioA){
-    // Created once, on this first user-gesture-triggered play, and reused for every scale/tuning
-    // switch afterward — creating a brand new Audio() later would break the gesture chain on
-    // iOS, causing it to silently refuse to play.
-    tpBgAudioA = new Audio();
-    tpBgAudioB = new Audio();
-    // Route both through the same shared AudioContext used by the synth tanpura and the tala,
-    // instead of letting them play straight out to the OS as an independent audio stream. A plain
-    // <audio> element and a Web Audio context are two separately-clocked outputs; running them
-    // side by side is what caused the audible "wavy" drift when the studio loop and tala (or the
-    // synthesized tanpura) played together. createMediaElementSource can only be called once per
-    // element, which is exactly why this only happens inside the "created once" branch.
-    //
-    // A GainNode per element, not the element's own .volume, is what the volume slider and the
-    // crossfade below actually control (see tpBgSetVol()) — iOS Safari silently ignores
-    // HTMLMediaElement.volume entirely (a long-standing platform restriction; hardware volume
-    // buttons are the only thing that normally works there), which is exactly why the on-screen
-    // slider looked like it moved but changed nothing. A Web Audio GainNode isn't subject to that
-    // restriction on any platform, so routing volume through it fixes this everywhere at once.
-    const ctx = getSharedAudioCtx();
-    try{
-      tpBgGainA = ctx.createGain(); tpBgGainB = ctx.createGain();
-      ctx.createMediaElementSource(tpBgAudioA).connect(tpBgGainA).connect(ctx.destination);
-      ctx.createMediaElementSource(tpBgAudioB).connect(tpBgGainB).connect(ctx.destination);
-    }catch(e){
-      tpBgGainA = null; tpBgGainB = null; // tpBgSetVol() falls back to .volume if these are null
-      debugLog('Could not route studio tanpura through shared audio graph: '+(e&&e.message||e));
-    }
-  } else {
-    tpBgAudioA.pause();
-    tpBgAudioB.pause();
+  const buf = tpStudioBufferFor(cfg.pitch, cfg.tuning);
+  if(buf){
+    tpRetireVoice(old, isStart ? 0.05 : 0.8);
+    tpVoice = tpStartLoopVoice({buffer:buf}, cfg, tpStudioBus, 0, isStart ? 0.3 : 0.8);
+    return;
   }
-  tpBgAudioA.src = tpBgAudioUrl; tpBgAudioB.src = tpBgAudioUrl;
-  // Safety net: our own crossfade-swap logic below handles the normal case, but if the phone
-  // throttles or delays the JS timer driving it (the single biggest real-world cause of
-  // background audio "just stopping" after a while), this native loop means the browser itself
-  // restarts the same clip the instant it reaches the end — worst case bringing back the old
-  // small click in that rare scenario, but guaranteeing it never goes silent and stays stuck.
-  tpBgAudioA.loop = true;
-  tpBgAudioB.loop = true;
-  tpBgAudioA.currentTime = 0;
-  tpBgSetVol(tpBgAudioA, tpBgGainA, tpBgTargetVol);
-  tpBgSetVol(tpBgAudioB, tpBgGainB, 0);
-  tpBgActiveIsA = true;
-  tpBgSwapping = false;
-  tpBgAudioA.play().catch(()=>{});
-
-  // Gapless looping: the <audio loop> attribute stops, seeks to 0, and restarts on many
-  // browsers (especially Android Chrome) — an audible click on every repeat. The fix is to
-  // alternate between two <audio> elements playing the same seamless clip — but simply starting
-  // the second one early, at full volume, trades that click for a different artifact: a brief
-  // moment where both copies play together at full volume, which sounds like a jump/jerk in a
-  // continuous drone. So the standby starts silent and is faded in — equal-power, matching the
-  // curve already used for the recording's own head/tail blend — while the outgoing one fades
-  // out over the same window. That overlap-with-fade is what actually makes it disappear.
-  //
-  // Below, the fade is committed as a SINGLE scheduled ramp on the GainNodes' own automation
-  // clock the moment the crossfade begins, rather than nudged tick-by-tick from this JS timer.
-  // That matters: this app does real background work while the tanpura plays — saving to
-  // localStorage, re-rendering other tabs, merging changes synced from another device — and any
-  // of that can briefly stall the main thread. A tick-by-tick fade would visibly (audibly) jump
-  // when a tick gets delayed; a fade already handed to the audio hardware keeps playing out
-  // smoothly and exactly on schedule no matter what the JS thread is doing meanwhile. The lead
-  // time below is also deliberately generous — not for the fade itself, but to give this timer
-  // plenty of chances to notice it's time to start even if a stall delays it.
-  const SWAP_LEAD = 2.0; // seconds before the active clip ends, begin crossfading to the standby one
-  tpBgSwapTimer = setInterval(()=>{
-    const active = tpBgActiveIsA ? tpBgAudioA : tpBgAudioB;
-    const standby = tpBgActiveIsA ? tpBgAudioB : tpBgAudioA;
-    const activeGain = tpBgActiveIsA ? tpBgGainA : tpBgGainB;
-    const standbyGain = tpBgActiveIsA ? tpBgGainB : tpBgGainA;
-    if(!active || !standby || !active.duration || isNaN(active.duration)) return;
-    const timeLeft = active.duration - active.currentTime;
-    if(!tpBgSwapping && timeLeft <= SWAP_LEAD){
-      tpBgSwapping = true;
-      standby.currentTime = 0;
-      standby.play().catch(()=>{});
-      const rampDur = Math.max(0.05, timeLeft); // ramp over whatever time is actually left, in case this tick fired a bit late
-      if(activeGain && standbyGain && tpCtx){
-        const now = tpCtx.currentTime;
-        activeGain.gain.cancelScheduledValues(now);
-        activeGain.gain.setValueAtTime(activeGain.gain.value, now);
-        activeGain.gain.linearRampToValueAtTime(0, now + rampDur);
-        standbyGain.gain.cancelScheduledValues(now);
-        standbyGain.gain.setValueAtTime(0, now);
-        standbyGain.gain.linearRampToValueAtTime(tpBgTargetVol, now + rampDur);
-      } else {
-        // No GainNode routing available (rare fallback) — <audio>.volume has no scheduling API
-        // of its own, so this path still steps it manually below, tick by tick.
-        tpBgSetVol(standby, standbyGain, 0);
-      }
+  // Studio recording not ready yet: keep the drone going (synthesized, same scale), then blend across.
+  const bridge = tpSynthCfg(cfg.pitch, cfg.tuning);
+  if(!(old && !old.dead && old.key===bridge.key)){ tpRetireVoice(old, isStart ? 0.05 : 0.35); tpStartSynthVoice(bridge, isStart, gen); }
+  toast('Loading the studio tanpura…');
+  tpEnsureStudioLoaded(cfg.pitch, cfg.tuning).then(ok=>{
+    if(gen!==tpGen || !tpPlaying) return;
+    const b = ok && tpStudioBufferFor(cfg.pitch, cfg.tuning);
+    if(!b){
+      toast('The studio tanpura could not be loaded, so the synthesized one is playing');
+      if($('#tpSource')) $('#tpSource').value = 'synth';
+      updateTpSourceVisibility();
+      return;
     }
-    if(tpBgSwapping){
-      if(!activeGain || !standbyGain){
-        const progress = Math.min(1, Math.max(0, 1 - (timeLeft/SWAP_LEAD)));
-        tpBgSetVol(standby, standbyGain, tpBgTargetVol * Math.sin(progress*Math.PI/2));
-        tpBgSetVol(active, activeGain, tpBgTargetVol * Math.cos(progress*Math.PI/2));
-      }
-      if(timeLeft <= 0){
-        active.pause();
-        tpBgSetVol(active, activeGain, tpBgTargetVol); // restored so it's ready, at correct volume, for its next turn
-        tpBgSetVol(standby, standbyGain, tpBgTargetVol);
-        tpBgActiveIsA = !tpBgActiveIsA;
-        tpBgSwapping = false;
-      }
-    }
-  }, 30);
-
-  tpMediaSessionUpdate();   // notification / lock-screen controls
+    ++tpGen;
+    tpRetireVoice(tpVoice, 0.8);
+    tpVoice = tpStartLoopVoice({buffer:b}, cfg, tpStudioBus, 0, 0.8);
+  });
 }
-function tpRefreshEngine(){
-  if(!tpPlaying) return;
-  const wantStudio = tpShouldUseStudio();
-  if(tpStudioSrcNode){ try{ tpStudioSrcNode.stop(); }catch(e){} tpStudioSrcNode=null; tpStudioGainNode=null; }
-  if(tpSchedTimer){ clearInterval(tpSchedTimer); tpSchedTimer=null; }
-  if(!wantStudio) tpStopBgAudio(); // switching to synth — destroy the <audio> element
-  // If switching to studio, tpStartStudioLoop will reuse the existing <audio> element (B3 fix)
-  if(wantStudio){ tpStartStudioLoop(); }
-  else { tpNextStringIdx=0; tpNextTime=tpCtx.currentTime+0.05; tpScheduler(); tpSchedTimer=setInterval(tpScheduler, TP_SCHED_INTERVAL); }
+/* ---- coming back after the phone or another app paused the sound ---- */
+function tpCtxStateChanged(){
+  if(!tpPlaying || !tpCtx) return;
+  if(tpCtx.state==='running'){ clearTimeout(tpHeldTimer); if(tpHeld){ tpHeld = false; tpSyncUI(); } return; }
+  tpCtx.resume().catch(()=>{});
+  clearTimeout(tpHeldTimer);
+  tpHeldTimer = setTimeout(()=>{ if(tpPlaying && tpCtx.state!=='running' && !tpHeld){ tpHeld = true; tpSyncUI(); } }, 2500);
+}
+function tpResumeNow(){
+  if(!tpCtx) return;
+  tpKeeperPlay();
+  tpCtx.resume().then(()=>{ if(tpCtx.state==='running'){ tpHeld = false; tpSyncUI(); } }).catch(()=>{});
+}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, ()=>{
+  if(tpPlaying && tpCtx && tpCtx.state!=='running') tpResumeNow();
+}, {capture:true, passive:true}));
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden || !tpPlaying || !tpCtx) return;
+  if(tpCtx.state!=='running') tpResumeNow();
+  else if(tpKeeper && tpKeeper.paused && !tpMsPauseFromNotif) tpKeeperPlay();
+  tpCtxStateChanged();
+});
+/* ---- getting the current choice ready before Play is tapped ---- */
+var tpPrewarmTimer = null;
+function tpPrewarmSoon(delay){ clearTimeout(tpPrewarmTimer); tpPrewarmTimer = setTimeout(tpPrewarm, delay==null ? 500 : delay); }
+function tpPrewarm(){
+  const view = document.getElementById('view-studio');
+  const pane = document.querySelector('#view-studio .studio-pane[data-pane="tanpura"]');
+  if(!view || !view.classList.contains('active') || !pane || pane.style.display==='none') return;
+  try{ tpCtx = tpCtx || getSharedAudioCtx(); }catch(e){ return; }
+  const cfg = tpCurrentCfg();
+  if(cfg.kind==='studio') tpEnsureStudioLoaded(cfg.pitch, cfg.tuning);
+  else tpRenderSynthLoop(cfg);
 }
 /* ---------- Tanpura studio loops — Drive-backed, any scale beyond the built-in C ---------- */
 const TP_ALL_SCALES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -13105,12 +13379,15 @@ function renderTanpuraLoopsList(){
       const label = scale+' scale — '+(tuning==='pa'?'Pa':'Ma');
       const key = tpStudioLoopKey(scale,tuning);
       const entry = S.meta.tanpuraStudioLoops && S.meta.tanpuraStudioLoops[key];
-      const status = entry ? 'Added' : 'Not added yet';
-      html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">'
-        + '<div>'+esc(label)+'<div class="tiny" style="color:var(--muted)">'+status+'</div></div>'
-        + '<div style="display:flex;gap:6px;flex:0 0 auto">'
+      const lp = entry && entry.loop;
+      const status = !entry ? 'Not added yet'
+        : (lp ? ('Added &middot; repeats every '+(+lp.l).toFixed(1)+' s'+(lp.q ? ' &middot; join match '+Math.round(lp.q*100)+'%' : ''))
+              : (tpStudioLoading[key] ? 'Added &middot; finding the best loop point&hellip;' : 'Added &middot; loop point is found the first time it plays'));
+      html += '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--line)">'
+        + '<div style="flex:1 1 170px;min-width:0">'+esc(label)+'<div class="tiny" style="color:var(--muted)">'+status+'</div></div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto">'
         + (entry
-            ? ('<button class="btn tiny" data-tp-replace="'+key+'">Replace</button><button class="btn tiny" style="color:var(--red)" data-tp-remove="'+key+'">Remove</button>')
+            ? ('<button class="btn tiny" data-tp-hear="'+key+'" title="Plays the last few seconds running into the start, so you can check the repeat">&#9658; Hear the join</button><button class="btn tiny" data-tp-replace="'+key+'">Replace</button><button class="btn tiny" style="color:var(--red)" data-tp-remove="'+key+'">Remove</button>')
             : ('<button class="btn tiny gold" data-tp-add="'+key+'">Add</button>'))
         + '</div>'
         + '</div>';
@@ -13127,6 +13404,7 @@ function renderTanpuraLoopsList(){
       $('#tpLoopFileInput').click();
     });
   });
+  el.querySelectorAll('[data-tp-hear]').forEach(b=>b.addEventListener('click', ()=>tpHearJoin(b.dataset.tpHear, b)));
   el.querySelectorAll('[data-tp-remove]').forEach(b=>{
     b.addEventListener('click', async ()=>{
       const key = b.dataset.tpRemove;
@@ -13142,6 +13420,27 @@ function renderTanpuraLoopsList(){
       toast('Removed');
     });
   });
+}
+var tpHearSrc = null;
+async function tpHearJoin(key, btn){
+  const [scale, tuning] = key.split('_');
+  if(tpHearSrc){ try{ tpHearSrc.stop(); }catch(e){} tpHearSrc = null; }
+  if(tpPlaying) tpStop();
+  tpEnsureGraph(); tpCtx.resume().catch(()=>{});
+  const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Loading…';
+  const ok = await tpEnsureStudioLoaded(scale, tuning), buf = ok && tpStudioBufferFor(scale, tuning);
+  renderTanpuraLoopsList();
+  const b2 = document.querySelector('[data-tp-hear="'+key+'"]') || btn;
+  if(!buf){ toast('Could not load this recording'); b2.disabled = false; b2.innerHTML = label; return; }
+  tpApplyVolume(true);
+  const pre = Math.min(4, buf.duration/2), src = tpCtx.createBufferSource(), g = tpVoiceGain(tpStudioBus, 1);
+  src.buffer = buf; src.loop = true; src.connect(g);
+  const t = tpCtx.currentTime + 0.05;
+  src.start(t, buf.duration - pre); src.stop(t + pre*2);
+  tpHearSrc = src;
+  b2.disabled = true; b2.textContent = 'Listen: the join comes in '+Math.round(pre)+' s';
+  setTimeout(()=>{ b2.textContent = 'Joined: did it flow?'; }, pre*1000);
+  src.onended = ()=>{ try{ g.disconnect(); }catch(e){} if(tpHearSrc===src) tpHearSrc = null; b2.disabled = false; b2.innerHTML = label; };
 }
 function openTanpuraLoopsManager(){
   renderTanpuraLoopsList();
@@ -13162,9 +13461,15 @@ $('#tpLoopFileInput').addEventListener('change', async ()=>{
     try{ await mediaPut('tanpura-studio-loop:'+target.key, file, {mimeType:file.type, size:file.size}); }catch(e){}
     delete tpStudioBufCache[target.key]; // force a fresh decode next time this scale is actually used
     persist();
-    renderTanpuraLoopsList();
     updateTpSourceVisibility();
-    toast('Added — available as a Sound source for '+target.scale+' now');
+    toast('Added. Finding the best loop point…');
+    const done = tpEnsureStudioLoaded(target.scale, target.tuning);
+    renderTanpuraLoopsList();
+    done.then(ok=>{
+      renderTanpuraLoopsList();
+      const e = S.meta.tanpuraStudioLoops && S.meta.tanpuraStudioLoops[target.key];
+      toast(ok && e && e.loop ? ('Ready: '+target.scale+' repeats every '+(+e.loop.l).toFixed(1)+' s. Tap “Hear the join” to check it') : 'Added, but the recording could not be read. Try another file');
+    });
   }catch(e){
     toast('Could not upload ('+driveErrorDetail(e)+')');
   }
@@ -13238,7 +13543,7 @@ function tpMediaSessionUpdate(){
       artwork:[{src:'raga-icon-192.png',sizes:'192x192',type:'image/png'},{src:'raga-icon-512.png',sizes:'512x512',type:'image/png'}]});
     navigator.mediaSession.playbackState='playing';
     const H=(a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){} };
-    H('play', ()=>{ if(!tpPlaying) tpStart(); });
+    H('play', ()=>{ if(!tpPlaying) tpStart(); else if(tpHeld) tpResumeNow(); });
     H('pause', ()=>{ if(tpPlaying){ tpMsPauseFromNotif=true; tpStop(); } });
     H('stop', ()=>{ tpMsPauseFromNotif=false; tpStop(); });
     H('nexttrack', ()=>tpPitchStep(1));
@@ -13257,120 +13562,56 @@ function tpMediaSessionAfterStop(){
 function tpStart(){
   if(tpPlaying) return;
   acquireWakeLock();
-  if(!tpCtx){
-    // latencyHint 'playback' (instead of the default 'interactive') asks the browser for a larger
-    // internal audio buffer. Tanpura is a continuous drone, not something needing instant response
-    // to a tap, so we can trade a little extra output latency (imperceptible here) for a lot more
-    // headroom against the audio thread ever missing its deadline — which is what was almost
-    // certainly causing the "grrr" on phones: mobile CPUs have far less spare headroom than a
-    // laptop, and Bluetooth's own buffering/jitter exposes any missed deadline as an audible glitch
-    // far more readily than a wired connection or the phone's built-in speaker does.
-    tpCtx = getSharedAudioCtx();
-    tpMasterGain = tpCtx.createGain();
-    // Two-stage safety net. The limiter previously engaged early and firmly, which stopped
-    // clipping but caused audible pumping of its own (especially noticeable over Bluetooth,
-    // whose codecs make that kind of gain-riding more obvious) — this is now a genuine safety
-    // net that mostly stays out of the way, since the WaveShaper ceiling right after it is
-    // still the true, hard, never-clips backstop regardless of how gently this stage behaves.
-    const tpLimiter = tpCtx.createDynamicsCompressor();
-    tpLimiter.threshold.value = -3; tpLimiter.knee.value = 6; tpLimiter.ratio.value = 4;
-    tpLimiter.attack.value = 0.003; tpLimiter.release.value = 0.25;
-    // 2) a hard mathematical ceiling after it — transparent below ~0.92, gently rounds off
-    // anything above that instead of ever hard-clipping, however hot the signal gets upstream.
-    // oversample is '2x' rather than '4x': this curve only needs to catch aliasing from a signal
-    // that's already been shaped upstream, and this node runs continuously the whole time Tanpura
-    // plays — '4x' was real, constant extra CPU work on every phone, on top of everything else in
-    // this graph, and is the other likely contributor to the mobile-only Bluetooth distortion.
-    const tpSafety = tpCtx.createWaveShaper();
-    const n = 4096, curve = new Float32Array(n), ceiling = 0.92;
-    for(let i=0;i<n;i++){
-      const x = (i/(n-1))*2-1;
-      const ax = Math.abs(x);
-      curve[i] = ax<=ceiling ? x : Math.sign(x)*(ceiling+(1-ceiling)*Math.tanh((ax-ceiling)/(1-ceiling)));
-    }
-    tpSafety.curve = curve; tpSafety.oversample = '2x';
-    tpMasterGain.connect(tpLimiter); tpLimiter.connect(tpSafety); tpSafety.connect(tpCtx.destination);
-  }
-  if(tpCtx.state==='suspended') tpCtx.resume();
-  if(tpMasterGain && tpCtx){
-    tpMasterGain.gain.cancelScheduledValues(tpCtx.currentTime);
-    tpMasterGain.gain.setValueAtTime((+$('#tpVol').value)/100, tpCtx.currentTime);
-  }
-  tpPlaying = true;
-  if(tpShouldUseStudio()){
-    tpStartStudioLoop();
-  } else {
-    tpNextStringIdx = 0;
-    tpNextTime = tpCtx.currentTime + 0.05;
-    tpScheduler();
-    tpSchedTimer = setInterval(tpScheduler, TP_SCHED_INTERVAL);
-  }
-  $('#tpPlay').innerHTML = '&#9632; Stop';
-  updateTpFloatBar();
+  tpEnsureGraph();
+  if(tpCtx.state!=='running') tpCtx.resume().catch(()=>{});
+  tpApplyVolume(true);
+  tpPlaying = true; tpHeld = false;
+  tpPlayCurrent(true);
+  tpSyncUI();
   tpMediaSessionUpdate();
-}
-// Sets a studio-tanpura element's volume through its paired GainNode when one exists (the normal
-// case) rather than the element's own .volume — see the "created once" branch in
-// tpStartStudioLoop for why: iOS Safari ignores HTMLMediaElement.volume outright, silently, with
-// no error, which is exactly what made the on-screen slider look connected but do nothing there.
-function tpBgSetVol(el, gainNode, val){
-  if(gainNode) gainNode.gain.value = val;
-  else if(el) el.volume = val; // only reached if the Web Audio routing above failed to set up
-}
-function tpStopBgAudio(){
-  if(tpBgSwapTimer){ clearInterval(tpBgSwapTimer); tpBgSwapTimer=null; }
-  if(tpBgAudioA){ tpBgAudioA.pause(); tpBgAudioA.src=''; tpBgAudioA=null; }
-  if(tpBgAudioB){ tpBgAudioB.pause(); tpBgAudioB.src=''; tpBgAudioB=null; }
-  tpBgGainA = null; tpBgGainB = null; // recreated fresh alongside new <audio> elements next Play
-  if(tpBgAudioUrl){ URL.revokeObjectURL(tpBgAudioUrl); tpBgAudioUrl=null; }
-  tpBgActiveIsA = true;
 }
 function tpStop(){
   const wasPlaying = tpPlaying;
-  tpPlaying = false;
+  tpPlaying = false; tpHeld = false; clearTimeout(tpHeldTimer);
   if(wasPlaying) releaseWakeLock();
-  if(tpSchedTimer){ clearInterval(tpSchedTimer); tpSchedTimer=null; }
-  if(tpMasterGain && tpCtx){
-    // The larger lookahead above means notes can already be scheduled several seconds into the
-    // future at the moment Stop is pressed — clearing the scheduler timer alone wouldn't silence
-    // those. Ramping the shared gain node down (quickly, not instantly, to avoid a click) mutes
-    // everything already queued regardless of when each note was scheduled to play.
-    const now = tpCtx.currentTime;
-    tpMasterGain.gain.cancelScheduledValues(now);
-    tpMasterGain.gain.setValueAtTime(tpMasterGain.gain.value, now);
-    tpMasterGain.gain.linearRampToValueAtTime(0.0001, now+0.05);
-  }
-  tpStopBgAudio();
-  // tpStudioSrcNode is only used by the recording-mix path now, but clean it up just in case
-  if(tpStudioSrcNode){ try{ tpStudioSrcNode.stop(); }catch(e){} tpStudioSrcNode=null; tpStudioGainNode=null; }
-  if($('#tpPlay')) $('#tpPlay').innerHTML = '&#9658; Play';
-  updateTpFloatBar();
+  ++tpGen;
+  if(tpVoice && tpCtx){ tpRetireVoice(tpVoice, 0.08); }
+  tpVoice = null;
+  tpSyncUI();
   tpMediaSessionAfterStop();
   flushDeferredRenderIfIdle();
 }
-function updateTpFloatBar(){
-  const bar = $('#tpFloatBar'); if(!bar) return;
-  bar.style.display = tpPlaying ? 'flex' : 'none';
+function tpSyncUI(){
+  const b = $('#tpPlay');
+  if(b) b.innerHTML = !tpPlaying ? '&#9658; Play' : (tpHeld ? '&#9658; Resume' : '&#9632; Stop');
+  const bar = $('#tpFloatBar');
+  if(bar){
+    bar.style.display = tpPlaying ? 'flex' : 'none';
+    bar.classList.toggle('held', tpPlaying && tpHeld);
+    const l = bar.querySelector('.tp-float-label');
+    if(l) l.innerHTML = tpHeld ? '&#9835; Tanpura paused by the phone &middot; tap to resume' : '&#9835; Tanpura playing';
+  }
+  if(tpPlaying && 'mediaSession' in navigator){ try{ navigator.mediaSession.playbackState = tpHeld ? 'paused' : 'playing'; }catch(e){} }
 }
+function updateTpFloatBar(){ tpSyncUI(); }
 if($('#tpPlay')){
-  $('#tpPlay').addEventListener('click', ()=>{ tpPlaying ? tpStop() : tpStart(); });
+  $('#tpPlay').addEventListener('click', ()=>{ if(tpPlaying && tpHeld) tpResumeNow(); else if(tpPlaying) tpStop(); else tpStart(); });
   $$('.nav-btn,.bnav').forEach(b=>{ if(b.dataset.view!=='studio') b.addEventListener('click', ()=>{ stopRecordingsActivity(); }); });
 }
 if($('#tpFloatStop')) $('#tpFloatStop').addEventListener('click', tpStop);
+if($('#tpFloatBar')) $('#tpFloatBar').addEventListener('click', e=>{ if(tpPlaying && tpHeld && !e.target.closest('#tpFloatStop')) tpResumeNow(); });
 if($('#tpPitch')){
   updateTpSourceVisibility();
-  $('#tpPitch').addEventListener('change', ()=>{ updateTpSourceVisibility(); tpRefreshEngine(); tpMediaSessionUpdate(); });
-  $('#tpTuning').addEventListener('change', ()=>{ updateTpSourceVisibility(); tpRefreshEngine(); tpMediaSessionUpdate(); });
-  if($('#tpSource')) $('#tpSource').addEventListener('change', ()=>{ updateTpSourceVisibility(); tpRefreshEngine(); });
-  $('#tpVol').addEventListener('input', ()=>{
-    const vol = (+$('#tpVol').value)/100;
-    tpBgTargetVol = vol * 0.88;
-    if(!tpBgSwapping){
-      if(tpBgAudioA) tpBgSetVol(tpBgAudioA, tpBgGainA, tpBgTargetVol);
-      if(tpBgAudioB) tpBgSetVol(tpBgAudioB, tpBgGainB, tpBgTargetVol);
-    }
-    if(tpMasterGain) tpMasterGain.gain.value = vol;
-  });
+  const onChange = ()=>{ updateTpSourceVisibility(); if(tpPlaying) tpPlayCurrent(false); else tpPrewarmSoon(250); };
+  $('#tpPitch').addEventListener('change', ()=>{ onChange(); tpMediaSessionUpdate(); });
+  $('#tpTuning').addEventListener('change', ()=>{ onChange(); tpMediaSessionUpdate(); });
+  if($('#tpSource')) $('#tpSource').addEventListener('change', onChange);
+  if($('#tpCharacterSel')) $('#tpCharacterSel').addEventListener('change', onChange);
+  if($('#tpPause')) $('#tpPause').addEventListener('change', onChange);
+  let tempoT = null;
+  $('#tpTempo').addEventListener('input', ()=>{ clearTimeout(tempoT); tempoT = setTimeout(onChange, 350); });
+  $('#tpTempo').addEventListener('change', ()=>{ clearTimeout(tempoT); onChange(); });
+  $('#tpVol').addEventListener('input', ()=>tpApplyVolume(false));
 }
 
 /* =====================================================
@@ -13390,6 +13631,7 @@ function showStudioPane(name, scopeEl){
     libExitAll();
     if(name!=='recordings') stopRecordingsActivity();
     S.meta.lastStudioPane = name; persistLazy();
+    if(name==='tanpura') tpPrewarmSoon();
   } else if(section.id==='view-earnings'){
     S.meta.lastEarningsPane = name; persistLazy();
   }
