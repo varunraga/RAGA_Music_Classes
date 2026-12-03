@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zg -->
+<!-- Build: 2026-12-31zh -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -8378,7 +8378,7 @@ function gcalAdoptToken(resp){
 }
 function gcalInitClient(){
   gCalClient=google.accounts.oauth2.initTokenClient({
-    client_id: driveCfg(), scope: GCAL_SCOPE,
+    client_id: driveCfg(), scope: GCAL_SCOPE, ...(gAccountHint() ? {login_hint:gAccountHint()} : {}),
     callback: resp=>{
       const ok=!!(resp && resp.access_token && google.accounts.oauth2.hasGrantedAllScopes(resp, GCAL_SCOPE));
       if(ok) gcalAdoptToken(resp);
@@ -11109,7 +11109,15 @@ function tokCacheSave(k,resp){ try{ localStorage.setItem('raga.tok.'+k, JSON.str
 function tokCacheGet(k){ try{ const o=JSON.parse(localStorage.getItem('raga.tok.'+k)||'null'); return (o && o.t && o.exp>Date.now()+10*60000) ? o : null; }catch(e){ return null; } }
 function tokCacheClear(k){ try{ localStorage.removeItem('raga.tok.'+k); }catch(e){} }
 var driveCombinedOff=false;                // set if asking for Drive+Calendar together ever fails, so Drive alone still works
-function driveScopes(){ return 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file'; }   // Drive only — Calendar has its own, separate sign-in
+// Drive, plus Google Calendar when Calendar sync is on here — so opening the app asks Google ONCE, not once for each.
+function driveScopes(){ return 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file'+((typeof gcalOn==='function' && gcalOn() && !driveCombinedOff) ? ' '+GCAL_SCOPE : ''); }
+// The Google account this device syncs with, so Google picks it straight away instead of showing the account list
+function gAccountHint(){ try{ return localStorage.getItem('raga.gEmail')||''; }catch(e){ return ''; } }
+async function driveRememberAccount(){
+  if(gAccountHint() || !gToken) return;
+  try{ const r=await dFetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)'); const j=await r.json(); const em=j && j.user && j.user.emailAddress; if(em) localStorage.setItem('raga.gEmail',em); }catch(e){}
+}
+var driveScopesInUse='';
 var tapReconnectArmed=false;
 function armTapReconnect(){
   if(tapReconnectArmed) return; tapReconnectArmed=true;
@@ -11126,13 +11134,18 @@ function tapReconnectHandler(e){
 }
 function initTokenClient(){
   const idInUse = driveCfg();
-  gTokenClient = google.accounts.oauth2.initTokenClient({
+  driveScopesInUse = driveScopes();
+  const hint = gAccountHint();
+  gTokenClient = google.accounts.oauth2.initTokenClient(Object.assign({
     client_id: idInUse,
-    scope: driveScopes(),
+    scope: driveScopesInUse,
     callback: resp=>{
       silentRefreshInFlight=false;
       interactiveConnectInFlight=false;
       if(resp && resp.access_token && !google.accounts.oauth2.hasGrantedAllScopes(resp,'https://www.googleapis.com/auth/drive.file')){ resp={}; }
+      // The same pass also covers Google Calendar (when it was asked for and given) — no second sign-in for it
+      if(resp && resp.access_token && gcalOn() && google.accounts.oauth2.hasGrantedAllScopes(resp, GCAL_SCOPE)){ try{ gcalAdoptToken(resp); }catch(e){} }
+      if(resp && resp.access_token) setTimeout(driveRememberAccount, 1500);
       if(resp && resp.access_token && gToken && driveInitialRan){
         // just a renewed pass in the middle of a session: keep working, don't redo the start-of-session sync / Merge question
         tokCacheSave('drive',resp); gToken=resp.access_token; scheduleProactiveTokenRefresh(resp.expires_in);
@@ -11155,14 +11168,16 @@ function initTokenClient(){
     error_callback: ()=>{
       silentRefreshInFlight=false;
       interactiveConnectInFlight=false;
+      if(driveScopesInUse.indexOf(GCAL_SCOPE)>=0){ driveCombinedOff=true; gTokenClient=null; }   // next try asks for Drive alone
       setDriveStatus('Tap Reconnect to sign in');
       armTapReconnect();
       finishStartupSync();
       tokenWaiters.forEach(w=>w.resolve(false)); tokenWaiters=[];
     }
-  });
+  }, hint ? {login_hint:hint} : {}));
 }
 function driveUseCachedToken(tc){
+  setTimeout(driveRememberAccount, 3000);
   gToken=tc.t; setDriveStatus('Connected'); initialSync().finally(()=>{ if(!pendingRemote) finishStartupSync(); }); driveEnsureFileStorageFolders(); flushPendingDriveDeletes();
   runCleanupSerially(cleanDriveGhosts, 'Drive ghost cleanup');
   scheduleProactiveTokenRefresh((tc.exp-Date.now())/1000+120);
@@ -11867,7 +11882,7 @@ $('#lnkDriveSignOut').addEventListener('click', e=>{
 });
 $('#lnkDriveSwitch').addEventListener('click', e=>{
   e.preventDefault();
-  gToken=null; gTokenClient=null; tokCacheClear('drive'); tokCacheClear('gcal'); // start clean so the account picker reflects the new choice, not a cached client
+  gToken=null; gTokenClient=null; gCalClient=null; tokCacheClear('drive'); tokCacheClear('gcal'); try{ localStorage.removeItem('raga.gEmail'); }catch(_){} // start clean so the account picker reflects the new choice, not a cached client
   setDriveStatus('Connecting…');
   gisReady(()=>{
     initTokenClient();
