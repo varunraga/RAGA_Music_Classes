@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31za -->
+<!-- Build: 2026-12-31zb -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -797,6 +797,7 @@
   #weekCheckPanel.wchk-done .wchk-body{padding:9px 16px}
   #view-calendar.cal-month #weekCheckPanel{display:none!important}
   #calWeekBtn,#calMonthBtn,#calToday{min-width:84px;justify-content:center}
+  .cal-nav-grp{display:inline-flex;gap:6px;flex-wrap:nowrap;align-items:center}   /* ‹ Today › always stay together */
   #calToday.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:800}
   [data-theme="dark"] #calToday.on{color:#090D14}
   .cal-key-btn{display:none}
@@ -897,11 +898,20 @@
     .cal-band span{position:sticky;left:66px}
     .cal-key-btn{display:inline-flex}
     #view-calendar:not(.key-open) #calLegend{display:none}
-    #calSched{margin-left:0}
-    #calWeekBtn,#calMonthBtn,#calToday,#calDayBtn{min-width:0;padding-left:12px;padding-right:12px}
-    #calNavRow{gap:6px!important}
+
+    #calWeekBtn,#calMonthBtn,#calToday,#calDayBtn{min-width:0;padding-left:11px;padding-right:11px}
+    #calNavRow .btn{font-size:.8rem;padding-top:7px;padding-bottom:7px}
+    #calPrev,#calNext{padding-left:10px!important;padding-right:10px!important}
+    /* Phone: three tidy rows — Day | Week | Month · ‹ Today › … Key · Schedule | More */
+    #calNavRow{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px!important;align-items:center}
     #calNavRow .wlg{display:none}
-    #calKeyBtn{margin-left:auto}
+    #calDayBtn{grid-column:1/3;grid-row:1} #calWeekBtn{grid-column:3/5;grid-row:1} #calMonthBtn{grid-column:5/7;grid-row:1}
+    #calDayBtn,#calWeekBtn,#calMonthBtn{justify-content:center;width:100%}
+    #calNavRow .cal-nav-grp{grid-column:1/5;grid-row:2;justify-self:start}
+    #calKeyBtn{grid-column:5/7;grid-row:2;justify-self:end;margin-left:0}
+    #calSched{grid-column:1/4;grid-row:3;width:100%;justify-content:center}
+    #calMoreWrap{grid-column:4/7;grid-row:3}
+    #calMore{width:100%;justify-content:center}
   }
   .cs-tile.t-due{border-left:3px solid var(--red);background:linear-gradient(135deg,rgba(255,59,48,.07),transparent 55%),var(--card)}
   .cs-tile.t-due .cs-val{color:var(--red-ink)}
@@ -1529,9 +1539,9 @@
               <button class="btn small seg" id="calDayBtn" aria-pressed="false">Day</button>
               <button class="btn small seg on" id="calWeekBtn" aria-pressed="true">Week</button>
               <button class="btn small seg" id="calMonthBtn" aria-pressed="false">Month</button>
-              <button class="btn small" id="calPrev" aria-label="Previous">‹</button>
+              <span class="cal-nav-grp"><button class="btn small" id="calPrev" aria-label="Previous">‹</button>
               <button class="btn small" id="calToday">Today</button>
-              <button class="btn small" id="calNext" aria-label="Next week">›</button>
+              <button class="btn small" id="calNext" aria-label="Next week">›</button></span>
               <button type="button" class="btn small cal-key-btn" id="calKeyBtn" aria-expanded="false">Key &#9662;</button>
               <button type="button" class="btn small gold" id="calSched">Schedule<span class="wlg"> class</span></button>
               <div class="dd-wrap" id="calMoreWrap">
