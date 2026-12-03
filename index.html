@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zu -->
+<!-- Build: 2026-12-31zv -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -457,7 +457,7 @@
   /* Student list: a table on wider screens (Edit + ⋯ only; the row opens the profile), cards on a phone */
   #studentsTable tbody tr{cursor:pointer}
   #studentsTable .row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
-  #studentsTable tr:not(.more-open) .row-actions [data-arch],#studentsTable tr:not(.more-open) .row-actions [data-del],#studentsTable tr:not(.more-open) .row-actions [data-react]{display:none}
+  #studentsTable tr:not(.more-open) .row-actions [data-stmt],#studentsTable tr:not(.more-open) .row-actions [data-arch],#studentsTable tr:not(.more-open) .row-actions [data-del],#studentsTable tr:not(.more-open) .row-actions [data-react]{display:none}
   #studentsTable .m-more{display:inline-flex;font-weight:800;letter-spacing:1px}
   #studentsTable td.r{white-space:nowrap}
   @media (min-width:761px){
@@ -1106,6 +1106,7 @@
   .report-row .rinfo span{font-size:.78rem;color:var(--muted)}
   .report-row .rfilters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .report-row .racts{margin-left:auto;display:flex;gap:8px}
+  .dl-wrap .dd-menu{min-width:180px}
   .report-row [data-report]{min-width:112px}
   .rep-group{padding:14px 20px 6px;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);background:var(--paper);border-bottom:1px solid var(--line-soft)}
   .ricon{color:var(--gold-ink);opacity:.85;flex:0 0 auto;display:flex;align-items:center}
@@ -1786,57 +1787,57 @@
           <span class="ricon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c2.4.2 4.2 1.7 4.9 4.7"/></svg></span>
           <div class="rinfo"><b>Student master</b><span>Every student with contact, usual slot and fee</span></div>
           <div class="rfilters"><select id="rMasterCat" aria-label="Category"><option value="">All categories</option><option>Personal</option><option>RAGA</option></select><label class="check"><input type="checkbox" id="rMasterArch"> Include archived</label></div>
-          <div class="racts"><button class="btn small gold" data-report="master">&#11015; Download</button></div>
+          <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="master">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="master">&#128196; PDF</button></span></span></div>
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
           <div class="rinfo"><b>Class register</b><span>Classes of a month — RAGA by date, Personal by student</span></div>
           <div class="rfilters"><select id="rClsMonth" aria-label="Month"></select><select id="rClsCat" aria-label="Category"><option value="">Personal &amp; RAGA</option><option>Personal</option><option>RAGA</option></select></div>
-          <div class="racts"><button class="btn small gold" data-report="classes">&#11015; Download</button></div>
+          <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="classes">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="classes">&#128196; PDF</button></span></span></div>
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h4"/></svg></span>
           <div class="rinfo"><b>Student statement</b><span>One student’s classes and payments</span></div>
           <div class="rfilters"><select id="rStmtStudent" aria-label="Student"></select><select id="rStmtMonth" aria-label="Month"></select></div>
-          <div class="racts"><button class="btn small" data-stmtpdf>PDF</button><button class="btn small gold" data-report="statement">&#11015; Download</button></div>
+          <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="statement">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="statement">&#128196; PDF</button></span></span></div>
         </div>
         <div class="rep-group">Money</div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>
           <div class="rinfo"><b>Personal billing &amp; payments</b><span>Billing for the month, and the payments made for it (2 sheets)</span></div>
           <div class="rfilters"><select id="rBillMonth" aria-label="Month"></select></div>
-          <div class="racts"><button class="btn small gold" data-report="billing">&#11015; Download</button></div>
+          <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="billing">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="billing">&#128196; PDF</button></span></span></div>
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l3.5-3.5h11L21 7"/></svg></span>
           <div class="rinfo"><b>RAGA earnings &amp; withdrawals</b><span>Earned in the month, and the withdrawals that covered it (oldest first)</span></div>
           <div class="rfilters"><select id="rRagaMonth" aria-label="Month"></select></div>
-          <div class="racts"><button class="btn small gold" data-report="raga">&#11015; Download</button></div>
+          <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="raga">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="raga">&#128196; PDF</button></span></span></div>
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 16V9M10 16V5M14 16v-6M18 16V8"/></svg></span>
           <div class="rinfo"><b>Monthly income review</b><span>Earned in the months chosen, and what was received for them</span></div>
           <div class="rfilters"><select id="rMirFrom" title="From month" aria-label="From month"></select><select id="rMirTo" title="To month" aria-label="To month"></select></div>
-          <div class="racts"><button class="btn small gold" data-report="monthlyreview">&#11015; Download</button></div>
+          <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="monthlyreview">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="monthlyreview">&#128196; PDF</button></span></span></div>
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span>
           <div class="rinfo"><b>Financial Year summary</b><span>April to March, month by month, by the month the classes were taken</span></div>
           <div class="rfilters"><select id="rFYSel" aria-label="Financial year"></select></div>
-          <div class="racts"><button class="btn small gold" data-report="fysummary">&#11015; Download</button></div>
+          <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="fysummary">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="fysummary">&#128196; PDF</button></span></span></div>
         </div>
         <div class="rep-group">Others</div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></span>
           <div class="rinfo"><b>My Lessons register</b><span>Your own lessons with your Gurus, with fees paid</span></div>
           <div class="rfilters"><select id="rMyLessonsMonth" aria-label="Month"></select></div>
-          <div class="racts"><button class="btn small gold" data-report="mylessons">&#11015; Download</button></div>
+          <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="mylessons">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="mylessons">&#128196; PDF</button></span></span></div>
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M4 4h16v4H4zM4 10h16v4H4zM4 16h16v4H4z"/></svg></span>
           <div class="rinfo"><b>Complete data export</b><span>Everything in one workbook, a sheet each</span></div>
           <div class="rfilters"></div>
-          <div class="racts"><button class="btn small gold" data-report="everything">&#11015; Download</button></div>
+          <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="everything">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="everything">&#128196; PDF</button></span></span></div>
         </div>
         <div class="note">Money is shown against the month of the classes it is for, whenever it was paid or withdrawn.</div>
       </div>
@@ -3065,6 +3066,14 @@
       <div class="field"><label for="wrAmount">Amount (&#8377;)</label><input id="wrAmount" type="number" min="1"></div>
     </div>
     <div class="modal-foot"><div></div><div class="right"><button class="btn" data-close="m-wdrecv">Cancel</button><button class="btn gold" id="wrSave">&#10003; Mark received</button></div></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="m-stmt">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stmtTitle" style="max-width:420px">
+    <h3 id="stmtTitle">Student statement</h3>
+    <div class="sub" id="stmtSub"></div>
+    <div class="field" style="margin-top:12px"><label for="stmtMonth">Month</label><select id="stmtMonth"></select></div>
+    <div class="modal-foot"><div></div><div class="right"><button class="btn" data-close="m-stmt">Cancel</button><button class="btn" id="stmtXlsx">&#128202; Excel</button><button class="btn gold" id="stmtPdf">&#128196; PDF</button></div></div>
   </div>
 </div>
 <div class="modal-backdrop" id="m-raganext">
@@ -5013,6 +5022,7 @@ function renderStudents(){
       '<td><div class="row-actions">'+
 
         '<button class="btn tiny" data-edit="'+s.id+'">Edit</button>'+
+        '<button class="btn tiny" data-stmt="'+s.id+'">&#129534; Statement</button>'+
         (s.archived
           ? '<button class="btn tiny" data-react="'+s.id+'">Reactivate</button>'
           : '<button class="btn tiny danger" data-arch="'+s.id+'">Archive</button>')+
@@ -5025,6 +5035,7 @@ function renderStudents(){
   tb.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.open)));
   tb.querySelectorAll('[data-sched]').forEach(b=>b.addEventListener('click',()=>openClassModal(null,null,b.dataset.sched)));
   tb.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openStudentModal(b.dataset.edit)));
+  tb.querySelectorAll('[data-stmt]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); openStmtPick(b.dataset.stmt); }));
   tb.querySelectorAll('[data-arch]').forEach(b=>b.addEventListener('click',()=>archiveStudent(b.dataset.arch)));
   tb.querySelectorAll('[data-react]').forEach(b=>b.addEventListener('click',()=>reactivateStudent(b.dataset.react)));
   tb.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>deleteStudent(b.dataset.del)));
@@ -9328,14 +9339,55 @@ function statementDocHTML(st,m){
       (st.cat==='Personal' ? '<tr><td>Paid</td><td class="r num">'+R(paid)+'</td></tr><tr><td><b>'+(bal<0?'Paid in advance':'Balance')+'</b></td><td class="r num"><b>'+R(Math.abs(bal))+'</b></td></tr>' : '<tr><td colspan="2" style="color:#666">Fees are paid through RAGA Shiksha.</td></tr>')+
     '</tbody></table>';
 }
-document.addEventListener('click',e=>{
-  if(!e.target.closest('[data-stmtpdf]')) return;
-  const st=sById($('#rStmtStudent').value); if(!st){ toast('Pick a student'); return; }
-  const m=$('#rStmtMonth').value||'all';
-  printCtx=statementDocHTML(st,m);
-  $('#invTitle').textContent='Statement \u2014 '+st.name+' \u00b7 '+(m==='all'?'All classes':monthLabel(m));
+let stmtFor=null;
+function openStmtPick(sid){
+  const st=sById(sid); if(!st) return; stmtFor=sid;
+  $('#stmtTitle').textContent='Statement \u2014 '+st.name;
+  $('#stmtSub').textContent='Pick a month, or All months for the full history.';
+  const ms=[...new Set(S.classes.filter(c=>c.studentIds.includes(sid)).map(c=>monthKey(c.date)).concat(S.payments.filter(p=>p.studentId===sid).map(p=>p.month)))].sort().reverse();
+  $('#stmtMonth').innerHTML='<option value="all">All months</option>'+ms.map(m=>'<option value="'+m+'">'+monthLabel(m)+'</option>').join('');
+  const pm=addMonthsKey(CURM,-1); $('#stmtMonth').value = ms.includes(pm) ? pm : 'all';
+  openModal('m-stmt');
+}
+$('#stmtPdf').addEventListener('click',()=>{ const st=sById(stmtFor); if(!st) return; closeModal('m-stmt'); openStatementPDF(st,$('#stmtMonth').value); });
+$('#stmtXlsx').addEventListener('click',()=>{
+  const st=sById(stmtFor); if(!st) return; const m=$('#stmtMonth').value;
+  const keepS=$('#rStmtStudent').value, keepM=$('#rStmtMonth').value;
+  $('#rStmtStudent').value=st.id;
+  if(![...$('#rStmtMonth').options].some(o=>o.value===m)) $('#rStmtMonth').insertAdjacentHTML('beforeend','<option value="'+m+'">'+monthLabel(m)+'</option>');
+  $('#rStmtMonth').value=m;
+  const r=repStatement(); $('#rStmtStudent').value=keepS; $('#rStmtMonth').value=keepM;
+  if(r){ closeModal('m-stmt'); aoaDownload((r.file||r.name).replace(/[\\/:*?"<>|]+/g,'-'), r.title, r.sheets); }
+});
+function showPrintDoc(title, html){
+  printCtx=html;
+  $('#invTitle').textContent=title;
   $('#invBody').innerHTML='<div class="docwrap" style="max-height:55vh;overflow:auto">'+printCtx+'</div>';
   openModal('m-invoice');
+}
+function openStatementPDF(st,m){ showPrintDoc('Statement \u2014 '+st.name+' \u00b7 '+(m==='all'?'All classes':monthLabel(m)), statementDocHTML(st,m)); }
+// Any report as a printable document: each sheet becomes a table (money columns as ₹), wide ones on landscape A4
+function reportDocHTML(r){
+  const fmtCell=(v,ci,money)=>{ v=cellVal(v); if(v==null) return ''; if(typeof v==='number' && money && money.includes(ci+1)) return RUPEE.format(v); return esc(String(v)); };
+  const wide = r.sheets.some(sh=>(sh.aoa[0]||[]).length>8);
+  return '<div'+(wide?' data-landscape="1"':'')+'>'+bannerDoc()+
+    '<div style="color:#666;font-size:.85rem;margin-bottom:8px">'+esc(r.title)+' \u00b7 generated '+fmtDFull(TODAY)+'</div>'+
+    r.sheets.map(sh=>{
+      const head=sh.aoa[0]||[], rows=sh.aoa.slice(1).filter(x=>x.some(c=>{ const v=cellVal(c); return v!=='' && v!=null; }));
+      const isTot=row=>{ const f=row.map(cellVal).find(v=>typeof v==='string'&&v.trim()); return typeof f==='string' && /total|outstanding|subtotal/i.test(f); };
+      return (r.sheets.length>1||sh.title ? '<h4 style="margin:14px 0 6px">'+esc(sh.title||sh.name)+'</h4>' : '')+
+        '<table'+(head.length>8?' style="font-size:.72rem"':'')+'><thead><tr>'+head.map((h,ci)=>'<th'+(sh.money&&sh.money.includes(ci+1)?' class="r"':'')+'>'+esc(String(h))+'</th>').join('')+'</tr></thead><tbody>'+
+        (rows.length ? rows.map(row=>'<tr'+(isTot(row)?' style="font-weight:700"':'')+'>'+head.map((_,ci)=>'<td'+(sh.money&&sh.money.includes(ci+1)?' class="r num"':'')+'>'+fmtCell(row[ci],ci,sh.money)+'</td>').join('')+'</tr>').join('') : '<tr><td colspan="'+head.length+'">Nothing for this period.</td></tr>')+
+        '</tbody></table>';
+    }).join('')+'</div>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-reportpdf]'); if(!b) return;
+  const k=b.dataset.reportpdf;
+  if(k==='statement'){ const st=sById($('#rStmtStudent').value); if(!st){ toast('Pick a student'); return; } openStatementPDF(st,$('#rStmtMonth').value||'all'); return; }
+  const builders={master:repMaster,classes:repClasses,mylessons:repMyLessons,billing:repBilling,raga:repRaga,fysummary:repFYSummary,monthlyreview:repMirRange,everything:repEverything};
+  const r=builders[k] && builders[k](); if(!r) return;
+  showPrintDoc(r.title, reportDocHTML(r));
 });
 function repEverything(){
   $('#rMasterCat').value=''; $('#rMasterArch').checked=true;
