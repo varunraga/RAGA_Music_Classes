@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zd -->
+<!-- Build: 2026-12-31ze -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -336,6 +336,11 @@
   .cls-top-more .dd-menu{min-width:180px}
 
   .cls-badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+  .up-acts{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .btn.rem-done{color:var(--green-ink,#14753a);border-color:var(--line)}
+  .dv-rem{margin-top:7px}
+  #clsRemind{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+  #clsRemind:empty{display:none}
   .kind-seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:4px 0 18px}
   .kind-seg button{border:0;background:none;border-radius:9px;padding:9px 8px;font:inherit;font-size:.86rem;font-weight:600;color:var(--muted);cursor:pointer;line-height:1.25}
   .kind-seg button.on{background:var(--gold);color:#fff;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
@@ -1274,6 +1279,7 @@
     #upcomingTable td:nth-child(3){grid-column:1;grid-row:3}
     #upcomingTable td:nth-child(4){grid-column:2;grid-row:3;justify-self:start}
     #upcomingTable td:nth-child(5){grid-column:3;grid-row:1/4;justify-self:end}
+    #upcomingTable .up-acts{flex-direction:column;align-items:stretch}
     #recentTable tr{grid-template-columns:auto auto 1fr auto;row-gap:4px;align-items:center}
     #recentTable td:nth-child(1){grid-column:1;grid-row:1;padding-right:8px!important}
     #recentTable td:nth-child(2){grid-column:2;grid-row:1;font-weight:700;color:var(--ink)}
@@ -2874,6 +2880,7 @@
     <h3 id="clsModalTitle">Schedule class</h3>
     <div class="sub" id="clsModalSub">Pick one student, or two for a batch class.</div>
     <div class="cls-badges" id="clsBadges"></div>
+    <div id="clsRemind"></div>
     <div class="kind-seg" id="clsKindToggle" role="group" aria-label="Type of class">
       <button type="button" class="on" id="kindTeachingBtn" data-kind="teaching" aria-pressed="true">Class with a student</button>
       <button type="button" id="kindOwnBtn" data-kind="own-lesson" aria-pressed="false">My lesson with my Guru</button>
@@ -5298,6 +5305,7 @@ function openClassModal(cid, presetDate, presetStu, presetTime){
     ? sessionNames(c)+' \u00b7 '+fmtD(c.date)+' \u00b7 '+fmtTime12(c.time)+' \u2013 '+fmtTime12(hmOf((toMin(c.time)+(c.dur||60))%1440))+(c.studentIds.length>1?' \u00b7 batch class':'')
     : 'Pick one student, or two for a batch class — or switch to "My lesson with my Guru" above.';
   $('#clsBadges').innerHTML = c ? clsBadgesHTML(c) : '';
+  editingClassId = cid || null; renderClsRemind();
   if(c) $('#clsDetailsSum').innerHTML = '<b>'+esc(c.kind==='own-lesson' ? 'My lesson \u2014 '+(c.withWhom||'') : sessionNames(c))+'</b>'+
     '<span>'+esc(fmtD(c.date))+' \u00b7 '+fmtTime12(c.time)+' \u2013 '+fmtTime12(hmOf((toMin(c.time)+(c.dur||60))%1440))+' \u00b7 '+(c.dur||60)+' min \u00b7 '+esc(c.mode||'')+(c.seriesId?' \u00b7 weekly':'')+'</span>';
   $('#clsTopMore').style.display = 'none';
@@ -6674,6 +6682,43 @@ $('#btnAllDone').addEventListener('click',()=>{
   undoToast('Marked '+targets.length+' completed'+(usdPend?' · '+usdPend+' need ₹ via Manage':''), ()=>{ S.classes=snap; });
   renderAll();
 });
+/* ---------- Class reminder on WhatsApp (date + time only) ---------- */
+function remindEligible(c){
+  if(!c || c.kind==='own-lesson' || sessionStatus(c)!=='scheduled' || c.date<TODAY) return false;
+  if(c.date===TODAY){ const n=new Date(); if(toMin(c.time)<=n.getHours()*60+n.getMinutes()) return false; }
+  return c.studentIds.some(id=>c.att[id]==='Scheduled' && sById(id));
+}
+const remindSids = c => c.studentIds.filter(id=>c.att[id]==='Scheduled' && sById(id));
+const remindText = (c,sid) => 'Hello '+firstName(sid)+', a gentle reminder of your music class on '+parseD(c.date).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+' at '+fmtTime12(c.time)+'.';
+// One button per class: reminds the next student who hasn't had one yet; "✓ Reminded" once everyone has (tap to send again)
+function remindBtnHTML(c, cls){
+  if(!remindEligible(c)) return '';
+  const ids=remindSids(c), done=c.remind||{}, next=ids.find(id=>!done[id]);
+  if(!next) return '<button type="button" class="btn '+(cls||'small')+' rem-done" data-remind="'+c.cid+'" data-remsid="'+ids[0]+'" title="Reminder sent \u2014 tap to send it again">\u2713 Reminded</button>';
+  return '<button type="button" class="btn '+(cls||'small')+'" data-remind="'+c.cid+'" data-remsid="'+next+'" title="Send a class reminder on WhatsApp">&#128172; Remind'+(ids.length>1?' '+esc(firstName(next)):'')+'</button>';
+}
+function sendClassReminder(cid, sid){
+  const c=S.classes.find(x=>x.cid===cid), st=sById(sid); if(!c || !st) return;
+  const text=remindText(c,sid);
+  const done=()=>waAskAfterOpen('Class reminder sent to '+st.name+'?', ()=>{ c.remind=Object.assign({},c.remind||{},{[sid]:Date.now()}); c.updatedAt=Date.now(); renderAll(); renderClsRemind(); });
+  if(!st.waGroup && !waDigits(st.mobile)){ openWhatsApp(null, text); done(); return; }   // no number: pick the chat in WhatsApp
+  waSendToStudent(st, text, done);
+}
+// In Manage class: one button per student
+function renderClsRemind(){
+  const box=$('#clsRemind'); if(!box) return;
+  const c=editingClassId ? S.classes.find(x=>x.cid===editingClassId) : null;
+  if(!remindEligible(c)){ box.innerHTML=''; return; }
+  const ids=remindSids(c), done=c.remind||{};
+  box.innerHTML=ids.map(id=>done[id]
+    ? '<button type="button" class="btn small rem-done" data-remind="'+c.cid+'" data-remsid="'+id+'" title="Tap to send it again">\u2713 Reminded'+(ids.length>1?' '+esc(firstName(id)):'')+'</button>'
+    : '<button type="button" class="btn small" data-remind="'+c.cid+'" data-remsid="'+id+'">&#128172; Send reminder'+(ids.length>1?' to '+esc(firstName(id)):'')+'</button>').join('');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-remind]'); if(!b) return;
+  e.stopPropagation(); e.preventDefault();
+  sendClassReminder(b.dataset.remind, b.dataset.remsid);
+}, true);
 function renderUpcoming(){
   const tb=$('#upcomingTable tbody'); tb.innerHTML='';
   const end = addDaysS(TODAY,7);
@@ -6696,7 +6741,7 @@ function renderUpcoming(){
       '<td>'+esc(sessionNames(c))+rsWarn(c)+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'</td>'+
       '<td><span class="badge '+(c.kind==='own-lesson'?'own-lesson':(prim&&prim.cat==='RAGA'?'raga':'personal'))+'">'+(c.kind==='own-lesson'?'My lesson':(prim?prim.cat:'—'))+'</span></td>'+
       '<td><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span></td>'+
-      '<td class="r"><button class="btn small" data-manage="'+c.cid+'">Manage</button></td>';
+      '<td class="r"><span class="up-acts">'+remindBtnHTML(c)+'<button class="btn small" data-manage="'+c.cid+'">Manage</button></span></td>';
     if(rsWarn(c)) anyWarn=true;
     tr.addEventListener('click', e=>{
       if(e.target.closest('[data-manage]')) return;
@@ -7343,7 +7388,8 @@ function renderDayView(){
       '<div class="dv-time">'+fmtTime12(c.time)+'<small>to '+fmtTime12(end)+'</small></div>'+
       '<div class="dv-body"><b>'+esc(sessionNames(c))+'</b>'+rsWarn(c)+
         '<div class="dv-badges">'+(c.kind==='own-lesson'?'<span class="badge own-lesson">My lesson</span>':'<span class="badge '+(cat==='raga'?'raga':'personal')+'">'+(cat==='raga'?'RAGA':'Personal')+'</span>')+
-        '<span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+esc(c.mode||'')+'</span>'+(c.studentIds.length>1?'<span class="badge archived">batch</span>':'')+'</div></div>'+
+        '<span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+esc(c.mode||'')+'</span>'+(c.studentIds.length>1?'<span class="badge archived">batch</span>':'')+'</div>'+
+        (remindEligible(c)?'<div class="dv-rem">'+remindBtnHTML(c,'tiny')+'</div>':'')+'</div>'+
       (stLbl?'<div class="dv-st '+(ns?'ns':st)+'">'+stLbl+'</div>':'')+'</div>';
   });
   if(!nowDone && nowM>=0 && items.length) h+=nowLine();
