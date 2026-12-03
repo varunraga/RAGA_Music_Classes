@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zp -->
+<!-- Build: 2026-12-31zq -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1064,13 +1064,16 @@
   *::-webkit-scrollbar-track{background:transparent}
   *::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
   *::-webkit-scrollbar-thumb:hover{background:var(--gold)}
-  #personalCards .stat{border-top:3px solid var(--green)}
-  #ragaCards .stat{border-top:3px solid var(--purple)}
-  #myLessonsCards .stat{border-top:3px solid var(--yellow)}
+  #personalCards .stat{border-top:3px solid var(--green);background:linear-gradient(180deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
+  #ragaCards .stat{border-top:3px solid var(--purple);background:linear-gradient(180deg,rgba(124,58,237,.08),transparent 55%),var(--card)}
+  #myLessonsCards .stat{border-top:3px solid var(--yellow);background:linear-gradient(180deg,rgba(255,221,0,.13),transparent 55%),var(--card)}
+  .stat-row .stat:nth-child(5 of .stat){border-left:3px solid var(--purple);background:linear-gradient(135deg,rgba(124,58,237,.08),transparent 55%),var(--card)}
+  #profileStats.prof-p .stat{border-top:3px solid var(--green)}
+  #profileStats.prof-r .stat{border-top:3px solid var(--purple)}
   .stat-row .stat:nth-child(6 of .stat){border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
   .stat-row .stat:nth-child(6 of .stat) .value{color:var(--green)}
   .stat-row .stat:nth-child(4 of .stat){border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(214,158,32,.09),transparent 55%),var(--card)}
-  #stuCards .stat{border-top:3px solid var(--green)}
+  #stuCards .stat{border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
   #stuCards .stat .value{color:var(--green-ink)}
   /* ---- (older note) number colour helpers ----
      green = received · red = owed to you · purple = RAGA money · amber = expected / on its way · black = counts, fees, dates */
@@ -5150,6 +5153,7 @@ function renderProfile(){
   const midStat = st.cat==='Personal'
     ? '<div class="stat '+(out>0?'alert':'money')+'"><div class="label">Outstanding</div><div class="value num">'+RUPEE.format(Math.max(out,0))+'</div><div class="sub">'+(out<0 ? '<b>'+RUPEE.format(-out)+'</b> advance' : (out>0?'pending collection':'all settled'))+'</div></div>'
     : '<div class="stat money"><div class="label">Earned (all time)</div><div class="value num">'+RUPEE.format(sumCompleted(st,null))+'</div><div class="sub">via RAGA Shiksha'+(pendingINR(st,null)?' · <b>'+pendingINR(st,null)+'</b> ₹ pending':'')+'</div></div>';
+  $('#profileStats').className='mini-stats '+(st.cat==='RAGA'?'prof-r':'prof-p');
   $('#profileStats').innerHTML =
     '<div class="stat"><div class="label">Classes completed</div><div class="value num">'+compl.length+'</div><div class="sub">'+(lastC ? 'last on <b>'+fmtD(lastC.date)+'</b>' : 'none yet')+'</div></div>'+
     midStat+
