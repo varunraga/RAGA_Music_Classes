@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zh -->
+<!-- Build: 2026-12-31zi -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -488,6 +488,9 @@
   .fee-sep{color:var(--muted)}
   #studentsTable td.r b{font-weight:700}
   .bill-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .row-more{position:relative;display:inline-block}
+  .row-more .dd-menu{min-width:190px;left:auto}
+  .link-btn{border:0;background:none;padding:4px 0;font:inherit;font-size:.86rem;font-weight:700;color:var(--gold-ink);cursor:pointer}
   #studentsTable .fee-2{display:block;line-height:1.3}
   #studentsTable .fee-sep{display:none}
   .form-sec,#m-student label.check.span2{grid-column:1/-1}
@@ -1631,7 +1634,7 @@
         </table></div>
         <div id="billSelBar" style="display:none;margin:10px 16px 6px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.9rem;line-height:1.6"></div>
         <div class="empty" id="billingEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h4"/></svg>No Personal students yet — billing applies only to Personal students.</div>
-        <div class="note">Only completed Personal classes are billed — each student at their own fee (Online and Offline can differ), even inside a batch class. Cancelled classes and absences are never billed. A negative balance means an advance; it rolls into the next month automatically.</div>
+        <div class="note">Only completed classes are billed, at each student’s own fee. A minus balance is an advance and moves to the next month.</div>
       </div>
       <div class="panel">
         <div class="panel-head"><h3>Payment register</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="payFilterMonth" class="search-input" aria-label="Filter payments by month"></select><span class="hint" id="payTotalHint"></span></div></div>
@@ -1671,22 +1674,12 @@
         <div class="panel-head"><h3>Monthly earnings</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ragaMonth" class="search-input" aria-label="Earnings month"></select><button class="btn small" id="btnStatement">Print statement</button></div></div>
         <div class="tscroll"><table id="ragaEarnTable"><thead><tr><th>Student</th><th class="r">Completed</th><th class="r">Fee/class</th><th class="r">Earned</th><th class="r">Withdrawn</th><th class="r">Balance</th></tr></thead><tbody></tbody></table></div>
         <div class="empty" id="ragaEarnEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="14" r="2.5"/></svg>No RAGA students yet — add one to start tracking earnings.</div>
-        <div class="note">Earnings accrue the moment you mark a RAGA class completed, at each student's saved rate. This tracker mirrors the RAGA website — it never affects your Personal billing.</div>
+        <div class="note">Earned when a RAGA class is marked completed, at the student’s RAGA rate.</div>
       </div>
       <div class="panel">
         <div class="panel-head"><h3>Withdrawal register</h3><span class="hint" id="wdTotalHint"></span></div>
         <div class="tscroll"><table id="wdTable"><thead><tr><th>Withdrawn</th><th>Received</th><th>Mode</th><th>Remarks</th><th class="r">Amount</th><th class="r">Actions</th></tr></thead><tbody></tbody></table></div>
         <div class="empty" id="wdEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" font-family="inherit">₹</text></svg>No withdrawals recorded yet — your first one starts the rolling 31-day cycle.</div>
-        <div class="panel-body" style="padding-top:14px;border-top:1px solid var(--line);margin-top:10px">
-          <div class="form-grid">
-            <div class="field"><label for="ragaNextDateOverride">Next eligible date (from ragashiksha.com)</label><input id="ragaNextDateOverride" type="date"></div>
-          </div>
-          <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
-            <button class="btn small" id="ragaNextDateSave">Save date</button>
-            <button class="btn small" id="ragaNextDateReset" style="display:none">Reset to auto (31-day)</button>
-            <span class="hint" id="ragaNextDateHint"></span>
-          </div>
-        </div>
       </div>
       <div class="panel">
         <div class="panel-head"><h3 id="wdFormTitle">Record a withdrawal</h3><span class="hint">money moved from the RAGA website to your account</span></div>
@@ -1712,7 +1705,7 @@
               <div id="wdReceiptChip" class="receipt-chip" style="display:none"></div>
             </div>
           </div>
-          <div class="note">Withdrawal date starts your rolling 31-day RAGA cycle. Each bank receipt (date + amount) counts toward the month it actually landed — that's what feeds "Income this month" and your income reports. If the money arrives in parts, add a row per credit; leave an amount blank to mean "the rest". Anything not yet received shows as receivable until you come back (Edit) and add it.</div>
+          <div class="note">The withdrawal date starts the 31-day cycle. Add a row for each bank credit; a blank amount means “the rest”.</div>
           <div style="display:flex;gap:10px;margin-top:16px">
             <button class="btn gold" id="wdAdd">Save withdrawal</button>
             <button class="btn" id="wdCancelEdit" style="display:none">Cancel editing</button>
@@ -1726,7 +1719,7 @@
           <div class="panel-head"><h3>My lessons</h3><span class="hint" id="myLessonsHint"></span></div>
           <div class="tscroll"><table id="myLessonsTable"><thead><tr><th>Date</th><th>Time</th><th>With</th><th class="r">Duration</th><th>Status</th><th class="r">Fee</th><th class="r">Actions</th></tr></thead><tbody></tbody></table></div>
           <div class="empty" id="myLessonsEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>No lessons logged yet — schedule one from the Calendar ("My lesson with my Guru").</div>
-          <div class="note">Your own practice time with Ranjani Akka and Gayatri Akka, including what you paid each lesson — kept separate from your teaching income and stats.</div>
+          <div class="note">Your own lessons with your Gurus — kept separate from your teaching income.</div>
       </div>
       </div>
     </section>
@@ -2971,6 +2964,15 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="m-raganext">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rnTitle" style="max-width:440px">
+    <h3 id="rnTitle">Next withdrawal date</h3>
+    <div class="sub">Worked out as your last withdrawal + 31 days. If ragashiksha.com shows a different date, set it here.</div>
+    <div class="field" style="margin-top:12px"><label for="ragaNextDateOverride">Next eligible date (from ragashiksha.com)</label><input id="ragaNextDateOverride" type="date"></div>
+    <div class="tiny" id="ragaNextDateHint" style="margin-top:8px;color:var(--muted)"></div>
+    <div class="modal-foot"><button class="btn small" id="ragaNextDateReset" style="display:none">Reset to auto (31-day)</button><div class="right"><button class="btn" data-close="m-raganext">Cancel</button><button class="btn gold" id="ragaNextDateSave">Save date</button></div></div>
+  </div>
+</div>
 <div class="modal-backdrop" id="m-bulk">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkTitle" style="max-width:720px">
     <h3 id="bulkTitle">Schedule this week</h3>
@@ -5102,7 +5104,7 @@ function recordPaymentFor(sid, m){
   $('#payStudent').value=st.id;
   if(![...$('#payMonth').options].some(o=>o.value===m)) $('#payMonth').insertAdjacentHTML('beforeend','<option value="'+m+'">'+monthLabel(m)+'</option>');
   $('#payMonth').value=m;
-  const due=sumCompleted(st,m)-paidMonth(st.id,m);
+  const due=sumCompleted(st,m)+carriedForward(st,m)-paidMonth(st.id,m);   // the month's balance, incl. dues carried forward
   $('#payAmount').value = due>0 ? due : '';
   $('#payDate').value=TODAY; $('#payRef').value='';
   pendingPayReceiptFile=null; payReceiptRemoved=false; $('#payReceiptFile').value=''; $('#payReceiptChip').style.display='none';
@@ -7493,7 +7495,18 @@ function refreshMonthSelect(sel, includeAll){
   monthsWithData().forEach(m=>sel.insertAdjacentHTML('beforeend','<option value="'+m+'">'+monthLabel(m)+'</option>'));
   sel.value = [...sel.options].some(o=>o.value===cur) ? cur : CURM;
 }
-let billPicked = new Set(), billStats = {}, billShown = [];
+let billPicked = new Set(), billStats = {}, billShown = [], billShowSettled = false;
+// Small ⋯ menus on table rows (billing): one open at a time, closed by a tap elsewhere
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-billmore]');
+  document.querySelectorAll('.row-more .dd-menu.open').forEach(m=>{ if(!b || m!==b.nextElementSibling){ m.classList.remove('open'); m.previousElementSibling.setAttribute('aria-expanded','false'); } });
+  if(b){ const m=b.nextElementSibling, on=!m.classList.contains('open'); m.classList.toggle('open',on); b.setAttribute('aria-expanded',on?'true':'false');
+    if(on){ // fixed position, so a scrolling table can't clip it
+      const r=b.getBoundingClientRect(); m.style.position='fixed'; m.style.right=Math.max(8,window.innerWidth-r.right)+'px';
+      const h=m.offsetHeight||60; m.style.top=((r.bottom+6+h>window.innerHeight)? Math.max(8,r.top-6-h) : r.bottom+6)+'px'; } }
+  else if(e.target.closest('.row-more .dd-menu button')){ const m=e.target.closest('.dd-menu'); m.classList.remove('open'); }
+});
+window.addEventListener('scroll',()=>document.querySelectorAll('.row-more .dd-menu.open').forEach(m=>m.classList.remove('open')),true);
 function convNoteHTML(s,m){
   if(m==='all') return '';
   const cv=convState(s,m); if(!cv) return '';
@@ -7517,8 +7530,15 @@ function renderBilling(){
   const personal = S.students.filter(s=>s.cat==='Personal' && !s.archived);
   $('#billingEmpty').style.display = personal.length?'none':'';
   $('#billingTable').style.display = personal.length?'':'none';
-  billStats={}; billShown=personal.map(s=>s.id);
-  personal.forEach(s=>{
+  billStats={};
+  const rowsB=personal.map(s=>{
+    const bal0 = bAll ? outstandingFor(s) : sumCompleted(s,m)+carriedForward(s,m)-paidMonth(s.id,m);
+    return {s, bal0};
+  });
+  const pend=rowsB.filter(x=>x.bal0>0).sort((a,b)=>b.bal0-a.bal0), settled=rowsB.filter(x=>x.bal0<=0).sort((a,b)=>a.s.name.localeCompare(b.s.name));
+  const shownB = (billShowSettled || !pend.length) ? pend.concat(settled) : pend;
+  billShown=shownB.map(x=>x.s.id);
+  shownB.map(x=>x.s).forEach(s=>{
     const done = bAll ? S.classes.filter(c=>c.att[s.id]==='Completed').length : completedCount(s.id,m);
     const due = bAll ? sumCompleted(s,null) : sumCompleted(s,m);
     const bPend = pendingINR(s, bAll?null:m);
@@ -7538,8 +7558,11 @@ function renderBilling(){
       '<td class="r"><div class="bill-acts">'+(bAll?'<span class="muted" title="Pick a specific month to invoice">—</span>':
         ((bal>0 ? '<button class="btn tiny" data-billsum="'+s.id+'" title="'+((s.monthSumSent&&s.monthSumSent[m])?'Sent '+fmtDMY(dstr(new Date(s.monthSumSent[m])))+' \u2014 tap to send again':'WhatsApp the classes taken in '+monthLabel(m))+'">&#128172; Summary'+((s.monthSumSent&&s.monthSumSent[m])?' <span style="color:var(--green-ink)">\u2713</span>':'')+'</button>'+
                      '<button class="btn tiny gold" data-billrec="'+s.id+'" title="Record a payment for '+monthLabel(m)+'">&#8377; Record</button>' : '')+
-         '<button class="btn tiny" data-inv="'+s.id+'">Generate invoice</button>'))+'</div></td></tr>');
+         '<span class="row-more"><button class="btn tiny" data-billmore aria-label="More for '+esc(s.name)+'" aria-expanded="false">&#8943;</button><span class="dd-menu"><button type="button" data-inv="'+s.id+'">&#129534; Generate invoice</button></span></span>'))+'</div></td></tr>');
   });
+  { const old=$('#billFold'); if(old) old.remove();
+    if(pend.length && settled.length) $('#billingTable').closest('.tscroll').insertAdjacentHTML('afterend','<div id="billFold" style="padding:8px 20px 4px"><button type="button" class="link-btn" id="billFoldBtn">'+(billShowSettled?'\u25BE Hide settled students':'\u25B8 Show all students ('+settled.length+' settled)')+'</button></div>');
+    const fb=$('#billFoldBtn'); if(fb) fb.addEventListener('click',()=>{ billShowSettled=!billShowSettled; renderBilling(); }); }
   tb.querySelectorAll('[data-inv]').forEach(b=>b.addEventListener('click',()=>openInvoice(b.dataset.inv,$('#billMonth').value)));
   tb.querySelectorAll('[data-billsum]').forEach(b=>b.addEventListener('click',()=>sendMonthSummary(b.dataset.billsum,$('#billMonth').value)));
   tb.querySelectorAll('[data-billrec]').forEach(b=>b.addEventListener('click',()=>recordPaymentFor(b.dataset.billrec,$('#billMonth').value)));
@@ -7877,12 +7900,12 @@ $('#ragaNextDateSave').addEventListener('click', ()=>{
   if(!v){ toast('Pick a date first'); return; }
   S.meta.ragaNextWithdrawOverride = v;
   toast('Next eligible date updated');
-  renderAll();
+  closeModal('m-raganext'); renderAll();
 });
 $('#ragaNextDateReset').addEventListener('click', ()=>{
   delete S.meta.ragaNextWithdrawOverride;
   toast('Back to auto-calculated date');
-  renderAll();
+  closeModal('m-raganext'); renderAll();
 });
 $('#wdAdd').addEventListener('click', async ()=>{
   const amt=parseInt($('#wdAmount').value,10);
@@ -8043,10 +8066,11 @@ function renderRaga(){
   const accr=ragaAccruedAll(), wdn=ragaWithdrawnAll(), bankPending=ragaBankPending();
   const totalDone=ragaStudents().reduce((t,s)=>t+ragaCompletedAll(s),0);
   $('#ragaCards').innerHTML =
-    '<div class="stat '+(elig<0?'alert':'money')+'"><div class="label">Eligible to withdraw</div><div class="value num">'+RUPEE.format(elig)+'</div><div class="sub">'+(open?'<a href="https://ragashiksha.com/" target="_blank" rel="noopener" class="raga-link"><b>window open</b></a> — withdraw on ragashiksha.com':'window opens '+fmtD(nd))+(pendAllR?' · <b style="color:var(--gold-ink)">'+pendAllR+'</b> class'+(pendAllR===1?'':'es')+' awaiting ₹ entry':'')+'</div></div>'+
+    '<div class="stat money"><div class="label">Eligible to withdraw</div><div class="value num">'+RUPEE.format(Math.max(0,elig))+'</div><div class="sub">'+(elig<0?'<b style="color:var(--red-ink,#b42318)">'+RUPEE.format(-elig)+' more withdrawn than recorded</b> \u2014 check for RAGA classes not marked completed \u00b7 ':'')+(open?'<a href="https://ragashiksha.com/" target="_blank" rel="noopener" class="raga-link"><b>window open</b></a> — withdraw on ragashiksha.com':'window opens '+fmtD(nd))+(pendAllR?' · <b style="color:var(--gold-ink)">'+pendAllR+'</b> class'+(pendAllR===1?'':'es')+' awaiting ₹ entry':'')+'</div></div>'+
     '<div class="stat"><div class="label">Total income (all time)</div><div class="value num">'+RUPEE.format(accr)+'</div><div class="sub">from <b>'+totalDone+'</b> completed RAGA classes</div></div>'+
     '<div class="stat"><div class="label">Total withdrawn</div><div class="value num">'+RUPEE.format(wdn)+'</div><div class="sub"><b>'+S.withdrawals.length+'</b> withdrawal'+(S.withdrawals.length===1?'':'s')+(bankPending?' · <b style="color:var(--gold-ink)">'+RUPEE.format(bankPending)+'</b> in transit':'')+'</div></div>'+
-    '<div class="stat"><div class="label">Next withdrawal</div><div class="value" style="font-size:1.3rem">'+(open?'Available now':fmtD(nd))+'</div><div class="sub">'+(open?(lw?'rolling 31 days from last ('+fmtD(lw.date)+')':'no withdrawals yet — anytime'):'in <b>'+daysUntil(nd)+'</b> days')+'</div></div>';
+    '<div class="stat" id="ragaNextBox" role="button" tabindex="0" style="cursor:pointer" title="Tap to change the date"><div class="label">Next withdrawal &#9998;</div><div class="value" style="font-size:1.3rem">'+(open?'Available now':fmtD(nd))+'</div><div class="sub">'+(open?(lw?'rolling 31 days from last ('+fmtD(lw.date)+')':'no withdrawals yet — anytime'):'in <b>'+daysUntil(nd)+'</b> days')+(S.meta.ragaNextWithdrawOverride?' \u00b7 set by you':'')+'</div></div>';
+  const rnb=$('#ragaNextBox'); if(rnb){ const op=()=>{ $('#ragaNextDateOverride').value = nextWithdrawDate() || ''; openModal('m-raganext'); }; rnb.addEventListener('click',op); rnb.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); op(); } }); }
   if(!$('#wdDate').value) $('#wdDate').value=TODAY;
   if(!$('#wdReceiptRows').children.length && !$('#wdPending').checked) wdAddRow(TODAY,'');
   wdUpdateSummary();
@@ -8080,9 +8104,10 @@ function renderRaga(){
   const rs=ragaStudents().filter(s=>!s.archived);
   $('#ragaEarnEmpty').style.display = rs.length?'none':'';
   $('#ragaEarnTable').style.display = rs.length?'':'none';
-  let mTotal=0, mWithdrawn=0;
+  let mTotal=0, mWithdrawn=0, rHidden=0;
   rs.forEach(s=>{
     const done = rAll ? ragaCompletedAll(s) : completedCount(s.id,m);
+    if(!ragaShowAll && !done && !(rAll ? sumCompleted(s,null) : sumCompleted(s,m))){ rHidden++; return; }
     const earned = rAll ? sumCompleted(s,null) : sumCompleted(s,m);
     const withdrawn = sumCompletedUpTo(s, rAll?null:m, lw?lw.date:null);
     const balance = earned - withdrawn;
@@ -8098,7 +8123,11 @@ function renderRaga(){
   });
   if(rs.length) etb.insertAdjacentHTML('beforeend','<tr><td><b>Total — '+(rAll?'all months':monthLabel(m))+'</b></td><td></td><td></td><td class="r num"><b>'+RUPEE.format(mTotal)+'</b></td><td class="r num muted"><b>'+RUPEE.format(mWithdrawn)+'</b></td><td class="r num"><b>'+RUPEE.format(mTotal-mWithdrawn)+'</b></td></tr>');
   etb.querySelectorAll('[data-ropen]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.ropen)));
+  { const old=$('#ragaFold'); if(old) old.remove();
+    if(rHidden || ragaShowAll) $('#ragaEarnTable').closest('.tscroll').insertAdjacentHTML('afterend','<div id="ragaFold" style="padding:8px 20px 4px"><button type="button" class="link-btn" id="ragaFoldBtn">'+(ragaShowAll?'\u25BE Hide students with no classes':'\u25B8 Show all students ('+rHidden+' with no classes '+(rAll?'yet':'this month')+')')+'</button></div>');
+    const fb=$('#ragaFoldBtn'); if(fb) fb.addEventListener('click',()=>{ ragaShowAll=!ragaShowAll; renderRaga(); }); }
 }
+var ragaShowAll=false;
 $('#ragaMonth').addEventListener('change',renderRaga);
 function renderMyLessons(){
   const lessons = S.classes.filter(c=>c.kind==='own-lesson').sort((a,b)=> a.date===b.date?toMin(b.time)-toMin(a.time):(a.date<b.date?1:-1));
@@ -8139,12 +8168,24 @@ function renderMyLessons(){
       '<td class="num">'+fmtTime12(c.time)+'</td><td>'+esc(c.withWhom||'—')+'</td>'+
       '<td class="r num">'+c.dur+' min</td>'+
       '<td><span class="badge '+(status==='completed'?'personal':status==='cancelled'?'archived':'own-lesson')+'">'+(c.ownStatus||'Scheduled')+'</span></td>'+
-      '<td class="r num">'+(c.feeAmount!=null ? RUPEE.format(c.feeAmount) : '—')+(c.feeReceiptName ? '<button class="receipt-icon-btn" data-mlreceipt="'+c.cid+'" title="View receipt: '+esc(c.feeReceiptName)+'"><svg viewBox="0 0 24 24"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 01-7-7l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3l7.8-7.8"/></svg></button>' : '')+'</td>'+
+      '<td class="r num">'+(c.feeAmount!=null ? RUPEE.format(c.feeAmount) : (c.ownStatus==='Completed' ? '<span class="ml-fee"><button class="btn tiny gold" data-mlfee="'+c.cid+'">&#8377; Add fee</button></span>' : '—'))+(c.feeReceiptName ? '<button class="receipt-icon-btn" data-mlreceipt="'+c.cid+'" title="View receipt: '+esc(c.feeReceiptName)+'"><svg viewBox="0 0 24 24"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 01-7-7l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3l7.8-7.8"/></svg></button>' : '')+'</td>'+
       '<td class="r"><button class="btn tiny" data-mledit="'+c.cid+'">Manage</button></td></tr>');
   });
   tb.querySelectorAll('[data-mlopen],[data-mledit]').forEach(el=>{
-    el.addEventListener('click',(e)=>{ e.stopPropagation(); openClassModal(el.dataset.mlopen||el.dataset.mledit); });
+    el.addEventListener('click',(e)=>{ if(e.target.closest('.ml-fee')) return; e.stopPropagation(); openClassModal(el.dataset.mlopen||el.dataset.mledit); });
   });
+  // ₹ Add fee: type the amount right in the row (mode UPI — change it in Manage if needed)
+  tb.querySelectorAll('[data-mlfee]').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();
+    const cid=b.dataset.mlfee, box=b.closest('.ml-fee');
+    box.innerHTML='<input type="number" min="0" placeholder="₹" style="width:90px;font:inherit;font-size:.85rem;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink)"> <button class="btn tiny gold" data-mlfeesave>Save</button>';
+    const inp=box.querySelector('input'); inp.focus();
+    const save=()=>{ const v=parseInt(inp.value,10); if(isNaN(v)||v<0){ toast('Enter the amount paid'); inp.focus(); return; }
+      const c=S.classes.find(x=>x.cid===cid); if(!c) return; c.feeAmount=v; c.feeMode=c.feeMode||'UPI'; c.updatedAt=Date.now(); renderAll(); toast('Fee saved \u2014 '+RUPEE.format(v)); };
+    box.querySelector('[data-mlfeesave]').addEventListener('click',ev=>{ ev.stopPropagation(); save(); });
+    inp.addEventListener('click',ev=>ev.stopPropagation());
+    inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter') save(); if(ev.key==='Escape') renderMyLessons(); });
+  }));
   tb.querySelectorAll('[data-mlreceipt]').forEach(b=>b.addEventListener('click',(e)=>{
     e.stopPropagation();
     const c=S.classes.find(x=>x.cid===b.dataset.mlreceipt); if(!c) return;
@@ -8169,7 +8210,7 @@ function statementHTML(m){
     '<table style="margin-top:10px"><tbody>'+
     '<tr><td>Total income (all time)</td><td class="r">'+RUPEE.format(ragaAccruedAll())+'</td></tr>'+
     '<tr><td>Total withdrawn</td><td class="r">'+RUPEE.format(ragaWithdrawnAll())+'</td></tr>'+
-    '<tr><td><b>Eligible to withdraw</b></td><td class="r"><b>'+RUPEE.format(ragaEligible())+'</b></td></tr>'+
+    '<tr><td><b>Eligible to withdraw</b></td><td class="r"><b>'+RUPEE.format(Math.max(0,ragaEligible()))+'</b></td></tr>'+
     '<tr><td>Last withdrawal</td><td class="r">'+(lw?fmtDFull(lw.date):'—')+'</td></tr>'+
     '<tr><td>Next eligible date</td><td class="r">'+(withdrawOpen()?'Available now':fmtDFull(nd))+'</td></tr>'+
     '</tbody></table>'+
