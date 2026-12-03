@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zx -->
+<!-- Build: 2026-12-31zy -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1125,6 +1125,10 @@
   #printSheet{display:none}
   @media print{
     html,body{background:#F7EFDC!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    html,body,body.modal-lock{position:static!important;overflow:visible!important;height:auto!important;top:auto!important}
+    #printSheet tr{break-inside:avoid;page-break-inside:avoid}
+    #printSheet thead{display:table-header-group}
+    #printSheet h4{break-after:avoid;page-break-after:avoid}
     body>*{display:none!important}
     body #printSheet{display:block!important;font-family:'Karla',sans-serif;color:#2A2118;padding:10mm;background:#F7EFDC;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #printSheet h2{font-family:'Marcellus',serif;margin-bottom:2mm;color:#0D3B2B}
@@ -1135,6 +1139,7 @@
     #printSheet th,#printSheet td{border:1px solid #B99A5B;padding:2mm 3mm;text-align:left}
     #printSheet tbody tr:nth-child(even) td{background:#F1E7CC!important}
     #printSheet img.pbanner{width:100%;margin-bottom:4mm;border-radius:2mm}
+    #printSheet .rep-doc img.pbanner{height:50mm;object-fit:cover;object-position:center 58%}
     #printSheet{position:relative}
     #printSheet .sig-block{margin-top:8mm;text-align:right}
     #printSheet .sig-name{font-family:'Sacramento',cursive;font-size:20pt;color:#0D3B2B;line-height:1}
@@ -6437,7 +6442,7 @@ $('#calExpXlsx').addEventListener('click',()=>{
 });
 $('#calExpPdf').addEventListener('click',()=>{
   const data=calExportData(); if(!data) return;
-  printCtx=calReportHtml(data);
+  printCtx=calReportHtml(data); printName=data.title;
   $('#invTitle').textContent=data.title;
   $('#invBody').innerHTML='<div class="docwrap" style="max-height:55vh;overflow:auto">'+printCtx+'</div>';
   closeModal('m-cal-export'); openModal('m-invoice');
@@ -7805,7 +7810,7 @@ function invoiceHTML(st,m){
 let printCtx=null;
 function openInvoice(sid,m){
   const st=sById(sid); if(!st) return;
-  printCtx = invoiceHTML(st,m);
+  printCtx = invoiceHTML(st,m); printName='Invoice \u2013 '+st.name+' \u2013 '+monthLabel(m);
   $('#invTitle').textContent='Invoice — '+st.name+' · '+monthLabel(m);
   $('#invBody').innerHTML='<div class="docwrap" style="max-height:55vh;overflow:auto">'+printCtx+'</div>';
   openModal('m-invoice');
@@ -7832,14 +7837,18 @@ function registerHTML(m){
 }
 function openRegister(){
   const m=$('#billMonth').value;
-  printCtx = registerHTML(m);
+  printCtx = registerHTML(m); printName='Class register \u2013 '+(m==='all'?'All months':monthLabel(m));
   $('#invTitle').textContent='Class register — '+(m==='all'?'All months':monthLabel(m));
   $('#invBody').innerHTML='<div class="docwrap" style="max-height:55vh;overflow:auto">'+printCtx+'</div>';
   openModal('m-invoice');
 }
+var printName='';
 $('#invPrint').addEventListener('click',()=>{
   if(!printCtx) return;
   $('#printSheet').innerHTML = printCtx;
+  // The browser names the PDF after the page title — use the report's name while printing
+  const oldTitle=document.title;
+  if(printName){ document.title=printName.replace(/[\\/:*?"<>|]+/g,'-'); const back=()=>{ document.title=oldTitle; window.removeEventListener('afterprint',back); }; window.addEventListener('afterprint',back); setTimeout(back,60000); }
   // Wide reports (marked data-landscape) print on landscape A4; invoices and registers stay portrait.
   if(printCtx.includes('data-landscape')){
     const st=document.createElement('style'); st.id='printOrient'; st.textContent='@page{size:A4 landscape;margin:8mm}';
@@ -8422,7 +8431,7 @@ function statementHTML(m){
 }
 function openStatement(){
   const m=$('#ragaMonth').value;
-  printCtx = statementHTML(m);
+  printCtx = statementHTML(m); printName='RAGA earnings \u2013 '+(m==='all'?'All months':monthLabel(m));
   $('#invTitle').textContent='RAGA earnings — '+(m==='all'?'All months':monthLabel(m));
   $('#invBody').innerHTML='<div class="docwrap" style="max-height:55vh;overflow:auto">'+printCtx+'</div>';
   openModal('m-invoice');
@@ -9362,18 +9371,18 @@ $('#stmtXlsx').addEventListener('click',()=>{
   const r=repStatement(); $('#rStmtStudent').value=keepS; $('#rStmtMonth').value=keepM;
   if(r){ closeModal('m-stmt'); aoaDownload((r.file||r.name).replace(/[\\/:*?"<>|]+/g,'-'), r.title, r.sheets); }
 });
-function showPrintDoc(title, html){
-  printCtx=html;
+function showPrintDoc(title, html, name){
+  printCtx=html; printName=name||title;
   $('#invTitle').textContent=title;
   $('#invBody').innerHTML='<div class="docwrap" style="max-height:55vh;overflow:auto">'+printCtx+'</div>';
   openModal('m-invoice');
 }
-function openStatementPDF(st,m){ showPrintDoc('Statement \u2014 '+st.name+' \u00b7 '+(m==='all'?'All classes':monthLabel(m)), statementDocHTML(st,m)); }
+function openStatementPDF(st,m){ showPrintDoc('Statement \u2014 '+st.name+' \u00b7 '+(m==='all'?'All classes':monthLabel(m)), statementDocHTML(st,m), 'Statement \u2013 '+st.name+' \u2013 '+(m==='all'?'All months':monthLabel(m))); }
 // Any report as a printable document: each sheet becomes a table (money columns as ₹), wide ones on landscape A4
 function reportDocHTML(r){
   const fmtCell=(v,ci,money)=>{ v=cellVal(v); if(v==null) return ''; if(typeof v==='number' && money && money.includes(ci+1)) return RUPEE.format(v); return esc(String(v)); };
   const wide = r.sheets.some(sh=>(sh.aoa[0]||[]).length>8);
-  return '<div'+(wide?' data-landscape="1"':'')+'>'+bannerDoc()+
+  return '<div class="rep-doc"'+(wide?' data-landscape="1"':'')+'>'+bannerDoc()+
     '<div style="color:#666;font-size:.85rem;margin-bottom:8px">'+esc(r.title)+' \u00b7 generated '+fmtDFull(TODAY)+'</div>'+
     r.sheets.map(sh=>{
       const head=sh.aoa[0]||[], rows=sh.aoa.slice(1).filter(x=>x.some(c=>{ const v=cellVal(c); return v!=='' && v!=null; }));
@@ -9390,7 +9399,7 @@ document.addEventListener('click',e=>{
   if(k==='statement'){ const st=sById($('#rStmtStudent').value); if(!st){ toast('Pick a student'); return; } openStatementPDF(st,$('#rStmtMonth').value||'all'); return; }
   const builders={master:repMaster,classes:repClasses,mylessons:repMyLessons,billing:repBilling,raga:repRaga,fysummary:repFYSummary,monthlyreview:repMirRange,everything:repEverything};
   const r=builders[k] && builders[k](); if(!r) return;
-  showPrintDoc(r.title, reportDocHTML(r));
+  showPrintDoc(r.title, reportDocHTML(r), r.file||r.title);
 });
 function repEverything(){
   // build with every filter on 'all', then put your choices back
