@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-02f -->
+<!-- Build: 2027-01-02g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -229,6 +229,7 @@
   .tl-empty{color:var(--muted);font-size:.9rem;padding:26px 4px}
   /* On a phone the day is laid out at a readable width and the strip scrolls sideways (swipe) instead of squeezing every class together. */
   .tl-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:4px}
+  @media (min-width:761px){ .tl-scroll{cursor:grab} .tl-scroll.dragging{cursor:grabbing;user-select:none} .tl-scroll::-webkit-scrollbar{height:9px} .tl-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px} }
   @media (max-width:760px){
     .tl-scroll{margin:0 -6px;padding:0 6px 8px}
     .tl-block{min-width:132px}
@@ -847,8 +848,19 @@
   .howto ul{margin:4px 0 0;padding-left:18px}
   .tr-bars{display:flex;gap:10px;align-items:flex-end}
   .tr-bars .tb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:30px}
-  .tr-bars .tb i{display:block;width:18px;border-radius:3px 3px 0 0}
-  .tr-bars .tb b{font-size:.82rem} .tr-bars .tb span{font-size:.68rem;color:var(--muted)}
+  .tr-bars .tb .stk{display:flex;flex-direction:column;justify-content:flex-end;width:18px;min-height:30px}
+  .tr-bars .tb .stk i{display:block;width:18px}
+  .tr-bars .tb .stk i:first-child{border-radius:3px 3px 0 0}
+  .tr-bars .tb b{font-size:.82rem} .tr-bars .tb>span:not(.stk){font-size:.68rem;color:var(--muted)}
+  .tr-bars .tb em{font-style:normal;font-size:.66rem;font-weight:800;color:#D97706;line-height:1}
+  .tr-keep{display:block;font-size:.76rem;margin-top:4px;color:var(--muted)}
+  .tr-keep b{font-weight:800;padding:1px 7px;border-radius:999px;margin-right:2px}
+  .tr-keep.good b{background:var(--green-bg);color:var(--green-ink)} .tr-keep.ok b{background:var(--gold-bg-subtle);color:var(--gold-ink);border:1px solid var(--gold-bg)} .tr-keep.low b{background:var(--red-bg);color:var(--red-ink)}
+  .tr-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.74rem;color:var(--muted);margin:0 0 12px}
+  .tr-legend span{display:inline-flex;align-items:center;gap:5px} .tr-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .tr-often{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+  .tr-ogrid{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  @media (max-width:760px){ .tr-ogrid{grid-template-columns:1fr} }
   .tr-row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line-soft);cursor:pointer}
   .tr-row2 .who > b{display:block;font-size:.92rem} .tr-row2 .who > span{font-size:.8rem;color:var(--muted)} .tr-row2 .who > span b{color:var(--ink)}
   .slot-grid{display:inline-grid;gap:3px}
@@ -2032,8 +2044,8 @@
         <div class="panel-body"><div class="howto" id="howto-cls"><b>What it shows:</b> time spent teaching, and classes that didn't happen.<ul><li><b>Hours taught</b> counts completed classes — split by Personal / RAGA, weekday and month.</li><li><b>Missed classes</b> are classes cancelled or marked absent, with the fee they would have earned — by reason, by student and by weekday.</li><li>The centre of each doughnut is the total; the % on a slice is its share. Tap a slice or a row to highlight it and see its details.</li><li>Use the month box to look at a single month, and <b>₹ Income / Classes</b> to count missed classes by money or by number.</li></ul></div><div id="insSlots"></div></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Student trends <button type="button" class="howto-btn" data-howto="tr" aria-expanded="false">&#9432; How to read</button></h3><span class="hint">completed classes per month</span></div>
-        <div class="panel-body"><div class="howto" id="howto-tr"><b>What it shows:</b> how many classes each student completed in each of the last three finished months.<ul><li><b>Slowing down</b>: students whose classes went down by 2 or more — worth a quick message to check in.</li><li><b>Picking up</b>: students coming more often.</li><li>The small bars are the three months side by side, with the count above each. Tap a name to open the student.</li></ul></div><div id="insTrends"></div></div>
+        <div class="panel-head"><h3>Student trends <button type="button" class="howto-btn" data-howto="tr" aria-expanded="false">&#9432; How to read</button></h3><span class="hint">completed, cancelled and absent per month</span></div>
+        <div class="panel-body"><div class="howto" id="howto-tr"><b>What it shows:</b> how each student has been coming over the last three finished months.<ul><li><b>Picking up</b>: students whose completed classes went up by 2 or more. <b>Slowing down</b>: down by 2 or more — worth a quick message to check in.</li><li>Each small bar is one month: <b style="color:#22B35E">completed</b> at the bottom, with <b style="color:#FF9500">cancelled by the student</b> and <b style="color:#6B7480">absent</b> stacked on top. The number above is completed classes; <b>✗</b> under the month is how many were missed.</li><li>The coloured tag shows how sincere the attendance is: of the classes booked (not counting ones <i>you</i> cancelled), how many they came to — <b>Very regular</b> 90%+, <b>Mostly regular</b> 75–89%, <b>Often cancels</b> below 75%.</li><li><b>Often cancelling or absent</b> lists anyone else who missed 2 or more and kept under 85%, even if their numbers didn't change. Tap a name to open the student.</li></ul></div><div id="insTrends"></div></div>
       </div>
       <div class="note">Income here is counted by the month the classes were taken. For every class and payment date, download the Monthly income review from Reports.</div>
     </section>
@@ -3413,7 +3425,7 @@
         <label class="check" style="font-weight:600"><input type="checkbox" id="unupdSelAll"> <span id="unupdSelText">Select all</span></label>
         <span style="flex:1 1 auto"></span>
         <label for="unupdBulkStatus" class="tiny" style="color:var(--muted)">Mark as</label>
-        <select id="unupdBulkStatus" style="flex:0 0 auto"><option>Completed</option><option>Absent</option><option>Cancelled by Student</option><option>Cancelled by Teacher</option></select>
+        <select id="unupdBulkStatus" style="flex:0 0 auto"><option>Completed</option><option>Absent</option><option>Cancelled by Student</option><option value="Cancelled by Teacher">Cancelled by me</option></select>
         <button type="button" class="btn gold" id="unupdBulkApply" disabled>Apply</button>
       </div>
       <div class="tiny" id="unupdBulkNote" style="color:var(--muted);margin-top:6px"></div>
@@ -3605,6 +3617,8 @@ const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Satur
 const dayLabel = d => d==='any' ? 'Any Day' : DAYS[d];
 const CANC = ['Cancelled by Student','Cancelled by Teacher'];
 const STATUSES = ['Scheduled','Completed','Absent','Cancelled by Student','Cancelled by Teacher'];
+// how a status is shown: the stored 'Cancelled by Teacher' reads as 'Cancelled by me' everywhere you see it
+function attLabel(v){ return v==='Cancelled by Teacher' ? 'Cancelled by me' : v; }
 // Blob URL tracker — revokes old URLs when a new one is assigned to the same target key,
 // preventing memory leaks from accumulating unreleased object URLs across a long session.
 const _blobUrlMap = {};
@@ -5407,7 +5421,7 @@ function renderProfile(){
     const partner = c.studentIds.length>1 ? c.studentIds.filter(x=>x!==st.id).map(firstName).join(', ') : '';
     const rowId='pc'+c.cid+'-'+st.id;
     tb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-pcsel="'+c.cid+'"'+(profSelClasses.has(c.cid)?' checked':'')+' aria-label="Select class"></td><td class="muted pc-date">'+fmtD(c.date)+'</td><td class="muted pc-time">'+fmtTime12(c.time)+'</td>'+
-      '<td><span class="badge '+cls+'">'+stt+'</span>'+
+      '<td><span class="badge '+cls+'">'+attLabel(stt)+'</span>'+
         (isUSD(st)&&stt==='Completed' ? (classINR(c,st.id)!=null?' <span class="num muted">'+RUPEE.format(classINR(c,st.id))+'</span>':' <span class="badge hold">₹ pending</span>') : '')+
         (partner ? ' <span class="muted" style="font-size:.72rem">with '+esc(partner)+'</span>' : '')+'</td>'+
       '<td class="muted">'+esc(c.topic||'—')+'</td>'+
@@ -5815,7 +5829,7 @@ function renderAttRows(c){
     const usd = st && isUSD(st);
     const cur = classINR(c,sid);
     const row = document.createElement('div'); row.className='att-row';
-    const opts = STATUSES.map(x=>'<option'+(c.att[sid]===x?' selected':'')+'>'+x+'</option>').join('');
+    const opts = STATUSES.map(x=>'<option value="'+x+'"'+(c.att[sid]===x?' selected':'')+'>'+attLabel(x)+'</option>').join('');
     const mv = matStatus(c,sid);
     row.innerHTML =
       '<div class="who"><b>'+esc(st?st.name:sid)+'</b><span>'+(st?st.cat+' · '+fmtFee(st,unitFee(st,c.mode))+'/class':'')+'</span></div>'+
@@ -6948,11 +6962,15 @@ function renderTimeline(){
   const span=end-start;
   const mobile = window.matchMedia('(max-width:760px)').matches;
   const hint=$('#tlHint'); if(hint) hint.textContent=pad(start)+':00 \u2013 '+pad(end)+':00'+(mobile?' \u00b7 swipe \u2194':'');
-  // Phone: give every hour a fixed width so classes stay readable, and let the strip scroll sideways.
-  el.style.minWidth = mobile ? Math.round(span*88)+'px' : '';
+  // Every hour gets a readable width (phone 88px, laptop at least 110px), and the strip scrolls sideways when the
+  // day is longer than the screen. On the laptop, drag it with the mouse or use the scrollbar.
+  const boxW = ($('#tlScroll') && $('#tlScroll').clientWidth) || 900;
+  const lapPx = Math.max(110, boxW/span);
+  el.style.minWidth = mobile ? Math.round(span*88)+'px' : (lapPx*span > boxW+2 ? Math.round(lapPx*span)+'px' : '');
   el.insertAdjacentHTML('beforeend','<div class="tl-ruler"></div>');
-  for(let h=start;h<=end;h+=(mobile?1:2)){
-    const edge = h===start ? ' first' : ((h+(mobile?1:2))>end ? ' last' : '');
+  const hStep = mobile || lapPx>=100 ? 1 : 2;
+  for(let h=start;h<=end;h+=hStep){
+    const edge = h===start ? ' first' : ((h+hStep)>end ? ' last' : '');
     el.insertAdjacentHTML('beforeend','<span class="tl-hour'+edge+'" style="left:'+((h-start)/span*100)+'%">'+fmtTime12(pad(h)+':00')+'</span>');
   }
   const nowH = new Date();
@@ -6965,7 +6983,7 @@ function renderTimeline(){
   }
   // Classes that overlap in time get their own row instead of sitting on top of each other.
   // Every block is at least ~170px wide so the name, time and ✓ ✗ fit; work that out in hours for lane-stacking.
-  const pxPerH = mobile ? 88 : Math.max(1,(el.clientWidth||900)/span), minH = 170/pxPerH;
+  const pxPerH = mobile ? 88 : lapPx, minH = 170/pxPerH;
   const laneEnds=[], laneOf=new Map();
   todays.forEach(c=>{
     const st=toMin(c.time)/60, w=Math.max(c.dur/60, minH);
@@ -6994,15 +7012,24 @@ function renderTimeline(){
   { const lg=$('#tlLegend'); if(lg) lg.remove(); if(el.querySelector('.rs-warn')) $('#tlScroll').insertAdjacentHTML('afterend','<div id="tlLegend">'+'<div class="rs-legend"><span class="rs-warn" style="position:static;background:none">&#9888;</span> = not yet scheduled on the Raga Shiksha website \u00b7 tap the &#9888; once you\u2019ve scheduled it there</div>'+'</div>'); }
   el.querySelectorAll('[data-qc]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); quickStatus(b.dataset.qc,'Completed'); }));
   el.querySelectorAll('[data-qx]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); quickStatus(b.dataset.qx,'Cancelled by Student'); }));
-  // Phone: start the strip at the current time (or the first class) rather than at the far left.
+  // Start the strip at the current time (or the first class) rather than at the far left.
   const sc=$('#tlScroll');
-  if(mobile && sc && !sc.dataset.placed){
+  if(sc && !sc.dataset.placed && sc.scrollWidth > sc.clientWidth+2){
     const focusH = (nh>=start&&nh<=end) ? nh : toMin(todays[0].time)/60;
     sc.scrollLeft = Math.max(0, (focusH-start)/span*el.offsetWidth - 40);
     sc.dataset.placed = '1';
   }
 }
 window.matchMedia('(max-width:760px)').addEventListener('change', ()=>{ const sc=$('#tlScroll'); if(sc) delete sc.dataset.placed; renderTimeline(); });
+(function(){ // laptop: drag the day timeline sideways with the mouse (a click on a class still opens it)
+  const sc=document.getElementById('tlScroll'); if(!sc) return;
+  let x0=null, l0=0, moved=false;
+  sc.addEventListener('mousedown',e=>{ if(e.button!==0 || sc.scrollWidth<=sc.clientWidth+2) return; x0=e.clientX; l0=sc.scrollLeft; moved=false; });
+  window.addEventListener('mousemove',e=>{ if(x0===null) return; const dx=e.clientX-x0; if(Math.abs(dx)>4){ moved=true; sc.classList.add('dragging'); } if(moved) sc.scrollLeft=l0-dx; });
+  window.addEventListener('mouseup',()=>{ if(x0===null) return; x0=null; setTimeout(()=>sc.classList.remove('dragging'),0); });
+  sc.addEventListener('click',e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved=false; } }, true);
+  let rt=null; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(document.getElementById('view-dashboard').classList.contains('active')) renderTimeline(); },200); });
+})();
 function quickStatus(cid, status){
   const cl=S.classes.find(x=>x.cid===cid); if(!cl) return;
   const snap=JSON.parse(JSON.stringify(cl));
@@ -7694,7 +7721,7 @@ function renderCalendar(){
   }
   placeCalNow();
 }
-var calShowAllHours=false;
+var calShowAllHours=true;   // every hour shown by default; tap the band to shrink the free hours
 // Free windows on one date (within your teaching hours, at least an hour long), past times excluded
 function freeWindowsOn(d, dur, skipCid){
   const from=toMin(S.meta.slotFrom||'06:00'), to=toMin(S.meta.slotTo||'21:30'), gap=+S.meta.slotGap||0; dur=dur||60;
@@ -7811,7 +7838,7 @@ $('#calWeekBtn').addEventListener('click',()=>{ calMode='week'; renderCalendar()
 $('#calMonthBtn').addEventListener('click',()=>{ calMode='month'; renderCalendar(); });
 $('#calPrev').addEventListener('click',()=>{ if(calMode==='week') weekOffset--; else if(calMode==='day'){ weekOffset--; calDaySel=addDaysS(calDaySel,-7); } else monthOffset--; calShowAllHours=false; renderCalendar(); });
 $('#calNext').addEventListener('click',()=>{ if(calMode==='week') weekOffset++; else if(calMode==='day'){ weekOffset++; calDaySel=addDaysS(calDaySel,7); } else monthOffset++; calShowAllHours=false; renderCalendar(); });
-$('#calToday').addEventListener('click',()=>{ weekOffset=0; monthOffset=0; calDaySel=TODAY; calShowAllHours=false; renderCalendar(); });
+$('#calToday').addEventListener('click',()=>{ weekOffset=0; monthOffset=0; calDaySel=TODAY; renderCalendar(); });
 // Laptop keyboard: ← / → previous / next week or month, T = today
 document.addEventListener('keydown',e=>{
   const v=$('#view-calendar'); if(!v || !v.classList.contains('active') || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -8724,21 +8751,14 @@ function earlyIntentURL(c){
          ';S.android.intent.extra.alarm.MESSAGE='+encodeURIComponent(label)+';B.android.intent.extra.alarm.SKIP_UI=false;end';
 }
 function earlyCardHTML(inHeadsUp){
+  // a simple heads-up for early classes (alarms are set in the Clock app and the classes are in Google Calendar)
   const list=earlyClasses(); if(!list.length) return '';
   const today=dstr(new Date());
   const rows=list.map(c=>{
-    const a=earlyAlarmTime(c), when=(c.date===today?'Today':'Tomorrow')+' '+fmtTime12(c.time);
-    const who='<div class="who"><b>'+when+' \u2014 '+esc(sessionNames(c))+'</b><small>'+esc(c.mode||'')+' \u00b7 '+(c.dur||60)+' min \u00b7 alarm at '+a.txt+'</small></div>';
-    if(c.alarmAck) return '<div class="early-row done">'+who+'<span class="mir-ok">\u2713 Alarm set</span><button type="button" class="btn tiny" data-early-undo="'+c.cid+'">Undo</button></div>';
-    const wk = c.seriesId ? '<small style="color:var(--gold-ink)">Weekly class \u2014 make it a repeating '+DAYS[parseD(c.date).getDay()]+' alarm once and it\u2019s covered every week.</small>' : '';
-    return '<div class="early-row">'+who.replace('</small></div>','</small>'+wk+'</div>')+
-      '<span style="font-weight:800;color:var(--gold-ink);font-size:1.05rem">\u23F0 '+a.txt+'</span>'+
-      '<button type="button" class="btn tiny gold" data-early-ack="'+c.cid+'">Alarm set \u2713</button></div>';
+    const when=(c.date===today?'Today':'Tomorrow')+' '+fmtTime12(c.time);
+    return '<div class="early-row"><div class="who"><b>'+when+' \u2014 '+esc(sessionNames(c))+'</b><small>'+esc(c.mode||'')+' \u00b7 '+(c.dur||60)+' min</small></div></div>';
   }).join('');
-  const pending=list.filter(c=>!c.alarmAck).length;
-  return '<div class="early-card"'+(inHeadsUp?' style="margin:0 0 12px"':'')+'><h4>\u23F0 '+(pending?'Early class \u2014 set your alarm':'Early class \u2014 alarm set')+'</h4>'+rows+
-    (pending?'<div class="early-help">Open your Clock app, set the alarm, then tap \u201cAlarm set \u2713\u201d. (Phones don\u2019t let a web app set alarms by itself.)'+
-      (gcalOn()?' Google Calendar will also alert you at '+fmtTime12(earlyCfg().eve)+' tonight and '+earlyCfg().earlyAlerts.join(' & ')+' min before.':'')+'</div>':'')+'</div>';
+  return '<div class="early-card"'+(inHeadsUp?' style="margin:0 0 12px"':'')+'><h4>\u23F0 Early class'+(list.length>1?'es':'')+'</h4>'+rows+'</div>';
 }
 
 /* ---------- "Join next class": from 15 min before an online class until 10 min after it starts ---------- */
@@ -9307,6 +9327,7 @@ const colLetter = n => { let t=''; while(n>0){ const m=(n-1)%26; t=String.fromCh
 const isTotalLabel = row => { const first=row.map(cellVal).find(v=>typeof v==='string' && v.trim()!==''); return typeof first==='string' && /^(sub)?total|^outstanding/i.test(first.trim()); };
 function csvEscape(c){ c=(c==null?'':String(c)); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }
 async function aoaDownload(name, title, sheets){
+  sheets = (sheets||[]).map(sh=>Object.assign({}, sh, {aoa:(sh.aoa||[]).map(r=>Array.isArray(r) ? r.map(c=>c==='Cancelled by Teacher' ? 'Cancelled by me' : c) : r)}));
   if(window.ExcelJS){
     try{
       const wb=new ExcelJS.Workbook();
@@ -9603,7 +9624,7 @@ function statementDocHTML(st,m){
   }
   const cv = st.cat==='Personal' && !all ? convAmt(st,m) : 0;
   const R=v=>v==null?'\u2014':RUPEE.format(v);
-  const body=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmtDFull(r.c.date)+'</td><td>'+fmtTime12(r.c.time)+'</td><td>'+esc(r.c.att[st.id])+'</td><td>'+esc(r.c.topic||'\u2014')+(r.c.studentIds.length>1?' (batch)':'')+'</td><td class="r num">'+(r.f==null?(r.c.att[st.id]==='Completed'?'<i>\u20b9 pending</i>':'\u2014'):R(r.f))+'</td></tr>').join('');
+  const body=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmtDFull(r.c.date)+'</td><td>'+fmtTime12(r.c.time)+'</td><td>'+esc(attLabel(r.c.att[st.id]))+'</td><td>'+esc(r.c.topic||'\u2014')+(r.c.studentIds.length>1?' (batch)':'')+'</td><td class="r num">'+(r.f==null?(r.c.att[st.id]==='Completed'?'<i>\u20b9 pending</i>':'\u2014'):R(r.f))+'</td></tr>').join('');
   const pbody=pays.map(p=>'<tr><td>'+fmtDFull(p.date)+'</td><td>'+monthLabel(p.month)+'</td><td>'+esc(p.mode||'')+(p.ref?' \u00b7 '+esc(p.ref):'')+'</td><td class="r num">'+R(p.amount)+'</td></tr>').join('');
   const bal=billed-paid;
   return bannerDoc()+
@@ -9648,7 +9669,7 @@ function showPrintDoc(title, html, name){
 function openStatementPDF(st,m){ showPrintDoc('Statement \u2014 '+st.name+' \u00b7 '+(m==='all'?'All classes':monthLabel(m)), statementDocHTML(st,m), 'Statement \u2013 '+st.name+' \u2013 '+(m==='all'?'All months':monthLabel(m))); }
 // Any report as a printable document: each sheet becomes a table (money columns as ₹), wide ones on landscape A4
 function reportDocHTML(r){
-  const fmtCell=(v,ci,money)=>{ v=cellVal(v); if(v==null) return ''; if(typeof v==='number' && money && money.includes(ci+1)) return RUPEE.format(v); return esc(String(v)); };
+  const fmtCell=(v,ci,money)=>{ v=cellVal(v); if(v==null) return ''; if(v==='Cancelled by Teacher') v='Cancelled by me'; if(typeof v==='number' && money && money.includes(ci+1)) return RUPEE.format(v); return esc(String(v)); };
   const wide = r.sheets.some(sh=>(sh.aoa[0]||[]).length>8);
   return '<div class="rep-doc"'+(wide?' data-landscape="1"':'')+'>'+bannerDoc()+
     '<div style="color:#666;font-size:.85rem;margin-bottom:8px">'+esc(r.title)+' \u00b7 generated '+fmtDFull(TODAY)+'</div>'+
@@ -10046,19 +10067,40 @@ $$('[data-flow]').forEach(b=>b.addEventListener('click',()=>{ insFlowBy=b.datase
 /* ---------- Insights: student trends (last 3 finished months) ---------- */
 function renderInsTrends(){
   const el=$('#insTrends'); if(!el) return;
-  const m3=[addMonthsKey(CURM,-3),addMonthsKey(CURM,-2),addMonthsKey(CURM,-1)];
-  const rows=S.students.filter(s=>!s.archived).map(s=>({s, n:m3.map(m=>completedCount(s.id,m))})).filter(x=>x.n.some(v=>v>0));
-  const down=rows.filter(x=>x.n[0]-x.n[2]>=2).sort((a,b)=>(b.n[0]-b.n[2])-(a.n[0]-a.n[2]));
+  const m3=[addMonthsKey(CURM,-3),addMonthsKey(CURM,-2),addMonthsKey(CURM,-1)], ML=m3.map(shortM);
+  // per student and month: completed, cancelled by the student, absent (classes you cancelled are not counted against them)
+  const mstat=(sid,m)=>{ let done=0,canc=0,abs=0; S.classes.forEach(c=>{ if(c.kind==='own-lesson' || monthKey(c.date)!==m) return; const a=c.att[sid]; if(a==='Completed') done++; else if(a==='Cancelled by Student') canc++; else if(a==='Absent') abs++; }); return {done,canc,abs}; };
+  const rows=S.students.filter(s=>!s.archived).map(s=>{
+    const d=m3.map(m=>mstat(s.id,m)), done=d.reduce((t,x)=>t+x.done,0), canc=d.reduce((t,x)=>t+x.canc,0), abs=d.reduce((t,x)=>t+x.abs,0), booked=done+canc+abs;
+    return {s, d, n:d.map(x=>x.done), done, canc, abs, booked, pct: booked ? Math.round(done/booked*100) : 0};
+  }).filter(x=>x.booked>0);
   const up=rows.filter(x=>x.n[2]-x.n[0]>=2).sort((a,b)=>(b.n[2]-b.n[0])-(a.n[2]-a.n[0]));
-  const ML=m3.map(shortM);
-  const bars=(n,col)=>{ const mx=Math.max(...n,1); return '<span class="tr-bars">'+n.map((v,i)=>'<span class="tb"><b>'+v+'</b><i style="height:'+Math.max(3,Math.round(v/mx*26))+'px;background:'+col+';opacity:'+(i===2?1:.55)+'"></i><span>'+ML[i]+'</span></span>').join('')+'</span>'; };
+  const down=rows.filter(x=>x.n[0]-x.n[2]>=2).sort((a,b)=>(b.n[0]-b.n[2])-(a.n[0]-a.n[2]));
+  const listed=new Set([...up,...down].map(x=>x.s.id));   // already shown above, with their tag
+  const often=rows.filter(x=>!listed.has(x.s.id) && x.canc+x.abs>=2 && x.pct<85).sort((a,b)=>a.pct-b.pct||(b.canc+b.abs)-(a.canc+a.abs)).slice(0,6);
+  const CAN='#FF9500', ABS='#9AA3AD';
+  const bars=(x,col)=>{ const mx=Math.max(1,...x.d.map(v=>v.done+v.canc+v.abs));
+    return '<span class="tr-bars">'+x.d.map((v,i)=>{ const h=k=>k?Math.max(3,Math.round(k/mx*30)):0, miss=v.canc+v.abs;
+      return '<span class="tb" title="'+ML[i]+': '+v.done+' completed'+(v.canc?', '+v.canc+' cancelled by student':'')+(v.abs?', '+v.abs+' absent':'')+'"><b>'+v.done+'</b>'+
+        '<span class="stk">'+(v.abs?'<i style="height:'+h(v.abs)+'px;background:'+ABS+'"></i>':'')+(v.canc?'<i style="height:'+h(v.canc)+'px;background:'+CAN+'"></i>':'')+
+        '<i style="height:'+(v.done?h(v.done):2)+'px;background:'+col+';opacity:'+(i===2?1:.6)+'"></i></span>'+
+        '<span>'+ML[i]+'</span><em>'+(miss?'✗'+miss:'&nbsp;')+'</em></span>'; }).join('')+'</span>'; };
+  const keep=x=>{ const cls = x.pct>=90 ? 'good' : x.pct>=75 ? 'ok' : 'low', tag = x.pct>=90 ? 'Very regular' : x.pct>=75 ? 'Mostly regular' : 'Often cancels';
+    const bits=[]; if(x.canc) bits.push('cancelled '+x.canc); if(x.abs) bits.push('absent '+x.abs);
+    return '<span class="tr-keep '+cls+'"><b>'+tag+'</b> · came to '+x.done+' of '+x.booked+' booked ('+x.pct+'%)'+(bits.length?' · '+bits.join(', '):'')+'</span>'; };
   const say=(x,dir)=>esc(x.s.name)+' took <b>'+x.n[0]+'</b> class'+(x.n[0]===1?'':'es')+' in '+ML[0]+', '+(dir<0?'down':'up')+' to <b>'+x.n[2]+'</b> in '+ML[2];
-  const row=(x,col,dir)=>'<div class="tr-row2" data-trs="'+x.s.id+'"><span class="who"><b>'+esc(x.s.name)+' <span style="font-weight:500;font-size:.76rem;color:var(--muted)">'+esc(x.s.cat)+'</span></b><span>'+say(x,dir)+'</span></span>'+bars(x.n,col)+'</div>';
-  const hdr='<div class="tiny" style="color:var(--muted);margin-bottom:10px">Completed classes in '+ML.join(', ')+' — students whose count changed by 2 or more. Tap a name to open the student.</div>';
-  el.innerHTML = (!down.length && !up.length)
-    ? hdr+'<div class="tr-empty">Everyone steady — no student’s classes changed by 2 or more a month.</div>'
-    : hdr+'<div class="tr-cols"><div><div class="tr-h" style="color:var(--red-ink)">&#9660; Slowing down</div>'+(down.length?down.map(x=>row(x,'#EF4444',-1)).join(''):'<div class="tr-empty">Nobody</div>')+'</div>'+
-      '<div><div class="tr-h" style="color:var(--green-ink)">&#9650; Picking up</div>'+(up.length?up.map(x=>row(x,'#22B35E',1)).join(''):'<div class="tr-empty">Nobody</div>')+'</div></div>';
+  const who=x=>'<b>'+esc(x.s.name)+' <span style="font-weight:500;font-size:.76rem;color:var(--muted)">'+esc(x.s.cat)+'</span></b>';
+  const row=(x,col,dir)=>'<div class="tr-row2" data-trs="'+x.s.id+'"><span class="who">'+who(x)+'<span>'+say(x,dir)+'</span>'+keep(x)+'</span>'+bars(x,col)+'</div>';
+  const orow=x=>'<div class="tr-row2" data-trs="'+x.s.id+'"><span class="who">'+who(x)+keep(x)+'</span>'+bars(x,'#22B35E')+'</div>';
+  const legend='<div class="tr-legend"><span><i style="background:#22B35E"></i>completed</span><span><i style="background:'+CAN+'"></i>cancelled by student</span><span><i style="background:'+ABS+'"></i>absent</span><span>✗ = classes missed that month</span></div>';
+  const hdr='<div class="tiny" style="color:var(--muted);margin-bottom:6px">'+ML.join(', ')+' — students whose completed classes changed by 2 or more, and students who often cancel or miss. Tap a name to open the student.</div>'+legend;
+  let html=hdr;
+  if(!down.length && !up.length) html+='<div class="tr-empty">Everyone steady — no student’s completed classes changed by 2 or more a month.</div>';
+  else html+='<div class="tr-cols"><div><div class="tr-h" style="color:var(--green-ink)">&#9650; Picking up</div>'+(up.length?up.map(x=>row(x,'#22B35E',1)).join(''):'<div class="tr-empty">Nobody</div>')+'</div>'+
+    '<div><div class="tr-h" style="color:var(--red-ink)">&#9660; Slowing down</div>'+(down.length?down.map(x=>row(x,'#22B35E',-1)).join(''):'<div class="tr-empty">Nobody</div>')+'</div></div>';
+  html+='<div class="tr-often"><div class="tr-h" style="color:var(--gold-ink)">&#9888; Often cancelling or absent</div>'+
+    (often.length ? '<div class="tr-ogrid">'+often.map(orow).join('')+'</div>' : '<div class="tr-empty">No one else — everyone not listed above kept at least 85% of their booked classes.</div>')+'</div>';
+  el.innerHTML=html;
   el.querySelectorAll('[data-trs]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.trs)));
 }
 function renderInsights(){
@@ -10831,7 +10873,7 @@ function reminderState(){
 function renderHeadsUpBtn(){
   const b=$('#headsUpCount'); if(!b) return;
   const r=reminderState();
-  const n=(syncAlerts().length?1:0)+(earlyClasses().some(c=>!c.alarmAck)?1:0)+(r.un.length?1:0)+(r.bOver?1:0)+(r.needCount?1:0)+((r.matP.overdue||r.matP.today)?1:0)+((r.rsTodo.length||r.rsNo.length)?1:0);
+  const n=(syncAlerts().length?1:0)+(r.un.length?1:0)+(r.bOver?1:0)+(r.needCount?1:0)+((r.matP.overdue||r.matP.today)?1:0)+((r.rsTodo.length||r.rsNo.length)?1:0);
   b.style.display = n ? '' : 'none';
   b.textContent = n;
 }
