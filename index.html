@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zz -->
+<!-- Build: 2027-01-01a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -763,7 +763,19 @@
   .seg button{border:0;background:none;padding:4px 11px;font:inherit;font-size:.7rem;cursor:pointer;color:var(--muted)}
   .seg button.on{background:var(--gold-bg);color:var(--gold-ink);font-weight:700}
   #insBars,#insTrend,#insSlots{position:relative}
-  .ins-viewsw .btn.on,#insSlots .btn.on{background:var(--gold);border-color:var(--gold);color:#fff}
+  .ins-viewsw .btn.on,#insSlots .btn.on,.flow-sw .btn.on{background:var(--gold);border-color:var(--gold);color:#fff}
+  .flow-what{font-size:.86rem;font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .flow-what .tag{font-size:.74rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--gold-bg-subtle);color:var(--gold-ink);border:1px solid var(--gold)}
+  .howto-btn{border:0;background:none;color:var(--gold-ink);font-family:'Karla',system-ui,sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;padding:2px 4px;white-space:nowrap}
+  .howto{display:none;background:var(--paper);border-left:3px solid var(--gold);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:.84rem;line-height:1.6;color:var(--ink)}
+  .howto.open{display:block}
+  .howto ul{margin:4px 0 0;padding-left:18px}
+  .tr-bars{display:flex;gap:10px;align-items:flex-end}
+  .tr-bars .tb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:30px}
+  .tr-bars .tb i{display:block;width:18px;border-radius:3px 3px 0 0}
+  .tr-bars .tb b{font-size:.82rem} .tr-bars .tb span{font-size:.68rem;color:var(--muted)}
+  .tr-row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line-soft);cursor:pointer}
+  .tr-row2 .who > b{display:block;font-size:.92rem} .tr-row2 .who > span{font-size:.8rem;color:var(--muted)} .tr-row2 .who > span b{color:var(--ink)}
   .slot-grid{display:inline-grid;gap:3px}
   .slot-grid .sh{font-size:.68rem;color:var(--muted);text-align:center;align-self:end}
   .slot-grid .sd{font-size:.74rem;font-weight:700;color:var(--muted);padding-right:6px;align-self:center}
@@ -1915,20 +1927,20 @@
       <div class="mini-stats etiles" id="insCards"></div>
       <div id="insMyPracticeWrap"><div class="mini-stats etiles" id="insMyPracticeCards"></div></div>
       <div class="panel">
-        <div class="panel-head"><h3>Monthly income <span class="tiny" style="color:var(--muted);font-weight:500;font-family:inherit">(earned from completed classes)</span></h3><span class="hint"><span class="dot" style="background:var(--green)"></span> Personal + <span class="dot" style="background:var(--purple)"></span> RAGA &middot; * this month so far &middot; tap a bar</span></div>
-        <div class="panel-body"><div class="ins-viewsw" style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn tiny" data-insview="bars">&#9646;&#9646; Bars</button><button type="button" class="btn tiny" data-insview="lines">&#8767; Lines</button></div><div id="insBars"></div><div id="insTrend" style="display:none"></div></div>
+        <div class="panel-head"><h3>Monthly income <span class="tiny" style="color:var(--muted);font-weight:500;font-family:inherit">(earned from completed classes)</span> <button type="button" class="howto-btn" data-howto="inc" aria-expanded="false">&#9432; How to read</button></h3><span class="hint"><span class="dot" style="background:var(--green)"></span> Personal + <span class="dot" style="background:var(--purple)"></span> RAGA &middot; * this month so far &middot; tap a bar</span></div>
+        <div class="panel-body"><div class="howto" id="howto-inc"><b>What it shows:</b> how much you earned each month from <b>completed</b> classes — not when the money came in.<ul><li>Each bar is one month: <b>green</b> = Personal, <b>purple</b> = RAGA. The number on top is the month's total.</li><li>The dashed gold line is your average for the months shown. <b>*</b> marks this month, still in progress.</li><li>Tap a bar to see the exact split. Switch to <b>Lines</b> to compare Personal and RAGA over time.</li><li>Change the months with the <b>Showing</b> bar at the top of the page.</li></ul></div><div class="ins-viewsw" style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn tiny" data-insview="bars">&#9646;&#9646; Bars</button><button type="button" class="btn tiny" data-insview="lines">&#8767; Lines</button></div><div id="insBars"></div><div id="insTrend" style="display:none"></div></div>
       </div>
       <div class="panel" id="insFlowPanel">
-        <div class="panel-head"><h3>Earned vs received</h3><div class="flow-sw" role="group" aria-label="Show"><button type="button" class="btn tiny on" data-flow="all">All</button><button type="button" class="btn tiny" data-flow="pers">Personal</button><button type="button" class="btn tiny" data-flow="raga">RAGA</button></div></div>
-        <div class="panel-body" id="insFlow"></div>
+        <div class="panel-head"><h3>Earned vs received <button type="button" class="howto-btn" data-howto="flow" aria-expanded="false">&#9432; How to read</button></h3><div class="flow-sw" role="group" aria-label="Show"><button type="button" class="btn tiny on" data-flow="all">All</button><button type="button" class="btn tiny" data-flow="pers">Personal</button><button type="button" class="btn tiny" data-flow="raga">RAGA</button></div></div>
+        <div class="panel-body"><div class="howto" id="howto-flow"><b>What it shows:</b> of the fees you earned from classes taken in this period, how much has actually reached you.<ul><li>The half-circle shows the share already received.</li><li><b style="color:#22B35E">Green</b> = received (Personal fees paid, RAGA money in your bank). <b style="color:#D98A00">Amber</b> = on its way (RAGA withdrawn but not yet in your bank). <b style="color:#E04848">Red</b> = still to come (Personal fees unpaid, RAGA not yet withdrawn).</li><li>Each month's bar is as long as that month's earnings and coloured the same way. Tap a month for its full split.</li><li>A payment counts for the month of the classes. If a student pays extra, it first clears their oldest unpaid months.</li><li>Use <b>All / Personal / RAGA</b> to look at one kind only — the heading tells you which one you are seeing.</li></ul></div><div id="insFlow"></div></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Classes &amp; hours</h3><span class="hint">missed = cancelled or absent</span></div>
-        <div class="panel-body" id="insSlots"></div>
+        <div class="panel-head"><h3>Classes &amp; hours <button type="button" class="howto-btn" data-howto="cls" aria-expanded="false">&#9432; How to read</button></h3><span class="hint">missed = cancelled or absent</span></div>
+        <div class="panel-body"><div class="howto" id="howto-cls"><b>What it shows:</b> time spent teaching, and classes that didn't happen.<ul><li><b>Hours taught</b> counts completed classes — split by Personal / RAGA, weekday and month.</li><li><b>Missed classes</b> are classes cancelled or marked absent, with the fee they would have earned — by reason, by student and by weekday.</li><li>The centre of each doughnut is the total; the % on a slice is its share. Tap a slice or a row to highlight it and see its details.</li><li>Use the month box to look at a single month, and <b>₹ Income / Classes</b> to count missed classes by money or by number.</li></ul></div><div id="insSlots"></div></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Student trends</h3><span class="hint">classes per month, last 3 months</span></div>
-        <div class="panel-body" id="insTrends"></div>
+        <div class="panel-head"><h3>Student trends <button type="button" class="howto-btn" data-howto="tr" aria-expanded="false">&#9432; How to read</button></h3><span class="hint">completed classes per month</span></div>
+        <div class="panel-body"><div class="howto" id="howto-tr"><b>What it shows:</b> how many classes each student completed in each of the last three finished months.<ul><li><b>Slowing down</b>: students whose classes went down by 2 or more — worth a quick message to check in.</li><li><b>Picking up</b>: students coming more often.</li><li>The small bars are the three months side by side, with the count above each. Tap a name to open the student.</li></ul></div><div id="insTrends"></div></div>
       </div>
       <div class="note">Income here is counted by the month the classes were taken. For every class and payment date, download the Monthly income review from Reports.</div>
     </section>
@@ -8876,9 +8888,16 @@ document.addEventListener('click',e=>{
 // excess to the next ones — the same rule as the Forecast workbook — and its bank receipts follow it, oldest first.
 const mirByTime=(a,b)=> a.c.date===b.c.date ? (toMin(a.c.time)-toMin(b.c.time) || a.stu.name.localeCompare(b.stu.name)) : (a.c.date<b.c.date?-1:1);
 function mirPersonal(months){
+  // Works over the student's whole history, so a payment recorded for a later month that also covers older dues
+  // (or an advance that covers later months) is counted against the right classes — the same running balance as Earnings.
   const set=new Set(months), items=[], pays=[], rows={};
   S.students.filter(s=>s.cat==='Personal').forEach(stu=>{
-    months.forEach(m=>{
+    const allM=[...new Set(S.classes.filter(c=>c.kind!=='own-lesson' && c.att[stu.id]==='Completed').map(c=>monthKey(c.date))
+      .concat(S.payments.filter(p=>p.studentId===stu.id).map(p=>p.month)))].sort();
+    const open=[];                 // unpaid items from earlier months, oldest first
+    let credit=[];                 // unused money from earlier months' payments {amt,date,mode}
+    const payInto=(it,amt,date,mode)=>{ const u=Math.min(it.amt-it.rec,amt); if(u<=0.005) return 0; it.rec+=u; it.recs.push({date,amt:u,mode}); return u; };
+    allM.forEach(m=>{
       const its=[];
       S.classes.forEach(c=>{ if(c.kind!=='own-lesson' && c.att[stu.id]==='Completed' && monthKey(c.date)===m) its.push({c,sid:stu.id,stu,m,amt:classAmount(stu,c),kind:'class',rec:0,recs:[]}); });
       its.sort(mirByTime);
@@ -8889,23 +8908,31 @@ function mirPersonal(months){
         its.splice(its.indexOf(at)+1,0,it);
       }
       const ps=S.payments.filter(p=>p.studentId===stu.id && p.month===m).sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:0));
-      if(!its.length && !ps.length) return;
-      let k=0;
+      // 1) money left over from earlier months pays this month's classes
+      credit.forEach(cr=>{ its.forEach(it=>{ if(cr.amt>0.005) cr.amt-=payInto(it,cr.amt,cr.date,cr.mode); }); });
+      credit=credit.filter(cr=>cr.amt>0.005);
+      // 2) this month's payments: its own classes first, then the oldest unpaid months, then kept as credit
       ps.forEach(p=>{
-        let left=p.amount, used=0;
-        while(left>0.005 && k<its.length){
-          const it=its[k], need=it.amt-it.rec;
-          if(need<=0.005){ k++; continue; }
-          const u=Math.min(need,left); it.rec+=u; it.recs.push({date:p.date,amt:u,mode:p.mode}); left-=u; used+=u;
-          if(it.amt-it.rec<=0.005) k++;
-        }
-        pays.push({p,stu,m,applied:used,advance:left});
+        let left=p.amount, own=0, older=0;
+        its.forEach(it=>{ if(left>0.005){ const u=payInto(it,left,p.date,p.mode); left-=u; own+=u; } });
+        open.forEach(it=>{ if(left>0.005){ const u=payInto(it,left,p.date,p.mode); left-=u; older+=u; } });
+        const cr = left>0.005 ? {amt:left,date:p.date,mode:p.mode} : null;
+        if(cr) credit.push(cr);
+        if(set.has(m)) pays.push({p,stu,m,applied:own,older,advance:left,_cr:cr});
       });
-      const earned=its.reduce((t,x)=>t+x.amt,0), paid=ps.reduce((t,p)=>t+p.amount,0);
-      rows[stu.id+'|'+m]={stu,m,earned,paid,due:Math.max(0,earned-paid),adv:Math.max(0,paid-earned),n:its.filter(x=>x.kind==='class').length};
-      its.forEach(x=>items.push(x));
+      its.forEach(it=>{ if(it.amt-it.rec>0.005) open.push(it); });
+      for(let k=open.length-1;k>=0;k--) if(open[k].amt-open[k].rec<=0.005) open.splice(k,1);
+      if(set.has(m) && (its.length || ps.length)) rows[stu.id+'|'+m]={stu,m,its,earned:its.reduce((t,x)=>t+x.amt,0),n:its.filter(x=>x.kind==='class').length};
+    });
+    // final figures, after later payments have cleared older months
+    pays.filter(x=>x.stu===stu).forEach(x=>{ const unused=x._cr?x._cr.amt:0; x.later=Math.max(0,x.advance-unused); x.advance=unused; x.applied+=x.older+x.later; });
+    Object.values(rows).filter(r=>r.stu===stu).forEach(r=>{
+      r.paid=r.its.reduce((t,x)=>t+x.rec,0); r.due=Math.max(0,r.earned-r.paid);
+      r.adv=pays.filter(x=>x.stu===stu && x.m===r.m).reduce((t,x)=>t+x.advance,0);
+      r.its.forEach(x=>items.push(x));
     });
   });
+  Object.values(rows).forEach(r=>{ delete r.its; });
   items.sort((a,b)=> a.m===b.m ? mirByTime(a,b) || (a.kind==='conv'?1:-1) : (a.m<b.m?-1:1));
   pays.sort((a,b)=> a.p.date<b.p.date?-1:(a.p.date>b.p.date?1:0));
   return {items,pays,rows:Object.values(rows)};
@@ -9770,7 +9797,7 @@ function renderInsFlow(ms){
   };
   const rows=X.per.map(x=>Object.assign({m:x.m,x},part(x)));
   const T=rows.reduce((t,r)=>({e:t.e+r.e,got:t.got+r.got,way:t.way+r.way,due:t.due+r.due,adv:t.adv+r.adv}),{e:0,got:0,way:0,due:0,adv:0});
-  if(T.e<=0){ el.innerHTML='<div class="tiny">No completed '+(F==='pers'?'Personal ':F==='raga'?'RAGA ':'')+'classes in this period yet.</div>'; return; }
+  if(T.e<=0){ el.innerHTML='<div class="flow-what">Showing <span class="tag">'+({all:'All students',pers:'Personal students only',raga:'RAGA students only'}[F])+'</span></div><div class="tiny">No completed '+(F==='pers'?'Personal ':F==='raga'?'RAGA ':'')+'classes in this period yet.</div>'; return; }
   const pc=v=>Math.round(v/T.e*100);
   // gauge (half circle)
   const g=(()=>{ const W=240,Hh=140,C=120,CY=124,R=100,SW=24; let a=Math.PI, out='';
@@ -9794,7 +9821,7 @@ function renderInsFlow(ms){
   let bars='<div class="flow-months">'+list.map(r=>{
     const w=v=>(v/maxE*100).toFixed(2)+'%', p=r.e?Math.round(r.got/r.e*100):0;
     return '<div class="fm'+(insFlowSel===r.m?' sel':'')+'" data-fm="'+r.m+'"><span class="ml">'+shortM(r.m)+(r.m.slice(0,4)!==CURM.slice(0,4)?' \''+r.m.slice(2,4):'')+(r.m===CURM?'*':'')+'</span>'+
-      (r.e<=0 ? '<span class="tiny" style="color:var(--muted)">no classes</span>' :
+      (r.e<=0 ? '<span class="tiny" style="color:var(--muted)">'+(r.m===CURM?'no completed classes yet':'no classes')+'</span>' :
       '<span class="bar" style="width:'+Math.max(4,r.e/maxE*100)+'%">'+(r.got?'<span class="c-g" style="width:'+(r.got/r.e*100)+'%"></span>':'')+(r.way?'<span class="c-a" style="width:'+(r.way/r.e*100)+'%"></span>':'')+(r.due?'<span class="c-r" style="width:'+(r.due/r.e*100)+'%"></span>':'')+'</span>')+
       '<span class="mr">'+(r.e?'<b>'+R$(r.e)+'</b> · '+p+'% in':'')+'</span></div>'+
       (insFlowSel===r.m ? '<div class="fm-detail"><b>'+monthLabel(r.m)+(r.m===CURM?' (so far)':'')+'</b> — earned '+R$(r.e)+'<br>'+
@@ -9818,12 +9845,14 @@ function renderInsFlow(ms){
     const nw=t.rNW, tr=t.rT;
     facts.push('<div class="ff"><b>RAGA status</b><div style="margin-top:6px">'+(nw>0?'<b style="color:var(--red-ink)">'+R$(nw)+'</b> is still on the RAGA website — not withdrawn yet.<br>':'All of it has been withdrawn.<br>')+(tr>0?'<b>'+R$(tr)+'</b> withdrawn and on its way to your bank.':'Nothing waiting to reach your bank.')+'</div></div>');
   }
-  el.innerHTML='<div class="flow-top">'+g+'<div class="flow-key">'+key+'</div></div>'+
+  const whatTxt={all:'All students \u2014 Personal + RAGA',pers:'Personal students only',raga:'RAGA students only'}[F];
+  el.innerHTML='<div class="flow-what">Showing <span class="tag">'+whatTxt+'</span><span style="font-weight:500;color:var(--muted)">\u00b7 '+esc(insPeriodLabel()||'All time')+'</span></div><div class="flow-top">'+g+'<div class="flow-key">'+key+'</div></div>'+
     '<div class="ins-sub-h" style="margin-top:20px">Month by month <span class="tiny" style="font-weight:500;color:var(--muted)">· bar length = earned · tap a month for the split</span></div>'+bars+
     '<div class="flow-facts">'+facts.join('')+'</div>';
   el.querySelectorAll('[data-fm]').forEach(b=>b.addEventListener('click',()=>{ insFlowSel = insFlowSel===b.dataset.fm ? null : b.dataset.fm; renderInsFlow(ms); }));
   el.querySelectorAll('[data-owe]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.owe)));
 }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-howto]'); if(!b) return; e.stopPropagation(); const box=$('#howto-'+b.dataset.howto); const on=!box.classList.contains('open'); box.classList.toggle('open',on); b.setAttribute('aria-expanded',on?'true':'false'); b.innerHTML=on?'&#9432; Hide help':'&#9432; How to read'; });
 $$('[data-flow]').forEach(b=>b.addEventListener('click',()=>{ insFlowBy=b.dataset.flow; renderInsFlow(insPeriodMonths()); }));
 /* ---------- Insights: student trends (last 3 finished months) ---------- */
 function renderInsTrends(){
@@ -9832,14 +9861,15 @@ function renderInsTrends(){
   const rows=S.students.filter(s=>!s.archived).map(s=>({s, n:m3.map(m=>completedCount(s.id,m))})).filter(x=>x.n.some(v=>v>0));
   const down=rows.filter(x=>x.n[0]-x.n[2]>=2).sort((a,b)=>(b.n[0]-b.n[2])-(a.n[0]-a.n[2]));
   const up=rows.filter(x=>x.n[2]-x.n[0]>=2).sort((a,b)=>(b.n[2]-b.n[0])-(a.n[2]-a.n[0]));
-  const spark=(n,col)=>{ const mx=Math.max(...n,1), pts=n.map((v,i)=>(4+i*24)+','+(22-v/mx*18).toFixed(1)).join(' ');
-    return '<svg viewBox="0 0 56 26" width="56" height="26"><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+n.map((v,i)=>'<circle cx="'+(4+i*24)+'" cy="'+(22-v/mx*18).toFixed(1)+'" r="2.6" fill="'+col+'"/>').join('')+'</svg>'; };
-  const row=(x,col,arrow)=>'<div class="tr-row" data-trs="'+x.s.id+'"><span><b>'+esc(x.s.name)+'</b> <span class="tiny" style="color:var(--muted)">'+esc(x.s.cat)+'</span></span><span class="seq">'+x.n.map((v,i)=>i===2?'<b>'+v+'</b>':v).join(' → ')+' '+arrow+'</span>'+spark(x.n,col)+'</div>';
-  const hdr='<div class="tiny" style="color:var(--muted);margin-bottom:10px">'+m3.map(shortM).join(' → ')+' · tap a name to open the profile</div>';
+  const ML=m3.map(shortM);
+  const bars=(n,col)=>{ const mx=Math.max(...n,1); return '<span class="tr-bars">'+n.map((v,i)=>'<span class="tb"><b>'+v+'</b><i style="height:'+Math.max(3,Math.round(v/mx*26))+'px;background:'+col+';opacity:'+(i===2?1:.55)+'"></i><span>'+ML[i]+'</span></span>').join('')+'</span>'; };
+  const say=(x,dir)=>esc(x.s.name)+' took <b>'+x.n[0]+'</b> class'+(x.n[0]===1?'':'es')+' in '+ML[0]+', '+(dir<0?'down':'up')+' to <b>'+x.n[2]+'</b> in '+ML[2];
+  const row=(x,col,dir)=>'<div class="tr-row2" data-trs="'+x.s.id+'"><span class="who"><b>'+esc(x.s.name)+' <span style="font-weight:500;font-size:.76rem;color:var(--muted)">'+esc(x.s.cat)+'</span></b><span>'+say(x,dir)+'</span></span>'+bars(x.n,col)+'</div>';
+  const hdr='<div class="tiny" style="color:var(--muted);margin-bottom:10px">Completed classes in '+ML.join(', ')+' — students whose count changed by 2 or more. Tap a name to open the student.</div>';
   el.innerHTML = (!down.length && !up.length)
-    ? hdr+'<div class="tr-empty">Everyone steady — no student changed by 2 or more classes a month.</div>'
-    : hdr+'<div class="tr-cols"><div><div class="tr-h" style="color:var(--red-ink)">&#9660; Slowing down</div>'+(down.length?down.map(x=>row(x,'#EF4444','<span style="color:var(--red-ink)">▼</span>')).join(''):'<div class="tr-empty">Nobody</div>')+'</div>'+
-      '<div><div class="tr-h" style="color:var(--green-ink)">&#9650; Picking up</div>'+(up.length?up.map(x=>row(x,'#22B35E','<span style="color:var(--green-ink)">▲</span>')).join(''):'<div class="tr-empty">Nobody</div>')+'</div></div>';
+    ? hdr+'<div class="tr-empty">Everyone steady — no student’s classes changed by 2 or more a month.</div>'
+    : hdr+'<div class="tr-cols"><div><div class="tr-h" style="color:var(--red-ink)">&#9660; Slowing down</div>'+(down.length?down.map(x=>row(x,'#EF4444',-1)).join(''):'<div class="tr-empty">Nobody</div>')+'</div>'+
+      '<div><div class="tr-h" style="color:var(--green-ink)">&#9650; Picking up</div>'+(up.length?up.map(x=>row(x,'#22B35E',1)).join(''):'<div class="tr-empty">Nobody</div>')+'</div></div>';
   el.querySelectorAll('[data-trs]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.trs)));
 }
 function renderInsights(){
