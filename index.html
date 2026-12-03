@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03b -->
+<!-- Build: 2027-01-03c -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -730,16 +730,39 @@
   #notFilterBtn.on{border-color:var(--gold);background:var(--gold-bg-subtle);color:var(--gold-ink)}
   @media (max-width:600px){ .lt-long{display:none} .lib-bar .search-input{flex-basis:100%} .lib-bar .lib-tbtn{flex:1 1 0;justify-content:center;padding:0 8px;font-size:.8rem} .lib-bar .lib-filter-wrap{flex:1 1 0;display:flex} .lib-bar .lib-filter-wrap .lib-tbtn{flex:1 1 auto} }
   /* add / edit form */
+  .nf-modal{max-width:720px}
   #m-notation .modal-foot{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line);z-index:6;border-radius:0 0 14px 14px}
-  .nf-for{display:flex;align-items:center;gap:10px;margin:2px 0 16px}
-  .nf-for-lbl{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-  .nf-for .tp-seg{flex:1 1 auto;max-width:380px}
+  .nf-head{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line-soft)}
+  #notModalTitle{font-family:'Marcellus',serif;font-size:1.45rem;line-height:1.2;margin:0}
+  .nf-sub{font-size:.86rem;color:var(--muted);margin-top:4px}
+  .nf-src{width:100%;max-width:none}
+  .nf-src button{padding:9px 0;font-size:.88rem}
+  .nf-card{padding:14px}
+  .nf-card-note{font-size:.74rem;color:var(--muted)}
+  .nf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+  .nf-grid .nf-full{grid-column:1/-1}
+  @media (max-width:600px){ .nf-grid{grid-template-columns:1fr} }
+  #m-notation .field{margin:0}
+  #m-notation .field label{font-size:.7rem;letter-spacing:.1em;font-weight:800;margin-bottom:5px}
+  .nf-req{color:var(--red-ink)}
+  #m-notation .field input,#m-notation .field select,#m-notation .field textarea{width:100%;font:inherit;font-size:.92rem;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-sizing:border-box}
+  #m-notation .field input,#m-notation .field select{height:40px}
+  #m-notation .field textarea{min-height:150px;line-height:1.6;resize:vertical}
+  #m-notation .field textarea.nf-short{min-height:80px}
+  #m-notation .field input:focus,#m-notation .field select:focus,#m-notation .field textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
   .nf-hint{font-size:.78rem;color:var(--gold-ink);margin-top:5px}
   .nf-hint:empty{display:none}
-  .nf-insert{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-  .nf-pdf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .nf-pdf-name{font-size:.86rem;font-weight:700;color:var(--ink)}
+  .nf-insert{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .nf-insert-lbl{font-size:.74rem;color:var(--muted);margin-right:2px}
+  .nf-insert button{font:inherit;font-size:.78rem;font-weight:700;padding:4px 11px;border-radius:999px;border:1px solid var(--gold-bg);background:var(--gold-bg-subtle);color:var(--gold-ink);cursor:pointer}
+  .nf-insert button::before{content:"+ ";font-weight:800}
+  .nf-insert button:hover{border-color:var(--gold)}
+  .nf-pdf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--paper)}
+  .nf-pdf-ico svg{width:20px;height:20px;fill:none;stroke:var(--gold-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .nf-pdf-name{flex:1 1 140px;min-width:0;font-size:.9rem;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .nf-pdf-name.none{font-weight:500;color:var(--muted)}
+  .nf-remove{font:inherit;font-size:.8rem;font-weight:700;color:var(--red-ink);background:none;border:none;cursor:pointer;padding:4px 2px}
+  .nf-note{font-size:.76rem;color:var(--muted);margin-top:8px}
   /* class pop-up topic suggestions + links */
   .nf-suggest{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px;background:var(--card);box-shadow:var(--shadow)}
   .nf-suggest:empty{display:none}
@@ -2615,42 +2638,67 @@
 </div>
 
 <div class="modal-backdrop" id="m-notation">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="notModalTitle">
-    <h3 id="notModalTitle">Add composition</h3>
-    <div class="sub">Tags make it easy to find; attach the notation PDF if you have one.</div>
-    <div class="nf-for"><span class="nf-for-lbl">For</span><div class="tp-seg" id="notModalSrcSeg" role="group" aria-label="Library"><button type="button" id="notModalSrcTeachingBtn" data-src="teaching">My Teaching</button><button type="button" id="notModalSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button></div></div>
-    <div class="form-grid2">
-      <div class="field span2"><label for="notTitle">Title *</label><input id="notTitle" placeholder="e.g. Vatapi Ganapatim"><div class="nf-hint" id="notTitleDup"></div></div>
-      <div class="field span2"><label for="notType">Type</label>
-        <select id="notType">
-          <option value="">— select —</option>
-          <option>Varase &amp; Alankaras</option><option>Geetham</option><option>Swarajathi</option><option>Varnam</option><option>Kriti</option>
-          <option>Padam</option><option>Javali</option><option>Thillana</option><option>Devarnama</option><option>Abhang</option>
-          <option>Ashtapadi</option><option>Bhajan</option><option>Ugabhoga/Virutham</option><option>Tiruppugazh</option><option>Thiruppavai</option><option>Nottuswaram</option>
-          <option value="__other">Other</option>
-        </select>
-        <input id="notTypeOther" placeholder="Type it in" style="display:none;margin-top:6px">
-      </div>
-      <div class="field"><label for="notRaga">Raga</label><input id="notRaga" list="dlRaga" placeholder="e.g. Hamsadhwani" autocomplete="off"><datalist id="dlRaga"></datalist><div class="nf-hint" data-nfhint="raga"></div></div>
-      <div class="field"><label for="notTala">Tala</label><input id="notTala" list="dlTala" placeholder="e.g. Adi" autocomplete="off"><datalist id="dlTala"></datalist><div class="nf-hint" data-nfhint="tala"></div></div>
-      <div class="field"><label for="notComposer">Composer</label><input id="notComposer" list="dlComposer" placeholder="e.g. Muthuswami Dikshitar" autocomplete="off"><datalist id="dlComposer"></datalist><div class="nf-hint" data-nfhint="composer"></div></div>
-      <div class="field"><label for="notDeity">Deity</label><input id="notDeity" list="dlDeity" placeholder="e.g. Ganesha" autocomplete="off"><datalist id="dlDeity"></datalist><div class="nf-hint" data-nfhint="deity"></div></div>
-      <div class="field span2"><label for="notLyrics">Lyrics (sahitya)</label>
-        <div class="nf-insert"><button type="button" class="btn tiny" data-nfins="Pallavi">+ Pallavi</button><button type="button" class="btn tiny" data-nfins="Anupallavi">+ Anupallavi</button><button type="button" class="btn tiny" data-nfins="Charanam">+ Charanam</button><button type="button" class="btn tiny" data-nfins="Chittaswaram">+ Chittaswaram</button></div>
-        <textarea id="notLyrics" maxlength="10000" placeholder="Pallavi, anupallavi, charanam…" style="min-height:120px"></textarea></div>
-      <div class="field span2"><label for="notMeaning">Meaning</label><textarea id="notMeaning" maxlength="10000" placeholder="Optional — the meaning, in your own words"></textarea></div>
-      <div class="field span2"><label for="notRefLink">Reference link (optional)</label><input id="notRefLink" type="url" placeholder="YouTube video, audio link, etc."></div>
-      <div class="field span2"><label>Notation PDF (optional)</label>
-        <input id="notPdf" type="file" accept="application/pdf" style="display:none">
-        <div class="nf-pdf"><button type="button" class="btn small" id="notPdfPick">&#128206; Attach notation PDF</button><span id="notPdfName" class="nf-pdf-name"></span><button type="button" class="tp-linkbtn" id="notPdfRemove" style="display:none">Remove</button></div>
-        <div class="tiny" id="notPdfCurrent" style="display:none"></div>
-        <div id="notPdfUploadProgress" style="display:none;margin-top:6px">
-          <div class="tala-export-progress-track"><div class="tala-export-progress-fill" id="notPdfUploadFill"></div></div>
-          <div class="tiny" id="notPdfUploadStatus" style="color:var(--muted)">Uploading to Drive…</div>
-        </div>
-        <div class="tiny" style="color:var(--muted);margin-top:6px">Saved to your Google Drive — available on every device you sign in on.</div>
-      </div>
+  <div class="modal nf-modal" role="dialog" aria-modal="true" aria-labelledby="notModalTitle">
+    <div class="nf-head">
+      <h3 id="notModalTitle">Add composition</h3>
+      <div class="nf-sub">Tags make it easy to find later; lyrics, meaning and the notation PDF are optional.</div>
     </div>
+    <div class="tp-seg nf-src" id="notModalSrcSeg" role="group" aria-label="Library"><button type="button" id="notModalSrcTeachingBtn" data-src="teaching">My Teaching</button><button type="button" id="notModalSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button></div>
+
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Details</span></div>
+      <div class="nf-grid">
+        <div class="field nf-full"><label for="notTitle">Title <span class="nf-req">*</span></label><input id="notTitle" placeholder="e.g. Vatapi Ganapatim"><div class="nf-hint" id="notTitleDup"></div></div>
+        <div class="field nf-full"><label for="notType">Type</label>
+          <select id="notType">
+            <option value="">— select —</option>
+            <option>Varase &amp; Alankaras</option><option>Geetham</option><option>Swarajathi</option><option>Varnam</option><option>Kriti</option>
+            <option>Padam</option><option>Javali</option><option>Thillana</option><option>Devarnama</option><option>Abhang</option>
+            <option>Ashtapadi</option><option>Bhajan</option><option>Ugabhoga/Virutham</option><option>Tiruppugazh</option><option>Thiruppavai</option><option>Nottuswaram</option>
+            <option value="__other">Other</option>
+          </select>
+          <input id="notTypeOther" placeholder="Type it in" style="display:none;margin-top:8px">
+        </div>
+        <div class="field"><label for="notRaga">Raga</label><input id="notRaga" list="dlRaga" placeholder="e.g. Hamsadhwani" autocomplete="off"><datalist id="dlRaga"></datalist><div class="nf-hint" data-nfhint="raga"></div></div>
+        <div class="field"><label for="notTala">Tala</label><input id="notTala" list="dlTala" placeholder="e.g. Adi" autocomplete="off"><datalist id="dlTala"></datalist><div class="nf-hint" data-nfhint="tala"></div></div>
+        <div class="field"><label for="notComposer">Composer</label><input id="notComposer" list="dlComposer" placeholder="e.g. Muthuswami Dikshitar" autocomplete="off"><datalist id="dlComposer"></datalist><div class="nf-hint" data-nfhint="composer"></div></div>
+        <div class="field"><label for="notDeity">Deity</label><input id="notDeity" list="dlDeity" placeholder="e.g. Ganesha" autocomplete="off"><datalist id="dlDeity"></datalist><div class="nf-hint" data-nfhint="deity"></div></div>
+      </div>
+    </section>
+
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Lyrics</span><span class="nf-card-note">sahitya</span></div>
+      <div class="nf-insert"><span class="nf-insert-lbl">Add a heading</span><button type="button" data-nfins="Pallavi">Pallavi</button><button type="button" data-nfins="Anupallavi">Anupallavi</button><button type="button" data-nfins="Charanam">Charanam</button><button type="button" data-nfins="Chittaswaram">Chittaswaram</button></div>
+      <div class="field"><textarea id="notLyrics" maxlength="10000" aria-label="Lyrics" placeholder="Pallavi, anupallavi, charanam…"></textarea></div>
+    </section>
+
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Meaning</span><span class="nf-card-note">optional</span></div>
+      <div class="field"><textarea id="notMeaning" maxlength="10000" aria-label="Meaning" placeholder="The meaning, in your own words" class="nf-short"></textarea></div>
+    </section>
+
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Notation PDF</span><span class="nf-card-note">optional</span></div>
+      <input id="notPdf" type="file" accept="application/pdf" style="display:none">
+      <div class="nf-pdf">
+        <span class="nf-pdf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></span>
+        <span id="notPdfName" class="nf-pdf-name"></span>
+        <button type="button" class="nv-btn" id="notPdfPick">Attach PDF</button>
+        <button type="button" class="nf-remove" id="notPdfRemove" style="display:none">Remove</button>
+      </div>
+      <div class="tiny" id="notPdfCurrent" style="display:none"></div>
+      <div id="notPdfUploadProgress" style="display:none;margin-top:8px">
+        <div class="tala-export-progress-track"><div class="tala-export-progress-fill" id="notPdfUploadFill"></div></div>
+        <div class="tiny" id="notPdfUploadStatus" style="color:var(--muted)">Uploading to Drive…</div>
+      </div>
+      <div class="nf-note">Saved to your Google Drive, so it opens on every device you sign in on.</div>
+    </section>
+
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Reference</span><span class="nf-card-note">optional</span></div>
+      <div class="field"><input id="notRefLink" type="url" aria-label="Reference link" placeholder="YouTube or audio link, e.g. https://youtube.com/watch?v=…"></div>
+    </section>
+
     <div class="modal-foot">
       <div class="right">
         <button class="btn" data-close="m-notation">Cancel</button>
@@ -14988,7 +15036,7 @@ function notFormPdfUI(n){
   const name = f ? f.name : (!notPdfRemoveFlag && n && n.hasPdf ? (n.pdfName||'notation.pdf') : '');
   $('#notPdfName').textContent = name ? (f ? name+' (new)' : name) : 'No PDF attached';
   $('#notPdfName').classList.toggle('none', !name);
-  $('#notPdfPick').innerHTML = name ? '&#128206; Replace PDF' : '&#128206; Attach notation PDF';
+  $('#notPdfPick').textContent = name ? 'Replace PDF' : 'Attach PDF';
   $('#notPdfRemove').style.display = name ? '' : 'none';
 }
 function notFormKnown(field){
