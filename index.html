@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zo -->
+<!-- Build: 2026-12-31zp -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -830,7 +830,11 @@
   .cs-tile .cs-sub{margin-top:8px;font-size:.8rem}
   .cs-tile .cs-sub b{color:var(--ink)}
   .cs-tile .cs-val{color:var(--tc,var(--ink))}
-  .cs-tile.t-inc .cs-val{color:var(--amber)}
+  .cs-tile.t-stu{--tc:var(--purple)} .cs-tile.t-cls{--tc:var(--blue)}
+  .cs-tile.t-hrs{border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(214,158,32,.09),transparent 55%),var(--card)}
+  .cs-tile.t-hrs .cs-val{color:var(--gold-ink)}
+  .cs-tile.t-inc{border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
+  .cs-tile.t-inc .cs-val{color:var(--green)}
   /* ---------- Monthly income review (Reports) ---------- */
   .mir-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .mir-years{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
@@ -993,7 +997,8 @@
     #calMoreWrap{grid-column:4/7;grid-row:3}
     #calMore{width:100%;justify-content:center}
   }
-  .cs-tile.t-due .cs-val{color:var(--red)}
+  .cs-tile.t-due{border-left:3px solid var(--red);background:linear-gradient(135deg,rgba(255,59,48,.07),transparent 55%),var(--card)}
+  .cs-tile.t-due .cs-val{color:var(--red-ink)}
   #mirMonthTable td,#mirMonthTable th,.mir-det td,.mir-det th{white-space:nowrap}
   .mir-det{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .mir-det summary{cursor:pointer;padding:11px 14px;font-weight:700;background:var(--paper)}
@@ -1059,24 +1064,20 @@
   *::-webkit-scrollbar-track{background:transparent}
   *::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
   *::-webkit-scrollbar-thumb:hover{background:var(--gold)}
-  /* ---- One colour rule for every box: white boxes; only the number is coloured, by meaning ----
+  #personalCards .stat{border-top:3px solid var(--green)}
+  #ragaCards .stat{border-top:3px solid var(--purple)}
+  #myLessonsCards .stat{border-top:3px solid var(--yellow)}
+  .stat-row .stat:nth-child(6 of .stat){border-left:3px solid var(--green);background:linear-gradient(135deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
+  .stat-row .stat:nth-child(6 of .stat) .value{color:var(--green)}
+  .stat-row .stat:nth-child(4 of .stat){border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(214,158,32,.09),transparent 55%),var(--card)}
+  #stuCards .stat{border-top:3px solid var(--green)}
+  #stuCards .stat .value{color:var(--green-ink)}
+  /* ---- (older note) number colour helpers ----
      green = received · red = owed to you · purple = RAGA money · amber = expected / on its way · black = counts, fees, dates */
   :root{--amber:#B45309} [data-theme="dark"]{--amber:#F5B041}
   /* Boxes: soft shaded corner + coloured left and bottom border; black name; bold coloured number */
-  /* Box colours — no meaning attached; each box on a page gets a different one */
-  .k-green{--kc:#3FBF74;--kbg:rgba(74,222,128,.07);--kedge:#9AE6B4}
-  .k-red{--kc:#E5484D;--kbg:rgba(239,68,68,.07);--kedge:#F8A5A5}
-  .k-purple{--kc:#7C3AED;--kbg:rgba(139,92,246,.07);--kedge:#A78BFA}
-  .k-blue{--kc:#2F6FE8;--kbg:rgba(59,130,246,.07);--kedge:#7AA7F7}
-  .k-orange{--kc:#E8890C;--kbg:rgba(251,146,60,.08);--kedge:#FDBA74}
-  .k-teal{--kc:#0F9488;--kbg:rgba(20,184,166,.07);--kedge:#5EEAD4}
-  .k-yellow{--kc:#C99A06;--kbg:rgba(250,204,21,.09);--kedge:#FDE047}
-  [data-theme="dark"] .k-green{--kc:#86EFAC} [data-theme="dark"] .k-red{--kc:#FCA5A5} [data-theme="dark"] .k-purple{--kc:#C4B5FD}
-  [data-theme="dark"] .k-blue{--kc:#93C5FD} [data-theme="dark"] .k-orange{--kc:#FDBA74} [data-theme="dark"] .k-teal{--kc:#5EEAD4} [data-theme="dark"] .k-yellow{--kc:#FDE047}
-  .kbox{background:linear-gradient(135deg,var(--kbg) 0%,var(--card) 45%)!important;border-left:4px solid var(--kedge)!important;border-bottom:3px solid var(--kedge)!important}
-  .kbox .value,.kbox .cs-val{color:var(--kc)!important}
-  .kbox .label,.kbox .cs-label{color:var(--ink)!important}
-  .kbox .value.muted{color:var(--muted)!important}
+  /* Box names in black, everything else as it was */
+  .stat .label,.cs-tile .cs-label,#calSummary .cs-tile .cs-label{color:var(--ink)!important}
   .v-g{color:var(--green)!important} .v-r{color:var(--red)!important} .v-p{color:var(--purple)!important} .v-a{color:var(--amber)!important} .v-k{color:var(--ink)!important}
   .badge.hold{background:rgba(184,134,11,.16)!important;color:var(--gold-ink)!important;border:1px solid rgba(184,134,11,.42);font-weight:700}
   .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1509,12 +1510,12 @@
       <div id="earlyCard"></div>
       <div class="month-head" id="monthHeading">Month of</div>
       <div class="stat-row">
-        <div class="stat kbox k-green money clickable" data-goto="earnings" title="Money actually received this month"><div class="label">Income Received during the month</div><div class="value num" id="statIncome">–</div><div class="stat-cmp" id="statIncomeCmp"></div><div class="sub" id="statIncomeSub"></div></div>
-        <div class="stat kbox k-red alert clickable" data-goto="personal"><div class="label">Outstanding from Personal Students</div><div class="value num" id="statOutstanding">–</div><div class="sub"><b id="statPendingCount">0</b> students with pending fees</div></div>
-        <div class="stat kbox k-purple clickable" id="statRagaCard" data-goto="raga"><div class="label">Withdrawable from Raga Shiksha</div><div class="value num" id="statRagaElig">–</div><div class="sub" id="statRagaEligSub"></div></div>
-        <div class="stat kbox k-orange clickable" data-goto="earnings" title="Everything earned from completed classes and not yet received, including dues carried forward from earlier months"><div class="label">Total outstanding</div><div class="value num v-r" id="statReceivable">–</div><div class="sub" id="statReceivableSub"></div></div>
-        <div class="stat kbox k-blue clickable has-export" data-goto="calendar" title="Fees for classes still marked Scheduled for the rest of this month (USD students: the rupee amount of their last class)"><div class="label">Expected from Upcoming Classes</div><div class="value num v-a" id="statExpected">–</div><div class="stat-cmp" id="statExpectedCmp"></div><div class="sub" id="statExpectedSub"></div><button type="button" class="box-export" data-boxexport="expected" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
-        <div class="stat kbox k-teal clickable has-export" data-goto="earnings" title="Total outstanding + Expected from upcoming classes (money already received this month is not included)"><div class="label">Income Forecast for the Month</div><div class="value num v-a" id="statForecast">–</div><div class="stat-cmp" id="statForecastCmp"></div><div class="sub" id="statForecastSub"></div><button type="button" class="box-export" data-boxexport="forecast" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
+        <div class="stat money clickable" data-goto="earnings" title="Money actually received this month"><div class="label">Income Received during the month</div><div class="value num" id="statIncome">–</div><div class="stat-cmp" id="statIncomeCmp"></div><div class="sub" id="statIncomeSub"></div></div>
+        <div class="stat alert clickable" data-goto="personal"><div class="label">Outstanding from Personal Students</div><div class="value num" id="statOutstanding">–</div><div class="sub"><b id="statPendingCount">0</b> students with pending fees</div></div>
+        <div class="stat clickable" id="statRagaCard" data-goto="raga"><div class="label">Withdrawable from Raga Shiksha</div><div class="value num" id="statRagaElig" style="color:var(--purple)">–</div><div class="sub" id="statRagaEligSub"></div></div>
+        <div class="stat clickable" data-goto="earnings" title="Everything earned from completed classes and not yet received, including dues carried forward from earlier months"><div class="label">Total outstanding</div><div class="value num" id="statReceivable" style="color:var(--gold-ink)">–</div><div class="sub" id="statReceivableSub"></div></div>
+        <div class="stat clickable has-export" data-goto="calendar" title="Fees for classes still marked Scheduled for the rest of this month (USD students: the rupee amount of their last class)"><div class="label">Expected from Upcoming Classes</div><div class="value num" id="statExpected" style="color:var(--purple)">–</div><div class="stat-cmp" id="statExpectedCmp"></div><div class="sub" id="statExpectedSub"></div><button type="button" class="box-export" data-boxexport="expected" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
+        <div class="stat clickable has-export" data-goto="earnings" title="Total outstanding + Expected from upcoming classes (money already received this month is not included)"><div class="label">Income Forecast for the Month</div><div class="value num" id="statForecast">–</div><div class="stat-cmp" id="statForecastCmp"></div><div class="sub" id="statForecastSub"></div><button type="button" class="box-export" data-boxexport="forecast" title="Download the workings in Excel" aria-label="Download the workings in Excel">&#11015;</button></div>
       </div>
       <div class="stat-note" id="statNote" style="display:none"></div>
 
@@ -4938,7 +4939,7 @@ function renderStuCards(){
   const act=S.students.filter(s=>!s.archived), nP=act.filter(s=>s.cat==='Personal').length, nR=act.filter(s=>s.cat==='RAGA').length;
   const wk=mondayOf(0), wkEnd=addDaysS(wk,7), with_=(f)=>{ const ids=new Set(); S.classes.forEach(c=>{ if(c.kind==='own-lesson' || !f(c) || sessionStatus(c)==='cancelled' || isAbsentClass(c)) return; c.studentIds.forEach(id=>{ const st=sById(id); if(st && !st.archived) ids.add(id); }); }); return ids.size; };
   const nW=with_(c=>c.date>=wk && c.date<wkEnd), nM=with_(c=>monthKey(c.date)===CURM), nA=S.students.length-act.length;
-  el.innerHTML='<div class="stat kbox k-teal"><div class="label">Active students</div><div class="value num">'+act.length+'</div>'+
+  el.innerHTML='<div class="stat"><div class="label">Active students</div><div class="value num">'+act.length+'</div>'+
     '<div class="sub"><span class="dot" style="background:var(--green)"></span><b>'+nP+'</b> Personal \u00b7 <span class="dot" style="background:var(--purple)"></span><b>'+nR+'</b> RAGA'+
     '</div></div>';
 }
@@ -5147,12 +5148,12 @@ function renderProfile(){
         : '<div class="fee-lines"><div><b>'+fmtFee(st,st.fee)+'</b> <span>per class</span></div></div>')
     : (st.feeRaga ? '<div class="fee-lines"><div><b>'+fmtFee(st,st.feeRaga)+'</b> <span>via RAGA</span></div></div>' : '—');
   const midStat = st.cat==='Personal'
-    ? '<div class="stat kbox '+(out>0?'k-red':'k-green')+'"><div class="label">Outstanding</div><div class="value num">'+RUPEE.format(Math.max(out,0))+'</div><div class="sub">'+(out<0 ? '<b>'+RUPEE.format(-out)+'</b> advance' : (out>0?'pending collection':'all settled'))+'</div></div>'
-    : '<div class="stat kbox k-purple"><div class="label">Earned (all time)</div><div class="value num">'+RUPEE.format(sumCompleted(st,null))+'</div><div class="sub">via RAGA Shiksha'+(pendingINR(st,null)?' · <b>'+pendingINR(st,null)+'</b> ₹ pending':'')+'</div></div>';
+    ? '<div class="stat '+(out>0?'alert':'money')+'"><div class="label">Outstanding</div><div class="value num">'+RUPEE.format(Math.max(out,0))+'</div><div class="sub">'+(out<0 ? '<b>'+RUPEE.format(-out)+'</b> advance' : (out>0?'pending collection':'all settled'))+'</div></div>'
+    : '<div class="stat money"><div class="label">Earned (all time)</div><div class="value num">'+RUPEE.format(sumCompleted(st,null))+'</div><div class="sub">via RAGA Shiksha'+(pendingINR(st,null)?' · <b>'+pendingINR(st,null)+'</b> ₹ pending':'')+'</div></div>';
   $('#profileStats').innerHTML =
-    '<div class="stat kbox k-teal"><div class="label">Classes completed</div><div class="value num">'+compl.length+'</div><div class="sub">'+(lastC ? 'last on <b>'+fmtD(lastC.date)+'</b>' : 'none yet')+'</div></div>'+
+    '<div class="stat"><div class="label">Classes completed</div><div class="value num">'+compl.length+'</div><div class="sub">'+(lastC ? 'last on <b>'+fmtD(lastC.date)+'</b>' : 'none yet')+'</div></div>'+
     midStat+
-    '<div class="stat kbox k-orange"><div class="label">Fee per class</div><div class="value">'+feeLine+'</div><div class="sub">'+st.level+' · '+st.mode+'</div></div>';
+    '<div class="stat"><div class="label">Fee per class</div><div class="value">'+feeLine+'</div><div class="sub">'+st.level+' · '+st.mode+'</div></div>';
   const tb=$('#profClasses tbody'); tb.innerHTML='';
   const heat=$('#profHeat');
   heat.style.display = hist.length ? '' : 'none';
@@ -7333,11 +7334,11 @@ function renderCalSummary(){
   const raga=x.earned.r+x.toCome.r;
   el.innerHTML=
     '<div class="cs-title">'+esc(per.label)+(filt?' \u00b7 filtered by the legend':'')+'</div>'+
-    '<div class="cs-tile kbox k-purple t-cls" data-k="cls"><div class="cs-label">Classes</div><div class="cs-val num">'+(x.done+x.left)+'</div>'+
+    '<div class="cs-tile t-cls" data-k="cls"><div class="cs-label">Classes</div><div class="cs-val num">'+(x.done+x.left)+'</div>'+
       '<div class="cs-sub">'+x.done+' done \u00b7 '+x.left+' to go'+(x.off?'<span class="cs-extra"> \u00b7 '+x.off+' cancelled / absent</span>':'')+'</div></div>'+
-    '<div class="cs-tile kbox k-orange t-hrs" data-k="hrs"><div class="cs-label">Hours taught</div><div class="cs-val num">'+fmtHrs(x.minDone)+'</div>'+
+    '<div class="cs-tile t-hrs" data-k="hrs"><div class="cs-label">Hours taught</div><div class="cs-val num">'+fmtHrs(x.minDone)+'</div>'+
       '<div class="cs-sub">+ '+fmtHrs(x.minLeft)+' still to teach</div></div>'+
-    '<div class="cs-tile kbox k-green t-inc has-export" data-k="inc" title="Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga)+'"><div class="cs-label">Expected income</div><div class="cs-val num">'+RUPEE.format(earned+toCome)+'</div>'+
+    '<div class="cs-tile t-inc has-export" data-k="inc" title="Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga)+'"><div class="cs-label">Expected income</div><div class="cs-val num">'+RUPEE.format(earned+toCome)+'</div>'+
       '<div class="cs-sub">'+RUPEE.format(earned)+' earned \u00b7 '+RUPEE.format(toCome)+' to come'+
       (raga ? '<span class="cs-extra"><br>Personal '+RUPEE.format(x.earned.p+x.toCome.p)+' \u00b7 RAGA '+RUPEE.format(raga)+'</span>' : '')+
       (x.est ? '<br>'+x.est+' USD class'+(x.est===1?'':'es')+' estimated at the last class\u2019s rupee amount' : '')+(x.usd ? '<br>'+x.usd+' USD class'+(x.usd===1?'':'es')+' not counted (no earlier class)' : '')+'</div>'+
@@ -7822,10 +7823,10 @@ function renderPersonalCards(){
   const pend = personal.filter(s=>outstandingFor(s)>0).length;
   const mS=parseD(CURM+'-01').toLocaleDateString('en-IN',{month:'short'});
   $('#personalCards').innerHTML =
-    '<div class="stat kbox k-red"><div class="label">Outstanding</div><div class="value num">'+RUPEE.format(outT)+'</div><div class="sub"><b>'+pend+'</b> student'+(pend===1?'':'s')+' with fees pending, including dues carried forward from earlier months'+(pendP?' · <b>'+pendP+'</b> ₹ entr'+(pendP===1?'y':'ies')+' awaited':'')+'</div></div>'+
-    '<div class="stat kbox k-blue"><div class="label">Billed \u00b7 '+mS+'</div><div class="value num">'+RUPEE.format(billedM)+'</div><div class="sub">Completed classes \u00d7 each student\u2019s fee in '+monthLabel(CURM)+'</div></div>'+
-    '<div class="stat kbox k-green"><div class="label">Collected \u00b7 '+mS+'</div><div class="value num">'+RUPEE.format(collM)+'</div><div class="sub"><b>'+S.payments.filter(p=>monthKey(p.date)===CURM).length+'</b> payment(s) received in '+monthLabel(CURM)+'</div></div>'+
-    '<div class="stat kbox k-orange"><div class="label">All time</div><div class="value num">'+RUPEE.format(billedAll)+'</div><div class="sub">Earned <b>'+RUPEE.format(billedAll)+'</b> from completed classes \u00b7 collected <b>'+RUPEE.format(collAll)+'</b> in <b>'+S.payments.length+'</b> payment'+(S.payments.length===1?'':'s')+'</div></div>';
+    '<div class="stat alert"><div class="label">Outstanding</div><div class="value num">'+RUPEE.format(outT)+'</div><div class="sub"><b>'+pend+'</b> student'+(pend===1?'':'s')+' with fees pending, including dues carried forward from earlier months'+(pendP?' · <b>'+pendP+'</b> ₹ entr'+(pendP===1?'y':'ies')+' awaited':'')+'</div></div>'+
+    '<div class="stat"><div class="label">Billed \u00b7 '+mS+'</div><div class="value num">'+RUPEE.format(billedM)+'</div><div class="sub">Completed classes \u00d7 each student\u2019s fee in '+monthLabel(CURM)+'</div></div>'+
+    '<div class="stat money"><div class="label">Collected \u00b7 '+mS+'</div><div class="value num">'+RUPEE.format(collM)+'</div><div class="sub"><b>'+S.payments.filter(p=>monthKey(p.date)===CURM).length+'</b> payment(s) received in '+monthLabel(CURM)+'</div></div>'+
+    '<div class="stat"><div class="label">All time</div><div class="value num">'+RUPEE.format(billedAll)+'</div><div class="sub">Earned <b>'+RUPEE.format(billedAll)+'</b> from completed classes \u00b7 collected <b>'+RUPEE.format(collAll)+'</b> in <b>'+S.payments.length+'</b> payment'+(S.payments.length===1?'':'s')+'</div></div>';
   if(window.refreshStatDetail) refreshStatDetail();
 }
 /* ---------- Payment / withdrawal receipt attachments ----------
@@ -8227,10 +8228,10 @@ function renderRaga(){
   const accr=ragaAccruedAll(), wdn=ragaWithdrawnAll(), bankPending=ragaBankPending();
   const totalDone=ragaStudents().reduce((t,s)=>t+ragaCompletedAll(s),0);
   $('#ragaCards').innerHTML =
-    '<div class="stat kbox k-purple"><div class="label">Eligible to withdraw</div><div class="value num">'+RUPEE.format(Math.max(0,elig))+'</div><div class="sub">'+(elig<0?'<b style="color:var(--red-ink,#b42318)">'+RUPEE.format(-elig)+' more withdrawn than recorded</b> \u2014 check for RAGA classes not marked completed \u00b7 ':'')+(open?'<a href="https://ragashiksha.com/" target="_blank" rel="noopener" class="raga-link"><b>window open</b></a> — withdraw on ragashiksha.com':'window opens '+fmtD(nd))+(pendAllR?' · <b style="color:var(--gold-ink)">'+pendAllR+'</b> class'+(pendAllR===1?'':'es')+' awaiting ₹ entry':'')+'</div></div>'+
-    '<div class="stat kbox k-blue"><div class="label">Earned \u00b7 all time</div><div class="value num">'+RUPEE.format(accr)+'</div><div class="sub">from <b>'+totalDone+'</b> completed RAGA classes</div></div>'+
-    '<div class="stat kbox k-green"><div class="label">Withdrawn</div><div class="value num">'+RUPEE.format(wdn)+'</div><div class="sub"><b>'+S.withdrawals.length+'</b> withdrawal'+(S.withdrawals.length===1?'':'s')+(bankPending?' · <b style="color:var(--gold-ink)">'+RUPEE.format(bankPending)+'</b> in transit':'')+'</div></div>'+
-    '<div class="stat kbox k-yellow" id="ragaNextBox"><div class="label">Next withdrawal</div><div class="value" style="font-size:1.3rem">'+(open?'Available now':fmtD(nd))+'</div><div class="sub">'+(open?(lw?'rolling 31 days from last ('+fmtD(lw.date)+')':'no withdrawals yet — anytime'):'in <b>'+daysUntil(nd)+'</b> days')+(ragaOverrideActive()?' \u00b7 date set by you':' \u00b7 last withdrawal + 31 days')+'<div style="margin-top:8px"><button type="button" class="btn tiny" data-raganext>&#9998; Change date</button></div></div></div>';
+    '<div class="stat money"><div class="label">Eligible to withdraw</div><div class="value num">'+RUPEE.format(Math.max(0,elig))+'</div><div class="sub">'+(elig<0?'<b style="color:var(--red-ink,#b42318)">'+RUPEE.format(-elig)+' more withdrawn than recorded</b> \u2014 check for RAGA classes not marked completed \u00b7 ':'')+(open?'<a href="https://ragashiksha.com/" target="_blank" rel="noopener" class="raga-link"><b>window open</b></a> — withdraw on ragashiksha.com':'window opens '+fmtD(nd))+(pendAllR?' · <b style="color:var(--gold-ink)">'+pendAllR+'</b> class'+(pendAllR===1?'':'es')+' awaiting ₹ entry':'')+'</div></div>'+
+    '<div class="stat"><div class="label">Earned \u00b7 all time</div><div class="value num">'+RUPEE.format(accr)+'</div><div class="sub">from <b>'+totalDone+'</b> completed RAGA classes</div></div>'+
+    '<div class="stat"><div class="label">Withdrawn</div><div class="value num">'+RUPEE.format(wdn)+'</div><div class="sub"><b>'+S.withdrawals.length+'</b> withdrawal'+(S.withdrawals.length===1?'':'s')+(bankPending?' · <b style="color:var(--gold-ink)">'+RUPEE.format(bankPending)+'</b> in transit':'')+'</div></div>'+
+    '<div class="stat" id="ragaNextBox"><div class="label">Next withdrawal</div><div class="value" style="font-size:1.3rem">'+(open?'Available now':fmtD(nd))+'</div><div class="sub">'+(open?(lw?'rolling 31 days from last ('+fmtD(lw.date)+')':'no withdrawals yet — anytime'):'in <b>'+daysUntil(nd)+'</b> days')+(ragaOverrideActive()?' \u00b7 date set by you':' \u00b7 last withdrawal + 31 days')+'<div style="margin-top:8px"><button type="button" class="btn tiny" data-raganext>&#9998; Change date</button></div></div></div>';
   if(window.refreshStatDetail) refreshStatDetail();
   if(!$('#wdDate').value) $('#wdDate').value=TODAY;
   if(!$('#wdReceiptRows').children.length && !$('#wdPending').checked) wdAddRow(TODAY,'');
@@ -8320,10 +8321,10 @@ function renderMyLessons(){
   const monthAttended = monthLessons.filter(c=>c.ownStatus==='Completed').length;
   const upcoming = lessons.filter(c=>c.ownStatus==='Scheduled' && c.date>=TODAY).sort((a,b)=> a.date===b.date?toMin(a.time)-toMin(b.time):(a.date<b.date?-1:1))[0];
   $('#myLessonsCards').innerHTML =
-    '<div class="stat kbox k-orange"><div class="label">Total paid</div><div class="value num">'+RUPEE.format(totalPaid)+'</div><div class="sub">'+(paidBreakdown || 'no fees logged yet')+'</div></div>'+
-    '<div class="stat kbox k-teal"><div class="label">Classes attended</div><div class="value num">'+doneCount+'</div><div class="sub">'+(attendedBreakdown || (lessons.length ? 'none completed yet' : 'no lessons yet'))+(scheduledCount||cancelledCount ? ' · '+scheduledCount+' scheduled'+(cancelledCount?', '+cancelledCount+' cancelled':'') : '')+'</div></div>'+
-    '<div class="stat kbox k-blue"><div class="label">This month</div><div class="value num">'+RUPEE.format(monthPaid)+'</div><div class="sub"><b>'+monthAttended+'</b> attended in '+monthLabel(CURM)+'</div></div>'+
-    '<div class="stat kbox k-yellow"><div class="label">Next lesson</div><div class="value'+(upcoming?'':' muted')+'" style="font-size:1.3rem">'+(upcoming ? fmtD(upcoming.date) : 'None scheduled')+'</div><div class="sub">'+(upcoming ? esc(upcoming.withWhom||'')+' · '+fmtTime12(upcoming.time)+(upcoming.date===TODAY?' · today':' · in '+daysUntil(upcoming.date)+' days') : 'schedule one from the Calendar')+'</div></div>';
+    '<div class="stat"><div class="label">Total paid</div><div class="value num">'+RUPEE.format(totalPaid)+'</div><div class="sub">'+(paidBreakdown || 'no fees logged yet')+'</div></div>'+
+    '<div class="stat"><div class="label">Classes attended</div><div class="value num">'+doneCount+'</div><div class="sub">'+(attendedBreakdown || (lessons.length ? 'none completed yet' : 'no lessons yet'))+(scheduledCount||cancelledCount ? ' · '+scheduledCount+' scheduled'+(cancelledCount?', '+cancelledCount+' cancelled':'') : '')+'</div></div>'+
+    '<div class="stat"><div class="label">This month</div><div class="value num">'+RUPEE.format(monthPaid)+'</div><div class="sub"><b>'+monthAttended+'</b> attended in '+monthLabel(CURM)+'</div></div>'+
+    '<div class="stat"><div class="label">Next lesson</div><div class="value'+(upcoming?'':' muted')+'" style="font-size:1.3rem">'+(upcoming ? fmtD(upcoming.date) : 'None scheduled')+'</div><div class="sub">'+(upcoming ? esc(upcoming.withWhom||'')+' · '+fmtTime12(upcoming.time)+(upcoming.date===TODAY?' · today':' · in '+daysUntil(upcoming.date)+' days') : 'schedule one from the Calendar')+'</div></div>';
   lessons.forEach(c=>{
     const status = sessionStatus(c);
     tb.insertAdjacentHTML('beforeend','<tr style="cursor:pointer" data-mlopen="'+c.cid+'"><td class="muted o1">'+fmtD(c.date)+'</td>'+
