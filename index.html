@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31y -->
+<!-- Build: 2026-12-31z -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -777,23 +777,20 @@
   #calSummary .cs-tile.m-sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
   #calSummary .cs-tile.m-sel::after{transform:rotate(-135deg);top:17px}
   #calSummary .stat-detail .cs-extra{display:inline!important}
-  .cal-sd{padding:14px 16px}
-  .cal-sd .sd-title{font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:10px}
+  /* Calendar tile details: calm and bold — no colour bars */
+  #calSummary .stat-detail.cal-sd{border:1px solid var(--line);background:var(--card);padding:14px 16px}
+  #calSummary .cs-tile.m-sel{border-color:var(--line);box-shadow:0 0 0 1px var(--ink) inset}
+  .cal-sd .sd-title{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
   .sd-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-  .sd-pill{border-radius:10px;padding:9px 12px;border:1px solid var(--line);border-left-width:4px;background:var(--card)}
-  .sd-pill .sd-pl{display:block;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-  .sd-pill b{display:block;font-size:1.2rem;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
-  .sd-pill small{display:block;font-size:.7rem;color:var(--muted);margin-top:1px}
-  .sd-pill.g{border-left-color:var(--green)} .sd-pill.g b{color:var(--green)}
-  .sd-pill.o{border-left-color:var(--gold)} .sd-pill.o b{color:var(--gold-ink)}
-  .sd-pill.r{border-left-color:var(--red)} .sd-pill.r b{color:var(--red)}
-  .sd-pill.n{border-left-color:var(--ink)}
-  .sd-bar{display:flex;height:8px;border-radius:6px;overflow:hidden;background:var(--line-soft);margin-top:10px}
-  .sd-bar i{display:block;height:100%} .sd-bar i.g{background:var(--green)} .sd-bar i.o{background:var(--gold)} .sd-bar i.r{background:var(--red)}
-  .sd-split{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:.84rem}
-  .sd-split span{display:inline-flex;align-items:center;gap:6px}
-  .sd-split .dot{width:9px;height:9px;border-radius:50%;display:inline-block} .sd-split .dot.p{background:var(--green)} .sd-split .dot.rg{background:var(--purple)}
-  @media (max-width:760px){ .sd-pills{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .sd-pill{padding:7px 8px} .sd-pill b{font-size:1rem} .sd-pill .sd-pl{font-size:.56rem;letter-spacing:.03em} .sd-pill small{display:none} }
+  .sd-pill{border-radius:10px;padding:10px 14px;background:var(--paper);border:1px solid var(--line-soft)}
+  .sd-pill .sd-pl{display:block;font-size:.86rem;font-weight:800;color:var(--ink)}
+  .sd-pill b{display:block;font-size:1.25rem;font-weight:800;margin-top:2px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .sd-pill small{display:block;font-size:.72rem;color:var(--muted);margin-top:1px}
+  .sd-bar{display:none}
+  .sd-split{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:.86rem;color:var(--muted)}
+  .sd-split b{color:var(--ink)}
+  .sd-split .dot{display:none}
+  @media (max-width:760px){ .sd-pills{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .sd-pill{padding:8px 9px} .sd-pill b{font-size:1.05rem} .sd-pill .sd-pl{font-size:.74rem} .sd-pill small{display:none} }
   #weekCheckPanel .panel-head{padding-top:10px;padding-bottom:8px}
   #weekCheckPanel .wchk-body{padding:8px 16px}
   #weekCheckPanel.wchk-done .panel-head{display:none}
@@ -7048,7 +7045,6 @@ function calSumDetailHTML(k){
   if(k==='cls'){
     const tot=x.done+x.left+x.off;
     h+=pill('Done',x.done,'g')+pill('Still to come',x.left,'o')+pill('Cancelled / absent',x.off,'r')+'</div>';
-    if(tot){ const w=v=>(v/tot*100).toFixed(1)+'%'; h+='<div class="sd-bar"><i class="g" style="width:'+w(x.done)+'"></i><i class="o" style="width:'+w(x.left)+'"></i><i class="r" style="width:'+w(x.off)+'"></i></div>'; }
   } else if(k==='hrs'){
     h+=pill('Taught',fmtHrs(x.minDone),'g')+pill('Still to teach',fmtHrs(x.minLeft),'o')+pill('Total',fmtHrs(x.minDone+x.minLeft),'n')+'</div>';
   } else {
