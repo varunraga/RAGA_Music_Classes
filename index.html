@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31ze -->
+<!-- Build: 2026-12-31zf -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -6689,7 +6689,12 @@ function remindEligible(c){
   return c.studentIds.some(id=>c.att[id]==='Scheduled' && sById(id));
 }
 const remindSids = c => c.studentIds.filter(id=>c.att[id]==='Scheduled' && sById(id));
-const remindText = (c,sid) => 'Hello '+firstName(sid)+', a gentle reminder of your music class on '+parseD(c.date).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+' at '+fmtTime12(c.time)+'.';
+const remindText = (c,sid) => {
+  const when=parseD(c.date).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+' at '+fmtTime12(c.time), st=sById(sid);
+  return st && st.cat==='RAGA'
+    ? 'Hello '+firstName(sid)+', gentle reminder for the upcoming class. The class has been scheduled on '+when+'.'
+    : 'Hello '+firstName(sid)+', a gentle reminder of your upcoming class on '+when+'.';
+};
 // One button per class: reminds the next student who hasn't had one yet; "✓ Reminded" once everyone has (tap to send again)
 function remindBtnHTML(c, cls){
   if(!remindEligible(c)) return '';
