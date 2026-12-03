@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zk -->
+<!-- Build: 2026-12-31zl -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -623,6 +623,9 @@
   .studio-banner-wrap{padding:12px 10px 6px}
   .studio-banner{margin-bottom:0}
   .studio-pills{display:flex;width:100%;gap:8px;padding:14px 16px}
+  /* The switch sits straight on the page — no white box around it */
+  .panel:has(> .studio-pills){background:none!important;border:0!important;box-shadow:none!important;margin-bottom:14px!important;overflow:visible!important}
+  .panel > .studio-pills{padding-left:0;padding-right:0}
   .studio-pill{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 6px;border:1.5px solid var(--gold);border-radius:999px;background:var(--card);color:var(--gold-ink);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
   .studio-pill.on{background:var(--gold);color:#fff;border-color:var(--gold)}
   .banner-placeholder{width:100%;aspect-ratio:3/1;border:1.5px dashed var(--line);border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.82rem;background:var(--paper);text-align:center;padding:10px}
