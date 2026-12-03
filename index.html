@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-02a -->
+<!-- Build: 2027-01-02b -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -683,10 +683,72 @@
   .tp-controls select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
   .tp-controls input[type=range]{width:100%}
   .tp-playrow{padding:14px 4px 20px;text-align:center}
+
+  /* ---------- Tanpura (Studio) ---------- */
+  .tp-layout{display:grid;grid-template-columns:1fr}
+  @media (min-width:1000px){ .tp-layout{grid-template-columns:1.15fr 1fr;align-items:start} .tp-left{border-right:1px solid var(--line-soft)} .tp-right{padding-top:6px} }
+  .tp-right{padding:0 4px 14px;min-width:0}
+  .tp-play{display:flex;align-items:center;gap:16px;padding:12px 14px 12px}
+  @media (min-width:1000px){ .tp-play{border-bottom:1px solid var(--line-soft);margin-bottom:6px;padding-bottom:16px} }
+  .tp-pbtn{width:74px;height:74px;border-radius:50%;border:none;background:var(--gold);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;position:relative;box-shadow:0 6px 16px rgba(255,149,0,.35);transition:transform .12s,filter .15s;-webkit-tap-highlight-color:transparent}
+  .tp-pbtn:hover{filter:brightness(1.05)} .tp-pbtn:active{transform:scale(.94)}
+  .tp-pbtn:focus-visible{outline:3px solid var(--gold-bg);outline-offset:4px}
+  .tp-pbtn svg{width:30px;height:30px;fill:#fff;position:relative;z-index:1}
+  [data-theme="dark"] .tp-pbtn svg{fill:#14181B}
+  .tp-pbtn.on::before,.tp-pbtn.on::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold);opacity:0;animation:tpRing 2.6s ease-out infinite}
+  .tp-pbtn.on::after{animation-delay:1.3s}
+  @keyframes tpRing{0%{transform:scale(.95);opacity:.55}100%{transform:scale(1.32);opacity:0}}
+  .tp-pinfo{min-width:0}
+  .tp-pbig{font-weight:800;font-size:1.22rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tp-psmall{font-size:.84rem;color:var(--muted);margin-top:3px}
+  .tp-pinfo.held .tp-psmall{color:var(--gold-ink);font-weight:700}
+  .tp-bars{display:none;gap:3px;align-items:flex-end;height:16px}
+  .tp-pinfo.on .tp-bars{display:inline-flex}
+  .tp-bars i{width:3px;height:16px;background:var(--gold);border-radius:2px;display:block;transform-origin:bottom;animation:tpBar 1.1s ease-in-out infinite}
+  .tp-bars i:nth-child(2){animation-delay:.18s}.tp-bars i:nth-child(3){animation-delay:.36s}.tp-bars i:nth-child(4){animation-delay:.12s}.tp-bars i:nth-child(5){animation-delay:.27s}
+  @keyframes tpBar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+  @media (prefers-reduced-motion:reduce){ .tp-pbtn.on::before,.tp-pbtn.on::after,.tp-bars i{animation:none} .tp-pbtn.on::before{opacity:.4} }
+  .tp-prep{font-size:.8rem;color:var(--gold-ink);font-weight:700;display:flex;align-items:center;gap:6px;margin-top:4px}
+  .tp-spin{width:12px;height:12px;border:2px solid var(--gold-bg);border-top-color:var(--gold);border-radius:50%;animation:tpSpin .8s linear infinite;flex:0 0 auto}
+  @keyframes tpSpin{to{transform:rotate(360deg)}}
+  .tp-sec{padding:7px 14px}
+  .tp-sl{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .tp-sl b{color:var(--ink);letter-spacing:0;text-transform:none;font-size:.8rem}
+  .tp-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .tp-chip{font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:5px 0 4px;text-align:center;background:var(--card);color:var(--ink);cursor:pointer;line-height:1.15;min-width:0}
+  .tp-chip .n{display:block;font-weight:800;font-size:.92rem}.tp-chip .k{display:block;font-size:.7rem;color:var(--muted)}
+  .tp-chip:hover{border-color:var(--gold)}
+  .tp-chip.on{background:var(--gold);border-color:var(--gold);color:#fff}.tp-chip.on .k{color:#fff}
+  [data-theme="dark"] .tp-chip.on,[data-theme="dark"] .tp-chip.on .k{color:#14181B}
+  .tp-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tp-seg{display:flex;border:1.5px solid var(--gold);border-radius:999px;overflow:hidden}
+  .tp-seg button{flex:1;font:inherit;font-weight:700;font-size:.86rem;padding:7px 0;border:none;background:var(--card);color:var(--gold-ink);cursor:pointer;min-width:0}
+  .tp-seg button+button{border-left:1px solid var(--gold-bg)}
+  .tp-seg button.on{background:var(--gold);color:#fff}
+  [data-theme="dark"] .tp-seg button.on{color:#14181B}
+  .tp-seg button:disabled{opacity:.4;cursor:not-allowed}
+  .tp-right input[type=range]{width:100%;accent-color:var(--gold)}
+  .tp-note{font-size:.76rem;color:var(--muted);margin-top:6px;line-height:1.4}
+  .tp-note:empty{display:none}
+  .tp-more{margin:6px 14px 2px;border-top:1px solid var(--line-soft);padding-top:10px}
+  .tp-more>summary{font-weight:800;font-size:.88rem;color:var(--gold-ink);cursor:pointer;list-style:none;padding:2px 0}
+  .tp-more>summary::-webkit-details-marker{display:none}
+  .tp-more>summary::after{content:" \25B8"}
+  .tp-more[open]>summary::after{content:" \25BE"}
+  .tp-more-body{padding-top:8px;display:flex;flex-direction:column;gap:12px}
+  .tp-ft{display:flex;align-items:center;gap:8px}
+  .tp-ft .btn{min-width:42px;font-weight:800;font-size:1rem;padding:6px 10px}
+  .tp-ftv{flex:1;text-align:center;font-weight:800;font-size:1.05rem}.tp-ftv small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}
+  .tp-more select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+  .tp-dim{opacity:.45}
+  .quick.tp-on{background:var(--gold-bg-subtle);border-color:var(--gold);color:var(--gold-ink)}
+  .btn.tp-shruti-btn{white-space:nowrap}
+  .btn.tp-shruti-btn.on{background:var(--gold-bg-subtle);border-color:var(--gold);color:var(--gold-ink)}
+  .tp-add{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tp-add select{width:auto;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
   .tala-loop-field{display:inline-flex;align-items:center;gap:6px;margin:0 8px;font-size:.82rem;color:var(--muted);font-weight:600;vertical-align:middle}
   .tala-loop-field input{width:56px;padding:7px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;text-align:center}
   .tala-loop-field select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-weight:600}
-  #tpPlay{min-width:140px;font-size:1rem;padding:10px 22px}
   @media (max-width:760px){
     .tanpura-strings{gap:12px}
     .tp-glow{width:44px;height:44px}
@@ -1958,55 +2020,62 @@
 
       <div class="studio-pane" data-pane="tanpura">
         <div class="panel">
-          <div class="panel-head"><h3>Tanpura</h3><span class="hint">a tanpura drone for practice — synthesized live, or play back your own studio recording</span><button class="btn tiny" id="btnManageTanpuraLoops">Manage studio recordings</button></div>
-          <div class="studio-banner-wrap">
-            <img id="studioBannerImg" class="banner studio-banner" alt="Tanpura">
-          </div>
-          <div class="tp-controls">
-            <div class="field"><label for="tpPitch">Scale</label>
-              <select id="tpPitch">
-                <option value="A#">A#</option><option value="B">B</option><option value="C" selected>C</option>
-                <option value="C#">C#</option><option value="D">D</option><option value="D#">D#</option>
-                <option value="E">E</option><option value="F">F</option><option value="F#">F#</option>
-                <option value="G">G</option><option value="G#">G#</option><option value="A">A</option>
-              </select>
+          <div class="panel-head"><h3>Tanpura</h3><span class="hint">drone for practice and class</span></div>
+          <div class="tp-layout">
+            <div class="tp-left">
+              <div class="studio-banner-wrap">
+                <img id="studioBannerImg" class="banner studio-banner" alt="Tanpura">
+              </div>
             </div>
-            <div class="field"><label for="tpTuning">First string</label>
-              <select id="tpTuning">
-                <option value="pa">Pa</option>
-                <option value="ma">Ma</option>
-                <option value="sa">Sa</option>
-              </select>
+            <div class="tp-right">
+              <div class="tp-play">
+                <button type="button" class="tp-pbtn" id="tpPlay" aria-label="Play tanpura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+                <div class="tp-pinfo" id="tpNow">
+                  <div class="tp-pbig"><span id="tpNowBig">C &middot; 1 kattai</span><span class="tp-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+                  <div class="tp-psmall" id="tpNowSmall"></div>
+                  <div class="tp-prep" id="tpPrep" style="display:none"><span class="tp-spin"></span><span id="tpPrepTxt">Preparing&hellip;</span></div>
+                </div>
+              </div>
+              <div class="tp-sec"><div class="tp-sl">Scale</div><div class="tp-chips" id="tpScaleChips" role="group" aria-label="Scale"></div></div>
+              <div class="tp-sec tp-two">
+                <div><div class="tp-sl">First string</div><div class="tp-seg" id="tpStringSeg" role="group" aria-label="First string"><button type="button" data-v="pa">Pa</button><button type="button" data-v="ma">Ma</button><button type="button" data-v="sa">Sa</button></div></div>
+                <div><div class="tp-sl">Sound</div><div class="tp-seg" id="tpSourceSeg" role="group" aria-label="Sound"><button type="button" data-v="studio">Studio</button><button type="button" data-v="synth">Synth</button></div></div>
+              </div>
+              <div class="tp-sec" style="padding-top:0"><div class="tp-note" id="tpSrcNote"></div></div>
+              <div class="tp-sec" id="tpTempoField"><div class="tp-sl"><label for="tpTempo">Tempo</label><b id="tpTempoVal">Medium</b></div><input type="range" id="tpTempo" min="1" max="10" value="5" step="1"></div>
+              <div class="tp-sec"><div class="tp-sl"><label for="tpVol">Volume</label><b id="tpVolVal">70%</b></div><input type="range" id="tpVol" min="0" max="100" value="70" step="1"></div>
+              <details class="tp-more" id="tpMore"><summary>More settings</summary>
+                <div class="tp-more-body">
+                  <div>
+                    <div class="tp-sl">Fine tune <b id="tpFineVal">0 cents</b></div>
+                    <div class="tp-ft"><button type="button" class="btn" id="tpFineDown" aria-label="Lower the pitch a little">&minus;</button><div class="tp-ftv"><span id="tpFineNum">0</span><small>&minus;50 &hellip; +50 cents</small></div><button type="button" class="btn" id="tpFineUp" aria-label="Raise the pitch a little">+</button><button type="button" class="btn small" id="tpFineReset">Reset</button></div>
+                    <div class="tp-note">For an instrument or a voice that sits slightly between two scales. Remembered for each scale.</div>
+                  </div>
+                  <div>
+                    <button type="button" class="btn small" id="tpMicMatch">&#127908; Match from mic</button>
+                    <div class="tp-note">Sing or play your Sa steadily for 3 seconds; the scale and fine tune are set for you.</div>
+                  </div>
+                  <div class="tp-two">
+                    <div id="tpToneField"><div class="tp-sl"><label for="tpCharacterSel">Tone</label></div>
+                      <select id="tpCharacterSel"><option value="classic" selected>Classic</option><option value="bright">Bright</option><option value="mellow">Mellow</option></select></div>
+                    <div id="tpPauseField"><div class="tp-sl"><label for="tpPause">Pause placement</label></div>
+                      <select id="tpPause"><option value="last">After last string</option><option value="first">After first string</option><option value="both">After first and last</option></select></div>
+                  </div>
+                  <div class="tp-note" id="tpSynthOnlyNote" style="margin-top:-6px">Tone and Pause placement apply to the synthesized sound.</div>
+                  <div><button type="button" class="btn small" id="btnManageTanpuraLoops">Manage studio recordings</button></div>
+                </div>
+              </details>
+              <div style="display:none">
+                <select id="tpPitch" aria-hidden="true" tabindex="-1">
+                  <option value="A#">A#</option><option value="B">B</option><option value="C" selected>C</option>
+                  <option value="C#">C#</option><option value="D">D</option><option value="D#">D#</option>
+                  <option value="E">E</option><option value="F">F</option><option value="F#">F#</option>
+                  <option value="G">G</option><option value="G#">G#</option><option value="A">A</option>
+                </select>
+                <select id="tpTuning" aria-hidden="true" tabindex="-1"><option value="pa">Pa</option><option value="ma">Ma</option><option value="sa">Sa</option></select>
+                <select id="tpSource" aria-hidden="true" tabindex="-1"><option value="studio" selected>Studio recording</option><option value="synth">Synthesized</option></select>
+              </div>
             </div>
-            <div class="field" id="tpSourceField" style="display:none"><label for="tpSource">Sound source</label>
-              <select id="tpSource">
-                <option value="synth">Synthesized</option>
-                <option value="studio">Studio recording</option>
-              </select>
-            </div>
-            <div class="field"><label for="tpCharacterSel">Tone</label>
-              <select id="tpCharacterSel">
-                <option value="classic" selected>Classic</option>
-                <option value="bright">Bright</option>
-                <option value="mellow">Mellow</option>
-              </select>
-            </div>
-            <div class="field" id="tpPauseField"><label for="tpPause">Pause placement</label>
-              <select id="tpPause">
-                <option value="last">After last string</option>
-                <option value="first">After first string</option>
-                <option value="both">After first and last</option>
-              </select>
-            </div>
-            <div class="field" id="tpTempoField"><label for="tpTempo">Tempo</label>
-              <input type="range" id="tpTempo" min="1" max="10" value="5" step="1">
-            </div>
-            <div class="field"><label for="tpVol">Volume</label>
-              <input type="range" id="tpVol" min="0" max="100" value="70" step="1">
-            </div>
-          </div>
-          <div class="tp-playrow">
-            <button class="btn gold" id="tpPlay">&#9658; Play</button>
           </div>
         </div>
       </div>
@@ -2293,6 +2362,8 @@
       <div class="field span2"><label for="fName">Name *</label><input id="fName" placeholder="Full name"></div>
       <div class="field"><label for="fCat">Category *</label><select id="fCat"><option>Personal</option><option>RAGA</option></select></div>
       <div class="field"><label for="fLevel">Level</label><select id="fLevel"><option>Fundamental</option><option>Intermediate</option><option>Advanced</option></select></div>
+      <div class="field span2"><label for="fShruti">Shruti (tanpura) <span class="tiny" style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+        <div style="display:flex;gap:8px"><select id="fShruti" style="flex:1 1 auto"><option value="">&mdash; not set &mdash;</option></select><select id="fShrutiStr" style="flex:0 0 auto;width:auto" aria-label="First string"><option value="pa">Pa</option><option value="ma">Ma</option><option value="sa">Sa</option></select></div></div>
       <div class="form-sec span2">Contact &amp; WhatsApp</div>
       <div class="field"><label for="fMobile">Mobile</label><input id="fMobile" placeholder="10-digit mobile"></div>
       <div class="field"><label for="fWaApp">Send messages from</label><select id="fWaApp"><option value="">WhatsApp</option><option value="business">WhatsApp Business</option></select></div>
@@ -2990,6 +3061,7 @@
     <div class="sub" id="clsModalSub">Pick one student, or two for a batch class.</div>
     <div class="cls-badges" id="clsBadges"></div>
     <div id="clsRemind"></div>
+    <div id="clsTanpura"></div>
     <div class="kind-seg" id="clsKindToggle" role="group" aria-label="Type of class">
       <button type="button" class="on" id="kindTeachingBtn" data-kind="teaching" aria-pressed="true">Class with a student</button>
       <button type="button" id="kindOwnBtn" data-kind="own-lesson" aria-pressed="false">My lesson with my Guru</button>
@@ -4393,6 +4465,7 @@ function go(view, fromPop){
   $('#btnAddStudentTop').style.display = TOPBAR_ACTIONS_VIEWS.includes(view) ? '' : 'none';
   if(window.syncMTools) syncMTools();
   if(view==='studio' && typeof tpPrewarmSoon==='function') tpPrewarmSoon();
+  try{ tpSyncUI(); }catch(e){}
   if(view!=='student'){ S.meta.lastView = view; persistLazy(); } // 'student' is a transient drill-down, not a home base worth restoring to
   if(!fromPop){
     const state = view==='student' ? {t:'view', view:'student', studentId:profileId} : {t:'view', view};
@@ -4839,6 +4912,8 @@ function openStudentModal(id){
   $('#fTimezone').value = st ? (st.timezone||'') : '';
   updateTimezoneHint();
   $('#fLevel').value = st ? st.level : 'Fundamental';
+  $('#fShruti').value = st && st.shruti && st.shruti.pitch ? st.shruti.pitch : '';
+  $('#fShrutiStr').value = st && st.shruti && st.shruti.tuning ? st.shruti.tuning : 'pa';
   $('#fDay').value = st ? String(st.day) : '1';
   const flexible = st && st.time==='Flexible';
   $('#fTimeMode').value = flexible ? 'flexible' : 'specific';
@@ -4943,7 +5018,8 @@ $('#stuSave').addEventListener('click',()=>{
     country: $('#fCountry').value.trim(), timezone: $('#fTimezone').value,
     day: dayVal==='any' ? 'any' : parseInt(dayVal,10), time:timeVal,
     dur:parseInt($('#fDur').value,10), fee, feeOnline, feeRaga, currency:$('#fCurrency').value, notes:$('#fNotes').value.trim(),
-    partnerId: cat==='RAGA' ? ($('#fPartner').value||null) : null, conv, updatedAt:Date.now()
+    partnerId: cat==='RAGA' ? ($('#fPartner').value||null) : null, conv, updatedAt:Date.now(),
+    shruti: $('#fShruti').value ? {pitch:$('#fShruti').value, tuning:$('#fShrutiStr').value||'pa'} : null
   };
   let newId;
   if(editingStudentId){
@@ -5235,6 +5311,7 @@ function renderProfile(){
       '<span class="badge '+(st.mode==='Online'?'online':'offline')+'">'+st.mode+'</span>'+
       ((st.country||'').trim() ? '<span class="badge archived" title="Lives abroad">&#127757; '+esc(st.country.trim())+'</span>' : '')+
       '<span class="badge scheduled">'+st.level+'</span>'+
+      (st.shruti && st.shruti.pitch ? '<span class="badge scheduled" title="Shruti for the tanpura">&#127925; Shruti '+esc(tpShrutiText(st.shruti.pitch, st.shruti.tuning||'pa'))+'</span>' : '')+
       (st.archived?'<span class="badge archived">Archived</span>':'')+
     '</div></div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
@@ -6958,11 +7035,14 @@ function sendClassReminder(cid, sid){
 function renderClsRemind(){
   const box=$('#clsRemind'); if(!box) return;
   const c=editingClassId ? S.classes.find(x=>x.cid===editingClassId) : null;
-  if(!remindEligible(c)){ box.innerHTML=''; return; }
+  // the student's tanpura (shruti) button sits on the same row as the reminder
+  let tpHTML=''; try{ tpHTML = c && c.kind!=='own-lesson' ? tpShrutiButtons(c.studentIds) : ''; }catch(e){}
+  if(!remindEligible(c)){ box.innerHTML=tpHTML; try{ tpSyncUI(); }catch(e){} return; }
   const ids=remindSids(c), done=c.remind||{};
-  box.innerHTML=ids.map(id=>done[id]
+  box.innerHTML=tpHTML+ids.map(id=>done[id]
     ? '<button type="button" class="btn small rem-done" data-remind="'+c.cid+'" data-remsid="'+id+'" title="Tap to send it again">\u2713 Reminded'+(ids.length>1?' '+esc(firstName(id)):'')+'</button>'
     : '<button type="button" class="btn small" data-remind="'+c.cid+'" data-remsid="'+id+'">&#128172; Send reminder'+(ids.length>1?' to '+esc(firstName(id)):'')+'</button>').join('');
+  try{ tpSyncUI(); }catch(e){}
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-remind]'); if(!b) return;
@@ -8644,7 +8724,8 @@ function renderJoinCard(){
     const btn = link
       ? '<a class="btn join" href="'+esc(link)+'" target="_blank" rel="noopener">&#127909; Join</a>'
       : '<button type="button" class="btn small" data-joinaddlink="'+c.cid+'">+ Add link</button>';
-    return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span>'+(link?' · '+esc(link===RAGA_SITE_URL?'RAGA Shiksha dashboard':link.replace(/^https?:\/\//,'').split('/')[0]):' · no link saved')+'</small></div>'+btn+'</div>';
+    const tpb = c.kind!=='own-lesson' && typeof tpShrutiButtons==='function' ? tpShrutiButtons(c.studentIds) : '';
+    return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span>'+(link?' · '+esc(link===RAGA_SITE_URL?'RAGA Shiksha dashboard':link.replace(/^https?:\/\//,'').split('/')[0]):' · no link saved')+'</small></div>'+btn+tpb+'</div>';
   }).join('')+'</div>';
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-joinaddlink]'); if(!b) return; e.preventDefault(); openClassModal(b.dataset.joinaddlink); setTimeout(()=>{ const l=$('#cLink'); if(l) l.focus(); },300); });
@@ -12840,7 +12921,8 @@ function tpSchedParams(cfg){
   const tuning = cfg.tuning !== undefined ? cfg.tuning : $('#tpTuning').value;
   const pause = cfg.pause !== undefined ? cfg.pause : $('#tpPause').value;
   const pitch = cfg.pitch !== undefined ? cfg.pitch : undefined; // undefined -> tpTuningFreqs falls back to the live tab
-  return { freqs: tpTuningFreqs(tuning, pitch), pause, character: cfg.character, gap: tpGapSeconds(cfg.tempo),
+  const fineMul = cfg.cents ? Math.pow(2, cfg.cents/1200) : 1;
+  return { freqs: tpTuningFreqs(tuning, pitch).map(f=>f*fineMul), pause, character: cfg.character, gap: tpGapSeconds(cfg.tempo),
     vol: cfg.fixedVol!=null ? cfg.fixedVol : (+$(cfg.volElId).value)/100 * 0.35 }; // headroom so 4 partial-stacks don't clip
 }
 function tpRunScheduler(state, ctx, destGain, cfg){
@@ -13046,23 +13128,10 @@ function tpShouldUseStudio(){
   const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C';
   const tuning = $('#tpTuning') ? $('#tpTuning').value : 'pa';
   const srcSel = $('#tpSource');
-  return tpStudioAvailableFor(pitch, tuning) && !!srcSel && srcSel.value==='studio';
+  if(!tpStudioAvailableFor(pitch, tuning) || (typeof tpStudioFailed!=='undefined' && tpStudioFailed[tpStudioLoopKey(pitch,tuning)])) return false;
+  return (typeof tpForceStudio!=='undefined' && tpForceStudio) || (!!srcSel && srcSel.value==='studio');
 }
-function updateTpSourceVisibility(){
-  const field = $('#tpSourceField'); if(!field) return;
-  const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C';
-  const tuning = $('#tpTuning') ? $('#tpTuning').value : 'pa';
-  const show = tpStudioAvailableFor(pitch, tuning);
-  field.style.display = show ? '' : 'none';
-  if(!show && $('#tpSource')) $('#tpSource').value = 'synth'; // reset silently so a stale "studio" pick doesn't stick once hidden
-  // Pause placement and Tempo only ever affect how the synthesized engine schedules individual
-  // plucked notes — a studio recording is just one continuous audio file on loop, so neither
-  // control does anything once Studio is the active source. Hiding them avoids two controls that
-  // look live but quietly do nothing.
-  const usingStudio = tpShouldUseStudio();
-  if($('#tpPauseField')) $('#tpPauseField').style.display = usingStudio ? 'none' : '';
-  if($('#tpTempoField')) $('#tpTempoField').style.display = usingStudio ? 'none' : '';
-}
+function updateTpSourceVisibility(){ if(typeof tpRenderControls==='function') tpRenderControls(); }
 /* ---------- Tanpura playback engine ----------
    Everything the Tanpura tab plays is a ready-made loop that the audio hardware repeats on its own
    (AudioBufferSourceNode with loop on). That repeat is sample-accurate, so a join can never gap or
@@ -13145,7 +13214,7 @@ function tpSynthCfg(pitch, tuning){
   const character = $('#tpCharacterSel') ? $('#tpCharacterSel').value : 'classic';
   const pause = $('#tpPause') ? $('#tpPause').value : 'last';
   const tempo = $('#tpTempo') ? +$('#tpTempo').value : 5;
-  return {kind:'synth', pitch, tuning, character, pause, tempo, key:['synth',pitch,tuning,character,pause,tempo].join('|')};
+  return {kind:'synth', pitch, tuning, character, pause, tempo, cents: tpFineCents(pitch), key:['synth',pitch,tuning,character,pause,tempo].join('|')};
 }
 function tpCurrentCfg(){
   const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C';
@@ -13156,7 +13225,7 @@ function tpCurrentCfg(){
 function tpStartLiveVoice(cfg){
   const v = {kind:'live', key:cfg.key, cfg, gain:tpVoiceGain(tpSynthBus),
     state:{nextTime: tpCtx.currentTime+0.05, nextStringIdx:0},
-    params: tpSchedParams({fixedVol:TP_SYNTH_LEVEL, tuning:cfg.tuning, pitch:cfg.pitch, pause:cfg.pause, tempo:cfg.tempo, character:cfg.character})};
+    params: tpSchedParams({fixedVol:TP_SYNTH_LEVEL, tuning:cfg.tuning, pitch:cfg.pitch, pause:cfg.pause, tempo:cfg.tempo, character:cfg.character, cents:tpFineCents(cfg.pitch)})};
   const tick = ()=>{
     if(v.dead) return;
     const now = tpCtx.currentTime;
@@ -13170,6 +13239,8 @@ function tpStartLoopVoice(entry, cfg, bus, at, fadeIn){
   const src = tpCtx.createBufferSource();
   src.buffer = entry.buffer; src.loop = true;
   if(entry.loopEnd){ src.loopStart = entry.loopStart; src.loopEnd = entry.loopEnd; }
+  const fine = tpFineCents(cfg.pitch);                     // fine tune: re-pitches the loop itself, seamlessly
+  if(fine){ if(src.detune) src.detune.value = fine; else src.playbackRate.value = Math.pow(2, fine/1200); }
   const g = tpVoiceGain(bus, fadeIn ? 0 : 1);
   src.connect(g);
   const t = Math.max(at||0, tpCtx.currentTime+0.03);
@@ -13185,6 +13256,7 @@ function tpHandover(v, entry){
   while(v.state.nextStringIdx!==0 && guard++<4) tpScheduleOne(v.state, tpCtx, v.gain, v.params);
   const nv = tpStartLoopVoice(entry, v.cfg, tpSynthBus, v.state.nextTime - entry.firstPluck, 0);
   v.dead = true;
+  tpPreparing = false; setTimeout(tpSyncUI, 0);
   nv.prev = v;   // if stopped/switched before the live notes finish, they are faded out with the loop
   const ringFor = Math.max(0, v.state.nextTime - tpCtx.currentTime) + TP_TAIL_SEC + 1;
   setTimeout(()=>{ if(nv.prev===v){ nv.prev = null; try{ v.gain.disconnect(); }catch(e){} } }, ringFor*1000);
@@ -13296,8 +13368,11 @@ function tpStartSynthVoice(cfg, isStart, gen){
   const entry = tpSynthCache.get(cfg.key);
   if(entry){ tpVoice = tpStartLoopVoice(entry, cfg, tpSynthBus, 0, isStart ? 0 : 0.04); return; }
   tpVoice = tpStartLiveVoice(cfg);
+  if(gen===tpGen && cfg.kind==='synth' && tpCurrentCfg().kind==='synth') tpSetPreparing(true);
   tpRenderSynthLoop(cfg).then(e=>{
-    if(e && gen===tpGen && tpPlaying && tpVoice && tpVoice.kind==='live' && tpVoice.key===cfg.key && !tpVoice.dead) tpVoice = tpHandover(tpVoice, e);
+    if(gen!==tpGen) return;
+    if(e && tpPlaying && tpVoice && tpVoice.kind==='live' && tpVoice.key===cfg.key && !tpVoice.dead) tpVoice = tpHandover(tpVoice, e);
+    if(tpCurrentCfg().kind==='synth') tpSetPreparing(false);
   });
 }
 function tpPlayCurrent(isStart){
@@ -13305,6 +13380,7 @@ function tpPlayCurrent(isStart){
   const cfg = tpCurrentCfg(), old = tpVoice;
   if(old && !old.dead && old.key===cfg.key) return;
   const gen = ++tpGen;
+  tpSetPreparing(false);
   if(cfg.kind==='synth'){
     tpRetireVoice(old, isStart ? 0.05 : 0.35);
     tpStartSynthVoice(cfg, isStart, gen);
@@ -13319,14 +13395,15 @@ function tpPlayCurrent(isStart){
   // Studio recording not ready yet: keep the drone going (synthesized, same scale), then blend across.
   const bridge = tpSynthCfg(cfg.pitch, cfg.tuning);
   if(!(old && !old.dead && old.key===bridge.key)){ tpRetireVoice(old, isStart ? 0.05 : 0.35); tpStartSynthVoice(bridge, isStart, gen); }
-  toast('Loading the studio tanpura…');
+  tpSetPreparing(true);
   tpEnsureStudioLoaded(cfg.pitch, cfg.tuning).then(ok=>{
     if(gen!==tpGen || !tpPlaying) return;
+    tpSetPreparing(false);
     const b = ok && tpStudioBufferFor(cfg.pitch, cfg.tuning);
     if(!b){
       toast('The studio tanpura could not be loaded, so the synthesized one is playing');
-      if($('#tpSource')) $('#tpSource').value = 'synth';
-      updateTpSourceVisibility();
+      tpStudioFailed[tpStudioLoopKey(cfg.pitch, cfg.tuning)] = true;   // for this session only; your choice stays Studio
+      tpRenderControls();
       return;
     }
     ++tpGen;
@@ -13374,11 +13451,13 @@ let tpLoopUploadTarget = null; // {scale, tuning, key} — set right before the 
 function renderTanpuraLoopsList(){
   const el = $('#tpLoopsList'); if(!el) return;
   let html = '';
-  TP_ALL_SCALES.forEach(scale=>{
+  const loops = S.meta.tanpuraStudioLoops || {}, missing = [];
+  TP_SCALE_ORDER.forEach(scale=>{
     ['pa','ma'].forEach(tuning=>{
-      const label = scale+' scale — '+(tuning==='pa'?'Pa':'Ma');
+      const label = scale+' \u00b7 '+TP_KATTAI[scale]+' kattai \u2014 '+(tuning==='pa'?'Pa':'Ma');
       const key = tpStudioLoopKey(scale,tuning);
-      const entry = S.meta.tanpuraStudioLoops && S.meta.tanpuraStudioLoops[key];
+      const entry = loops[key];
+      if(!entry){ missing.push(scale+' '+(tuning==='pa'?'Pa':'Ma')); return; }
       const lp = entry && entry.loop;
       const status = !entry ? 'Not added yet'
         : (lp ? ('Added &middot; repeats every '+(+lp.l).toFixed(1)+' s'+(lp.q ? ' &middot; join match '+Math.round(lp.q*100)+'%' : ''))
@@ -13386,17 +13465,35 @@ function renderTanpuraLoopsList(){
       html += '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--line)">'
         + '<div style="flex:1 1 170px;min-width:0">'+esc(label)+'<div class="tiny" style="color:var(--muted)">'+status+'</div></div>'
         + '<div style="display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto">'
-        + (entry
-            ? ('<button class="btn tiny" data-tp-hear="'+key+'" title="Plays the last few seconds running into the start, so you can check the repeat">&#9658; Hear the join</button><button class="btn tiny" data-tp-replace="'+key+'">Replace</button><button class="btn tiny" style="color:var(--red)" data-tp-remove="'+key+'">Remove</button>')
-            : ('<button class="btn tiny gold" data-tp-add="'+key+'">Add</button>'))
+        + '<button class="btn tiny" data-tp-hear="'+key+'" title="Plays the last few seconds running into the start, so you can check the repeat">&#9658; Hear the join</button><button class="btn tiny" data-tp-replace="'+key+'">Replace</button><button class="btn tiny" style="color:var(--red)" data-tp-remove="'+key+'">Remove</button>'
         + '</div>'
         + '</div>';
     });
   });
+  if(!html) html = '<div class="tiny" style="color:var(--muted);padding:6px 0">No studio recordings yet.</div>';
+  const scaleOpts = TP_SCALE_ORDER.map(p=>'<option value="'+p+'">'+p+' \u00b7 '+TP_KATTAI[p]+' kattai</option>').join('');
+  html += '<div class="tp-add"><b style="flex:1 0 100%">Add a recording</b>'
+    + '<select id="tpAddScale" aria-label="Scale">'+scaleOpts+'</select>'
+    + '<select id="tpAddString" aria-label="First string"><option value="pa">Pa</option><option value="ma">Ma</option></select>'
+    + '<button type="button" class="btn small gold" id="tpAddBtn">Choose file&hellip;</button>'
+    + '<div class="tiny" id="tpAddHint" style="flex:1 0 100%;color:var(--muted)"></div></div>'
+    + '<div class="tiny" style="color:var(--muted);margin-top:8px">'+(missing.length ? 'Not added yet: '+esc(missing.join(', ')) : 'Every scale has Pa and Ma recordings.')+'</div>';
   el.innerHTML = html;
-  el.querySelectorAll('[data-tp-add],[data-tp-replace]').forEach(b=>{
+  const addSc = el.querySelector('#tpAddScale'), addSt = el.querySelector('#tpAddString');
+  if(addSc){
+    addSc.value = $('#tpPitch').value; addSt.value = $('#tpTuning').value==='ma' ? 'ma' : 'pa';
+    const hint = ()=>{ const k = tpStudioLoopKey(addSc.value, addSt.value); el.querySelector('#tpAddHint').textContent = loops[k] ? 'This replaces the current '+addSc.value+' \u00b7 '+(addSt.value==='pa'?'Pa':'Ma')+' recording.' : 'A long recording is fine; the best loop point is found for you.'; el.querySelector('#tpAddBtn').textContent = loops[k] ? 'Replace\u2026' : 'Choose file\u2026'; };
+    addSc.addEventListener('change', hint); addSt.addEventListener('change', hint); hint();
+    el.querySelector('#tpAddBtn').addEventListener('click', ()=>{
+      if(!gToken){ toast('Connect Google Drive first'); return; }
+      const scale = addSc.value, tuning = addSt.value;
+      tpLoopUploadTarget = {scale, tuning, key:tpStudioLoopKey(scale,tuning)};
+      $('#tpLoopFileInput').value = ''; $('#tpLoopFileInput').click();
+    });
+  }
+  el.querySelectorAll('[data-tp-replace]').forEach(b=>{
     b.addEventListener('click', ()=>{
-      const key = b.dataset.tpAdd || b.dataset.tpReplace;
+      const key = b.dataset.tpReplace;
       const [scale,tuning] = key.split('_');
       if(!gToken){ toast('Connect Google Drive first'); return; }
       tpLoopUploadTarget = {scale, tuning, key};
@@ -13425,7 +13522,7 @@ var tpHearSrc = null;
 async function tpHearJoin(key, btn){
   const [scale, tuning] = key.split('_');
   if(tpHearSrc){ try{ tpHearSrc.stop(); }catch(e){} tpHearSrc = null; }
-  if(tpPlaying) tpStop();
+  if(tpPlaying) tpStop(true);
   tpEnsureGraph(); tpCtx.resume().catch(()=>{});
   const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Loading…';
   const ok = await tpEnsureStudioLoaded(scale, tuning), buf = ok && tpStudioBufferFor(scale, tuning);
@@ -13459,7 +13556,7 @@ $('#tpLoopFileInput').addEventListener('change', async ()=>{
     S.meta.tanpuraStudioLoops = S.meta.tanpuraStudioLoops || {};
     S.meta.tanpuraStudioLoops[target.key] = {driveFileId: driveFile.id, addedAt: Date.now()};
     try{ await mediaPut('tanpura-studio-loop:'+target.key, file, {mimeType:file.type, size:file.size}); }catch(e){}
-    delete tpStudioBufCache[target.key]; // force a fresh decode next time this scale is actually used
+    delete tpStudioBufCache[target.key]; delete tpStudioFailed[target.key]; // fresh decode next time this scale is used
     persist();
     updateTpSourceVisibility();
     toast('Added. Finding the best loop point…');
@@ -13559,59 +13656,285 @@ function tpMediaSessionAfterStop(){
   }
   try{ if(tpKeeper){ tpKeeper.pause(); tpKeeper.currentTime=0; } navigator.mediaSession.metadata=null; navigator.mediaSession.playbackState='none'; }catch(e){}
 }
-function tpStart(){
-  if(tpPlaying) return;
-  acquireWakeLock();
-  tpEnsureGraph();
-  if(tpCtx.state!=='running') tpCtx.resume().catch(()=>{});
-  tpApplyVolume(true);
-  tpPlaying = true; tpHeld = false;
-  tpPlayCurrent(true);
-  tpSyncUI();
-  tpMediaSessionUpdate();
+/* ---------- Tanpura: page controls, remembered settings, fine tune, mic match, shortcuts ---------- */
+var TP_SCALE_ORDER = ['A#','B','C','C#','D','D#','E','F','F#','G','G#','A'];
+var TP_KATTAI = {'C':'1','C#':'1½','D':'2','D#':'2½','E':'3','F':'4','F#':'4½','G':'5','G#':'5½','A':'6','A#':'6½','B':'7'};
+var TP_STR_LABEL = {pa:'Pa', ma:'Ma', sa:'Sa'};
+var tpForceStudio = false, tpPreparing = false, tpStudioFailed = {};
+function tpPrefs(){ S.meta.tpPrefs = S.meta.tpPrefs || {}; return S.meta.tpPrefs; }
+function tpFineCents(pitch){ const f = (S.meta.tpPrefs && S.meta.tpPrefs.fine) || {}; const v = +f[pitch || ($('#tpPitch') ? $('#tpPitch').value : 'C')]; return isFinite(v) ? Math.max(-50, Math.min(50, v)) : 0; }
+function tpSavePrefs(){
+  const p = tpPrefs();
+  p.pitch = $('#tpPitch').value; p.tuning = $('#tpTuning').value; p.source = $('#tpSource').value;
+  p.character = $('#tpCharacterSel').value; p.pause = $('#tpPause').value; p.tempo = +$('#tpTempo').value; p.vol = +$('#tpVol').value;
+  persistLazy();
 }
-function tpStop(){
-  const wasPlaying = tpPlaying;
-  tpPlaying = false; tpHeld = false; clearTimeout(tpHeldTimer);
-  if(wasPlaying) releaseWakeLock();
-  ++tpGen;
-  if(tpVoice && tpCtx){ tpRetireVoice(tpVoice, 0.08); }
-  tpVoice = null;
-  tpSyncUI();
-  tpMediaSessionAfterStop();
-  flushDeferredRenderIfIdle();
+function tpLoadPrefs(){
+  const p = (S.meta && S.meta.tpPrefs) || {};
+  const setSel = (id, v)=>{ const el = $(id); if(el && v!=null && [...el.options].some(o=>o.value===String(v))) el.value = String(v); };
+  setSel('#tpPitch', p.pitch); setSel('#tpTuning', p.tuning); setSel('#tpSource', p.source || 'studio');
+  setSel('#tpCharacterSel', p.character); setSel('#tpPause', p.pause);
+  if(p.tempo>=1 && p.tempo<=10) $('#tpTempo').value = p.tempo;
+  if(p.vol>=0 && p.vol<=100) $('#tpVol').value = p.vol;
 }
+function tpShrutiText(pitch, tuning){ return pitch+' · '+(TP_KATTAI[pitch]||'')+' · '+(TP_STR_LABEL[tuning]||'Pa'); }
+function tpTempoWord(t){ t = +t; return t<=2 ? 'Very slow' : t<=4 ? 'Slow' : t<=6 ? 'Medium' : t<=8 ? 'Fast' : 'Very fast'; }
+function tpOnTanpuraPage(){
+  const v = document.getElementById('view-studio'), pane = document.querySelector('#view-studio .studio-pane[data-pane="tanpura"]');
+  return !!(v && v.classList.contains('active') && pane && pane.style.display!=='none');
+}
+// Scale buttons, switches, values and notes — everything shown reflects the (hidden) selects.
+function tpRenderControls(){
+  const pitch = $('#tpPitch').value, tuning = $('#tpTuning').value, pref = $('#tpSource').value;
+  const chips = $('#tpScaleChips');
+  if(chips && !chips.children.length){
+    chips.innerHTML = TP_SCALE_ORDER.map(p=>'<button type="button" class="tp-chip" data-tpscale="'+p+'" aria-pressed="false"><span class="n">'+p+'</span><span class="k">'+TP_KATTAI[p]+'</span></button>').join('');
+  }
+  $$('#tpScaleChips .tp-chip').forEach(b=>{ const on = b.dataset.tpscale===pitch; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $$('#tpStringSeg button').forEach(b=>{ const on = b.dataset.v===tuning; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const avail = tpStudioAvailableFor(pitch, tuning) && !tpStudioFailed[tpStudioLoopKey(pitch,tuning)];
+  const studio = tpShouldUseStudio();
+  $$('#tpSourceSeg button').forEach(b=>{
+    const on = b.dataset.v===(studio ? 'studio' : 'synth');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    if(b.dataset.v==='studio') b.disabled = !avail;
+  });
+  const note = $('#tpSrcNote');
+  if(note){
+    let t = '';
+    if(!avail && (pref==='studio' || tpForceStudio)){
+      t = tuning==='sa' ? 'Studio recordings are for Pa and Ma, so the synthesized tanpura plays for Sa.'
+        : tpStudioFailed[tpStudioLoopKey(pitch,tuning)] ? 'The studio recording for '+pitch+' · '+TP_STR_LABEL[tuning]+' could not be loaded, so the synthesized tanpura plays.'
+        : 'No studio recording for '+pitch+' · '+TP_STR_LABEL[tuning]+' yet, so the synthesized tanpura plays. Add one in More settings.';
+    }
+    note.textContent = t;
+  }
+  if($('#tpTempoField')) $('#tpTempoField').style.display = studio ? 'none' : '';
+  ['#tpToneField','#tpPauseField'].forEach(id=>{ const el=$(id); if(el) el.classList.toggle('tp-dim', studio); });
+  if($('#tpTempoVal')) $('#tpTempoVal').textContent = tpTempoWord($('#tpTempo').value);
+  if($('#tpVolVal')) $('#tpVolVal').textContent = $('#tpVol').value+'%';
+  const c = tpFineCents(pitch), hz = tpBaseSaFreq(pitch)*Math.pow(2, c/1200);
+  if($('#tpFineNum')) $('#tpFineNum').textContent = (c>0?'+':'')+c;
+  if($('#tpFineVal')) $('#tpFineVal').textContent = (c ? (c>0?'+':'')+c+' cents · ' : '')+'Sa '+hz.toFixed(1)+' Hz';
+  tpSyncUI();
+}
+// Play button, "now playing" line, Dashboard quick button, shruti buttons, floating pill.
+var tpQuickIcon = null;
 function tpSyncUI(){
+  const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C', tuning = $('#tpTuning') ? $('#tpTuning').value : 'pa';
+  const studio = tpShouldUseStudio(), fine = tpFineCents(pitch);
   const b = $('#tpPlay');
-  if(b) b.innerHTML = !tpPlaying ? '&#9658; Play' : (tpHeld ? '&#9658; Resume' : '&#9632; Stop');
+  if(b){
+    const showStop = tpPlaying && !tpHeld;
+    b.classList.toggle('on', showStop);
+    b.innerHTML = showStop ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.6"/></svg>'
+                           : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    b.setAttribute('aria-label', !tpPlaying ? 'Play tanpura' : (tpHeld ? 'Resume tanpura' : 'Stop tanpura'));
+  }
+  const now = $('#tpNow');
+  if(now){
+    now.classList.toggle('on', tpPlaying && !tpHeld); now.classList.toggle('held', tpPlaying && tpHeld);
+    $('#tpNowBig').textContent = pitch+' · '+(TP_KATTAI[pitch]||'')+' kattai';
+    const src = studio ? 'Studio recording' : 'Synthesized', ft = fine ? ' · fine tune '+(fine>0?'+':'')+fine : '';
+    $('#tpNowSmall').textContent = tpPlaying && tpHeld ? 'Paused by the phone — tap to resume'
+      : tpPlaying ? 'Playing · '+TP_STR_LABEL[tuning]+' · '+(studio?'Studio':'Synthesized')+ft
+      : 'First string '+TP_STR_LABEL[tuning]+' · '+src+ft;
+    const prep = $('#tpPrep');
+    if(prep){ prep.style.display = tpPlaying && tpPreparing ? '' : 'none'; $('#tpPrepTxt').textContent = studio ? 'Loading the studio recording…' : 'Preparing the loop… (first time only)'; }
+  }
+  const q = $('#qaTanpura');
+  if(q){
+    if(tpQuickIcon===null){ const svg = q.querySelector('svg'); tpQuickIcon = svg ? svg.outerHTML : ''; }
+    const lbl = tpPlaying ? '■ Stop tanpura · '+pitch : 'Play tanpura';
+    if(q.dataset.lbl!==lbl){ q.innerHTML = (tpPlaying ? '' : tpQuickIcon)+esc(lbl); q.dataset.lbl = lbl; }
+    q.classList.toggle('tp-on', tpPlaying);
+    q.title = tpPlaying ? 'Stop the tanpura' : 'Plays the studio tanpura at your last scale ('+tpShrutiText(pitch,tuning)+')';
+  }
+  $$('[data-tpshruti]').forEach(el=>{
+    const [p, t] = el.dataset.tpshruti.split('|'), mine = tpPlaying && p===pitch && t===tuning;
+    el.classList.toggle('on', mine);
+    const txt = mine ? '■ Stop tanpura' : '▶ Tanpura · '+p+(t!=='pa' ? ' '+TP_STR_LABEL[t] : '');
+    if(el.textContent!==txt) el.textContent = txt;
+  });
   const bar = $('#tpFloatBar');
   if(bar){
-    bar.style.display = tpPlaying ? 'flex' : 'none';
+    bar.style.display = tpPlaying && !tpOnTanpuraPage() ? 'flex' : 'none';
     bar.classList.toggle('held', tpPlaying && tpHeld);
     const l = bar.querySelector('.tp-float-label');
-    if(l) l.innerHTML = tpHeld ? '&#9835; Tanpura paused by the phone &middot; tap to resume' : '&#9835; Tanpura playing';
+    if(l) l.innerHTML = tpHeld ? '&#9835; Tanpura paused by the phone &middot; tap to resume' : '&#9835; Tanpura playing &middot; '+esc(pitch);
   }
   if(tpPlaying && 'mediaSession' in navigator){ try{ navigator.mediaSession.playbackState = tpHeld ? 'paused' : 'playing'; }catch(e){} }
 }
 function updateTpFloatBar(){ tpSyncUI(); }
+function tpSetPreparing(v){ if(tpPreparing!==v){ tpPreparing = v; tpSyncUI(); } }
+/* fine tune: loops are re-pitched on the fly (detune), live notes use the new pitch at once */
+function tpApplyFine(){
+  const c = tpFineCents();
+  if(tpVoice && !tpVoice.dead){
+    if(tpVoice.src && tpVoice.src.detune){ const now = tpCtx.currentTime; tpVoice.src.detune.cancelScheduledValues(now); tpVoice.src.detune.setTargetAtTime(c, now, 0.04); }
+    else if(tpVoice.src){ tpVoice.src.playbackRate.value = Math.pow(2, c/1200); }
+    if(tpVoice.kind==='live'){ tpVoice.cfg.cents = c; tpVoice.params.freqs = tpTuningFreqs(tpVoice.cfg.tuning, tpVoice.cfg.pitch).map(f=>f*Math.pow(2, c/1200)); }
+  }
+}
+function tpSetFine(c, pitch){
+  const p = tpPrefs(); p.fine = p.fine || {};
+  pitch = pitch || $('#tpPitch').value;
+  c = Math.max(-50, Math.min(50, Math.round(c)));
+  if(c) p.fine[pitch] = c; else delete p.fine[pitch];
+  persistLazy();
+  if(pitch===$('#tpPitch').value) tpApplyFine();
+  tpRenderControls();
+}
+/* match from mic: listen 3 s, find the steady pitch, choose the nearest scale and the fine tune */
+function tpYin(b, sr){
+  let rms = 0; for(let i=0;i<b.length;i++) rms += b[i]*b[i];
+  if(Math.sqrt(rms/b.length) < 0.008) return 0;
+  const W = b.length>>1, minLag = Math.floor(sr/1000), maxLag = Math.min(Math.floor(sr/65), W-2), d = new Float32Array(maxLag+2);
+  for(let tau=1; tau<=maxLag+1; tau++){ let s = 0; for(let i=0;i<W;i++){ const x = b[i]-b[i+tau]; s += x*x; } d[tau] = s; }
+  let run = 0; d[0] = 1; for(let tau=1; tau<=maxLag+1; tau++){ run += d[tau]; d[tau] = run ? d[tau]*tau/run : 1; }
+  let tau = -1;
+  for(let t=minLag; t<=maxLag; t++){ if(d[t] < 0.12){ while(t+1<=maxLag && d[t+1] < d[t]) t++; tau = t; break; } }
+  if(tau < 2) return 0;
+  const a = d[tau-1], m = d[tau], c = d[tau+1], den = a + c - 2*m, sh = den ? (a - c)/(2*den) : 0;
+  return sr/(tau + Math.max(-1, Math.min(1, sh)));
+}
+var tpMicBusy = false;
+async function tpMicMatch(){
+  if(tpMicBusy) return;
+  const btn = $('#tpMicMatch'), label = btn.innerHTML;
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('This browser cannot use the microphone'); return; }
+  tpMicBusy = true; btn.disabled = true; btn.textContent = 'Allow the microphone…';
+  let stream = null;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  catch(e){ toast('Microphone permission is needed to match your Sa'); tpMicBusy = false; btn.disabled = false; btn.innerHTML = label; return; }
+  tpEnsureGraph(); try{ await tpCtx.resume(); }catch(e){}
+  const muted = tpPlaying;                    // the tanpura would be heard by the mic: quieten it while listening
+  if(muted){ tpFadeParam(tpSynthBus.gain, 0, 0.2); tpFadeParam(tpStudioBus.gain, 0, 0.2); }
+  const src = tpCtx.createMediaStreamSource(stream), an = tpCtx.createAnalyser();
+  an.fftSize = 2048; src.connect(an);
+  const buf = new Float32Array(an.fftSize), found = [], t0 = performance.now();
+  await new Promise(res=>{
+    const iv = setInterval(()=>{
+      an.getFloatTimeDomainData(buf);
+      const f = tpYin(buf, tpCtx.sampleRate); if(f) found.push(f);
+      const left = 3.3 - (performance.now()-t0)/1000;
+      btn.textContent = '🎤 Listening… '+Math.max(1, Math.ceil(left));
+      if(left <= 0){ clearInterval(iv); res(); }
+    }, 70);
+  });
+  try{ src.disconnect(); }catch(e){}
+  stream.getTracks().forEach(t=>t.stop());
+  if(muted) tpApplyVolume(false);
+  tpMicBusy = false; btn.disabled = false; btn.innerHTML = label;
+  if(found.length < 8){ toast('Could not hear a steady note. Hold your Sa a little louder and steadier, then try again'); return; }
+  // steadiest part: everything within 35 cents of the median, averaged on the cents scale
+  const cents = found.map(f=>1200*Math.log2(f/220)).sort((a,b)=>a-b);
+  const med = cents[cents.length>>1], keep = cents.filter(c=>Math.abs(c-med) <= 35);
+  if(keep.length < 6){ toast('The note was not steady enough. Try again, holding one Sa'); return; }
+  const avg = keep.reduce((s,c)=>s+c, 0)/keep.length, inOct = ((avg % 1200) + 1200) % 1200;
+  let semi = Math.round(inOct/100), resid = Math.round(inOct - semi*100);
+  semi = semi % 12;
+  const pitch = semi===0 ? 'A' : Object.keys(TP_PITCH_SEMITONE).find(k=>TP_PITCH_SEMITONE[k]===semi);
+  if(!pitch){ toast('Could not match that note'); return; }
+  tpSetFine(resid, pitch);
+  if($('#tpPitch').value!==pitch){ $('#tpPitch').value = pitch; $('#tpPitch').dispatchEvent(new Event('change')); }
+  else tpRenderControls();
+  toast('Your Sa: '+pitch+' ('+TP_KATTAI[pitch]+' kattai)'+(resid ? ', fine tune '+(resid>0?'+':'')+resid+' cents' : ', exactly in tune')+' — set');
+}
+/* play a given scale/string from anywhere (Dashboard button, student shruti buttons) */
+function tpPlayShruti(pitch, tuning){
+  if(tpPlaying && $('#tpPitch').value===pitch && $('#tpTuning').value===tuning){ tpStop(); return; }
+  tpForceStudio = true;
+  const changed = $('#tpPitch').value!==pitch || $('#tpTuning').value!==tuning;
+  $('#tpPitch').value = pitch; $('#tpTuning').value = tuning;
+  if(changed){ tpSavePrefs(); }
+  if(tpPlaying) tpPlayCurrent(false); else tpStart();
+  tpRenderControls();
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-tpshruti]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const [p, t] = b.dataset.tpshruti.split('|');
+  tpPlayShruti(p, t||'pa');
+}, true);
+function tpShrutiButtons(ids){
+  const seen = {}, out = [];
+  (ids||[]).forEach(id=>{ const st = sById(id); const sh = st && st.shruti; if(!sh || !sh.pitch) return; const k = sh.pitch+'|'+(sh.tuning||'pa'); if(seen[k]) return; seen[k] = 1;
+    out.push('<button type="button" class="btn small tp-shruti-btn" data-tpshruti="'+k+'" title="Studio tanpura at '+esc(st.name)+'’s shruti ('+esc(tpShrutiText(sh.pitch, sh.tuning||'pa'))+')">▶ Tanpura · '+esc(sh.pitch)+((sh.tuning||'pa')!=='pa' ? ' '+TP_STR_LABEL[sh.tuning] : '')+'</button>'); });
+  return out.join(' ');
+}
+function renderClsTanpura(){
+  const box = $('#clsTanpura'); if(!box) return;
+  const c = editingClassId ? S.classes.find(x=>x.cid===editingClassId) : null;
+  box.innerHTML = '';   // the shruti button now sits in the reminder row (renderClsRemind)
+  if(c) renderClsRemind();
+}
+function tpShrutiOptionsHTML(){ return TP_SCALE_ORDER.map(p=>'<option value="'+p+'">'+p+' · '+TP_KATTAI[p]+' kattai</option>').join(''); }
+if($('#fShruti')) $('#fShruti').insertAdjacentHTML('beforeend', tpShrutiOptionsHTML());
+
+var tpFading = null;   // the voice still ringing down after a gentle Stop
+function tpStart(){
+  if(tpPlaying) return;
+  acquireWakeLock();
+  tpEnsureGraph();
+  if(tpFading){ const f = tpFading; tpFading = null; tpFadeOutGain(f.gain, 0.12); if(f.src){ try{ f.src.stop(tpCtx.currentTime+0.2); }catch(e){} } if(f.prev) tpFadeOutGain(f.prev.gain, 0.12); }
+  if(tpCtx.state!=='running') tpCtx.resume().catch(()=>{});
+  tpApplyVolume(true);
+  tpPlaying = true; tpHeld = false;
+  tpPlayCurrent(true);
+  tpRenderControls();
+  tpMediaSessionUpdate();
+}
+// quick=true when something else needs the sound off at once (recording, Hear the join); otherwise
+// the strings ring down over about a second and a half, like letting a real tanpura go quiet.
+function tpStop(quick){
+  const wasPlaying = tpPlaying;
+  tpPlaying = false; tpHeld = false; clearTimeout(tpHeldTimer);
+  if(wasPlaying) releaseWakeLock();
+  ++tpGen; tpForceStudio = false; tpPreparing = false;
+  if(tpVoice && tpCtx){
+    const v = tpVoice, prev = v.prev;
+    tpRetireVoice(v, quick===true ? 0.08 : 1.5);
+    if(quick!==true){ tpFading = {gain:v.gain, src:v.src, prev}; setTimeout(()=>{ if(tpFading && tpFading.gain===v.gain) tpFading = null; }, 1700); }
+  }
+  tpVoice = null;
+  tpRenderControls();
+  tpMediaSessionAfterStop();
+  flushDeferredRenderIfIdle();
+}
 if($('#tpPlay')){
+  tpLoadPrefs();
   $('#tpPlay').addEventListener('click', ()=>{ if(tpPlaying && tpHeld) tpResumeNow(); else if(tpPlaying) tpStop(); else tpStart(); });
   $$('.nav-btn,.bnav').forEach(b=>{ if(b.dataset.view!=='studio') b.addEventListener('click', ()=>{ stopRecordingsActivity(); }); });
 }
-if($('#tpFloatStop')) $('#tpFloatStop').addEventListener('click', tpStop);
+if($('#tpFloatStop')) $('#tpFloatStop').addEventListener('click', e=>{ e.stopPropagation(); tpStop(); });
 if($('#tpFloatBar')) $('#tpFloatBar').addEventListener('click', e=>{ if(tpPlaying && tpHeld && !e.target.closest('#tpFloatStop')) tpResumeNow(); });
 if($('#tpPitch')){
-  updateTpSourceVisibility();
-  const onChange = ()=>{ updateTpSourceVisibility(); if(tpPlaying) tpPlayCurrent(false); else tpPrewarmSoon(250); };
+  const onChange = ()=>{ tpRenderControls(); tpSavePrefs(); if(tpPlaying) tpPlayCurrent(false); else tpPrewarmSoon(250); };
   $('#tpPitch').addEventListener('change', ()=>{ onChange(); tpMediaSessionUpdate(); });
   $('#tpTuning').addEventListener('change', ()=>{ onChange(); tpMediaSessionUpdate(); });
-  if($('#tpSource')) $('#tpSource').addEventListener('change', onChange);
-  if($('#tpCharacterSel')) $('#tpCharacterSel').addEventListener('change', onChange);
-  if($('#tpPause')) $('#tpPause').addEventListener('change', onChange);
+  $('#tpSource').addEventListener('change', onChange);
+  $('#tpCharacterSel').addEventListener('change', onChange);
+  $('#tpPause').addEventListener('change', onChange);
   let tempoT = null;
-  $('#tpTempo').addEventListener('input', ()=>{ clearTimeout(tempoT); tempoT = setTimeout(onChange, 350); });
+  $('#tpTempo').addEventListener('input', ()=>{ $('#tpTempoVal').textContent = tpTempoWord($('#tpTempo').value); clearTimeout(tempoT); tempoT = setTimeout(onChange, 350); });
   $('#tpTempo').addEventListener('change', ()=>{ clearTimeout(tempoT); onChange(); });
-  $('#tpVol').addEventListener('input', ()=>tpApplyVolume(false));
+  let volT = null;
+  $('#tpVol').addEventListener('input', ()=>{ tpApplyVolume(false); $('#tpVolVal').textContent = $('#tpVol').value+'%'; clearTimeout(volT); volT = setTimeout(tpSavePrefs, 400); });
+  $('#tpScaleChips').addEventListener('click', e=>{ const b = e.target.closest('[data-tpscale]'); if(!b || b.dataset.tpscale===$('#tpPitch').value) return; $('#tpPitch').value = b.dataset.tpscale; $('#tpPitch').dispatchEvent(new Event('change')); });
+  $('#tpStringSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===$('#tpTuning').value) return; $('#tpTuning').value = b.dataset.v; $('#tpTuning').dispatchEvent(new Event('change')); });
+  $('#tpSourceSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled) return; tpForceStudio = false; $('#tpSource').value = b.dataset.v; $('#tpSource').dispatchEvent(new Event('change')); });
+  $('#tpFineDown').addEventListener('click', ()=>tpSetFine(tpFineCents()-5));
+  $('#tpFineUp').addEventListener('click', ()=>tpSetFine(tpFineCents()+5));
+  $('#tpFineReset').addEventListener('click', ()=>tpSetFine(0));
+  $('#tpMicMatch').addEventListener('click', tpMicMatch);
+  tpRenderControls();
+}
+if($('#qaTanpura')){
+  // Dashboard: plays the studio tanpura right here, at the last scale; a second tap stops it.
+  const q = $('#qaTanpura'), fresh = q.cloneNode(true); q.parentNode.replaceChild(fresh, q);
+  fresh.addEventListener('click', ()=>{ if(tpPlaying) tpStop(); else { tpForceStudio = true; tpStart(); } });
+  tpSyncUI();
 }
 
 /* =====================================================
@@ -13632,6 +13955,7 @@ function showStudioPane(name, scopeEl){
     if(name!=='recordings') stopRecordingsActivity();
     S.meta.lastStudioPane = name; persistLazy();
     if(name==='tanpura') tpPrewarmSoon();
+    setTimeout(()=>{ try{ tpSyncUI(); }catch(e){} }, 0);
   } else if(section.id==='view-earnings'){
     S.meta.lastEarningsPane = name; persistLazy();
   }
@@ -15375,7 +15699,7 @@ async function recStartTanpuraMix(withTanpura){
     tpMasterGain.connect(tpLimiter); tpLimiter.connect(tpSafety); tpSafety.connect(tpCtx.destination);
   }
   if(tpCtx.state==='suspended') await tpCtx.resume();
-  if(tpPlaying) tpStop(); // avoid a doubled-up drone if the live Tanpura tab was already playing
+  if(tpPlaying) tpStop(true); // avoid a doubled-up drone if the live Tanpura tab was already playing
 
   recMixDest = tpCtx.createMediaStreamDestination();
   if(!withTanpura) return;   // metronome-only take: the mix destination is ready, no drone to start
