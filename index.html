@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2026-12-31zs -->
+<!-- Build: 2026-12-31zt -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -488,7 +488,7 @@
     .stu-chips::-webkit-scrollbar{display:none}
     .stu-chips button{flex:0 0 auto;font:inherit;font-size:.82rem;font-weight:700;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
     .stu-chips button.on{background:var(--gold);border-color:var(--gold);color:#fff}
-    #view-students .panel-head #modeFilter,#view-students .panel-head #categoryFilter,#view-students .panel-head #levelFilter,#view-students .panel-head .check{display:none!important}
+    #view-students .panel-head #modeFilter,#view-students .panel-head #categoryFilter,#view-students .panel-head #levelFilter,#view-students .panel-head #placeFilter,#view-students .panel-head .check{display:none!important}
   }
   .fee-alt{color:var(--muted);font-weight:500;font-size:.82em}
   .fee-sep{color:var(--muted)}
@@ -1234,7 +1234,7 @@
     .report-row [data-report]{margin-left:0;width:100%}
     .panel-head{flex-wrap:wrap}
     .panel-head #studentSearch{flex:1 1 100%;width:auto!important}
-    .panel-head #modeFilter,.panel-head #categoryFilter,.panel-head #levelFilter{flex:1 1 auto;min-width:0}
+    .panel-head #modeFilter,.panel-head #categoryFilter,.panel-head #levelFilter,.panel-head #placeFilter{flex:1 1 auto;min-width:0}
     .panel-head .check{flex:1 1 auto}
     .panel-head #btnAddStudent{flex:1 1 100%}
     .panel-head .hint{flex:1 1 100%;white-space:normal;overflow-wrap:break-word;min-width:0}
@@ -1591,6 +1591,9 @@
             <select id="levelFilter" class="search-input" aria-label="Filter by level">
               <option value="">All levels</option><option>Fundamental</option><option>Intermediate</option><option>Advanced</option>
             </select>
+            <select id="placeFilter" class="search-input" aria-label="Filter by where they live">
+              <option value="">India &amp; abroad</option><option value="India">India only</option><option value="Abroad">Abroad only</option>
+            </select>
             <label class="check"><input type="checkbox" id="showArchived"> Show archived</label>
             <div class="stu-chips" id="stuChips" role="group" aria-label="Filter students">
               <button type="button" data-chip="all" class="on">All</button>
@@ -1598,9 +1601,11 @@
               <button type="button" data-chip="cat:RAGA">RAGA</button>
               <button type="button" data-chip="mode:Online">Online</button>
               <button type="button" data-chip="mode:Offline">Offline</button>
+              <button type="button" data-chip="place:India">India</button>
+              <button type="button" data-chip="place:Abroad">&#127757; Abroad</button>
               <button type="button" data-chip="arch">Archived</button>
             </div>
-            <select id="stuSort" class="search-input" aria-label="Sort students"><option value="">Sort: as added</option><option value="name">Sort: Name</option><option value="cat">Sort: Category</option><option value="day">Sort: Usual day</option><option value="fee">Sort: Fee</option></select>
+            <select id="stuSort" class="search-input" aria-label="Sort students"><option value="">Sort: as added</option><option value="name">Sort: Name</option><option value="cat">Sort: Category</option><option value="day">Sort: Usual day</option><option value="fee">Sort: Fee</option><option value="abroad">Sort: Abroad first</option></select>
             <button class="btn gold small" id="btnAddStudent" style="display:none">Add student</button>
           </div>
         </div>
@@ -4907,8 +4912,10 @@ function reactivateStudent(id){
   renderAll();
 }
 let stuSortKey=null, stuSortDir=1;
+const isAbroad = s => !!((s.country||'').trim() || s.timezone || s.currency==='USD');
 function stuSortVal(s,k){
   switch(k){
+    case 'abroad': return (isAbroad(s)?0:1)+'|'+((s.country||'').toLowerCase())+'|'+s.name.toLowerCase();
     case 'name': return s.name.toLowerCase();
     case 'cat': return s.cat;
     case 'mode': return s.mode;
@@ -4964,6 +4971,7 @@ function renderStudents(){
   const mf = $('#modeFilter').value;
   const cf = $('#categoryFilter').value;
   const lf = $('#levelFilter').value;
+  const pf = $('#placeFilter').value;
   const showArch = $('#showArchived').checked;
   if(window.syncStuChips) syncStuChips();
   const tb = $('#studentsTable tbody'); tb.innerHTML='';
@@ -4972,7 +4980,9 @@ function renderStudents(){
     if(mf && s.mode!==mf) return false;
     if(cf && s.cat!==cf) return false;
     if(lf && s.level!==lf) return false;
-    return (s.name+' '+(s.mobile||'')+' '+s.level+' '+s.cat+' '+s.mode).toLowerCase().includes(q);
+    if(pf==='Abroad' && !isAbroad(s)) return false;
+    if(pf==='India' && isAbroad(s)) return false;
+    return (s.name+' '+(s.mobile||'')+' '+s.level+' '+s.cat+' '+s.mode+' '+(s.country||'')).toLowerCase().includes(q);
   });
   if(stuSortKey){
     rows.sort((a,b)=>{ const va=stuSortVal(a,stuSortKey), vb=stuSortVal(b,stuSortKey);
@@ -4991,6 +5001,7 @@ function renderStudents(){
     tr.innerHTML =
       '<td><div class="name-cell">'+avatarHTML(s.name)+'<div>'+
         '<b class="stu-link" data-open="'+s.id+'" title="Open profile">'+esc(s.name)+'</b>'+
+        (isAbroad(s) ? ' <span class="badge archived abroad-badge" title="Lives abroad">&#127757; '+esc((s.country||'').trim()||'Abroad')+'</span>' : '')+
 
         (s.archived ? ' <span class="badge archived">Archived</span>' : '')+
         '<div class="muted" style="font-size:.75rem">'+esc(s.mobile||'—')+(s.notes ? ' · <span title="'+esc(s.notes)+'">✎ note</span>' : '')+'</div>'+
@@ -5054,16 +5065,17 @@ $('#studentSearch').addEventListener('input',renderStudents);
 $('#stuSort').addEventListener('change',()=>{ stuSortKey=$('#stuSort').value||null; stuSortDir = stuSortKey==='fee' ? -1 : 1; renderStudents(); });
 // Phone filter chips: they simply set the same filters the dropdowns use
 function syncStuChips(){
-  const cf=$('#categoryFilter').value, mf=$('#modeFilter').value, ar=$('#showArchived').checked;
+  const cf=$('#categoryFilter').value, mf=$('#modeFilter').value, ar=$('#showArchived').checked, pf=$('#placeFilter').value;
   $$('#stuChips [data-chip]').forEach(b=>{
     const k=b.dataset.chip;
-    b.classList.toggle('on', k==='all' ? (!cf && !mf && !ar && !$('#levelFilter').value) : k==='arch' ? ar : (k.startsWith('cat:') ? cf===k.slice(4) : mf===k.slice(5)));
+    b.classList.toggle('on', k==='all' ? (!cf && !mf && !ar && !pf && !$('#levelFilter').value) : k==='arch' ? ar : k.startsWith('place:') ? pf===k.slice(6) : (k.startsWith('cat:') ? cf===k.slice(4) : mf===k.slice(5)));
   });
 }
 $('#stuChips').addEventListener('click',e=>{
   const b=e.target.closest('[data-chip]'); if(!b) return; const k=b.dataset.chip;
-  if(k==='all'){ $('#categoryFilter').value=''; $('#modeFilter').value=''; $('#levelFilter').value=''; $('#showArchived').checked=false; }
+  if(k==='all'){ $('#categoryFilter').value=''; $('#modeFilter').value=''; $('#levelFilter').value=''; $('#placeFilter').value=''; $('#showArchived').checked=false; }
   else if(k==='arch') $('#showArchived').checked=!$('#showArchived').checked;
+  else if(k.startsWith('place:')) $('#placeFilter').value = $('#placeFilter').value===k.slice(6) ? '' : k.slice(6);
   else if(k.startsWith('cat:')) $('#categoryFilter').value = $('#categoryFilter').value===k.slice(4) ? '' : k.slice(4);
   else $('#modeFilter').value = $('#modeFilter').value===k.slice(5) ? '' : k.slice(5);
   renderStudents();
@@ -5071,6 +5083,7 @@ $('#stuChips').addEventListener('click',e=>{
 $('#modeFilter').addEventListener('change',renderStudents);
 $('#categoryFilter').addEventListener('change',renderStudents);
 $('#levelFilter').addEventListener('change',renderStudents);
+$('#placeFilter').addEventListener('change',renderStudents);
 
 /* =====================================================
    STUDENT PROFILE VIEW
