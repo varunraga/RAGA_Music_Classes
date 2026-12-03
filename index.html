@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-02d -->
+<!-- Build: 2027-01-02e -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -13768,16 +13768,19 @@ var TP_STR_LABEL = {pa:'Pa', ma:'Ma', sa:'Sa'};
 var tpForceStudio = false, tpPreparing = false, tpStudioFailed = {};
 function tpPrefs(){ S.meta.tpPrefs = S.meta.tpPrefs || {}; return S.meta.tpPrefs; }
 function tpFineCents(pitch){ const f = (S.meta.tpPrefs && S.meta.tpPrefs.fine) || {}; const v = +f[pitch || ($('#tpPitch') ? $('#tpPitch').value : 'C')]; return isFinite(v) ? Math.max(-50, Math.min(50, v)) : 0; }
+var tpTempShruti = false;   // a student's shruti is playing: it is temporary and never becomes your default
 function tpSavePrefs(){
   const p = tpPrefs();
-  p.pitch = $('#tpPitch').value; p.tuning = $('#tpTuning').value; p.source = $('#tpSource').value;
+  if(!tpTempShruti){ p.pitch = $('#tpPitch').value; p.tuning = $('#tpTuning').value; }
+  p.source = $('#tpSource').value;
   p.character = $('#tpCharacterSel').value; p.pause = $('#tpPause').value; p.tempo = +$('#tpTempo').value; p.vol = +$('#tpVol').value;
   persistLazy();
 }
 function tpLoadPrefs(){
+  if(S.meta && !S.meta.tpDefaultsV2){ const q = tpPrefs(); q.pitch = 'C'; q.tuning = 'pa'; q.source = 'studio'; S.meta.tpDefaultsV2 = 1; persistLazy(); }
   const p = (S.meta && S.meta.tpPrefs) || {};
   const setSel = (id, v)=>{ const el = $(id); if(el && v!=null && [...el.options].some(o=>o.value===String(v))) el.value = String(v); };
-  setSel('#tpPitch', p.pitch); setSel('#tpTuning', p.tuning); setSel('#tpSource', p.source || 'studio');
+  setSel('#tpPitch', p.pitch || 'C'); setSel('#tpTuning', p.tuning || 'pa'); setSel('#tpSource', p.source || 'studio');
   setSel('#tpCharacterSel', p.character); setSel('#tpPause', p.pause);
   if(p.tempo>=1 && p.tempo<=10) $('#tpTempo').value = p.tempo;
   if(p.vol>=0 && p.vol<=100) $('#tpVol').value = p.vol;
@@ -13859,7 +13862,7 @@ function tpSyncUI(){
     const lbl = tpPlaying ? '■ Stop tanpura · '+pitch : 'Play tanpura';
     if(q.dataset.lbl!==lbl){ q.innerHTML = (tpPlaying ? '' : tpQuickIcon)+esc(lbl); q.dataset.lbl = lbl; }
     q.classList.toggle('tp-on', tpPlaying);
-    q.title = tpPlaying ? 'Stop the tanpura' : 'Plays the studio tanpura at your last scale ('+tpShrutiText(pitch,tuning)+')';
+    q.title = tpPlaying ? 'Stop the tanpura' : 'Plays the studio tanpura at your default ('+tpShrutiText(pitch,tuning)+')';
   }
   $$('[data-tpshruti]').forEach(el=>{
     const [p, t] = el.dataset.tpshruti.split('|'), mine = tpPlaying && p===pitch && t===tuning;
@@ -13956,12 +13959,17 @@ async function tpMicMatch(){
 /* play a given scale/string from anywhere (Dashboard button, student shruti buttons) */
 function tpPlayShruti(pitch, tuning){
   if(tpPlaying && $('#tpPitch').value===pitch && $('#tpTuning').value===tuning){ tpStop(); return; }
-  tpForceStudio = true;
-  const changed = $('#tpPitch').value!==pitch || $('#tpTuning').value!==tuning;
+  tpForceStudio = true; tpTempShruti = true;
   $('#tpPitch').value = pitch; $('#tpTuning').value = tuning;
-  if(changed){ tpSavePrefs(); }
   if(tpPlaying) tpPlayCurrent(false); else tpStart();
   tpRenderControls();
+}
+// after a student's shruti stops, everything shows your own default again (C · Pa · Studio unless you changed it)
+function tpRestoreDefault(){
+  if(!tpTempShruti) return;
+  tpTempShruti = false;
+  const p = (S.meta && S.meta.tpPrefs) || {};
+  $('#tpPitch').value = p.pitch || 'C'; $('#tpTuning').value = p.tuning || 'pa';
 }
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-tpshruti]'); if(!b) return;
@@ -14004,6 +14012,7 @@ function tpStop(quick){
   tpPlaying = false; tpHeld = false; clearTimeout(tpHeldTimer);
   if(wasPlaying) releaseWakeLock();
   ++tpGen; tpForceStudio = false; tpPreparing = false;
+  tpRestoreDefault();
   if(tpVoice && tpCtx){
     const v = tpVoice, prev = v.prev;
     tpRetireVoice(v, quick===true ? 0.08 : 1.5);
@@ -14033,8 +14042,8 @@ if($('#tpPitch')){
   $('#tpTempo').addEventListener('change', ()=>{ clearTimeout(tempoT); onChange(); });
   let volT = null;
   $('#tpVol').addEventListener('input', ()=>{ tpApplyVolume(false); $('#tpVolVal').textContent = $('#tpVol').value+'%'; clearTimeout(volT); volT = setTimeout(tpSavePrefs, 400); });
-  $('#tpScaleChips').addEventListener('click', e=>{ const b = e.target.closest('[data-tpscale]'); if(!b || b.dataset.tpscale===$('#tpPitch').value) return; $('#tpPitch').value = b.dataset.tpscale; $('#tpPitch').dispatchEvent(new Event('change')); });
-  $('#tpStringSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===$('#tpTuning').value) return; $('#tpTuning').value = b.dataset.v; $('#tpTuning').dispatchEvent(new Event('change')); });
+  $('#tpScaleChips').addEventListener('click', e=>{ const b = e.target.closest('[data-tpscale]'); if(!b || b.dataset.tpscale===$('#tpPitch').value) return; tpTempShruti = false; $('#tpPitch').value = b.dataset.tpscale; $('#tpPitch').dispatchEvent(new Event('change')); });
+  $('#tpStringSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===$('#tpTuning').value) return; tpTempShruti = false; $('#tpTuning').value = b.dataset.v; $('#tpTuning').dispatchEvent(new Event('change')); });
   $('#tpSourceSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled) return; tpForceStudio = false; $('#tpSource').value = b.dataset.v; $('#tpSource').dispatchEvent(new Event('change')); });
   $('#tpToneSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===$('#tpCharacterSel').value) return; $('#tpCharacterSel').value = b.dataset.v; $('#tpCharacterSel').dispatchEvent(new Event('change')); });
   $('#tpPauseSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===$('#tpPause').value) return; $('#tpPause').value = b.dataset.v; $('#tpPause').dispatchEvent(new Event('change')); });
