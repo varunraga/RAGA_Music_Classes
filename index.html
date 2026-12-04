@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03j -->
+<!-- Build: 2027-01-03k -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1992,6 +1992,31 @@
     .wd-form-grid .field.span2{grid-column:auto}
     .quick-grid{grid-template-columns:1fr 1fr}
   }
+  /* play buttons like the Tanpura one; round gold ticks (Build 2027-01-03k) */
+  .rec-play-btn{width:42px;height:42px;border:none;background:var(--gold);color:#fff;box-shadow:0 4px 12px rgba(255,149,0,.32);position:relative;transition:transform .12s,filter .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+  .rec-play-btn svg{width:18px;height:18px;fill:#fff;position:relative;z-index:1}
+  [data-theme="dark"] .rec-play-btn svg{fill:#14181B}
+  .rec-play-btn:hover{filter:brightness(1.05);background:var(--gold);color:#fff}
+  .rec-play-btn:active{transform:scale(.92)}
+  .rec-play-btn:focus-visible{outline:3px solid var(--gold-bg);outline-offset:3px}
+  .rec-row.playing .rec-play-btn{box-shadow:0 4px 14px rgba(255,149,0,.45)}
+  .rec-row.playing .rec-play-btn::before,.rec-row.playing .rec-play-btn::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--gold);opacity:0;animation:tpRing 2.6s ease-out infinite;pointer-events:none}
+  .rec-row.playing .rec-play-btn::after{animation-delay:1.3s}
+  .rec-play-btn.rec-folder{box-shadow:none;border:1.5px solid var(--gold-bg);background:var(--gold-bg-subtle)}
+  .rec-play-btn.rec-folder svg{fill:none}
+  .rec-bars{display:inline-flex;gap:2px;align-items:flex-end;height:11px;margin-right:2px}
+  .rec-bars i{width:2.5px;height:11px;background:var(--gold);border-radius:2px;display:block;transform-origin:bottom;animation:tpBar 1.1s ease-in-out infinite}
+  .rec-bars i:nth-child(2){animation-delay:.18s}.rec-bars i:nth-child(3){animation-delay:.36s}.rec-bars i:nth-child(4){animation-delay:.12s}
+  @media (prefers-reduced-motion:reduce){ .rec-row.playing .rec-play-btn::before,.rec-row.playing .rec-play-btn::after,.rec-bars i{animation:none} }
+  :root{--tick-ring:#B9C3CF} [data-theme="dark"]{--tick-ring:#4B5967}
+  :is(.lib-sel-check,.trash-row input[type=checkbox],#unupdList input[type=checkbox],#unupdSelAll,[data-acpick],#acPickAll,[data-pcsel],#profClassAll,[data-ppsel],#profPayAll,[data-billpick],#billPickAll,[data-rcpick],#rcPickAll,[data-trkpick],.msel-trkbar input[type=checkbox]){
+    -webkit-appearance:none;appearance:none;width:22px;height:22px;min-width:22px;margin:0;border-radius:50%;border:2px solid var(--tick-ring);background:var(--card) no-repeat center/13px 13px;cursor:pointer;vertical-align:middle;flex:0 0 auto;transition:background-color .12s,border-color .12s,transform .1s;accent-color:auto}
+  :is(.lib-sel-check,.trash-row input[type=checkbox],#unupdList input[type=checkbox],#unupdSelAll,[data-acpick],#acPickAll,[data-pcsel],#profClassAll,[data-ppsel],#profPayAll,[data-billpick],#billPickAll,[data-rcpick],#rcPickAll,[data-trkpick],.msel-trkbar input[type=checkbox]):hover{border-color:var(--gold)}
+  :is(.lib-sel-check,.trash-row input[type=checkbox],#unupdList input[type=checkbox],#unupdSelAll,[data-acpick],#acPickAll,[data-pcsel],#profClassAll,[data-ppsel],#profPayAll,[data-billpick],#billPickAll,[data-rcpick],#rcPickAll,[data-trkpick],.msel-trkbar input[type=checkbox]):checked{background-color:var(--gold);border-color:var(--gold);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+  :is(.lib-sel-check,.trash-row input[type=checkbox],#unupdList input[type=checkbox],#unupdSelAll,[data-acpick],#acPickAll,[data-pcsel],#profClassAll,[data-ppsel],#profPayAll,[data-billpick],#billPickAll,[data-rcpick],#rcPickAll,[data-trkpick],.msel-trkbar input[type=checkbox]):indeterminate{background-color:var(--gold);border-color:var(--gold);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E")}
+  :is(.lib-sel-check,.trash-row input[type=checkbox],#unupdList input[type=checkbox],#unupdSelAll,[data-acpick],#acPickAll,[data-pcsel],#profClassAll,[data-ppsel],#profPayAll,[data-billpick],#billPickAll,[data-rcpick],#rcPickAll,[data-trkpick],.msel-trkbar input[type=checkbox]):active{transform:scale(.9)}
+  :is(.lib-sel-check,.trash-row input[type=checkbox],#unupdList input[type=checkbox],#unupdSelAll,[data-acpick],#acPickAll,[data-pcsel],#profClassAll,[data-ppsel],#profPayAll,[data-billpick],#billPickAll,[data-rcpick],#rcPickAll,[data-trkpick],.msel-trkbar input[type=checkbox]):focus-visible{outline:2px solid var(--gold-bg);outline-offset:2px}
+  .lib-selected{border-color:var(--gold)!important;box-shadow:none!important;background:var(--gold-bg-subtle)!important}
 </style>
 </head>
 <body>
@@ -5161,7 +5186,11 @@ function undoToast(msg, undoFn){
 /* ---------- modals ---------- */
 let modalOpenCount=0;
 let _modalScrollY = 0;
+const modalStack = [];                       // most recently opened last — Esc closes the top one
+const modalDirty = new Set();                // form pop-ups you've typed in since they opened
+const FORM_MODALS = new Set(['m-class','m-bulk','m-series','m-breaks','m-student','m-pay','m-wd','m-wdrecv','m-raganext','m-notation','m-recording-view','m-rec-album-edit','m-rec-album-pick','m-tala-save','m-drive']);
 function openModal(id, fromPop){
+  const i = modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); modalStack.push(id); modalDirty.delete(id);
   if(modalOpenCount===0) _modalScrollY = window.scrollY; // save scroll position before the first modal locks the body
   $('#'+id).classList.add('open'); modalOpenCount++; document.body.classList.add('modal-lock');
   document.body.style.top = (-_modalScrollY)+'px'; // keep the visible content in place under the fixed overlay
@@ -5180,6 +5209,7 @@ function closeModal(id, fromPop){
   }
   el.querySelectorAll('audio, video').forEach(m => { try{ m.pause(); }catch(e){} });
   el.classList.remove('open');
+  { const i = modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); } modalDirty.delete(id);
   modalOpenCount = document.querySelectorAll('.modal-backdrop.open').length;
   if(modalOpenCount===0){
     document.body.classList.remove('modal-lock');
@@ -5194,6 +5224,7 @@ window.addEventListener('popstate', e=>{
   const state = e.state;
   const openEl = document.querySelector('.modal-backdrop.open');
   if(openEl && !(state && state.t==='modal' && state.modalId===openEl.id)){
+    if(!modalMayClose(openEl.id)){ history.pushState({t:'modal', modalId:openEl.id}, ''); return; }
     closeModal(openEl.id, true);
   }
   if(!state){ go('dashboard', true); return; }
@@ -5339,6 +5370,28 @@ $('#m-file-viewer').addEventListener('mousedown', (e)=>{
 // Tap/click on the dimmed area outside a pop-up closes it — every pop-up, including Heads Up. The press must start
 // AND end on the dimmed area, so dragging a text selection out of a pop-up doesn't close it. Uses pointer + click
 // events (not mousedown alone) so it also works reliably on phones.
+// Whether a pop-up may close by Esc / tap outside / Back. A take that is being recorded is never thrown away
+// by a stray tap, and a form you've typed in asks first.
+function modalMayClose(id){
+  if(id==='m-recording-capture'){
+    if(typeof recIsActive==='function' && recIsActive()){ toast('Still recording — tap the square to stop first'); return false; }
+    const review = $('#recReviewBlock');
+    if(review && review.style.display!=='none' && typeof recBlob!=='undefined' && recBlob && !confirm('Discard this recording?\n\nTap Cancel to go back and keep it.')) return false;
+  }
+  if(modalDirty.has(id) && !confirm('Discard your changes?\n\nTap Cancel to go back to the form.')) return false;
+  return true;
+}
+function modalDismiss(id){
+  if(!modalMayClose(id)) return false;
+  if(id==='m-reminder'){ try{ sessionStorage.setItem(KEY+'.reminded','1'); }catch(err){} }   // same as pressing "Got it"
+  closeModal(id);
+  return true;
+}
+// typing or changing anything in a form pop-up marks it as having changes
+['input','change'].forEach(t=>document.addEventListener(t, e=>{
+  if(!e.isTrusted || !e.target || !e.target.closest) return;
+  const bd = e.target.closest('.modal-backdrop.open'); if(bd && FORM_MODALS.has(bd.id)) modalDirty.add(bd.id);
+}, true));
 $$('.modal-backdrop').forEach(bd=>{
   let downOnBackdrop=false;
   const down=e=>{ downOnBackdrop = (e.target===bd); };
@@ -5347,8 +5400,46 @@ $$('.modal-backdrop').forEach(bd=>{
   bd.addEventListener('click',e=>{
     if(e.target!==bd || !downOnBackdrop) return;
     downOnBackdrop=false;
-    if(bd.id==='m-reminder'){ try{ sessionStorage.setItem(KEY+'.reminded','1'); }catch(err){} }   // same as pressing "Got it"
-    closeModal(bd.id);
+    modalDismiss(bd.id);
+  });
+});
+function topModalId(){
+  for(let i=modalStack.length-1;i>=0;i--){ const el=$('#'+modalStack[i]); if(el && el.classList.contains('open')) return modalStack[i]; }
+  const open=[...document.querySelectorAll('.modal-backdrop.open')]; return open.length ? open[open.length-1].id : null;
+}
+// Esc: one step back at a time — an open menu or filter panel, then a selection inside the top pop-up,
+// then the top pop-up itself, then a selection on the page.
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape' || e.defaultPrevented) return;
+  const stop=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
+  const menu = document.querySelector('.row-more .dd-menu.open');
+  if(menu){ menu.classList.remove('open'); if(menu.previousElementSibling) menu.previousElementSibling.setAttribute('aria-expanded','false'); stop(); return; }
+  const panel = [...document.querySelectorAll('.lib-filter-panel')].find(p=>!p.hidden);
+  if(panel){ panel.hidden=true; const b=panel.parentElement && panel.parentElement.querySelector('.lib-tbtn'); if(b) b.setAttribute('aria-expanded','false'); stop(); return; }
+  const top = topModalId();
+  const msel = $('#mselDone');
+  if(top){
+    const el = $('#'+top);
+    if(top==='m-recently-deleted' && trashSel.items.on){ $('#trashBar-items [data-trash-toggle]').click(); stop(); return; }
+    if(top==='m-recently-deleted-classes' && trashSel.classes.on){ $('#trashBar-classes [data-trash-toggle]').click(); stop(); return; }
+    if(el.classList.contains('msel-on') && msel){ msel.click(); stop(); return; }
+    if(e.target && e.target.matches && e.target.matches('textarea')) e.target.blur();
+    modalDismiss(top); stop(); return;
+  }
+  const k = typeof libActiveKind==='function' ? libActiveKind() : null;
+  if(k){ libExit(k); stop(); return; }
+  if(msel && msel.classList.contains('on')){ msel.click(); stop(); return; }
+}, true);
+// Tap outside a selection ends it (Notation, Recordings, both Recently deleted lists)
+document.addEventListener('click', e=>{
+  const t = e.target; if(!t || !t.closest) return;
+  const k = typeof libActiveKind==='function' ? libActiveKind() : null;
+  if(k && Date.now()-libLastLongPress>700 && !libEnhanceBusy &&
+     !t.closest('#libSelBar,.rec-row,.not-card,.lib-bar,.lib-filter-panel,.lib-filterbar,.modal-backdrop,#toast,#recAlbumHeader')) libExit(k);
+  [['items','#m-recently-deleted',()=>renderRecentlyDeletedList()],['classes','#m-recently-deleted-classes',()=>renderRecentlyDeletedClassesList()]].forEach(([n,root,rr])=>{
+    const st = trashSel[n]; if(!st.on) return;
+    if(!t.closest(root) || t.closest('#trashBar-'+n) || t.closest('[data-trash-key]')) return;
+    st.on=false; st.set.clear(); rr();
   });
 });
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
@@ -16383,7 +16474,7 @@ function renderRecordingsList(){
         '<div class="rec-row-head"><div class="rec-row-title">'+esc(r.title||'(untitled)')+'</div>'+(r.type ? '<span class="rec-type-tag">'+esc(r.type)+'</span>' : '')+'</div>'+
         (sub ? '<div class="rec-row-sub rec-1l">'+sub+'</div>' : '')+
         (r.notes ? '<div class="rec-row-note rec-1l">'+esc(r.notes)+'</div>' : '')+
-        '<div class="rec-row-meta"><span class="rec-dur" data-recdur="'+r.id+'">'+(isPlaying && recSharedAudio.duration ? fmtDuration(recSharedAudio.currentTime)+' / '+fmtDuration(r.durationSec||recSharedAudio.duration) : fmtDuration(r.durationSec))+'</span>'+
+        '<div class="rec-row-meta">'+(isPlaying ? '<span class="rec-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : '')+'<span class="rec-dur" data-recdur="'+r.id+'">'+(isPlaying && recSharedAudio.duration ? fmtDuration(recSharedAudio.currentTime)+' / '+fmtDuration(r.durationSec||recSharedAudio.duration) : fmtDuration(r.durationSec))+'</span>'+
           '<span>&middot;</span><span>'+fmtRecDate(r.createdAt)+'</span>'+
           (alb ? '<span>&middot;</span><span class="rec-inalb">'+REC_ICO.folder+esc(alb.name)+'</span>' : '')+'</div>'+
         '<div class="rec-waveform-wrap'+(isPlaying?' on':'')+'" data-recid="'+r.id+'"><canvas></canvas><div class="rec-waveform-progress"></div></div>'+
@@ -19163,7 +19254,7 @@ updateOfflineBar();
   function sync(){ done.classList.toggle('on', G.some(g=>{ const r=rootOf(g); return r && r.classList.contains('msel-on'); })); }
   function exitAll(){ G.forEach(g=>{ const r=rootOf(g); if(r && r.classList.contains('msel-on')){ try{ g.clear(); }catch(e){} r.classList.remove('msel-on'); } }); sync(); }
   done.addEventListener('click',exitAll);
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && done.classList.contains('on')){ exitAll(); } });
+  /* Esc is handled by the shared Esc handler (closes the top pop-up or ends selection, one step at a time) */
   let timer=null, sx=0, sy=0, swallowUntil=0;
   function cancel(){ if(timer){ clearTimeout(timer); timer=null; } }
   document.addEventListener('pointerdown',e=>{
@@ -19191,6 +19282,16 @@ updateOfflineBar();
   document.addEventListener('pointermove',e=>{ if(timer && Math.hypot(e.clientX-sx,e.clientY-sy)>8){ cancel(); document.querySelectorAll('.msel-pressing').forEach(n=>n.classList.remove('msel-pressing')); } },true);
   // the release after a long press must not also open / activate the row
   document.addEventListener('click',e=>{ if(Date.now()<swallowUntil && !e.target.closest('#mselDone')){ e.stopPropagation(); e.preventDefault(); } },true);
+  // tap outside the rows (and their bar) ends selection for that list
+  document.addEventListener('click',e=>{
+    if(Date.now()<swallowUntil || !e.target || !e.target.closest || e.target.closest('#mselDone')) return;
+    let changed=false;
+    G.forEach(g=>{ const r=rootOf(g); if(!r || !r.classList.contains('msel-on')) return;
+      if(e.target.closest(g.rows) || g.hide.some(h=>e.target.closest(h))) return;
+      const inOtherModal = e.target.closest('.modal-backdrop'); if(inOtherModal && !r.contains(inOtherModal) && inOtherModal!==r) return;   // e.g. a pop-up the selection opened
+      try{ g.clear(); }catch(_){} r.classList.remove('msel-on'); changed=true; });
+    if(changed) sync();
+  });
   document.addEventListener('selectstart',e=>{ if((timer || Date.now()<swallowUntil+400) && e.target.closest && e.target.closest(G.map(g=>g.rows).join(','))) e.preventDefault(); },true);
   document.addEventListener('contextmenu',e=>{ if(timer || Date.now()<swallowUntil+400){ if(e.target.closest(G.map(g=>g.rows).join(','))) e.preventDefault(); } },true);
 })();
