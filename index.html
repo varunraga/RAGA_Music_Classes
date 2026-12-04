@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04c -->
+<!-- Build: 2027-01-04d -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2348,6 +2348,9 @@
   .lc-x{margin-left:auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer}
   /* Build 2027-01-04c: the main area never grows wider than the screen (the dashboard timeline used to push it out) */
   main{min-width:0}
+  /* Build 2027-01-04d */
+  #m-reminder .modal-foot{display:flex;align-items:center;gap:10px}
+  .hu-quiet{font-size:.84rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -4497,6 +4500,7 @@
     <div class="sub" id="remSub"></div>
     <div id="remBody"></div>
     <div class="modal-foot">
+      <button type="button" class="tp-linkbtn hu-quiet" id="remQuiet" title="No hourly reminders until tomorrow — anything new still opens Heads Up">Quiet for today</button>
       <div class="right"><button class="btn gold" id="remGotIt">Got it</button></div>
     </div>
   </div>
@@ -4777,7 +4781,8 @@ S.talaPatterns ||= []; S.seq.tala ||= 1;
 S.recordingAlbums ||= [];
 S.meta.weekSkip ||= {};
 S.classes.forEach(cl=>cl.mat ||= {});
-stampFees(S);
+// fees are stamped once the fee rules further down have loaded (calling it this early could stop the app from starting)
+try{ stampFees(S); }catch(e){ setTimeout(()=>{ try{ stampFees(S); persistLazy(); }catch(_){} }, 0); }
 
 /* ---------- shared media store (IndexedDB) — larger binary files (PDFs, and later recordings) that live on this device only, separate from the Drive-synced JSON above ---------- */
 const MEDIA_DB_NAME = 'ragaMediaDB', MEDIA_DB_VERSION = 1, MEDIA_STORE = 'files';
@@ -5688,6 +5693,7 @@ function closeModal(id, fromPop){
   { const i = modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); } modalDirty.delete(id);
   modalOpenCount = document.querySelectorAll('.modal-backdrop.open').length;
   if(id!=='m-reminder') huAfterClose();
+  if(modalOpenCount===0) huAutoSoon(900);
   if(modalOpenCount===0){
     document.body.classList.remove('modal-lock');
     document.body.style.top = '';
@@ -12064,15 +12070,12 @@ function renderHeadsUpBtn(){
 // manual=true: opened from the Dashboard button — always shows, even if it was already dismissed this session
 // or nothing needs attention.
 function maybeShowReminder(manual){
-  if(!manual){
-    let dismissed=false;
-    try{ dismissed = sessionStorage.getItem(KEY+'.reminded')==='1'; }catch(e){}
-    if(dismissed){ unupdatedMarkSeen(unupdatedClasses().map(c=>c.cid)); return; } // already told them this session
-  }
-  if(fillReminder(manual)) openModal('m-reminder');
+  if(!manual){ huAutoCheck(true); return; }
+  if(fillReminder(true)){ huMarkSeen(); openModal('m-reminder'); }
 }
 // Builds the pop-up body. Returns false when there is nothing to show (and it wasn't opened manually).
 function fillReminder(manual){
+  try{ const q = $('#remQuiet'); if(q){ const pend = huKeys().some(k=>!k.startsWith('day:')); q.style.display = pend && huState().quiet!==TODAY ? '' : 'none'; } }catch(e){}
   const {t,tm,un,bOver,needCount,needUrgent,matP,rsTodo,rsNo} = reminderState();
   const nothing = !syncAlerts().length && !earlyClasses().length && !t.length && !tm.length && !bOver && !needCount && !matP.today && !matP.overdue && !un.length && !rsTodo.length && !rsNo.length;
   if(nothing && !manual) return false;
@@ -16698,6 +16701,41 @@ function recPickClass(ids){
   }, {multi:true});
 }
 $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='recording' || !libSel.recording.set.size) return; recPickClass([...libSel.recording.set]); });
+
+/* ===== Build 2027-01-04d: when Heads Up opens by itself ===== */
+// Everything Heads Up is about, as keys, so we can tell what is new since it was last seen.
+function huKeys(){
+  const r = reminderState(), k = ['day:'+TODAY];
+  try{ syncAlerts().forEach(a=>k.push('sync:'+a.k)); }catch(e){}
+  try{ earlyClasses().forEach(c=>k.push('early:'+c.cid)); }catch(e){}
+  r.un.forEach(c=>k.push('un:'+c.cid));
+  if(r.bOver) k.push('backup:'+TODAY);
+  if(r.needCount) k.push('need:'+mondayOf(0));
+  S.classes.forEach(c=>c.studentIds.forEach(sid=>{ if(c.att[sid]==='Completed' && !matStatus(c,sid) && c.date<=TODAY && sById(sid)) k.push('mat:'+c.cid+'|'+sid); }));
+  r.rsTodo.forEach(e=>k.push('rs:'+e.c.cid)); r.rsNo.forEach(e=>k.push('rn:'+e.c.cid));
+  return k;
+}
+function huState(){ try{ return JSON.parse(localStorage.getItem(KEY+'.hu')||'{}'); }catch(e){ return {}; } }
+function huSave(o){ try{ localStorage.setItem(KEY+'.hu', JSON.stringify(o)); }catch(e){} }
+function huMarkSeen(){ const o = huState(); o.seen = huKeys(); o.last = Date.now(); huSave(o); }
+var huSoonT = 0;
+function huAutoSoon(ms){ clearTimeout(huSoonT); huSoonT = setTimeout(()=>huAutoCheck(false), ms||900); }
+function huAutoCheck(startup){
+  if(typeof startupHeadsUpPending!=='undefined' && startupHeadsUpPending) return;        // still waiting for the first Drive sync
+  if(document.hidden || $('#m-reminder').classList.contains('open')) return;
+  if(document.querySelector('.modal-backdrop.open') || (typeof modalDirty!=='undefined' && modalDirty.size)) return;   // you're busy: try again when the pop-up closes
+  if(typeof huReturn!=='undefined' && huReturn) return;
+  const o = huState(), seen = new Set(o.seen||[]), keys = huKeys();
+  const pending = keys.filter(k=>!k.startsWith('day:'));
+  const fresh = keys.filter(k=>!seen.has(k));
+  const hourly = pending.length && (Date.now()-(o.last||0) >= 3600000) && o.quiet!==TODAY;
+  if(!fresh.length && !hourly){ unupdatedMarkSeen(unupdatedClasses().map(c=>c.cid)); return; }
+  if(fillReminder(false)){ huMarkSeen(); openModal('m-reminder'); }
+  else { const n = huState(); n.seen = keys; huSave(n); }      // nothing worth showing: remember it as seen
+}
+setInterval(()=>huAutoCheck(false), 3*60*1000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) huAutoSoon(1500); });
+$('#remQuiet').addEventListener('click', ()=>{ const o = huState(); o.quiet = TODAY; o.last = Date.now(); huSave(o); huReturn = false; huPill(false); closeModal('m-reminder'); toast('Heads Up stays quiet today — anything new will still show'); });
 
 /* ===== Build 2027-01-04b: live sync ===== */
 async function drivePull(){
