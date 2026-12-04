@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03d -->
+<!-- Build: 2027-01-03e -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -824,6 +824,69 @@
   .rec-state-label{color:var(--muted);font-size:.84rem}
   .rec-review{width:100%;display:flex;flex-direction:column;gap:12px;align-items:stretch}
   .rec-review audio{width:100%}
+  /* money + class-status pop-ups (Build 2027-01-03e) */
+  .pf-modal .modal-foot{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line);z-index:6;border-radius:0 0 14px 14px}
+  .pf-modal .nf-head h3{font-family:'Marcellus',serif;font-size:1.45rem;line-height:1.2;margin:0}
+  .pf-modal .nf-sub:empty{display:none}
+  .pf-modal .nf-head + .nv-card{margin-top:0}
+  .pf-modal .field{margin:0}
+  .pf-modal .field label{font-size:.7rem;letter-spacing:.1em;font-weight:800;margin-bottom:5px}
+  .pf-modal .field input,.pf-modal .field select{width:100%;height:40px;font:inherit;font-size:.92rem;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-sizing:border-box}
+  .pf-modal .field input:focus,.pf-modal .field select:focus,.pf-modal .wd-receipt-row input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  .pf-grid2{grid-template-columns:1fr 1fr!important}
+  .pf-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .pf-pick label.nv-btn{margin:0;text-transform:none;letter-spacing:0;font-size:.84rem;font-weight:700;color:var(--ink)}
+  .pf-modal .receipt-chip{margin-top:8px;padding:9px 12px;border:1px solid var(--gold-bg);background:var(--gold-bg-subtle);border-radius:10px;font-size:.86rem;font-weight:700;color:var(--ink)}
+  .pf-modal .receipt-chip svg{color:var(--gold-ink)}
+  .pf-modal .receipt-chip button{font-size:.8rem}
+  .pf-modal .receipt-chip button[data-act="view"]{color:var(--gold-ink)}
+  .pf-pending{border-top:none;padding-top:0}
+  #m-wd .wd-receipt-row{gap:8px;margin:0 0 8px}
+  #m-wd .wd-receipt-row input{height:40px;font:inherit;font-size:.92rem;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-sizing:border-box;min-width:0}
+  #m-wd .wd-receipt-row .wd-r-del{width:36px;height:36px;padding:0;border-radius:50%;font-size:1.05rem;color:var(--muted)}
+  #m-wd .wd-receipt-row .wd-r-del:hover{color:var(--red-ink);border-color:var(--red)}
+  .nf-addrow{font:inherit;font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--gold-bg);background:var(--gold-bg-subtle);color:var(--gold-ink);cursor:pointer}
+  .nf-addrow:hover{border-color:var(--gold)}
+  .pf-sum{font-size:.86rem;font-weight:700;color:var(--ink);margin-top:10px}
+  .pf-sum:empty{display:none}
+  .pf-list{margin:0 0 4px;max-height:52vh;overflow-y:auto}
+  .pf-bulk{margin-top:12px}
+  .pf-bulk-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pf-selall{font-size:.88rem;font-weight:700;color:var(--ink)}
+  .pf-selall input{width:18px;height:18px}
+  .pf-bulk-ctl{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
+  .pf-bulk-lbl{font-size:.78rem;color:var(--muted);font-weight:600}
+  .pf-bulk-ctl .rc-select{width:auto}
+  .pf-bulk-ctl .btn{height:36px}
+  /* class rows (status list + Heads Up) */
+  .pf-modal .unupd-item{gap:12px;padding:10px 12px;border:1px solid var(--line-soft);border-left:3px solid var(--red);border-radius:10px;background:var(--card);margin-bottom:8px}
+  .pf-modal .unupd-item:hover,.pf-modal .unupd-item:focus{border-color:var(--gold);border-left-color:var(--red);background:var(--gold-bg-subtle)}
+  .pf-modal .unupd-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
+  .pf-modal .unupd-item .when{min-width:104px}
+  .pf-modal .unupd-item .when b{font-size:.88rem}
+  .pf-modal .unupd-item .when .num{font-family:inherit;font-size:.78rem;color:var(--muted);margin-top:1px}
+  .pf-modal .unupd-item .who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.9rem}
+  .pf-modal .unupd-item .who .badge{font-size:.68rem}
+  .pf-modal .unupd-item .go{color:var(--gold-ink);font-size:.8rem}
+  /* Heads Up body */
+  #m-reminder .rem-head{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--line-soft);padding-bottom:6px;margin:20px 0 10px;justify-content:flex-start}
+  #m-reminder .rem-head::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:0 0 auto}
+  #m-reminder .rem-head>span{color:var(--ink);flex:1 1 auto}
+  #m-reminder #remBody > .rem-head:first-child{margin-top:2px}
+  #m-reminder .rem-list{margin:0 0 6px}
+  #m-reminder .rem-item{background:var(--card);border-color:var(--line-soft);border-radius:10px;padding:10px 12px;font-size:.88rem}
+  #m-reminder .rem-item .t{font-weight:800}
+  #m-reminder .rem-item .btn.tiny,#m-reminder #remUnupdAll,#m-reminder #remMatAll,#m-reminder #remRsAll{height:32px;padding:0 12px;border-radius:9px;font-size:.8rem;font-weight:700;display:inline-flex;align-items:center}
+  #m-reminder .muted{font-size:.85rem}
+  @media (max-width:600px){
+    .pf-modal .unupd-item{flex-wrap:nowrap;align-items:flex-start}
+    .pf-modal .unupd-item .when{min-width:84px;flex-direction:column;gap:0}
+    .pf-modal .unupd-item .who{flex:1 1 0}
+    .pf-modal .unupd-item .go{align-self:center}
+    .pf-bulk-ctl{margin-left:0;flex:1 1 100%}
+    .pf-bulk-ctl .rc-select{flex:1 1 auto}
+    #m-wd .wd-receipt-row .wd-r-date{flex:1.2 1 0}
+  }
   /* recording pop-ups (Build 2027-01-03d) */
   #m-recording-view .modal-foot,#m-recording-capture .modal-foot{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line);z-index:6;border-radius:0 0 14px 14px}
   #recViewTitle{font-family:'Marcellus',serif;font-size:1.55rem;line-height:1.2;margin:0}
@@ -3510,62 +3573,87 @@
 </div>
 
 <div class="modal-backdrop" id="m-pay">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payFormTitle" style="max-width:640px">
-    <h3 id="payFormTitle">Record a payment</h3>
-          <div class="form-grid">
-            <div class="field"><label for="payStudent">Student</label><select id="payStudent"></select></div>
-            <div class="field"><label for="payMonth">Billing month</label><select id="payMonth"></select></div>
-            <div class="field"><label for="payDate">Date</label><input id="payDate" type="date"></div>
-            <div class="field"><label for="payAmount">Amount (₹)</label><input id="payAmount" type="number" min="1" placeholder="e.g. 3200"></div>
-            <div class="field"><label for="payMode">Mode</label><select id="payMode"><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select></div>
-            <div class="field"><label for="payRef">Reference no.</label><input id="payRef" placeholder="UPI / cheque ref"></div>
-            <div class="field span2">
-              <label for="payReceiptFile">Receipt / payment proof</label>
-              <input id="payReceiptFile" type="file" accept="image/*,application/pdf">
-              <div id="payReceiptChip" class="receipt-chip" style="display:none"></div>
-            </div>
-          </div>
+  <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="payFormTitle" style="max-width:640px">
+    <div class="nf-head">
+      <h3 id="payFormTitle">Record a payment</h3>
+      <div class="nf-sub">Fees received from a personal student.</div>
+    </div>
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Payment</span></div>
+      <div class="nf-grid">
+        <div class="field nf-full"><label for="payStudent">Student</label><select id="payStudent"></select></div>
+        <div class="field"><label for="payMonth">Billing month</label><select id="payMonth"></select></div>
+        <div class="field"><label for="payDate">Date</label><input id="payDate" type="date"></div>
+        <div class="field"><label for="payAmount">Amount (₹)</label><input id="payAmount" type="number" min="1" placeholder="e.g. 3200"></div>
+        <div class="field"><label for="payMode">Mode</label><select id="payMode"><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select></div>
+        <div class="field nf-full"><label for="payRef">Reference no. <span class="rv-opt">optional</span></label><input id="payRef" placeholder="UPI / cheque ref"></div>
+      </div>
+    </section>
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Receipt</span><span class="nf-card-note">optional</span></div>
+      <input id="payReceiptFile" type="file" accept="image/*,application/pdf" class="pf-file">
+      <div class="nf-pdf pf-pick">
+        <span class="nf-pdf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></span>
+        <span class="nf-pdf-name none">Photo or PDF of the payment</span>
+        <label for="payReceiptFile" class="nv-btn" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3l7.8-7.8"/></svg>Attach</label>
+      </div>
+      <div id="payReceiptChip" class="receipt-chip" style="display:none"></div>
+    </section>
     <div class="modal-foot"><div></div><div class="right"><button class="btn" id="payCancelEdit">Cancel</button><button class="btn gold" id="payAdd">Save payment</button></div></div>
   </div>
 </div>
 <div class="modal-backdrop" id="m-wd">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wdFormTitle" style="max-width:660px">
-    <h3 id="wdFormTitle">Record a withdrawal</h3>
-    <div class="sub">Money moved from the RAGA website to your account.</div>
-          <div class="form-grid wd-form-grid">
-            <div class="field"><label for="wdDate">Withdrawal date</label><input id="wdDate" type="date"></div>
-            <div class="field"><label for="wdAmount">Amount (₹)</label><input id="wdAmount" type="number" min="1" placeholder="e.g. 4500"></div>
-            <div class="field"><label for="wdMode">Mode</label><select id="wdMode"><option>Bank Transfer</option><option>UPI</option><option>Cash</option><option>Cheque</option></select></div>
-            <div class="field" style="grid-column:1/-1">
-              <label>Received in bank</label>
-              <div id="wdReceiptRows"></div>
-              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-                <button type="button" class="btn tiny" id="wdAddReceiptRow">+ Add another receipt</button>
-                <label class="check" style="font-weight:400"><input type="checkbox" id="wdPending"> Not yet received in my bank</label>
-              </div>
-              <div class="tiny" id="wdReceiptSummary" style="color:var(--muted);margin-top:8px"></div>
-            </div>
-            <div class="field"><label for="wdRef">Reference no.</label><input id="wdRef" placeholder="UTR / txn ref"></div>
-            <div class="field span2"><label for="wdRemarks">Remarks</label><input id="wdRemarks" placeholder="e.g. June payout"></div>
-            <div class="field span2">
-              <label for="wdReceiptFile">Receipt / payout proof</label>
-              <input id="wdReceiptFile" type="file" accept="image/*,application/pdf">
-              <div id="wdReceiptChip" class="receipt-chip" style="display:none"></div>
-            </div>
-          </div>
-          <div class="note">The withdrawal date starts the 31-day cycle. Add a row for each bank credit; a blank amount means “the rest”.</div>
+  <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="wdFormTitle" style="max-width:660px">
+    <div class="nf-head">
+      <h3 id="wdFormTitle">Record a withdrawal</h3>
+      <div class="nf-sub">Money moved from the RAGA website to your account.</div>
+    </div>
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Withdrawal</span></div>
+      <div class="nf-grid">
+        <div class="field"><label for="wdDate">Withdrawal date</label><input id="wdDate" type="date"></div>
+        <div class="field"><label for="wdAmount">Amount (₹)</label><input id="wdAmount" type="number" min="1" placeholder="e.g. 4500"></div>
+        <div class="field"><label for="wdMode">Mode</label><select id="wdMode"><option>Bank Transfer</option><option>UPI</option><option>Cash</option><option>Cheque</option></select></div>
+        <div class="field"><label for="wdRef">Reference no. <span class="rv-opt">optional</span></label><input id="wdRef" placeholder="UTR / txn ref"></div>
+        <div class="field nf-full"><label for="wdRemarks">Remarks <span class="rv-opt">optional</span></label><input id="wdRemarks" placeholder="e.g. June payout"></div>
+      </div>
+      <div class="nf-note">The withdrawal date starts the 31-day cycle.</div>
+    </section>
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Received in bank</span></div>
+      <label class="rc-row rc-tog pf-pending" for="wdPending"><span class="rc-lbl">Not yet received in my bank</span><input type="checkbox" class="rc-switch" id="wdPending" role="switch"></label>
+      <div id="wdReceiptRows"></div>
+      <button type="button" class="nf-addrow" id="wdAddReceiptRow">+ Add another receipt</button>
+      <div class="pf-sum" id="wdReceiptSummary"></div>
+      <div class="nf-note">Add a row for each bank credit; a blank amount means “the rest”.</div>
+    </section>
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Payout proof</span><span class="nf-card-note">optional</span></div>
+      <input id="wdReceiptFile" type="file" accept="image/*,application/pdf" class="pf-file">
+      <div class="nf-pdf pf-pick">
+        <span class="nf-pdf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></span>
+        <span class="nf-pdf-name none">Screenshot or PDF of the payout</span>
+        <label for="wdReceiptFile" class="nv-btn" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3l7.8-7.8"/></svg>Attach</label>
+      </div>
+      <div id="wdReceiptChip" class="receipt-chip" style="display:none"></div>
+    </section>
     <div class="modal-foot"><div></div><div class="right"><button class="btn" id="wdCancelEdit">Cancel</button><button class="btn gold" id="wdAdd">Save withdrawal</button></div></div>
   </div>
 </div>
 <div class="modal-backdrop" id="m-wdrecv">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wrTitle" style="max-width:440px">
-    <h3 id="wrTitle">Mark as received</h3>
-    <div class="sub" id="wrSub"></div>
-    <div class="form-grid2" style="margin-top:12px">
-      <div class="field"><label for="wrDate">Received on</label><input id="wrDate" type="date"></div>
-      <div class="field"><label for="wrAmount">Amount (&#8377;)</label><input id="wrAmount" type="number" min="1"></div>
+  <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="wrTitle" style="max-width:460px">
+    <div class="nf-head">
+      <h3 id="wrTitle">Mark as received</h3>
+      <div class="nf-sub" id="wrSub"></div>
     </div>
-    <div class="modal-foot"><div></div><div class="right"><button class="btn" data-close="m-wdrecv">Cancel</button><button class="btn gold" id="wrSave">&#10003; Mark received</button></div></div>
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Bank credit</span></div>
+      <div class="nf-grid pf-grid2">
+        <div class="field"><label for="wrDate">Received on</label><input id="wrDate" type="date"></div>
+        <div class="field"><label for="wrAmount">Amount (&#8377;)</label><input id="wrAmount" type="number" min="1"></div>
+      </div>
+    </section>
+    <div class="modal-foot"><div></div><div class="right"><button class="btn" data-close="m-wdrecv">Cancel</button><button class="btn gold" id="wrSave">Mark received</button></div></div>
   </div>
 </div>
 <div class="modal-backdrop" id="m-stmt">
@@ -3723,19 +3811,22 @@
 </div>
 
 <div class="modal-backdrop" id="m-unupdated">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="unupdTitle" style="max-width:640px">
-    <h3 id="unupdTitle">Classes awaiting a status update</h3>
-    <div class="sub">These classes have finished but are still marked Scheduled. Tap one to open it and set Completed, Cancelled, etc.</div>
-    <div id="unupdList" style="margin:12px 0;max-height:46vh;overflow-y:auto"></div>
-    <div id="unupdBulkBar" style="display:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)">
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <label class="check" style="font-weight:600"><input type="checkbox" id="unupdSelAll"> <span id="unupdSelText">Select all</span></label>
-        <span style="flex:1 1 auto"></span>
-        <label for="unupdBulkStatus" class="tiny" style="color:var(--muted)">Mark as</label>
-        <select id="unupdBulkStatus" style="flex:0 0 auto"><option>Completed</option><option>Absent</option><option>Cancelled by Student</option><option value="Cancelled by Teacher">Cancelled by me</option></select>
-        <button type="button" class="btn gold" id="unupdBulkApply" disabled>Apply</button>
+  <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="unupdTitle" style="max-width:640px">
+    <div class="nf-head">
+      <h3 id="unupdTitle">Classes awaiting a status update</h3>
+      <div class="nf-sub">These classes have finished but are still marked Scheduled. Tap one to set its status, or press and hold to select several.</div>
+    </div>
+    <div id="unupdList" class="pf-list"></div>
+    <div id="unupdBulkBar" class="nv-card pf-bulk" style="display:none">
+      <div class="pf-bulk-row">
+        <label class="check pf-selall"><input type="checkbox" id="unupdSelAll"> <span id="unupdSelText">Select all</span></label>
+        <span class="pf-bulk-ctl">
+          <label for="unupdBulkStatus" class="pf-bulk-lbl">Mark as</label>
+          <select id="unupdBulkStatus" class="rc-select"><option>Completed</option><option>Absent</option><option>Cancelled by Student</option><option value="Cancelled by Teacher">Cancelled by me</option></select>
+          <button type="button" class="btn gold" id="unupdBulkApply" disabled>Apply</button>
+        </span>
       </div>
-      <div class="tiny" id="unupdBulkNote" style="color:var(--muted);margin-top:6px"></div>
+      <div class="rc-note" id="unupdBulkNote"></div>
     </div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-unupdated">Close</button></div></div>
   </div>
@@ -3768,9 +3859,11 @@
 </div>
 
 <div class="modal-backdrop" id="m-reminder">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="remTitle">
-    <h3 id="remTitle">Heads Up</h3>
-    <div class="sub" id="remSub"></div>
+  <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="remTitle">
+    <div class="nf-head">
+      <h3 id="remTitle">Heads Up</h3>
+      <div class="nf-sub" id="remSub"></div>
+    </div>
     <div id="remBody"></div>
     <div class="modal-foot">
       <div class="right"><button class="btn gold" id="remGotIt">Got it</button></div>
@@ -10873,8 +10966,7 @@ function unupdatedItemHTML(c, withCheck){
   return '<div class="unupd-item" data-unupd="'+c.cid+'" role="button" tabindex="0">'+
     (withCheck ? '<input type="checkbox" data-unupdchk="'+c.cid+'" aria-label="Select this class"'+(unupdPicked.has(c.cid)?' checked':'')+' style="flex:0 0 auto">' : '')+
     '<div class="when"><b>'+esc(fmtD(c.date))+'</b><span class="num">'+classTimeRange12(c)+'</span></div>'+
-    '<div class="who"><b>'+unupdatedNames(c)+'</b>'+(c.studentIds.length>1?' (batch)':'')+'</div>'+
-    '<span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span>'+
+    '<div class="who"><b>'+unupdatedNames(c)+'</b>'+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'<span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span></div>'+
     '<span class="go">Update ›</span></div>';
 }
 // One click on a row takes you straight to that class.
@@ -10890,7 +10982,7 @@ function renderUnupdatedList(){
   const un=unupdatedClasses();
   const live=new Set(un.map(c=>c.cid));
   [...unupdPicked].forEach(id=>{ if(!live.has(id)) unupdPicked.delete(id); });
-  $('#unupdList').innerHTML = un.length ? un.map(c=>unupdatedItemHTML(c,true)).join('') : '<div class="empty" style="padding:20px 0">All finished classes have a status. 🎉</div>';
+  $('#unupdList').innerHTML = un.length ? un.map(c=>unupdatedItemHTML(c,true)).join('') : '<div class="nv-empty">All finished classes have a status.</div>';
   wireUnupdatedItems($('#unupdList'));
   $('#unupdList').querySelectorAll('[data-unupdchk]').forEach(chk=>chk.addEventListener('change',()=>{
     if(chk.checked) unupdPicked.add(chk.dataset.unupdchk); else unupdPicked.delete(chk.dataset.unupdchk);
