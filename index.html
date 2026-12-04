@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03e -->
+<!-- Build: 2027-01-03f -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -868,16 +868,6 @@
   .pf-modal .unupd-item .who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.9rem}
   .pf-modal .unupd-item .who .badge{font-size:.68rem}
   .pf-modal .unupd-item .go{color:var(--gold-ink);font-size:.8rem}
-  /* Heads Up body */
-  #m-reminder .rem-head{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--line-soft);padding-bottom:6px;margin:20px 0 10px;justify-content:flex-start}
-  #m-reminder .rem-head::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:0 0 auto}
-  #m-reminder .rem-head>span{color:var(--ink);flex:1 1 auto}
-  #m-reminder #remBody > .rem-head:first-child{margin-top:2px}
-  #m-reminder .rem-list{margin:0 0 6px}
-  #m-reminder .rem-item{background:var(--card);border-color:var(--line-soft);border-radius:10px;padding:10px 12px;font-size:.88rem}
-  #m-reminder .rem-item .t{font-weight:800}
-  #m-reminder .rem-item .btn.tiny,#m-reminder #remUnupdAll,#m-reminder #remMatAll,#m-reminder #remRsAll{height:32px;padding:0 12px;border-radius:9px;font-size:.8rem;font-weight:700;display:inline-flex;align-items:center}
-  #m-reminder .muted{font-size:.85rem}
   @media (max-width:600px){
     .pf-modal .unupd-item{flex-wrap:nowrap;align-items:flex-start}
     .pf-modal .unupd-item .when{min-width:84px;flex-direction:column;gap:0}
@@ -3859,11 +3849,9 @@
 </div>
 
 <div class="modal-backdrop" id="m-reminder">
-  <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="remTitle">
-    <div class="nf-head">
-      <h3 id="remTitle">Heads Up</h3>
-      <div class="nf-sub" id="remSub"></div>
-    </div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="remTitle">
+    <h3 id="remTitle">Heads Up</h3>
+    <div class="sub" id="remSub"></div>
     <div id="remBody"></div>
     <div class="modal-foot">
       <div class="right"><button class="btn gold" id="remGotIt">Got it</button></div>
@@ -10966,7 +10954,9 @@ function unupdatedItemHTML(c, withCheck){
   return '<div class="unupd-item" data-unupd="'+c.cid+'" role="button" tabindex="0">'+
     (withCheck ? '<input type="checkbox" data-unupdchk="'+c.cid+'" aria-label="Select this class"'+(unupdPicked.has(c.cid)?' checked':'')+' style="flex:0 0 auto">' : '')+
     '<div class="when"><b>'+esc(fmtD(c.date))+'</b><span class="num">'+classTimeRange12(c)+'</span></div>'+
-    '<div class="who"><b>'+unupdatedNames(c)+'</b>'+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'<span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span></div>'+
+    (withCheck
+      ? '<div class="who"><b>'+unupdatedNames(c)+'</b>'+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'<span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span></div>'
+      : '<div class="who"><b>'+unupdatedNames(c)+'</b>'+(c.studentIds.length>1?' (batch)':'')+'</div><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span>')+
     '<span class="go">Update ›</span></div>';
 }
 // One click on a row takes you straight to that class.
