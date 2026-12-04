@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04b -->
+<!-- Build: 2027-01-04c -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2346,6 +2346,8 @@
   .lc-item:hover{border-color:var(--gold)}
   .lc-item b{color:var(--gold-ink)}
   .lc-x{margin-left:auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer}
+  /* Build 2027-01-04c: the main area never grows wider than the screen (the dashboard timeline used to push it out) */
+  main{min-width:0}
 </style>
 </head>
 <body>
