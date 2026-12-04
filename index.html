@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03k -->
+<!-- Build: 2027-01-03l -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -652,7 +652,6 @@
   .lib-chip b{font-weight:700;color:var(--ink)}
   .lib-count{margin-left:auto;font-size:.8rem;color:var(--muted)}
   #notationList{display:grid;grid-template-columns:1fr;gap:10px}
-  @media (min-width:900px){ #notationList{grid-template-columns:1fr 1fr} }
   #notationList .not-card{margin-bottom:0}
   .not-group{grid-column:1/-1;font-family:'Marcellus',serif;font-size:1rem;margin:10px 2px 0;padding-bottom:4px;border-bottom:2px solid var(--gold);display:flex;gap:8px;align-items:baseline}
   .not-group:first-child{margin-top:2px}
@@ -2017,6 +2016,21 @@
   :is(.lib-sel-check,.trash-row input[type=checkbox],#unupdList input[type=checkbox],#unupdSelAll,[data-acpick],#acPickAll,[data-pcsel],#profClassAll,[data-ppsel],#profPayAll,[data-billpick],#billPickAll,[data-rcpick],#rcPickAll,[data-trkpick],.msel-trkbar input[type=checkbox]):active{transform:scale(.9)}
   :is(.lib-sel-check,.trash-row input[type=checkbox],#unupdList input[type=checkbox],#unupdSelAll,[data-acpick],#acPickAll,[data-pcsel],#profClassAll,[data-ppsel],#profPayAll,[data-billpick],#billPickAll,[data-rcpick],#rcPickAll,[data-trkpick],.msel-trkbar input[type=checkbox]):focus-visible{outline:2px solid var(--gold-bg);outline-offset:2px}
   .lib-selected{border-color:var(--gold)!important;box-shadow:none!important;background:var(--gold-bg-subtle)!important}
+  /* Build 2027-01-03l */
+  .rec-row.rec-album{background:#FFFBF4;background:color-mix(in srgb, var(--gold-bg-subtle) 55%, var(--card))}
+  .rec-play-btn.rec-folder{background:var(--gold-ink);border:none;box-shadow:0 4px 12px rgba(140,70,0,.25)}
+  .rec-play-btn.rec-folder svg{stroke:#fff;fill:none}
+  [data-theme="dark"] .rec-play-btn.rec-folder svg{stroke:#14181B}
+  .lib-filter-wrap .lib-filter-panel{left:auto;right:0}
+  .rec-notlink{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec-notlink svg{width:13px;height:13px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .rec-notlink:hover{border-color:var(--gold)}
+  .rec-row .nt-tags{margin-top:6px}
+  @keyframes paneInR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+  @keyframes paneInL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+  .studio-pane.pane-in-r{animation:paneInR .22s ease-out}
+  .studio-pane.pane-in-l{animation:paneInL .22s ease-out}
+  @media (prefers-reduced-motion:reduce){ .studio-pane.pane-in-r,.studio-pane.pane-in-l{animation:none} }
 </style>
 </head>
 <body>
@@ -5078,6 +5092,10 @@ function go(view, fromPop){
   $('#btnAddStudentTop').style.display = TOPBAR_ACTIONS_VIEWS.includes(view) ? '' : 'none';
   if(window.syncMTools) syncMTools();
   if(view==='studio' && typeof tpPrewarmSoon==='function') tpPrewarmSoon();
+  if(view==='studio' || view==='earnings'){
+    const set = paneSets()[view], last = S.meta && S.meta[set.key], on = document.querySelector(set.pills+' .studio-pill.on');
+    try{ if(last && set.order.includes(last) && (!on || on.dataset.pane!==last)){ const pill = document.querySelector(set.pills+' .studio-pill[data-pane="'+last+'"]'); if(pill) showStudioPane(last, pill, true); } }catch(e){}
+  }
   try{ tpSyncUI(); }catch(e){}
   if(view!=='student'){ S.meta.lastView = view; persistLazy(); } // 'student' is a transient drill-down, not a home base worth restoring to
   if(!fromPop){
@@ -5095,27 +5113,6 @@ function go(view, fromPop){
     }
   }
 }
-(function(){
-  const view=document.getElementById('view-earnings'); if(!view) return;
-  const ORDER=['personal','raga','my-lessons'];
-  let x0=null, y0=0, t0=0;
-  view.addEventListener('touchstart',e=>{
-    if(e.touches.length!==1 || e.target.closest('input,select,textarea,.dd-menu,.modal')){ x0=null; return; }
-    x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now();
-  },{passive:true});
-  view.addEventListener('touchend',e=>{
-    if(x0===null) return;
-    const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
-    if(Date.now()-t0>700 || Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*1.6) return;
-    const cur=(document.querySelector('#earningsPills .studio-pill.on')||{}).dataset;
-    const i=ORDER.indexOf(cur?cur.pane:'personal'), j=i+(dx<0?1:-1);
-    if(j<0 || j>=ORDER.length) return;
-    const pill=document.querySelector('#earningsPills .studio-pill[data-pane="'+ORDER[j]+'"]');
-    if(pill) showStudioPane(ORDER[j], pill);
-    const top=document.getElementById('earningsPills').getBoundingClientRect().top;
-    if(top<0) window.scrollBy({top:top-12, behavior:'smooth'});
-  },{passive:true});
-})();
 function goEarnings(pane){
   go('earnings');
   const pill = document.querySelector('#earningsPills .studio-pill[data-pane="'+pane+'"]');
@@ -11759,19 +11756,19 @@ function libAttachSelection(kind,id,el,openFn){
     el.insertBefore(chk, el.firstChild);
     el.addEventListener('click', e=>{
       if(Date.now()-libLastLongPress<700) return;          // the release of the press that started select mode
-      if(e.target.closest('.rec-play-btn,.rec-waveform-wrap,.row-more')) return;
+      if(e.target.closest('.rec-play-btn,.rec-waveform-wrap,.row-more,.rec-notlink')) return;
       if(e.target!==chk) chk.checked=!chk.checked;
       libToggle(kind,id,chk.checked);
       el.classList.toggle('lib-selected', chk.checked);
     });
     return;
   }
-  el.addEventListener('click', e=>{ if(Date.now()-libLastLongPress<700) return; if(e.target.closest('.row-more')) return; openFn(); });
+  el.addEventListener('click', e=>{ if(Date.now()-libLastLongPress<700) return; if(e.target.closest('.row-more,.rec-notlink')) return; openFn(); });
   let timer=null, sx=0, sy=0;
   const cancel=()=>{ if(timer){ clearTimeout(timer); timer=null; } };
   el.addEventListener('pointerdown', e=>{
     if(e.pointerType==='mouse' && e.button!==0) return;
-    if(e.target.closest('.row-more,.rec-play-btn')) return;
+    if(e.target.closest('.row-more,.rec-play-btn,.rec-notlink')) return;
     sx=e.clientX; sy=e.clientY; cancel();
     timer=setTimeout(()=>{ timer=null; libLastLongPress=Date.now(); try{ navigator.vibrate && navigator.vibrate(18); }catch(_){} libEnter(kind,id); }, 480);
   });
@@ -14761,8 +14758,12 @@ function stopRecordingsActivity(){
   const capModal = $('#m-recording-capture');
   if(capModal && capModal.classList.contains('open')) closeModal('m-recording-capture');
 }
-function showStudioPane(name, scopeEl){
+function paneSets(){ return {
+  studio:{pills:'#studioPills', order:['tanpura','notation','recordings','tala'], key:'lastStudioPane'},
+  earnings:{pills:'#earningsPills', order:['personal','raga','my-lessons'], key:'lastEarningsPane'} }; }
+function showStudioPane(name, scopeEl, noAnim){
   const section = scopeEl.closest('.view');
+  const prevPill = section.querySelector('.studio-pill.on'), prev = prevPill ? prevPill.dataset.pane : null;
   if(section.id==='view-studio'){
     libExitAll();
     if(name!=='recordings') stopRecordingsActivity();
@@ -14773,12 +14774,69 @@ function showStudioPane(name, scopeEl){
     S.meta.lastEarningsPane = name; persistLazy();
   }
   section.querySelectorAll('.studio-pane').forEach(p=>{ p.style.display = (p.dataset.pane===name?'':'none'); });
-  section.querySelectorAll('.studio-pill').forEach(b=>{
+  const pills = [...section.querySelectorAll('.studio-pill')];
+  pills.forEach(b=>{
     const on = b.dataset.pane===name;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on);
   });
+  if(!noAnim && prev && prev!==name){   // a short slide from the side you're moving towards
+    const order = pills.map(b=>b.dataset.pane), pane = section.querySelector('.studio-pane[data-pane="'+name+'"]');
+    if(pane){ pane.classList.remove('pane-in-r','pane-in-l'); void pane.offsetWidth; pane.classList.add(order.indexOf(name)>order.indexOf(prev) ? 'pane-in-r' : 'pane-in-l'); }
+  }
 }
+// Move to another inner tab (swipe, arrow keys, number keys). dir: +1 next, -1 previous; or a pane name.
+function paneGo(viewKey, to){
+  const set = paneSets()[viewKey]; if(!set) return false;
+  const on = document.querySelector(set.pills+' .studio-pill.on'), cur = on ? on.dataset.pane : set.order[0];
+  const name = typeof to==='number' ? set.order[set.order.indexOf(cur)+to] : to;
+  if(!name || name===cur) return false;
+  const pill = document.querySelector(set.pills+' .studio-pill[data-pane="'+name+'"]'); if(!pill) return false;
+  showStudioPane(name, pill);
+  const top = document.querySelector(set.pills).getBoundingClientRect().top;
+  if(top<0) window.scrollBy({top:top-12, behavior:'smooth'});
+  return true;
+}
+// Swipe sideways on a phone. Ignored when it starts on a slider, a field, a menu, a pop-up, a waveform,
+// a drawing, or anything that itself scrolls sideways (e.g. the week strip in Calendar).
+function swipeBlocked(t){
+  if(!t || !t.closest) return true;
+  if(document.querySelector('.modal-backdrop.open')) return true;
+  if(t.closest('input,select,textarea,[contenteditable="true"],.dd-menu,.lib-filter-panel,.rec-waveform-wrap,canvas,.lib-sel-bar,[data-noswipe]')) return true;
+  for(let n=t; n && n!==document.body; n=n.parentElement){
+    if(n.scrollWidth>n.clientWidth+4){ const ox=getComputedStyle(n).overflowX; if(ox==='auto'||ox==='scroll') return true; }
+  }
+  return false;
+}
+function attachSwipe(el, onSwipe){
+  if(!el) return;
+  let x0=null, y0=0, t0=0;
+  el.addEventListener('touchstart', e=>{
+    if(e.touches.length!==1 || swipeBlocked(e.target)){ x0=null; return; }
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now();
+  }, {passive:true});
+  el.addEventListener('touchend', e=>{
+    if(x0===null) return;
+    const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
+    if(Date.now()-t0>700 || Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*1.6) return;   // a clear sideways swipe only
+    onSwipe(dx<0 ? 1 : -1);
+  }, {passive:true});
+}
+attachSwipe(document.getElementById('view-studio'), d=>paneGo('studio', d));
+attachSwipe(document.getElementById('view-earnings'), d=>paneGo('earnings', d));
+attachSwipe(document.getElementById('view-calendar'), d=>{ const b=$(d>0 ? '#calNext' : '#calPrev'); if(b) b.click(); });
+// Laptop: ← / → and number keys switch the inner tabs in Studio and Earnings (not while typing or in a pop-up)
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  if(document.querySelector('.modal-backdrop.open')) return;
+  const a = document.activeElement; if(a && a.matches && a.matches('input,textarea,select,[contenteditable="true"]')) return;
+  const v = document.querySelector('.view.active'), key = v ? v.id.replace('view-','') : '';
+  const set = paneSets()[key]; if(!set) return;
+  let moved = false;
+  if(e.key==='ArrowLeft' || e.key==='ArrowRight') moved = paneGo(key, e.key==='ArrowRight' ? 1 : -1) || true;
+  else if(/^[1-9]$/.test(e.key) && +e.key<=set.order.length) moved = paneGo(key, set.order[+e.key-1]) || true;
+  if(moved) e.preventDefault();
+});
 $$('.studio-pill').forEach(b=>b.addEventListener('click', ()=>showStudioPane(b.dataset.pane, b)));
 
 /* =====================================================
@@ -16468,6 +16526,7 @@ function renderRecordingsList(){
     row.className = 'rec-row'+(isPlaying?' playing':'');
     const sub = [r.raga,r.tala,r.composer].filter(Boolean).map(esc).join(' · ');
     const alb = !recAlbumOpen && recAlbumOf(r);
+    const linkedN = r.linkedNotationId ? notById(r.linkedNotationId) : null;
     row.innerHTML =
       '<button type="button" class="rec-play-btn" aria-label="'+(isPlaying?'Pause':'Play')+'">'+(isPlaying?REC_ICO.pause:REC_ICO.play)+'</button>'+
       '<div class="rec-row-body">'+
@@ -16477,6 +16536,7 @@ function renderRecordingsList(){
         '<div class="rec-row-meta">'+(isPlaying ? '<span class="rec-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : '')+'<span class="rec-dur" data-recdur="'+r.id+'">'+(isPlaying && recSharedAudio.duration ? fmtDuration(recSharedAudio.currentTime)+' / '+fmtDuration(r.durationSec||recSharedAudio.duration) : fmtDuration(r.durationSec))+'</span>'+
           '<span>&middot;</span><span>'+fmtRecDate(r.createdAt)+'</span>'+
           (alb ? '<span>&middot;</span><span class="rec-inalb">'+REC_ICO.folder+esc(alb.name)+'</span>' : '')+'</div>'+
+        (linkedN ? '<div class="nt-tags"><button type="button" class="nt-tag pdf rec-notlink" data-opennotation="'+linkedN.id+'" title="Open the linked composition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>'+esc(linkedN.title||'(untitled)')+'</button></div>' : '')+
         '<div class="rec-waveform-wrap'+(isPlaying?' on':'')+'" data-recid="'+r.id+'"><canvas></canvas><div class="rec-waveform-progress"></div></div>'+
       '</div>'+
       '<span class="row-more rec-more"><button type="button" class="rec-more-btn" data-billmore data-recmore="'+r.id+'" aria-expanded="false" aria-label="More actions" title="More">'+REC_ICO.more+'</button><span class="dd-menu">'+
@@ -17581,6 +17641,8 @@ async function recShareOne(r){
   catch(e){ if(e && e.name!=='AbortError') toast('Could not share — try again, or use Download'); }
 }
 document.addEventListener('click', e=>{
+  const nl = e.target.closest('[data-opennotation]');
+  if(nl){ e.stopPropagation(); if(libSel.recording.on) return; if(notById(nl.dataset.opennotation)) openNotationView(nl.dataset.opennotation); else toast('That composition is no longer in the library'); return; }
   const more = e.target.closest('[data-recmore]');
   if(more){ const r=S.recordings.find(x=>x.id===more.dataset.recmore); if(r && navigator.share) recMenuFetch(r); return; }   // start fetching now, so Share is instant
   const b = e.target.closest('[data-recact]'); if(!b) return;
