@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04f -->
+<!-- Build: 2027-01-04g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2366,6 +2366,7 @@
   body:has(.modal-backdrop.open .lk-selbar.on) .toast{bottom:auto;top:14px}   /* the message goes to the top so it never covers the buttons */
   .lk-selbar{z-index:8;bottom:0;box-shadow:0 -6px 16px rgba(0,0,0,.12);background:var(--card)}
   .lk-list,.pk-list{overflow-anchor:none}
+  @media (pointer:coarse){ .lk-list .lk-row,.lk-list .rl-row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} }
   .lk-open{margin-left:8px;font:inherit;font-size:.72rem;font-weight:800;color:var(--gold-ink);background:none;border:1px solid var(--gold);border-radius:999px;padding:1px 9px;cursor:pointer;white-space:nowrap}
   .lk-open:hover{background:var(--gold-bg-subtle)}
   /* scroll handle */
@@ -16676,13 +16677,13 @@ function pkRender(){
     : '<button type="button" class="pk-item'+(x.tag?' tagged':'')+'" data-pk="'+esc(x.id)+'"><span class="pk-main"><b>'+esc(x.label)+'</b>'+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+(x.tag?'<span class="pk-tag">'+esc(x.tag)+'</span>':'')+'</button>';
   let html;
   if(pkMulti && list.some(x=>x.gn!==undefined)){
-    // recordings: albums as headings (with their description), the suggested ones first
+    // recordings: every album is a heading (with its description); the tag stays on each recording
     const groups = new Map(), order = [];
-    const add = (k, h, x)=>{ if(!groups.has(k)){ groups.set(k, {h, items:[]}); order.push(k); } groups.get(k).items.push(x); };
-    list.filter(x=>x.tag).forEach(x=>add('~sug', {name:'Suggested', desc:''}, x));
-    list.filter(x=>!x.tag).forEach(x=>add(x.g ? 'a:'+x.g : '~none', x.g ? {name:x.gn, desc:x.gd||'', alb:true} : {name:'Not in an album', desc:''}, x));
-    const rank = k=> k==='~sug' ? 0 : (k==='~none' ? 2 : 1);
-    order.sort((a,b)=>rank(a)-rank(b) || (groups.get(a).h.name||'').localeCompare(groups.get(b).h.name||''));
+    list.forEach(x=>{ const k = x.g ? 'a:'+x.g : '~none'; if(!groups.has(k)){ groups.set(k, {h: x.g ? {name:x.gn, desc:x.gd||'', alb:true} : {name:'Not in an album', desc:''}, items:[]}); order.push(k); } groups.get(k).items.push(x); });
+    const nat = (a,b)=>(a.label||'').localeCompare(b.label||'', undefined, {numeric:true});
+    groups.forEach(g=>g.items.sort((a,b)=>(a.tag&&b.tag)||(!a.tag&&!b.tag) ? nat(a,b) : (a.tag?-1:1)));
+    const rank = k=> k==='~none' ? 2 : (groups.get(k).items.some(x=>x.tag) ? 0 : 1);
+    order.sort((a,b)=>rank(a)-rank(b) || (groups.get(a).h.name||'').localeCompare(groups.get(b).h.name||'', undefined, {numeric:true}));
     html = order.map(k=>{ const g = groups.get(k), all = g.items.every(x=>pkSel.has(x.id));
       return '<div class="pk-grp"><div class="pk-gh"><label class="pk-gall" title="Tick or untick every recording in this group"><input type="checkbox" data-pkgrp="'+esc(k)+'"'+(all?' checked':'')+'> All</label><span class="pk-gt"><b>'+(g.h.alb?'&#128193; ':'')+esc(g.h.name)+'</b>'+(g.h.desc?'<small>'+esc(g.h.desc)+'</small>':'')+'</span><span class="pk-gn">'+g.items.length+'</span></div>'+g.items.map(row).join('')+'</div>'; }).join('');
   } else html = list.map(row).join('');
@@ -17280,9 +17281,12 @@ $('#rlSelAll').addEventListener('click', ()=>{ const ids = $$('#rlList .rl-row[d
 ['#lkViewSeg','#lkSrcSeg'].forEach(q=>$(q).addEventListener('click', ()=>{ if(lkSelOn) lkSelExit(); }, true));
 ['#rlViewSeg','#rlSrcSeg'].forEach(q=>$(q).addEventListener('click', ()=>{ if(rlSelOn){ rlSelOn = false; rlSel.clear(); } }, true));
 // press and hold a row to start selecting
+var lkHoldFired = false;
+document.addEventListener('pointerdown', ()=>{ lkHoldFired = false; }, true);
+document.addEventListener('click', e=>{ if(lkHoldFired && e.target.closest && e.target.closest('#lkList,#rlList')){ lkHoldFired = false; e.preventDefault(); e.stopPropagation(); } }, true);
 function lkHold(listSel, rowSel, start){
   let t = 0, x0 = 0, y0 = 0;
-  $(listSel).addEventListener('pointerdown', e=>{ const row = e.target.closest(rowSel); if(!row || e.target.closest('button,input,a,select')) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(()=>{ start(row); }, 550); });
+  $(listSel).addEventListener('pointerdown', e=>{ const row = e.target.closest(rowSel); if(!row || e.target.closest('button,input,a,select')) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(()=>{ lkHoldFired = true; start(row); }, 550); });
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>$(listSel).addEventListener(ev, ()=>clearTimeout(t)));
   $(listSel).addEventListener('pointermove', e=>{ if(Math.abs(e.clientX-x0)>8 || Math.abs(e.clientY-y0)>8) clearTimeout(t); });
 }
