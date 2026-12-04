@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03u -->
+<!-- Build: 2027-01-03v -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2232,6 +2232,38 @@
   .lk-chipseg button:hover{color:var(--ink);border-color:var(--gold-bg)}
   .lk-chipseg button.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
   [data-theme="dark"] .lk-chipseg button.on{color:#14181B}
+  /* Build 2027-01-03v */
+  .hu-pill{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:22px;z-index:65;display:none;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:.9rem;padding:11px 18px;border-radius:999px;border:none;background:var(--gold);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.22);cursor:pointer;opacity:0;transition:opacity .2s,transform .2s}
+  .hu-pill.on{display:inline-flex;opacity:1;transform:translateX(-50%)}
+  [data-theme="dark"] .hu-pill{color:#14181B}
+  @media (max-width:900px){ .hu-pill{bottom:calc(78px + env(safe-area-inset-bottom,0px))} }
+  .rg-list{display:flex;flex-direction:column;gap:4px}
+  .rg-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line-soft);border-radius:10px;background:var(--card)}
+  label.rg-row{cursor:pointer}
+  label.rg-row:has(input:checked){border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .rg-row input{width:18px;height:18px;accent-color:var(--gold);flex:0 0 auto}
+  .rg-play{width:30px;height:30px;border-radius:50%;border:none;background:var(--gold);color:#fff;font-size:.72rem;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;letter-spacing:-2px}
+  .rg-play.on{background:var(--ink)}
+  [data-theme="dark"] .rg-play{color:#14181B}
+  .rg-open{flex:1 1 auto;min-width:0;font:inherit;text-align:left;border:none;background:none;padding:0;color:var(--ink);cursor:pointer}
+  .rg-main{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .rg-main b{font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rg-main small{font-size:.74rem;color:var(--muted)}
+  .rg-main .rg-desc{color:var(--ink);opacity:.85;font-weight:600}
+  .rg-alb{margin:8px 0 10px}
+  .rg-ah{display:flex;align-items:center;gap:10px;padding:4px 2px 6px}
+  .rg-at{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .rg-at b{font-size:.84rem;color:var(--gold-ink)}
+  .rg-at small{font-size:.74rem;color:var(--muted)}
+  .rg-n,.sm-hn{font-size:.7rem;font-weight:800;color:var(--gold-ink);background:var(--gold-bg-subtle);border-radius:999px;padding:1px 8px}
+  .rg-all{display:flex;align-items:center;gap:6px;font-size:.76rem;font-weight:700;color:var(--muted);cursor:pointer;flex:0 0 auto}
+  .rg-all input{width:16px;height:16px;accent-color:var(--gold)}
+  details.rg-more{margin:8px 0;border:1px solid var(--line-soft);border-radius:12px;padding:6px 10px}
+  details.rg-more>summary{cursor:pointer;font-size:.84rem;font-weight:700;padding:4px 0;list-style:revert}
+  .lk-rowacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .lk-recs{margin-top:6px}
+  .lk-nn{font-size:.8rem;color:var(--muted);margin-top:6px;display:flex;gap:8px;align-items:center}
+  .lk-nonote{opacity:.75}
 </style>
 </head>
 <body>
@@ -2470,7 +2502,7 @@
         </div>
       </div>
       <div class="panel" id="profRepPanel" style="display:none">
-        <div class="panel-head"><h3>Repertoire</h3><div class="rep-head-acts"><span class="hint" id="profRepHint"></span><button type="button" class="nv-link" id="profRepAll">Mark all learnt</button><button type="button" class="nv-btn rep-hbtn" id="profRepAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add piece</button><button type="button" class="nv-btn rep-hbtn" id="profRepPdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>PDF</button></div></div>
+        <div class="panel-head"><h3>Repertoire</h3><div class="rep-head-acts"><span class="hint" id="profRepHint"></span><button type="button" class="nv-link" id="profRepAll">Mark all learnt</button><button type="button" class="nv-btn rep-hbtn" id="profRepAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add notation</button><button type="button" class="nv-btn rep-hbtn" id="profRepPdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>PDF</button></div></div>
         <div class="panel-body" id="profRepList"></div>
       </div>
       <div class="panel" id="profRecPanel" style="display:none">
@@ -2628,7 +2660,7 @@
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
-          <div class="rinfo"><b>Repertoire</b><span>Pieces each student has been taught, with their stage and dates</span></div>
+          <div class="rinfo"><b>Repertoire</b><span>Notations each student has been taught, with their stage and dates</span></div>
           <div class="rfilters"><select id="rRepStudent" aria-label="Student"></select></div>
           <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="repertoire">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="repertoire">&#128196; PDF</button></span></span></div>
         </div>
@@ -3469,7 +3501,7 @@
     </div>
     
     <div class="tp-seg nf-src lk-seg" id="lkViewSeg" role="group" aria-label="View"><button type="button" data-v="class">By class</button><button type="button" data-v="comp">By composition</button></div>
-    <div class="lk-chipseg" id="lkLinkSeg" role="group" aria-label="Show"><button type="button" data-v="">All</button><button type="button" data-v="linked">Linked</button><button type="button" data-v="unlinked">Not linked</button></div>
+    <div class="lk-chipseg" id="lkLinkSeg" role="group" aria-label="Show"><button type="button" data-v="">All</button><button type="button" data-v="linked">Linked</button><button type="button" data-v="unlinked">Not linked</button><button type="button" data-v="nonote" title="Classes you marked as not needing a notation">No notation needed</button></div>
     <div class="lk-filters">
       <input id="lkSearch" class="rc-input" placeholder="Search topic, student, composition…" autocomplete="off">
       <select id="lkFStudent" class="rc-select" aria-label="Student"></select>
@@ -3513,9 +3545,30 @@
   <div class="modal nf-modal pf-modal sm-modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
     <div class="nf-head"><h3 id="smTitle">Send class materials</h3><div class="nf-sub" id="smSub"></div></div>
     <div id="smBody"></div>
-    <label class="sm-mark" id="smMarkRow"><input type="checkbox" id="smMark" checked> <span id="smMarkLbl">Mark material as sent</span></label>
     <div class="sm-status" id="smStatus"></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-newnot">
+  <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="nnTitle" style="max-width:480px">
+    <div class="nf-head"><h3 id="nnTitle">New notation</h3><div class="nf-sub" id="nnSub"></div></div>
+    <section class="nv-card nf-card">
+      <div class="nf-grid">
+        <div class="field nf-full"><label for="nnName">Name</label><input id="nnName" autocomplete="off" placeholder="e.g. Lambodara"></div>
+        <div class="field"><label for="nnType">Type</label><select id="nnType"></select></div>
+        <div class="field"><label for="nnRaga">Raga</label><input id="nnRaga" list="dlRaga" placeholder="optional" autocomplete="off"></div>
+      </div>
+      <div class="nf-note">Added to your Notation library without a file (add it later), linked to this class, and shown in the student&rsquo;s Repertoire.</div>
+    </section>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-newnot">Cancel</button><button class="btn gold" id="nnSave">Create &amp; link</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-asksent">
+  <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="asTitle" style="max-width:440px">
+    <div class="nf-head"><h3 id="asTitle">Sent?</h3><div class="nf-sub" id="asSub"></div></div>
+    <div class="modal-foot"><div class="right"><button class="btn" id="asNo">Not yet</button><button class="btn gold" id="asYes">Yes, mark as sent</button></div></div>
   </div>
 </div>
 
@@ -3545,13 +3598,13 @@
     <div class="nf-head"><h3 id="raTitle">Add to repertoire</h3><div class="nf-sub" id="raSub"></div></div>
     <section class="nv-card nf-card">
       <div class="nf-grid">
-        <div class="field nf-full"><label for="raName">Piece</label><input id="raName" placeholder="Pick from your library or type a new name" autocomplete="off"><div class="lk-addres" id="raRes"></div><div class="nf-hint" id="raPicked"></div></div>
+        <div class="field nf-full"><label for="raName">Notation</label><input id="raName" placeholder="Pick from your library or type a new name" autocomplete="off"><div class="lk-addres" id="raRes"></div><div class="nf-hint" id="raPicked"></div></div>
         <div class="field ra-new"><label for="raType">Type</label><select id="raType"></select></div>
         <div class="field ra-new"><label for="raRaga">Raga</label><input id="raRaga" list="dlRaga" placeholder="optional" autocomplete="off"></div>
         <div class="field"><label for="raStage">Stage</label><select id="raStage"><option value="learning">Learning</option><option value="learnt">Learnt</option><option value="ready">Performance-ready</option></select></div>
         <div class="field"><label for="raDate">Since</label><input id="raDate" type="date"></div>
       </div>
-      <div class="nf-note">A new name is added to your Notation library as a lesson piece — no notation file needed.</div>
+      <div class="nf-note">A new name is added to your Notation library without a file — you can add the file later.</div>
     </section>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-rep-add">Cancel</button><button class="btn gold" id="raSave">Add</button></div></div>
   </div>
@@ -4340,6 +4393,7 @@
   </div>
 </div>
 
+<button type="button" class="hu-pill" id="huPill" title="Go back to the Heads Up pop-up">&#8592; Back to Heads Up</button>
 <div class="modal-backdrop" id="m-reminder">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="remTitle">
     <h3 id="remTitle">Heads Up</h3>
@@ -5511,6 +5565,7 @@ const modalStack = [];                       // most recently opened last — Es
 const modalDirty = new Set();                // form pop-ups you've typed in since they opened
 const FORM_MODALS = new Set(['m-class','m-bulk','m-series','m-breaks','m-student','m-pay','m-wd','m-wdrecv','m-raganext','m-notation','m-recording-view','m-rec-album-edit','m-rec-album-pick','m-tala-save','m-drive']);
 function openModal(id, fromPop){
+  if(id==='m-reminder'){ huReturn = false; huPill(false); }
   const i = modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); modalStack.push(id); modalDirty.delete(id);
   if(modalOpenCount===0) _modalScrollY = window.scrollY; // save scroll position before the first modal locks the body
   { const el = $('#'+id), prev = modalStack.filter(m=>m!==id && $('#'+m) && $('#'+m).classList.contains('open')).pop();
@@ -5535,6 +5590,7 @@ function closeModal(id, fromPop){
   el.classList.remove('open');
   { const i = modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); } modalDirty.delete(id);
   modalOpenCount = document.querySelectorAll('.modal-backdrop.open').length;
+  if(id!=='m-reminder') huAfterClose();
   if(modalOpenCount===0){
     document.body.classList.remove('modal-lock');
     document.body.style.top = '';
@@ -11531,7 +11587,7 @@ function unupdatedItemHTML(c, withCheck){
 // One click on a row takes you straight to that class.
 function wireUnupdatedItems(root){
   root.querySelectorAll('[data-unupd]').forEach(el=>{
-    const go=()=>{ closeModal('m-unupdated'); closeModal('m-reminder'); openClassModal(el.dataset.unupd); };
+    const go=()=>{ huLeave(); closeModal('m-unupdated'); closeModal('m-reminder'); openClassModal(el.dataset.unupd); };
     el.addEventListener('click',e=>{ if(e.target.closest('[data-unupdchk]')) return; go(); });
     el.addEventListener('keydown',e=>{ if(e.target.closest('[data-unupdchk]')) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
   });
@@ -11619,7 +11675,7 @@ function openUnupdatedList(){
   const un=unupdatedClasses();
   renderUnupdatedList();
   unupdatedMarkSeen(un.map(c=>c.cid));
-  closeModal('m-reminder');
+  huLeave(); closeModal('m-reminder');
   if(!$('#m-unupdated').classList.contains('open')) openModal('m-unupdated');
 }
 function renderUnupdatedBanner(){
@@ -11916,7 +11972,7 @@ function fillReminder(manual){
       '<button class="btn tiny" style="margin-left:auto" id="remGoWeek">Review</button></div>';
   }
   $('#remBody').innerHTML=html;
-  const gw=$('#remGoWeek'); if(gw) gw.addEventListener('click',()=>{ closeModal('m-reminder'); goAndHighlight('calendar','#weekCheckPanel'); });
+  const gw=$('#remGoWeek'); if(gw) gw.addEventListener('click',()=>{ huLeave(); closeModal('m-reminder'); goAndHighlight('calendar','#weekCheckPanel'); });
   const gb=$('#remBackup'); if(gb) gb.addEventListener('click',()=>{ doExport(); closeModal('m-reminder'); });
   if(un.length){
     wireUnupdatedItems($('#remBody'));
@@ -11930,16 +11986,17 @@ function fillReminder(manual){
   }));
   rb.querySelectorAll('[data-remmat]').forEach(b=>b.addEventListener('click',()=>{
     const st=sById(b.dataset.remmat);
-    closeModal('m-reminder'); openAllCompleted('pending');       // the pending-material list, narrowed to this student
+    huLeave(); closeModal('m-reminder'); openAllCompleted('pending');       // the pending-material list, narrowed to this student
     $('#acSearch').value = st ? st.name : ''; renderAllCompletedList();
   }));
-  const gma=$('#remMatAll'); if(gma) gma.addEventListener('click',()=>{ closeModal('m-reminder'); openAllCompleted('pending'); });
-  rb.querySelectorAll('[data-remrs]').forEach(b=>b.addEventListener('click',()=>{ closeModal('m-reminder'); openRagaTrackerFor(b.dataset.remrs); }));
-  const gra=$('#remRsAll'); if(gra) gra.addEventListener('click',()=>{ closeModal('m-reminder'); openRagaTrackerFor(''); });
+  const gma=$('#remMatAll'); if(gma) gma.addEventListener('click',()=>{ huLeave(); closeModal('m-reminder'); openAllCompleted('pending'); });
+  rb.querySelectorAll('[data-remrs]').forEach(b=>b.addEventListener('click',()=>{ huLeave(); closeModal('m-reminder'); openRagaTrackerFor(b.dataset.remrs); }));
+  const gra=$('#remRsAll'); if(gra) gra.addEventListener('click',()=>{ huLeave(); closeModal('m-reminder'); openRagaTrackerFor(''); });
   return true;
 }
 $('#btnHeadsUp').addEventListener('click',()=>{ if(!$('#m-reminder').classList.contains('open')) maybeShowReminder(true); });
 $('#remGotIt').addEventListener('click',()=>{
+  huReturn = false; huPill(false);
   try{ sessionStorage.setItem(KEY+'.reminded','1'); }catch(e){}
   closeModal('m-reminder');
 });
@@ -15895,6 +15952,7 @@ function lnkSuggest(c){
   const contWord = words.some(w=>LNK_CONT.has(w));
   const namesSomething = words.some(w=>w.length>=4 && !LNK_GENERIC.has(w) && !LNK_CONT.has(w) && !/^[0-9]+$/.test(w));   // a topic that names a piece isn't "carried on"
   const ragaCount = {}; comps.forEach(n=>{ const k=looseKey(n.raga); if(k) ragaCount[k]=(ragaCount[k]||0)+1; });
+  const recNots = new Set((S.recordings||[]).filter(r=>!r.deletedAt && (r.classIds||[]).includes(c.cid) && r.linkedNotationId).map(r=>r.linkedNotationId));
   comps.forEach(n=>{
     let score = 0, why = '';
     const tw = notWords(n.title), dist = tw.filter(w=>w.length>=4 && !LNK_GENERIC.has(w));
@@ -15917,6 +15975,7 @@ function lnkSuggest(c){
       if(score) { score += 15; why += ' · also in '+fmtD(prev.date)+'’s class'; }
       else if(!namesSomething){ score = 45; why = 'Continued from '+fmtD(prev.date)+'’s class'; }
     }
+    if(recNots.has(n.id) && score<90){ score = 90; why = 'A recording from this class is of '+n.title; }
     if(score>=42) out.push({id:n.id, score, why});
   });
   return out.sort((a,b)=>b.score-a.score).slice(0,3);
@@ -15962,7 +16021,8 @@ function lnkFiltered(){
     if(comp && !L.includes(comp)) return false;
     if(st==='none' && L.length) return false;
     if(lkView==='class' && lkLinkF==='linked' && !L.length) return false;
-    if(lkView==='class' && lkLinkF==='unlinked' && L.length) return false;
+    if(lkView==='class' && lkLinkF==='unlinked' && (L.length || c.noNotation)) return false;
+    if(lkView==='class' && lkLinkF==='nonote' && !c.noNotation) return false;
     if(st==='auto' && !L.some(id=>lnkIsAuto(c,id))) return false;
     if(st==='ok' && (!L.length || L.some(id=>lnkIsAuto(c,id)))) return false;
     if(st==='sug' && !lnkSugFor(c).length) return false;
@@ -15977,7 +16037,7 @@ function lnkChip(c, id){
     '<button type="button" class="lk-x" data-lkx="'+c.cid+'|'+id+'" title="Remove this link">&#10005;</button></span>';
 }
 function lnkAddBox(c){
-  if(lkAddFor!==c.cid) return pieceCandsFor(c).map((x,i)=>'<span class="lk-sug lk-new" title="Not in your library yet — add it as a lesson piece and link"><button type="button" class="lk-sug-t" data-lkpiece="'+c.cid+'|'+i+'">+ New: '+esc(x.title)+' <i>'+esc(x.type)+'</i></button><button type="button" class="lk-sug-x" data-lkpiecex="'+x.key+'" title="Not a piece — don\u2019t suggest it again">&#10005;</button></span>').join('') + lnkSugFor(c).map(x=>{ const n=notById(x.id); return '<span class="lk-sug" title="Suggested: '+esc(x.why)+'"><button type="button" class="lk-sug-t" data-lksug="'+c.cid+'|'+x.id+'">+ '+esc(n.title)+'?</button><button type="button" class="lk-sug-x" data-lksugx="'+c.cid+'|'+x.id+'" title="Not this — don\u2019t suggest it again for this class">&#10005;</button></span>'; }).join('')+'<button type="button" class="lk-add" data-lkadd="'+c.cid+'">+ Link</button>';
+  if(lkAddFor!==c.cid) return pieceCandsFor(c).map((x,i)=>'<span class="lk-sug lk-new" title="Not in your library yet — add it as a notation (no file needed) and link"><button type="button" class="lk-sug-t" data-lkpiece="'+c.cid+'|'+i+'">+ New: '+esc(x.title)+' <i>'+esc(x.type)+'</i></button><button type="button" class="lk-sug-x" data-lkpiecex="'+x.key+'" title="Not a notation — don\u2019t suggest it again">&#10005;</button></span>').join('') + lnkSugFor(c).map(x=>{ const n=notById(x.id); return '<span class="lk-sug" title="Suggested: '+esc(x.why)+'"><button type="button" class="lk-sug-t" data-lksug="'+c.cid+'|'+x.id+'">+ '+esc(n.title)+'?</button><button type="button" class="lk-sug-x" data-lksugx="'+c.cid+'|'+x.id+'" title="Not this — don\u2019t suggest it again for this class">&#10005;</button></span>'; }).join('')+'<button type="button" class="lk-add" data-lkadd="'+c.cid+'">+ Link</button>';
   return '<div class="lk-addbox"><input class="rc-input" id="lkAddInput" placeholder="Type a composition…" autocomplete="off"><div class="lk-addres" id="lkAddRes"></div></div>';
 }
 function lnkAddResults(){
@@ -16001,16 +16061,21 @@ function renderLinksManager(){
   $('#lkAssistCount').textContent = pending ? pending : ''; $('#lkAssistCount').classList.toggle('on', !!pending);
   const autoN = lnkAutoCount(); $('#lkCleanBtn').style.display = autoN ? '' : 'none';
   const exN = lkView==='rec' ? recExactPairs().length : lnkExactPairs().length; $('#lkExactBtn').style.display = exN ? '' : 'none'; $('#lkExactCount').textContent = exN || ''; $('#lkExactCount').classList.toggle('on', !!exN);
-  const linkedN = list.filter(c=>lnkLinked(c).length).length;
-  $('#lkCount').textContent = list.length+' class'+(list.length===1?'':'es')+' · '+linkedN+' linked · '+(list.length-linkedN)+' not linked'+(autoN?' · '+autoN+' auto link'+(autoN===1?'':'s')+' to check':'');
+  const linkedN = list.filter(c=>lnkLinked(c).length).length, nnN = list.filter(c=>c.noNotation && !lnkLinked(c).length).length;
+  $('#lkCount').textContent = list.length+' class'+(list.length===1?'':'es')+' · '+linkedN+' linked · '+(list.length-linkedN-nnN)+' not linked'+(nnN?' · '+nnN+' no notation needed':'')+(autoN?' · '+autoN+' auto link'+(autoN===1?'':'s')+' to check':'');
   $('#m-links').classList.toggle('lk-recview', lkView==='rec');
   if(lkView==='rec'){ renderLinksRecordings(el); }
   else if(lkView==='class'){
     el.innerHTML = list.slice(0,lkLimit).map(c=>{
       const L = lnkLinked(c);
-      const nRec = (S.recordings||[]).filter(r=>!r.deletedAt && (r.classIds||[]).includes(c.cid)).length;
-      return '<div class="lk-row" data-lkcid="'+c.cid+'"><div class="lk-meta">'+lnkClassMeta(c)+(nRec?' <span class="lk-recn">&#9835; '+nRec+' recording'+(nRec===1?'':'s')+'</span>':'')+'</div>'+lnkTopicHTML(c)+
-        '<div class="lk-chips">'+L.map(id=>lnkChip(c,id)).join('')+lnkAddBox(c)+'</div></div>';
+      const recs = (S.recordings||[]).filter(r=>!r.deletedAt && (r.classIds||[]).includes(c.cid));
+      const nn = c.noNotation && !L.length;
+      return '<div class="lk-row'+(nn?' lk-nonote':'')+'" data-lkcid="'+c.cid+'"><div class="lk-meta">'+lnkClassMeta(c)+'</div>'+lnkTopicHTML(c)+
+        (nn ? '<div class="lk-nn">No notation needed <button type="button" class="tp-linkbtn" data-lknn="'+c.cid+'|0" title="Show this class as not linked again">Undo</button></div>'
+            : '<div class="lk-chips">'+L.map(id=>lnkChip(c,id)).join('')+lnkAddBox(c)+'</div>'+
+              (!L.length && lkAddFor!==c.cid ? '<div class="lk-rowacts"><button type="button" class="lk-add" data-lknew="'+c.cid+'" title="Create a notation (no file needed) for what was taught and link this class">+ New notation\u2026</button><button type="button" class="lk-add" data-lknn="'+c.cid+'|1" title="Warm-up, theory or revision \u2014 stop asking about this class">No notation needed</button></div>' : ''))+
+        '<div class="lk-chips lk-recs">'+recs.map(r=>'<span class="lk-chip soft"><button type="button" class="lk-chip-t" data-lkrecopen="'+r.id+'" title="Open this recording">&#9835; '+esc(r.title||'(untitled)')+'</button></span>').join('')+
+          '<button type="button" class="lk-add" data-lkrecatt="'+c.cid+'" title="Attach a recording to this class">+ Recording\u2026</button></div></div>';
     }).join('') + (list.length>lkLimit ? '<button type="button" class="nv-btn lk-more" id="lkMore">Show more ('+(list.length-lkLimit)+')</button>' : '') + (list.length ? '' : '<div class="nv-empty">No classes match.</div>');
   } else {
     const comp = $('#lkFComp').value, linked = {}, sugg = {};
@@ -16049,7 +16114,12 @@ $('#lkList').addEventListener('click', e=>{
   if((b=g('[data-lkx]'))){ const [cid,id]=b.dataset.lkx.split('|'), c=S.classes.find(x=>x.cid===cid); if(c){ const was={ids:(c.notationIds||[]).slice(),ok:(c.notationOk||[]).slice(),off:(c.notationOff||[]).slice()};
       lnkSet(c,id,false); lnkChanged(); undoToast('Unlinked '+notById(id).title+' from '+fmtD(c.date), ()=>{ c.notationIds=was.ids; c.notationOk=was.ok; c.notationOff=was.off; c.updatedAt=Date.now(); lnkChanged(); }); } return; }
   if((b=g('[data-lkadd]'))){ lkAddFor = b.dataset.lkadd; renderLinksManager(); return; }
-  if((b=g('[data-lkpiece]'))){ const [cid,i]=b.dataset.lkpiece.split('|'), c=S.classes.find(x=>x.cid===cid), cand=c && pieceCandsFor(c)[+i]; if(cand){ const n = pieceAdd(cand, [c]); lnkChanged(); toast('Added '+n.title+' as a lesson piece and linked it'); } return; }
+  if((b=g('[data-lknn]'))){ const [cid,on] = b.dataset.lknn.split('|'), c = S.classes.find(x=>x.cid===cid); if(c){ if(on==='1') c.noNotation = true; else delete c.noNotation; c.updatedAt = Date.now(); persist(); renderLinksManager();
+      if(on==='1') undoToast('Marked: no notation needed', ()=>{ delete c.noNotation; c.updatedAt = Date.now(); persist(); renderLinksManager(); }); } return; }
+  if((b=g('[data-lknew]'))){ openNewNotationFor(S.classes.find(x=>x.cid===b.dataset.lknew)); return; }
+  if((b=g('[data-lkrecopen]'))){ openRecordingView(b.dataset.lkrecopen); return; }
+  if((b=g('[data-lkrecatt]'))){ const c = S.classes.find(x=>x.cid===b.dataset.lkrecatt); if(c) clsAttachRecording(c, ()=>renderLinksManager()); return; }
+  if((b=g('[data-lkpiece]'))){ const [cid,i]=b.dataset.lkpiece.split('|'), c=S.classes.find(x=>x.cid===cid), cand=c && pieceCandsFor(c)[+i]; if(cand){ const n = pieceAdd(cand, [c]); lnkChanged(); toast('Added '+n.title+' as a notation and linked it'); } return; }
   if((b=g('[data-lkpiecex]'))){ pieceIgnore(b.dataset.lkpiecex); lnkChanged(); return; }
   if(lkView==='rec' && recLinksClick(e)) return;
   if((b=g('[data-lksug]'))){ const [cid,id]=b.dataset.lksug.split('|'), c=S.classes.find(x=>x.cid===cid); if(c){ lnkSet(c,id,true); lnkChanged(); toast('Linked '+notById(id).title+' to '+fmtD(c.date)); } return; }
@@ -16097,9 +16167,10 @@ function lnkAssistQueue(){
   lnkClasses().forEach(c=>{
     const L = lnkLinked(c);
     if(laSkip.has(c.cid)) return;   // skipped class: nothing from it until "Show skipped again"
+    if(c.noNotation && !L.length) return;   // marked "no notation needed"
     L.filter(id=>lnkIsAuto(c,id)).forEach(id=>{ const k='k|'+c.cid+'|'+id;
       (notTitleInWords(notWords(c.topic), notById(id)) ? right : wrong).push({k, type:'check', c, id}); });
-    if(!(c.topic||'').trim()) return;
+    if(!(c.topic||'').trim() && !(S.recordings||[]).some(r=>!r.deletedAt && (r.classIds||[]).includes(c.cid) && r.linkedNotationId)) return;
     const k = 's|'+c.cid;
     const sug = lnkSuggest(c).filter(x=>!L.length || x.score>=85);
     if(!sug.length){ const cands = pieceCandsFor(c); if(cands.length) (L.length ? more : unlinked).push({k:'p|'+c.cid, type:'piece', c, cands}); return; }
@@ -16128,9 +16199,9 @@ function renderLinkAssistant(){
       '<div class="la-why'+(likely?'':' warn')+'">'+esc(lnkWhy(c,it.id))+'</div>'+
       '<div class="la-btns"><button type="button" class="nv-btn primary" data-la="keep">&#10003; Keep this link</button><button type="button" class="nv-btn tb-danger" data-la="remove">&#10005; Remove it</button><button type="button" class="nv-btn" data-la="skip" title="Skip this class — it won\u2019t come back until you tap Show skipped again">Skip class</button></div>';
   } else if(it.type==='piece'){
-    q = '<div class="la-q">This topic mentions '+(it.cands.length>1?'pieces that aren\u2019t':'a piece that isn\u2019t')+' in your library yet. Add as a lesson piece and link?</div>'+
+    q = '<div class="la-q">This topic mentions '+(it.cands.length>1?'notations that aren\u2019t':'a notation that isn\u2019t')+' in your library yet. Add it as a notation (no file needed) and link?</div>'+
       '<div class="la-sugs">'+it.cands.map((x,i)=>'<div class="la-sug"><div class="la-sug-main"><div class="la-sug-t">'+esc(x.title)+'</div><div class="la-sug-s">'+[x.type,x.raga].filter(Boolean).map(esc).join(' \u00b7 ')+'</div><div class="la-sug-why">No notation file needed \u2014 you can add one later</div></div><button type="button" class="nv-btn primary" data-la="piece" data-i="'+i+'">Add &amp; link</button></div>').join('')+'</div>'+
-      '<div class="la-btns"><button type="button" class="nv-btn" data-la="notpiece">Not a piece</button><button type="button" class="nv-btn" data-la="pick">Link an existing one\u2026</button><button type="button" class="nv-btn" data-la="skip" title="Skip this class">Skip class</button></div>'+
+      '<div class="la-btns"><button type="button" class="nv-btn" data-la="notpiece">Not a notation</button><button type="button" class="nv-btn" data-la="pick">Link an existing one\u2026</button><button type="button" class="nv-btn" data-la="skip" title="Skip this class">Skip class</button></div>'+
       '<div class="lk-addbox la-pick" id="laPick" style="display:none"><input class="rc-input" id="laPickInput" placeholder="Type a composition\u2026" autocomplete="off"><div class="lk-addres" id="laPickRes"></div></div>';
   } else {
     const L = lnkLinked(c);
@@ -16225,7 +16296,7 @@ function pieceCandsFor(c){ return (c && c.kind!=='own-lesson') ? pieceCandidates
 // add a lesson piece to the library (no notation file) and link it to the given classes (and, as auto, to other classes naming it)
 function pieceAdd(cand, classes){
   const id = 'NOT'+pad(S.seq.not||1).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.not = (S.seq.not||1)+1;
-  const n = {id, title:cand.title, type:cand.type||'', raga:cand.raga||'', tala:'', composer:'', deity:'', source:'teaching', lessonPiece:true, hasPdf:false, pdfName:null, createdAt:Date.now(), updatedAt:Date.now()};
+  const n = {id, title:cand.title, type:cand.type||'', raga:cand.raga||'', tala:'', composer:'', deity:'', source:cand.source||'teaching', lessonPiece:true, hasPdf:false, pdfName:null, createdAt:Date.now(), updatedAt:Date.now()};
   (S.notations ||= []).push(n);
   (classes||[]).forEach(c=>lnkSet(c, id, true));
   try{ notAutoLinkPast(id); }catch(e){}
@@ -16255,7 +16326,7 @@ function renderRepertoire(st){
   panel.style.display = '';
   const items = repItems(st), found = repFoundInTopics(st);
   const learnt = items.filter(x=>x.sg==='learnt'||x.sg==='ready').length, ready = items.filter(x=>x.sg==='ready').length;
-  $('#profRepHint').textContent = items.length ? items.length+' piece'+(items.length===1?'':'s')+' · '+learnt+' learnt'+(ready?' · '+ready+' performance-ready':'') : '';
+  $('#profRepHint').textContent = items.length ? items.length+' notation'+(items.length===1?'':'s')+' · '+learnt+' learnt'+(ready?' · '+ready+' performance-ready':'') : '';
   $('#profRepAll').style.display = items.length ? '' : 'none';
   $('#profRepAll').textContent = items.length && learnt===items.length ? 'Unmark all' : 'Mark all learnt';
   $('#profRepPdf').style.display = items.length ? '' : 'none';
@@ -16264,17 +16335,17 @@ function renderRepertoire(st){
     const g = n.type || 'Other';
     if(g!==last){ last = g; html += '<div class="rep-type">'+esc(g)+'</div>'; }
     const d = repStageDates(st, n.id), when = sg ? d[sg] : '';
-    html += '<div class="rep-row"><button type="button" class="rep-title" data-opennot="'+n.id+'">'+esc(n.title)+(n.lessonPiece?' <span class="rep-lp">lesson piece</span>':'')+'<small>'+[n.raga,n.tala].filter(Boolean).map(esc).join(' · ')+'</small></button>'+
+    html += '<div class="rep-row"><button type="button" class="rep-title" data-opennot="'+n.id+'">'+esc(n.title)+(n.lessonPiece?' <span class="rep-lp">no file</span>':'')+'<small>'+[n.raga,n.tala].filter(Boolean).map(esc).join(' · ')+'</small></button>'+
       '<span class="rep-meta">'+(t ? t.n+' class'+(t.n===1?'':'es')+' · '+(t.first===t.last?fmtD(t.first):fmtD(t.first)+' → '+fmtD(t.last)) : 'Added by you')+(when ? '<br><b>'+REP_STAGES[sg]+'</b> since '+fmtD(when) : '')+'</span>'+
       '<select class="rep-stage s-'+(sg||'none')+'" data-repstage="'+n.id+'" aria-label="Stage for '+esc(n.title)+'"><option value="">'+(t?'Taught':'Added')+'</option>'+Object.entries(REP_STAGES).map(([k,v])=>'<option value="'+k+'"'+(k===sg?' selected':'')+'>'+v+'</option>').join('')+'</select></div>';
   });
-  if(!items.length) html = '<div class="rep-empty">No pieces yet. They appear here when classes are linked to compositions, or tap <b>Add piece</b>.</div>';
+  if(!items.length) html = '<div class="rep-empty">No notations yet. They appear here when classes are linked to notations, or tap <b>Add notation</b>.</div>';
   if(found.length){
     html += '<div class="rep-type rep-found-h">Found in class topics <span>not in your library yet</span></div>'+found.map(f=>{
       const ds = f.classes.map(c=>c.date).sort();
       return '<div class="rep-row rep-found"><div class="rep-title"><b>'+esc(f.cand.title)+'</b><small>'+[f.cand.type,f.cand.raga].filter(Boolean).map(esc).join(' · ')+'</small></div>'+
         '<span class="rep-meta">'+f.classes.length+' class'+(f.classes.length===1?'':'es')+' · '+(ds[0]===ds[ds.length-1]?fmtD(ds[0]):fmtD(ds[0])+' → '+fmtD(ds[ds.length-1]))+'</span>'+
-        '<span class="rep-found-acts"><button type="button" class="nv-btn rep-sbtn" data-repfound="'+f.cand.key+'|add">Add to library</button><button type="button" class="nv-btn rep-sbtn" data-repfound="'+f.cand.key+'|learnt">Mark learnt</button><button type="button" class="lk-x rep-x" data-repfound="'+f.cand.key+'|ignore" title="Not a piece">&#10005;</button></span></div>';
+        '<span class="rep-found-acts"><button type="button" class="nv-btn rep-sbtn" data-repfound="'+f.cand.key+'|add">Add to library</button><button type="button" class="nv-btn rep-sbtn" data-repfound="'+f.cand.key+'|learnt">Mark learnt</button><button type="button" class="lk-x rep-x" data-repfound="'+f.cand.key+'|ignore" title="Not a notation">&#10005;</button></span></div>';
     }).join('');
   }
   $('#profRepList').innerHTML = html;
@@ -16299,7 +16370,7 @@ $('#raType').innerHTML = '<option value="">— type —</option>'+NOTATION_TYPES
 function raRender(){
   const q = looseSearchKey($('#raName').value), box = $('#raRes');
   $$('#m-rep-add .ra-new').forEach(el=>el.style.display = raPickId ? 'none' : '');
-  $('#raPicked').textContent = raPickId ? 'From your library' : ($('#raName').value.trim() ? 'New lesson piece' : '');
+  $('#raPicked').textContent = raPickId ? 'From your library' : ($('#raName').value.trim() ? 'New notation (no file)' : '');
   if(raPickId || !q){ box.innerHTML = ''; return; }
   const st = sById(profileId), have = new Set(repItems(st).map(x=>x.n.id));
   const list = notActive().filter(n=>(n.source||'teaching')==='teaching' && !have.has(n.id) && looseSearchKey(n.title+' '+(n.raga||'')).includes(q)).slice(0,6);
@@ -16314,7 +16385,7 @@ $('#raName').addEventListener('input', ()=>{ raPickId=''; raRender(); });
 $('#raRes').addEventListener('click', e=>{ const b=e.target.closest('[data-rapick]'); if(!b) return; raPickId=b.dataset.rapick; $('#raName').value=notById(raPickId).title; raRender(); });
 $('#raSave').addEventListener('click', ()=>{
   const st = sById(profileId); if(!st) return;
-  const name = $('#raName').value.trim(); if(!raPickId && !name){ toast('Pick or type a piece'); return; }
+  const name = $('#raName').value.trim(); if(!raPickId && !name){ toast('Pick or type a notation'); return; }
   let nid = raPickId;
   if(!nid){
     const same = notActive().find(n=>looseSearchKey(n.title)===looseSearchKey(name));
@@ -16327,13 +16398,13 @@ $('#raSave').addEventListener('click', ()=>{
 // ---- Repertoire report (Reports and the profile) ----
 function repRepertoire(sid){
   const studs = sid ? [sById(sid)].filter(Boolean) : S.students.filter(x=>!x.archived).sort((a,b)=>a.name.localeCompare(b.name));
-  const head = ['Type','Piece','Raga','Tala','Stage','Classes','First class','Last class','Learning since','Learnt on','Performance-ready on'];
+  const head = ['Type','Notation','Raga','Tala','Stage','Classes','First class','Last class','Learning since','Learnt on','Performance-ready on'];
   const sheets = [];
   studs.forEach(st=>{
     const items = repItems(st); if(!items.length) return;
     const aoa = [head].concat(items.map(({n,t,sg})=>{ const d = repStageDates(st, n.id);
       return [n.type||'', n.title||'', n.raga||'', n.tala||'', sg ? REP_STAGES[sg] : (t?'Taught':'Added'), t?t.n:'', t?fmtDMY(t.first):'', t?fmtDMY(t.last):'', d.learning?fmtDMY(d.learning):'', d.learnt?fmtDMY(d.learnt):'', d.ready?fmtDMY(d.ready):'']; }));
-    sheets.push({name:(st.name||'Student').replace(/[\\/?*\[\]:]/g,'').slice(0,31), title:st.name+' — '+items.length+' piece'+(items.length===1?'':'s'), aoa});
+    sheets.push({name:(st.name||'Student').replace(/[\\/?*\[\]:]/g,'').slice(0,31), title:st.name+' — '+items.length+' notation'+(items.length===1?'':'s'), aoa});
   });
   if(!sheets.length){ toast(sid ? 'No repertoire for this student yet' : 'No repertoire yet'); return null; }
   const who = sid ? studs[0].name : 'All students';
@@ -16432,6 +16503,111 @@ function recPickClass(ids){
 }
 $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='recording' || !libSel.recording.set.size) return; recPickClass([...libSel.recording.set]); });
 
+/* Heads Up: after you're sent somewhere from it, it comes back once you're done there */
+var huReturn = false, huT = 0;
+function huAnyOpen(){ return !!document.querySelector('.modal-backdrop.open'); }
+function huPill(on){ const p = document.getElementById('huPill'); if(p) p.classList.toggle('on', !!on); }
+function huLeave(){
+  if(!$('#m-reminder').classList.contains('open')) return;
+  huReturn = true;
+  // sent to a page rather than a pop-up: show the way back
+  setTimeout(()=>{ if(huReturn && !huAnyOpen()) huPill(true); }, 500);
+}
+function huAfterClose(){
+  if(!huReturn) return;
+  clearTimeout(huT);
+  huT = setTimeout(()=>{ if(huReturn && !huAnyOpen()){ huReturn = false; huPill(false); maybeShowReminder(true); } }, 450);
+}
+document.getElementById('huPill').addEventListener('click', ()=>{ huReturn = false; huPill(false); maybeShowReminder(true); });
+
+/* ---- recordings grouped by album, with descriptions and a play button ---- */
+function recGroupHTML(recs, o){
+  o = o || {};
+  const row = r=>{
+    const cls = o.cls ? recClassesOf(r).find(x=>x.studentIds.includes(o.cls)) : null;
+    const meta = [fmtDuration(r.durationSec), fmtRecDate(r.createdAt), cls ? 'class '+fmtD(cls.date) : ''].filter(Boolean).join(' · ');
+    const main = '<span class="rg-main"><b>'+esc(r.title||'(untitled)')+'</b><small>'+(r.notes ? '<span class="rg-desc">'+esc(r.notes)+'</span> \u00b7 ' : '')+esc(meta)+'</small></span>';
+    const play = '<button type="button" class="rg-play" data-rgplay="'+r.id+'" title="Play">&#9654;</button>';
+    if(o.check) return '<label class="rg-row sm-item'+(o.check(r)?' on':'')+'"><input type="checkbox" data-smk="r:'+r.id+'"'+(o.check(r)?' checked':'')+'>'+play+main+'</label>';
+    return '<div class="rg-row">'+play+'<button type="button" class="rg-open" data-rgopen="'+r.id+'" title="Open this recording">'+main+'</button>'+(o.unlink ? '<button type="button" class="lk-x" data-rgx="'+r.id+'" title="Unlink from this class">&#10005;</button>' : '')+'</div>';
+  };
+  const sorted = recs.slice().sort((a,b)=>(a.title||'').localeCompare(b.title||'', undefined, {numeric:true}) || (a.createdAt||0)-(b.createdAt||0));
+  if(o.flat) return '<div class="rg-list">'+sorted.map(row).join('')+'</div>';
+  const groups = new Map();
+  sorted.forEach(r=>{ const a = r.albumId && (S.recordingAlbums||[]).find(x=>x.id===r.albumId); const k = a ? a.id : ''; if(!groups.has(k)) groups.set(k, {a, recs:[]}); groups.get(k).recs.push(r); });
+  const keys = [...groups.keys()].sort((x,y)=>(x?0:1)-(y?0:1) || ((groups.get(x).a||{}).name||'').localeCompare((groups.get(y).a||{}).name||''));
+  return keys.map(k=>{ const g = groups.get(k), allOn = o.check && g.recs.every(o.check);
+    return '<div class="rg-alb"><div class="rg-ah">'+(o.check ? '<label class="rg-all" title="Tick or untick every recording in this group"><input type="checkbox" data-smalb="'+(k||'-')+'"'+(allOn?' checked':'')+'> All</label>' : '')+
+      '<span class="rg-at"><b>'+(g.a ? '&#128193; '+esc(g.a.name) : 'Not in an album')+'</b>'+(g.a && g.a.description ? '<small>'+esc(g.a.description)+'</small>' : '')+'</span><span class="rg-n">'+g.recs.length+'</span></div>'+
+      '<div class="rg-list">'+g.recs.map(row).join('')+'</div></div>'; }).join('');
+}
+let rgAudio = null, rgPlaying = '';
+document.addEventListener('click', async e=>{
+  const o = e.target.closest('[data-rgopen]'); if(o){ openRecordingView(o.dataset.rgopen); return; }
+  const b = e.target.closest('[data-rgplay]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = b.dataset.rgplay;
+  $$('[data-rgplay]').forEach(x=>{ x.classList.remove('on'); x.innerHTML = '&#9654;'; });
+  if(rgAudio){ rgAudio.pause(); }
+  if(rgPlaying===id){ rgPlaying = ''; return; }
+  const r = S.recordings.find(x=>x.id===id); if(!r) return;
+  rgPlaying = id; b.classList.add('on'); b.innerHTML = '&#8230;';
+  try{
+    const x = await recMenuFetch(r); if(!x || !x.blob || rgPlaying!==id) throw 0;
+    if(!rgAudio){ rgAudio = new Audio(); rgAudio.addEventListener('ended', ()=>{ rgPlaying=''; $$('[data-rgplay].on').forEach(x=>{ x.classList.remove('on'); x.innerHTML='&#9654;'; }); }); }
+    if(rgAudio.src) URL.revokeObjectURL(rgAudio.src);
+    rgAudio.src = URL.createObjectURL(x.blob); await rgAudio.play();
+    $$('[data-rgplay="'+id+'"]').forEach(x=>{ x.classList.add('on'); x.innerHTML = '&#10074;&#10074;'; });
+  }catch(err){ if(rgPlaying===id){ rgPlaying=''; b.classList.remove('on'); b.innerHTML='&#9654;'; toast('Could not play this recording'); } }
+}, true);
+document.addEventListener('click', e=>{ if(e.target.closest('.modal-backdrop') && !e.target.closest('.modal')) { if(rgAudio) rgAudio.pause(); } });
+// pick a recording to attach to a class (class pop-up and Links)
+function clsAttachRecording(c, after){
+  const t0 = clsStartMs(c), own = c.kind==='own-lesson';
+  const items = recActive().filter(r=>((r.source||'teaching')==='own-practice')===own && !(r.classIds||[]).includes(c.cid)).map(r=>{
+    const during = recTimeMatches(r).some(x=>x.cid===c.cid), piece = r.linkedNotationId && (c.notationIds||[]).includes(r.linkedNotationId);
+    const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId);
+    return {id:r.id, label:r.title||'(untitled)', sub:[fmtDuration(r.durationSec), fmtRecDate(r.createdAt), alb ? alb.name : '', r.notes||''].filter(Boolean).join(' · '), tag: during ? 'Recorded during this class' : (piece ? 'Same notation' : ''), d: Math.abs((r.createdAt||0)-t0)};
+  }).sort((a,b)=>(b.tag==='Recorded during this class')-(a.tag==='Recorded during this class') || (b.tag?1:0)-(a.tag?1:0) || a.d-b.d);
+  openPicker('Attach a recording', recClassLabel(c), items, rid=>{ const r = S.recordings.find(x=>x.id===rid); if(r){ recSetClass(r, c.cid, true); persist(); if(after) after(); toast('Recording attached to the class'); } });
+}
+// + New notation for a class with nothing in the library
+let nnClass = null;
+$('#nnType').innerHTML = '<option value="">— type —</option>'+NOTATION_TYPES.map(t=>'<option>'+esc(t)+'</option>').join('');
+function openNewNotationFor(c){
+  if(!c) return; nnClass = c;
+  const cand = pieceCandsFor(c)[0];
+  const guess = cand ? cand.title : String(c.topic||'').split(/[,;.\n(]| - |–|—/)[0].replace(/\b(\d+\s*(-|to)\s*\d+|\d+)\b/g,'').replace(/\b(contd|continued|completed|revision|started)\b/gi,'').replace(/\s+/g,' ').trim();
+  $('#nnName').value = guess; $('#nnType').value = cand ? cand.type : ''; $('#nnRaga').value = cand ? cand.raga : '';
+  $('#nnSub').textContent = recClassLabel(c)+(c.topic ? ' — '+c.topic : '');
+  openModal('m-newnot'); setTimeout(()=>{ if(window.innerWidth>700) $('#nnName').select(); }, 120);
+}
+$('#nnSave').addEventListener('click', ()=>{
+  const c = nnClass, name = $('#nnName').value.trim(); if(!c) return; if(!name){ toast('Type a name'); $('#nnName').focus(); return; }
+  const src = c.kind==='own-lesson' ? 'own-practice' : 'teaching';
+  const same = notActive().find(n=>(n.source||'teaching')===src && looseSearchKey(n.title)===looseSearchKey(name));
+  let n;
+  if(same){ lnkSet(c, same.id, true); persist(); n = same; } else n = pieceAdd({title:name, type:$('#nnType').value, raga:$('#nnRaga').value.trim(), source:src}, [c]);
+  delete c.noNotation;
+  closeModal('m-newnot'); try{ lnkChanged(); }catch(e){ renderLinksManager(); }
+  toast((same ? 'Linked to ' : 'Created and linked ')+n.title);
+});
+// "Did you send it?"
+let asTodo = null;
+function askSent(todo, what){
+  if(!todo || !todo.length) return;
+  asTodo = todo;
+  const names = [...new Set(todo.map(x=>firstName(x.sid)))], dates = [...new Set(todo.map(x=>fmtD(x.c.date)))];
+  $('#asTitle').textContent = 'Did you send '+(what||'it')+' to '+names.join(' & ')+'?';
+  $('#asSub').textContent = 'Yes marks the material as sent for the class on '+dates.join(', ')+'.';
+  openModal('m-asksent');
+}
+$('#asYes').addEventListener('click', ()=>{ const t = asTodo; asTodo = null; closeModal('m-asksent'); if(!t) return;
+  t.forEach(x=>setMatStatus(x.c.cid, x.sid, 'sent')); renderAll();
+  try{ const oc = S.classes.find(x=>x.cid===editingClassId); if(oc && $('#m-class').classList.contains('open')) renderClsRecs(oc); }catch(e){}
+  toast('Material marked sent — '+[...new Set(t.map(x=>firstName(x.sid)))].join(' & ')); });
+$('#asNo').addEventListener('click', ()=>{ asTodo = null; closeModal('m-asksent'); });
+
 /* hover tips for the Links pop-ups */
 [['#lkSrcSeg [data-v="teaching"]','Classes you teach, and the compositions taught in them'],
  ['#lkSrcSeg [data-v="own-practice"]','Your own lessons with your Gurus, and the compositions you learnt in them'],
@@ -16475,15 +16651,12 @@ function smFileName(it, blob){
 }
 function smTodo(c){ const out=[]; c.studentIds.forEach(sid=>{ const m = matStatus(c,sid); if(c.att[sid]==='Completed' && m!=='sent' && m!=='na') out.push(sid); }); return out; }
 function openSendMaterials(c){
-  smClass = c; smShowAll = false; smBatch = 0; smBlobs = new Map();
+  smClass = c; smBatch = 0; smBlobs = new Map();
   smItems = [];
   smPieces(c).forEach(n=>smItems.push({key:'n:'+n.id, kind:'not', obj:n, on:false, off:!n.hasPdf}));
   smDirect(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'class', obj:r, on:true}));
   smViaPiece(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'piece', obj:r, on:false}));
   $('#smSub').textContent = recClassLabel(c)+((c.topic||'').trim() ? ' — '+c.topic : '');
-  const todo = smTodo(c);
-  $('#smMarkRow').style.display = todo.length ? '' : 'none'; $('#smMark').checked = true;
-  $('#smMarkLbl').textContent = 'Mark material as sent'+(c.studentIds.length>1 ? ' for '+todo.map(firstName).join(' & ') : '');
   const canShare = !!(navigator.share && navigator.canShare);
   $('#smShare').style.display = canShare ? '' : 'none';
   $('#smShare').classList.toggle('gold', canShare); $('#smDownload').classList.toggle('gold', !canShare);
@@ -16491,15 +16664,14 @@ function openSendMaterials(c){
 }
 function smRender(){
   const it = smItems, nots = it.filter(x=>x.kind==='not'), cls = it.filter(x=>x.group==='class'), pc = it.filter(x=>x.group==='piece');
-  const row = x=>{ const o = x.obj, sub = x.kind==='not' ? (x.off ? 'No notation file' : [o.type, o.raga].filter(Boolean).join(' · ')) : fmtDuration(o.durationSec)+' · '+fmtRecDate(o.createdAt);
-    return '<label class="sm-item'+(x.off?' off':'')+'"><input type="checkbox" data-smk="'+x.key+'"'+(x.on?' checked':'')+(x.off?' disabled':'')+'><span class="sm-ico">'+(x.kind==='not'?'&#128196;':'&#9835;')+'</span><span class="sm-main"><b>'+esc(o.title||'(untitled)')+'</b><small>'+esc(sub)+'</small></span></label>'; };
-  const sect = (t, list, extra)=> list.length ? '<div class="sm-sect"><div class="sm-h">'+t+'</div>'+list.map(row).join('')+(extra||'')+'</div>' : '';
-  const pcShown = smShowAll ? pc : pc.slice(0,6);
-  const pids = [...new Set(pc.map(x=>x.obj.linkedNotationId))], pieceName = pids.length===1 ? notById(pids[0]).title : 'these pieces';
+  const on = r=>{ const x = smItems.find(y=>y.key==='r:'+r.id); return !!(x && x.on); };
+  const nrow = x=>{ const o = x.obj, sub = x.off ? 'No notation file' : [o.type, o.raga].filter(Boolean).join(' · ');
+    return '<label class="sm-item'+(x.off?' off':'')+'"><input type="checkbox" data-smk="'+x.key+'"'+(x.on?' checked':'')+(x.off?' disabled':'')+'><span class="sm-ico">&#128196;</span><span class="sm-main"><b>'+esc(o.title||'(untitled)')+'</b><small>'+esc(sub)+'</small></span></label>'; };
+  const pids = [...new Set(pc.map(x=>x.obj.linkedNotationId))], pieceName = pids.length===1 ? notById(pids[0]).title : 'these notations';
   $('#smBody').innerHTML =
-    sect('Notation', nots) +
-    sect('Recordings from this class', cls) +
-    sect('Other recordings of '+esc(pieceName), pcShown, pc.length>pcShown.length ? '<button type="button" class="tp-linkbtn sm-more" id="smMore">Show all '+pc.length+'</button>' : '') +
+    (nots.length ? '<div class="sm-sect"><div class="sm-h">Notation</div>'+nots.map(nrow).join('')+'</div>' : '')+
+    (cls.length ? '<div class="sm-sect"><div class="sm-h">Recordings from this class</div>'+recGroupHTML(cls.map(x=>x.obj), {flat:true, check:on})+'</div>' : '')+
+    (pc.length ? '<div class="sm-sect"><div class="sm-h">Other recordings of '+esc(pieceName)+' <span class="sm-hn">'+pc.length+'</span></div>'+recGroupHTML(pc.map(x=>x.obj), {check:on})+'</div>' : '')+
     (!it.length ? '<div class="nv-empty">Nothing linked to this class yet.</div>' : '');
   smUpdateBtns();
 }
@@ -16515,14 +16687,17 @@ function smUpdateBtns(){
 // fetch the chosen files ahead of time, so Share opens straight away (phones only allow sharing right after a tap)
 function smFetch(it){ if(!smBlobs.has(it.key)) smBlobs.set(it.key, (it.kind==='not' ? mediaGetWithDriveFallback('notation-pdf:'+it.obj.id, it.obj.driveFileId) : recMenuFetch(it.obj)).then(x=>x && x.blob ? new File([x.blob], smFileName(it, x.blob), {type:x.blob.type||'application/octet-stream'}) : null).catch(()=>null)); return smBlobs.get(it.key); }
 function smPrefetch(){ smChosen().forEach(smFetch); }
-$('#smBody').addEventListener('change', e=>{ const k = e.target.dataset.smk; if(!k) return; const it = smItems.find(x=>x.key===k); it.on = e.target.checked; smBatch = 0; if(it.on) smFetch(it); smUpdateBtns(); });
-$('#smBody').addEventListener('click', e=>{ if(e.target.id==='smMore'){ smShowAll = true; smRender(); } });
+$('#smBody').addEventListener('change', e=>{
+  const ak = e.target.dataset.smalb;
+  if(ak){ const ids = smItems.filter(x=>x.group==='piece' && (x.obj.albumId && (S.recordingAlbums||[]).some(a=>a.id===x.obj.albumId) ? x.obj.albumId : '-')===ak); ids.forEach(x=>{ x.on = e.target.checked; if(x.on) smFetch(x); }); smBatch = 0; smRender(); return; }
+  const k = e.target.dataset.smk; if(!k) return; const it = smItems.find(x=>x.key===k); it.on = e.target.checked; smBatch = 0; if(it.on) smFetch(it); smUpdateBtns(); });
+
 async function smFiles(){ const ch = smChosen(); const files = await Promise.all(ch.map(smFetch)); const missing = ch.filter((x,i)=>!files[i]).map(x=>x.obj.title||'(untitled)'); return {files: files.filter(Boolean), missing}; }
 function smMarkSent(){
-  if(!$('#smMark').checked || $('#smMarkRow').style.display==='none' || !smClass) return;
-  const todo = smTodo(smClass); if(!todo.length) return;
-  todo.forEach(sid=>setMatStatus(smClass.cid, sid, 'sent')); renderAll(); try{ renderClsRecs(smClass); }catch(e){}
-  $('#smMarkRow').style.display = 'none';
+  if(!smClass) return;
+  const c = smClass, todo = smTodo(c).map(sid=>({c, sid})); if(!todo.length) return;
+  const ch = smChosen(), nN = ch.filter(x=>x.kind==='not').length, nR = ch.length-nN;
+  askSent(todo, [nN ? 'the notation'+(nN>1?'s':'') : '', nR ? (nR===1 ? 'the recording' : 'the '+nR+' recordings') : ''].filter(Boolean).join(' and ') || 'the material');
 }
 $('#smDownload').addEventListener('click', async ()=>{
   const btn = $('#smDownload'); btn.disabled = true; $('#smStatus').textContent = 'Getting the files…';
@@ -16591,7 +16766,7 @@ function rlClassSugs0(c){
     let score = 0, why = '';
     if((rlDuring(c.cid)||NOSET).has(r.id)){ score = 100; why = 'Recorded during this class'; }
     else if((r.classIds||[]).length) return;    // already belongs to another class
-    else if(r.linkedNotationId && nids.includes(r.linkedNotationId)){ score = 60; why = 'Same piece: '+notById(r.linkedNotationId).title; }
+    else if(r.linkedNotationId && nids.includes(r.linkedNotationId)){ score = 60; why = 'Same notation: '+notById(r.linkedNotationId).title; }
     else if(tw.size){ const rw = rlWords(r); const hit = rw.filter(w=>tw.has(w)); if(hit.length){ score = 40 + hit.length*10; why = 'Title matches the topic'; } }
     if(score) out.push({r, score, why});
   });
@@ -16736,51 +16911,49 @@ function renderClsRecs(c){
   box.style.display = '';
   const direct = recActive().filter(r=>(r.classIds||[]).includes(c.cid));
   const nids = (c.notationIds||[]).filter(id=>notById(id));
-  const viaPiece = recActive().filter(r=>!direct.includes(r) && r.linkedNotationId && nids.includes(r.linkedNotationId)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
-  const chip = (r, x)=>'<span class="lk-chip'+(x?'':' soft')+'"><button type="button" class="lk-chip-t" data-crecopen="'+r.id+'">&#9835; '+esc(r.title||'(untitled)')+'</button>'+(x?'<button type="button" class="lk-x" data-crecx="'+r.id+'" title="Unlink from this class">&#10005;</button>':'')+'</span>';
+  const viaPiece = recActive().filter(r=>!direct.includes(r) && r.linkedNotationId && nids.includes(r.linkedNotationId));
+  const pids = [...new Set(viaPiece.map(r=>r.linkedNotationId))];
   box.innerHTML = '<div class="cls-recs-h">Recordings</div>'+
-    (direct.length ? '<div class="lk-chips">'+direct.map(r=>chip(r,true)).join('')+'</div>' : '<div class="cls-recs-none">None from this class yet.</div>')+
-    (viaPiece.length ? '<div class="cls-recs-sub">For '+(nids.length===1?esc(notById(nids[0]).title):'these pieces')+':</div><div class="lk-chips">'+viaPiece.map(r=>chip(r,false)).join('')+'</div>' : '')+
-    '<div class="cls-recs-acts">'+(smHasMaterial(c) ? '<button type="button" class="nv-btn primary rc-sm" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+'<button type="button" class="nv-btn rc-sm" id="cRecNow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button><button type="button" class="nv-btn rc-sm" id="cRecAttach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Attach a recording</button></div>';
+    (direct.length ? recGroupHTML(direct, {flat:true, unlink:c.cid}) : '<div class="cls-recs-none">None from this class yet.</div>')+
+    (viaPiece.length ? '<details class="rg-more"><summary>Other recordings of '+(pids.length===1?esc(notById(pids[0]).title):'these notations')+' <span class="rg-n">'+viaPiece.length+'</span></summary>'+recGroupHTML(viaPiece, {})+'</details>' : '')+
+    '<div class="cls-recs-acts">'+(smHasMaterial(c) ? '<button type="button" class="nv-btn primary rc-sm" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+
+    '<button type="button" class="nv-btn rc-sm" id="cRecNow" title="Record now — linked to this class and its notation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button>'+
+    '<button type="button" class="nv-btn rc-sm" id="cRecAttach" title="Attach a recording you already have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Attach a recording</button></div>';
 }
 $('#cRecs').addEventListener('click', e=>{
   const c = S.classes.find(x=>x.cid===editingClassId); if(!c) return;
   let b;
   if((b=e.target.closest('[data-crecopen]'))){ openRecordingView(b.dataset.crecopen); return; }
-  if((b=e.target.closest('[data-crecx]'))){ const r = S.recordings.find(x=>x.id===b.dataset.crecx); if(r){ recSetClass(r, c.cid, false); persist(); renderClsRecs(c); } return; }
+  if((b=e.target.closest('[data-rgx]'))){ const r = S.recordings.find(x=>x.id===b.dataset.rgx); if(r){ recSetClass(r, c.cid, false); persist(); renderClsRecs(c); } return; }
   if(e.target.closest('#cSendMat')){ openSendMaterials(c); return; }
   if(e.target.closest('#cRecNow')){
     const n = (c.notationIds||[]).map(notById).filter(Boolean)[0];
     pendingRecordingTags = {classId:c.cid, source:'teaching', notationId: n ? n.id : null, title: (n ? n.title : (c.topic||'Class')) +' — '+c.studentIds.map(firstName).join(' & ')+' — '+fmtD(c.date), type:n?n.type:'', raga:n?n.raga:'', tala:n?n.tala:'', composer:n?n.composer:''};
     const keep = pendingRecordingTags; openRecordingCapture(); pendingRecordingTags = keep; $('#recTitleInput').value = keep.title; return;
   }
-  if(e.target.closest('#cRecAttach')){
-    const t0 = clsStartMs(c);
-    const items = recActive().filter(r=>(r.source||'teaching')==='teaching' && !(r.classIds||[]).includes(c.cid)).map(r=>{
-      const during = recTimeMatches(r).some(x=>x.cid===c.cid), piece = r.linkedNotationId && (c.notationIds||[]).includes(r.linkedNotationId);
-      return {id:r.id, label:r.title||'(untitled)', sub:fmtDuration(r.durationSec)+' · '+fmtRecDate(r.createdAt)+(r.linkedNotationId&&notById(r.linkedNotationId)?' · '+notById(r.linkedNotationId).title:''), tag: during ? 'Recorded during this class' : (piece ? 'Same piece' : ''), d: Math.abs((r.createdAt||0)-t0)};
-    }).sort((a,b)=>(b.tag==='Recorded during this class')-(a.tag==='Recorded during this class') || (b.tag?1:0)-(a.tag?1:0) || a.d-b.d);
-    openPicker('Attach a recording', recClassLabel(c), items, rid=>{ const r = S.recordings.find(x=>x.id===rid); if(r){ recSetClass(r, c.cid, true); persist(); renderClsRecs(c); toast('Recording attached to this class'); } });
-  }
+  if(e.target.closest('#cRecAttach')){ clsAttachRecording(c, ()=>renderClsRecs(c)); }
+
 });
 // student profile: recordings from their classes
 function renderProfRecordings(st){
   const panel = $('#profRecPanel'); if(!panel || !st) return;
   const cids = new Set(S.classes.filter(c=>c.studentIds.includes(st.id)).map(c=>c.cid));
-  const recs = recActive().filter(r=>(r.classIds||[]).some(id=>cids.has(id))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  panel.style.display = recs.length ? '' : 'none'; if(!recs.length) return;
-  $('#profRecHint').textContent = recs.length+' recording'+(recs.length===1?'':'s');
-  $('#profRecList').innerHTML = recs.map(r=>{ const c = recClassesOf(r).find(x=>x.studentIds.includes(st.id)), n = r.linkedNotationId && notById(r.linkedNotationId);
-    return '<button type="button" class="prof-rec" data-crecopen2="'+r.id+'"><span class="prof-rec-ico">&#9835;</span><span class="prof-rec-main"><b>'+esc(r.title||'(untitled)')+'</b><small>'+[fmtDuration(r.durationSec), c ? 'class '+fmtD(c.date) : '', n ? n.title : ''].filter(Boolean).map(esc).join(' · ')+'</small></span></button>'; }).join('');
+  const fromCls = recActive().filter(r=>(r.classIds||[]).some(id=>cids.has(id))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const nots = repItems(st).map(x=>x.n).filter(n=>recActive().some(r=>r.linkedNotationId===n.id));
+  const total = new Set([...fromCls.map(r=>r.id), ...recActive().filter(r=>nots.some(n=>n.id===r.linkedNotationId)).map(r=>r.id)]).size;
+  panel.style.display = total ? '' : 'none'; if(!total) return;
+  $('#profRecHint').textContent = total+' recording'+(total===1?'':'s');
+  $('#profRecList').innerHTML =
+    (fromCls.length ? '<div class="rep-type">From '+esc(firstName(st.id))+'’s classes</div>'+recGroupHTML(fromCls, {flat:true, cls:st.id}) : '')+
+    (nots.length ? '<div class="rep-type">For the notations in '+esc(firstName(st.id))+'’s repertoire</div>'+nots.map(n=>{ const rs = recActive().filter(r=>r.linkedNotationId===n.id);
+      return '<details class="rg-more"><summary>'+esc(n.title)+' <span class="rg-n">'+rs.length+'</span></summary>'+recGroupHTML(rs, {})+'</details>'; }).join('') : '');
 }
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-crecopen2]'); if(b) openRecordingView(b.dataset.crecopen2); });
 // after sharing a class recording: offer to mark that class's material as sent
 function recOfferMat(rid){
   const r = S.recordings.find(x=>x.id===rid); if(!r) return;
   const todo = []; recClassesOf(r).forEach(c=>c.studentIds.forEach(sid=>{ if(c.att[sid]==='Completed' && matStatus(c,sid)!=='sent' && matStatus(c,sid)!=='na') todo.push({c, sid}); }));
-  if(!todo.length) return;
-  if(!confirm('Mark the material as sent for '+todo.map(x=>firstName(x.sid)+' ('+fmtD(x.c.date)+')').join(', ')+'?')) return;
-  todo.forEach(x=>setMatStatus(x.c.cid, x.sid, 'sent')); renderAll(); toast('Material marked sent');
+  askSent(todo, 'this recording');
 }
 // Links manager — Recordings view
 function renderLinksRecordings(el){
