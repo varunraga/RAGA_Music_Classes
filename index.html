@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03w -->
+<!-- Build: 2027-01-03x -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2292,6 +2292,36 @@
     #profClasses tr[data-pcrow] .badge{font-size:.7rem}
     .pc-ms{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   }
+  /* Build 2027-01-03x */
+  .pk-item.pk-m{cursor:pointer}
+  .pk-item.pk-m input{width:18px;height:18px;accent-color:var(--gold);flex:0 0 auto}
+  .pk-item.pk-m.on{background:var(--gold-bg-subtle)}
+  .lk-selrow{display:flex;justify-content:flex-end;margin:8px 0 -2px}
+  .lk-selbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+  .lk-selbtn.on{background:var(--gold);border-color:var(--gold);color:#fff}
+  .lk-selmode .lk-row[data-lkcid],.lk-selmode .rl-row[data-rlrid],.lk-selmode .lk-row[data-rlcid]{position:relative;padding-left:44px;cursor:pointer}
+  .lk-selmode .lk-row .lk-add,.lk-selmode .lk-rowacts,.lk-selmode .lk-row .lk-addbox,.lk-selmode .lk-row .lk-sug,.lk-selmode .rl-row .lk-sug,.lk-selmode .lk-row .lk-x{display:none!important}
+  .lk-cb{position:absolute;left:14px;top:14px;width:20px;height:20px;accent-color:var(--gold);margin:0}
+  .lk-picked{border-color:var(--gold)!important;background:var(--gold-bg-subtle)!important}
+  .lk-selbar{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:8px 0 0;border:1px solid var(--gold);border-radius:14px;background:var(--gold-bg-subtle);position:sticky;bottom:0;z-index:2}
+  .lk-selbar.on{display:flex}
+  .lk-selcount{font-weight:800;font-size:.88rem}
+  .lk-selacts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .rep-item{border-top:1px solid var(--line-soft)}
+  .rep-item:first-of-type{border-top:none}
+  .rep-item .rep-row{border-top:none}
+  details.rep-recs{margin:0 0 10px;padding:4px 10px}
+  details.rep-recs>summary{font-size:.8rem;color:var(--gold-ink)}
+  @media (max-width:600px){
+    .studio-pane[data-pane="recordings"] .lib-bar{flex-wrap:wrap}
+    .studio-pane[data-pane="recordings"] .lib-bar .lib-tbtn,.studio-pane[data-pane="recordings"] .lib-bar .lib-filter-wrap{flex:1 1 calc(50% - 3px)!important;height:40px}
+    .studio-pane[data-pane="recordings"] .lib-bar .lib-filter-wrap .lib-tbtn{width:100%}
+    .studio-pane[data-pane="recordings"] .lib-bar .lib-tbtn .lt-long{display:inline;margin-left:.28em}
+    .studio-pane[data-pane="recordings"] .lib-bar .lib-tbtn .lt-short{display:none}
+    .studio-pane[data-pane="recordings"] .lib-bar .lib-tbtn[style*="display:none"],.studio-pane[data-pane="recordings"] .lib-bar .lib-tbtn[style*="display: none"]{display:none!important}
+    .lk-selacts{margin-left:0;width:100%}
+    .lk-selacts .nv-btn{flex:1 1 auto}
+  }
 </style>
 </head>
 <body>
@@ -3530,6 +3560,7 @@
     </div>
     
     <div class="tp-seg nf-src lk-seg" id="lkViewSeg" role="group" aria-label="View"><button type="button" data-v="class">By class</button><button type="button" data-v="comp">By composition</button></div>
+    <div class="lk-selrow"><button type="button" class="nv-btn rc-sm lk-selbtn" id="lkSelBtn" title="Tick several classes, then link them in one go — or press and hold a class"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select classes</button></div>
     <div class="lk-chipseg" id="lkLinkSeg" role="group" aria-label="Show"><button type="button" data-v="">All</button><button type="button" data-v="linked">Linked</button><button type="button" data-v="unlinked">Not linked</button><button type="button" data-v="nonote" title="Classes you marked as not needing a notation">No notation needed</button></div>
     <div class="lk-filters">
       <input id="lkSearch" class="rc-input" placeholder="Search topic, student, composition…" autocomplete="off">
@@ -3540,6 +3571,7 @@
     </div>
     <div class="lk-count" id="lkCount"></div>
     <div id="lkList" class="lk-list"></div>
+    <div class="lk-selbar" id="lkSelBar"><span class="lk-selcount" id="lkSelCount"></span><button type="button" class="tp-linkbtn" id="lkSelAll">All shown</button><span class="lk-selacts"><button type="button" class="nv-btn primary rc-sm" id="lkSelNot">Link to notation…</button><button type="button" class="nv-btn rc-sm" id="lkSelRec">Attach recordings…</button><button type="button" class="nv-btn rc-sm" id="lkSelDone">Done</button></span></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-links">Close</button></div></div>
   </div>
 </div>
@@ -3557,6 +3589,7 @@
     </div>
     
     <div class="tp-seg lk-seg" id="rlViewSeg" role="group" aria-label="View"><button type="button" data-v="rec">By recording</button><button type="button" data-v="class">By class</button></div>
+    <div class="lk-selrow"><button type="button" class="nv-btn rc-sm lk-selbtn" id="rlSelBtn" title="Tick several, then link them in one go — or press and hold one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span>Select</span></button></div>
     <div class="lk-chipseg" id="rlShowSeg" role="group" aria-label="Show"></div>
     <div class="lk-filters">
       <input id="rlSearch" class="rc-input" placeholder="Search…" autocomplete="off">
@@ -3566,6 +3599,7 @@
     </div>
     <div class="lk-count" id="rlCount"></div>
     <div id="rlList" class="lk-list"></div>
+    <div class="lk-selbar" id="rlSelBar"><span class="lk-selcount" id="rlSelCount"></span><button type="button" class="tp-linkbtn" id="rlSelAll">All shown</button><span class="lk-selacts"><button type="button" class="nv-btn primary rc-sm" id="rlSelNot">Link to notation…</button><button type="button" class="nv-btn rc-sm" id="rlSelCls">Link to classes…</button><button type="button" class="nv-btn primary rc-sm" id="rlSelRec">Attach recordings…</button><button type="button" class="nv-btn rc-sm" id="rlSelDone">Done</button></span></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-rec-links">Close</button></div></div>
   </div>
 </div>
@@ -3618,7 +3652,7 @@
     <div class="nf-head"><h3 id="pkTitle"></h3><div class="nf-sub" id="pkSub"></div></div>
     <input id="pkSearch" class="rc-input pk-search" placeholder="Search…" autocomplete="off">
     <div id="pkList" class="pk-list"></div>
-    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-pick">Cancel</button></div></div>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-pick">Cancel</button><button class="btn gold" id="pkDone" style="display:none">Link</button></div></div>
   </div>
 </div>
 
@@ -15974,7 +16008,7 @@ function renderRepertoire(st){
 }
 document.addEventListener('click', e=>{
   if(e.target.closest('#profRepAll') && profileId){
-    const st = sById(profileId), ids = notActive().filter(n=>notTaughtInfo(n.id).some(o=>o.sid===st.id) || notLearnt(st,n.id)).map(n=>n.id);
+    const st = sById(profileId), ids = repAllItems(st).map(x=>x.key);
     const on = !ids.every(id=>notLearnt(st,id)); ids.forEach(id=>notSetLearnt(st.id, id, on)); renderRepertoire(sById(profileId));
     toast(on ? 'All marked learnt' : 'Learnt marks cleared'); return; }
   const b = e.target.closest('[data-replearnt]'); if(!b || !profileId) return;
@@ -16177,7 +16211,7 @@ function renderLinksManager(){
         '<span class="lk-gacts"><button type="button" class="lk-linkbtn" data-lksug="'+x.c.cid+'|'+id+'">Link</button><button type="button" class="lk-x" data-lksugx="'+x.c.cid+'|'+id+'" title="Not this">&#10005;</button></span></div>';
       return '<div class="lk-group'+(!cs.length&&!sg.length?' empty':'')+'"><div class="lk-ghead"><button type="button" class="lk-gtitle" data-opennot="'+id+'">'+esc(n.title)+'</button><span class="lk-gsub">'+[n.type,n.raga].filter(Boolean).map(esc).join(' · ')+'</span>'+
         '<span class="lk-gcount">'+cs.length+' linked'+(au?' · <b>'+au+' auto</b>':'')+(sg.length?' · <b>'+sg.length+' suggested</b>':'')+'</span>'+
-        (sg.length ? '<button type="button" class="nv-btn lk-linkall" data-lklinkall="'+id+'">Link all '+sg.length+'</button>' : '')+'</div>'+
+        (sg.length ? '<button type="button" class="nv-btn lk-linkall" data-lklinkall="'+id+'">Link all '+sg.length+'</button>' : '')+'<button type="button" class="nv-btn lk-linkall" data-lklinkcls="'+id+'" title="Tick several classes to link to this notation">+ Classes\u2026</button></div>'+
         cs.map(c=>row(c, lnkIsAuto(c,id))).join('')+sg.map(srow).join('')+
         (!cs.length && !sg.length ? '<div class="lk-gnone">No classes linked or suggested yet.</div>' : '')+'</div>';
     }).join('') || '<div class="nv-empty">No compositions.</div>';
@@ -16198,6 +16232,8 @@ $('#lkList').addEventListener('click', e=>{
   if((b=g('[data-lkok]'))){ const [cid,id]=b.dataset.lkok.split('|'), c=S.classes.find(x=>x.cid===cid); if(c){ lnkConfirm(c,id); lnkChanged(); } return; }
   if((b=g('[data-lkx]'))){ const [cid,id]=b.dataset.lkx.split('|'), c=S.classes.find(x=>x.cid===cid); if(c){ const was={ids:(c.notationIds||[]).slice(),ok:(c.notationOk||[]).slice(),off:(c.notationOff||[]).slice()};
       lnkSet(c,id,false); lnkChanged(); undoToast('Unlinked '+notById(id).title+' from '+fmtD(c.date), ()=>{ c.notationIds=was.ids; c.notationOk=was.ok; c.notationOff=was.off; c.updatedAt=Date.now(); lnkChanged(); }); } return; }
+  if(lkSelOn && lkView==='class' && !g('button,input,a,select')){ const row = g('.lk-row[data-lkcid]'); if(row){ lkToggle(row.dataset.lkcid); return; } }
+  if((b=g('[data-lklinkcls]'))){ lnkPickClassesFor(b.dataset.lklinkcls); return; }
   if((b=g('[data-lkadd]'))){ lkAddFor = b.dataset.lkadd; renderLinksManager(); return; }
   if((b=g('[data-lknn]'))){ const [cid,on] = b.dataset.lknn.split('|'), c = S.classes.find(x=>x.cid===cid); if(c){ if(on==='1') c.noNotation = true; else delete c.noNotation; c.updatedAt = Date.now(); persist(); renderLinksManager();
       if(on==='1') undoToast('Marked: no notation needed', ()=>{ delete c.noNotation; c.updatedAt = Date.now(); persist(); renderLinksManager(); }); } return; }
@@ -16409,22 +16445,27 @@ function repFoundInTopics(st){
 function renderRepertoire(st){
   const panel = $('#profRepPanel'); if(!panel || !st) return;
   panel.style.display = '';
-  const items = repItems(st), found = repFoundInTopics(st);
+  const items = repAllItems(st), found = repFoundInTopics(st);
   const learnt = items.filter(x=>x.sg==='learnt'||x.sg==='ready').length, ready = items.filter(x=>x.sg==='ready').length;
-  $('#profRepHint').textContent = items.length ? items.length+' notation'+(items.length===1?'':'s')+' · '+learnt+' learnt'+(ready?' · '+ready+' performance-ready':'') : '';
+  const nRec = new Set(items.flatMap(x=>(x.recs||[]).map(r=>r.id))).size;
+  $('#profRepHint').textContent = items.length ? items.length+' item'+(items.length===1?'':'s')+' · '+learnt+' learnt'+(ready?' · '+ready+' performance-ready':'')+(nRec?' · '+nRec+' recording'+(nRec===1?'':'s'):'') : '';
   $('#profRepAll').style.display = items.length ? '' : 'none';
   $('#profRepAll').textContent = items.length && learnt===items.length ? 'Unmark all' : 'Mark all learnt';
   $('#profRepPdf').style.display = items.length ? '' : 'none';
   let html = '', last = null;
-  items.forEach(({n,t,sg})=>{
-    const g = n.type || 'Other';
+  items.forEach(it=>{
+    const g = it.kind==='rec' ? 'Recordings without a notation' : (it.n.type || 'Other');
     if(g!==last){ last = g; html += '<div class="rep-type">'+esc(g)+'</div>'; }
-    const d = repStageDates(st, n.id), when = sg ? d[sg] : '';
-    html += '<div class="rep-row"><button type="button" class="rep-title" data-opennot="'+n.id+'">'+esc(n.title)+(n.lessonPiece?' <span class="rep-lp">no file</span>':'')+'<small>'+[n.raga,n.tala].filter(Boolean).map(esc).join(' · ')+'</small></button>'+
-      '<span class="rep-meta">'+(t ? t.n+' class'+(t.n===1?'':'es')+' · '+(t.first===t.last?fmtD(t.first):fmtD(t.first)+' → '+fmtD(t.last)) : 'Added by you')+(when ? '<br><b>'+REP_STAGES[sg]+'</b> since '+fmtD(when) : '')+'</span>'+
-      '<select class="rep-stage s-'+(sg||'none')+'" data-repstage="'+n.id+'" aria-label="Stage for '+esc(n.title)+'"><option value="">'+(t?'Taught':'Added')+'</option>'+Object.entries(REP_STAGES).map(([k,v])=>'<option value="'+k+'"'+(k===sg?' selected':'')+'>'+v+'</option>').join('')+'</select></div>';
+    const d = repStageDates(st, it.key), when = it.sg ? d[it.sg] : '', t = it.t;
+    const title = it.kind==='not'
+      ? '<button type="button" class="rep-title" data-opennot="'+it.n.id+'">'+esc(it.title)+(it.n.lessonPiece && !it.n.hasPdf ? ' <span class="rep-lp">no file</span>':'')+'<small>'+[it.n.raga,it.n.tala].filter(Boolean).map(esc).join(' · ')+'</small></button>'
+      : '<button type="button" class="rep-title" data-rgopen="'+it.recs[0].id+'">&#9835; '+esc(it.title)+'<small>'+esc(it.sub||'')+'</small></button>';
+    html += '<div class="rep-item"><div class="rep-row">'+title+
+      '<span class="rep-meta">'+(t ? t.n+' class'+(t.n===1?'':'es')+' · '+(t.first===t.last?fmtD(t.first):fmtD(t.first)+' → '+fmtD(t.last)) : 'Added by you')+(when ? '<br><b>'+REP_STAGES[it.sg]+'</b> since '+fmtD(when) : '')+'</span>'+
+      '<select class="rep-stage s-'+(it.sg||'none')+'" data-repstage="'+esc(it.key)+'" aria-label="Stage for '+esc(it.title)+'"><option value="">'+(t?'Taught':'Added')+'</option>'+Object.entries(REP_STAGES).map(([k,v])=>'<option value="'+k+'"'+(k===it.sg?' selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
+      ((it.recs||[]).length ? '<details class="rg-more rep-recs"><summary>&#9835; '+it.recs.length+' recording'+(it.recs.length===1?'':'s')+'</summary>'+recGroupHTML(it.recs, {})+'</details>' : '')+'</div>';
   });
-  if(!items.length) html = '<div class="rep-empty">No notations yet. They appear here when classes are linked to notations, or tap <b>Add notation</b>.</div>';
+  if(!items.length) html = '<div class="rep-empty">Nothing yet. Notations appear here when classes are linked to them, recordings when they are attached to a class, or tap <b>Add notation</b>.</div>';
   if(found.length){
     html += '<div class="rep-type rep-found-h">Found in class topics <span>not in your library yet</span></div>'+found.map(f=>{
       const ds = f.classes.map(c=>c.date).sort();
@@ -16438,7 +16479,8 @@ function renderRepertoire(st){
 document.addEventListener('change', e=>{
   const sel = e.target.closest && e.target.closest('[data-repstage]'); if(!sel || !profileId) return;
   const st = sById(profileId); repSetStage(st, sel.dataset.repstage, sel.value); renderRepertoire(st);
-  toast(sel.value ? REP_STAGES[sel.value]+' — '+notById(sel.dataset.repstage).title : 'Stage cleared');
+  const it = repAllItems(st).find(x=>x.key===sel.dataset.repstage);
+  toast(sel.value ? REP_STAGES[sel.value]+' — '+(it ? it.title : '') : 'Stage cleared');
 });
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-repfound]'); if(!b || !profileId) return;
@@ -16486,10 +16528,10 @@ function repRepertoire(sid){
   const head = ['Type','Notation','Raga','Tala','Stage','Classes','First class','Last class','Learning since','Learnt on','Performance-ready on'];
   const sheets = [];
   studs.forEach(st=>{
-    const items = repItems(st); if(!items.length) return;
-    const aoa = [head].concat(items.map(({n,t,sg})=>{ const d = repStageDates(st, n.id);
-      return [n.type||'', n.title||'', n.raga||'', n.tala||'', sg ? REP_STAGES[sg] : (t?'Taught':'Added'), t?t.n:'', t?fmtDMY(t.first):'', t?fmtDMY(t.last):'', d.learning?fmtDMY(d.learning):'', d.learnt?fmtDMY(d.learnt):'', d.ready?fmtDMY(d.ready):'']; }));
-    sheets.push({name:(st.name||'Student').replace(/[\\/?*\[\]:]/g,'').slice(0,31), title:st.name+' — '+items.length+' notation'+(items.length===1?'':'s'), aoa});
+    const items = repAllItems(st); if(!items.length) return;
+    const aoa = [head].concat(items.map(it=>{ const {t, sg} = it, n = it.n || {}, d = repStageDates(st, it.key);
+      return [it.kind==='rec' ? 'Recording' : (n.type||''), it.title||'', n.raga||'', n.tala||'', sg ? REP_STAGES[sg] : (t?'Taught':'Added'), t?t.n:'', t?fmtDMY(t.first):'', t?fmtDMY(t.last):'', d.learning?fmtDMY(d.learning):'', d.learnt?fmtDMY(d.learnt):'', d.ready?fmtDMY(d.ready):'']; }));
+    sheets.push({name:(st.name||'Student').replace(/[\\/?*\[\]:]/g,'').slice(0,31), title:st.name+' — '+items.length+' item'+(items.length===1?'':'s'), aoa});
   });
   if(!sheets.length){ toast(sid ? 'No repertoire for this student yet' : 'No repertoire yet'); return null; }
   const who = sid ? studs[0].name : 'All students';
@@ -16528,17 +16570,23 @@ function recLinkExact(){
   undoToast('Linked '+pairs.length+' recording'+(pairs.length===1?'':'s'), ()=>undos.reverse().forEach(u=>u()));
 }
 // ---- a simple picker pop-up (compositions, classes, recordings) ----
-let pkItems = [], pkOnPick = null;
-function openPicker(title, sub, items, onPick){
-  pkItems = items; pkOnPick = onPick; $('#pkTitle').textContent = title; $('#pkSub').textContent = sub||''; $('#pkSearch').value = '';
+let pkItems = [], pkOnPick = null, pkMulti = false, pkSel = new Set(), pkDoneLbl = 'Link';
+function openPicker(title, sub, items, onPick, opts){
+  pkItems = items; pkOnPick = onPick; pkMulti = !!(opts && opts.multi); pkSel = new Set((opts && opts.preset) || []); pkDoneLbl = (opts && opts.done) || 'Link';
+  $('#pkTitle').textContent = title; $('#pkSub').textContent = (sub||'') + (pkMulti ? (sub ? ' · ' : '')+'tick as many as you need' : ''); $('#pkSearch').value = '';
   pkRender(); openModal('m-pick'); setTimeout(()=>{ if(window.innerWidth>700) $('#pkSearch').focus(); }, 120);
 }
 function pkRender(){
   const q = looseSearchKey($('#pkSearch').value);
-  const list = pkItems.filter(x=>!q || looseSearchKey(x.label+' '+(x.sub||'')).includes(q)).slice(0,80);
-  $('#pkList').innerHTML = list.map(x=>'<button type="button" class="pk-item'+(x.tag?' tagged':'')+'" data-pk="'+esc(x.id)+'"><span class="pk-main"><b>'+esc(x.label)+'</b>'+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+(x.tag?'<span class="pk-tag">'+esc(x.tag)+'</span>':'')+'</button>').join('') || '<div class="lk-none">Nothing matches.</div>';
+  const list = pkItems.filter(x=>!q || looseSearchKey(x.label+' '+(x.sub||'')).includes(q)).slice(0, pkMulti ? 250 : 80);
+  $('#pkList').innerHTML = list.map(x=> pkMulti
+    ? '<label class="pk-item pk-m'+(x.tag?' tagged':'')+(pkSel.has(x.id)?' on':'')+'"><input type="checkbox" data-pkm="'+esc(x.id)+'"'+(pkSel.has(x.id)?' checked':'')+'><span class="pk-main"><b>'+esc(x.label)+'</b>'+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+(x.tag?'<span class="pk-tag">'+esc(x.tag)+'</span>':'')+'</label>'
+    : '<button type="button" class="pk-item'+(x.tag?' tagged':'')+'" data-pk="'+esc(x.id)+'"><span class="pk-main"><b>'+esc(x.label)+'</b>'+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+(x.tag?'<span class="pk-tag">'+esc(x.tag)+'</span>':'')+'</button>').join('') || '<div class="lk-none">Nothing matches.</div>';
+  const d = $('#pkDone'); d.style.display = pkMulti ? '' : 'none'; d.disabled = !pkSel.size; d.textContent = pkDoneLbl+(pkSel.size ? ' '+pkSel.size : '');
 }
 $('#pkSearch').addEventListener('input', pkRender);
+$('#pkList').addEventListener('change', e=>{ const id = e.target.dataset.pkm; if(id===undefined) return; if(e.target.checked) pkSel.add(id); else pkSel.delete(id); e.target.closest('.pk-item').classList.toggle('on', e.target.checked); const d = $('#pkDone'); d.disabled = !pkSel.size; d.textContent = pkDoneLbl+(pkSel.size ? ' '+pkSel.size : ''); });
+$('#pkDone').addEventListener('click', ()=>{ if(!pkSel.size) return; const fn = pkOnPick, ids = [...pkSel]; closeModal('m-pick'); if(fn) fn(ids); });
 $('#pkList').addEventListener('click', e=>{ const b = e.target.closest('[data-pk]'); if(!b) return; const fn = pkOnPick; closeModal('m-pick'); if(fn) fn(b.dataset.pk); });
 function recPickComposition(ids, albumId){
   const recs = albumId ? recActive().filter(r=>r.albumId===albumId) : ids.map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean);
@@ -16574,19 +16622,140 @@ function recPickClass(ids){
   const recs = ids.map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean); if(!recs.length) return;
   const ref = recs.reduce((t,r)=>t+(r.createdAt||Date.now()),0)/recs.length, own = (recs[0].source||'teaching')==='own-practice';
   const match = new Set(); recs.forEach(r=>recTimeMatches(r).forEach(c=>match.add(c.cid)));
-  const items = S.classes.filter(c=>(own ? c.kind==='own-lesson' : c.kind!=='own-lesson') && sessionStatus(c)!=='cancelled' && clsStartMs(c)<=Date.now()+86400000)
+  const items = S.classes.filter(c=>(own ? c.kind==='own-lesson' : c.kind!=='own-lesson') && sessionStatus(c)!=='cancelled' && clsStartMs(c)<=Date.now()+86400000 && !recs.every(r=>(r.classIds||[]).includes(c.cid)))
     .map(c=>({id:c.cid, label:recClassLabel(c), sub:c.topic||'', tag: match.has(c.cid) ? 'Recorded during this class' : '', d: Math.abs(clsStartMs(c)-ref)}))
-    .sort((a,b)=>(b.tag?1:0)-(a.tag?1:0) || a.d-b.d).slice(0,150);
-  openPicker('Link to a class', recs.length+' recording'+(recs.length===1?'':'s')+' · classes nearest to when '+(recs.length===1?'it was':'they were')+' recorded come first', items, cid=>{
+    .sort((a,b)=>(b.tag?1:0)-(a.tag?1:0) || a.d-b.d).slice(0,250);
+  openPicker('Link to classes', recs.length+' recording'+(recs.length===1?'':'s')+' · nearest to when '+(recs.length===1?'it was':'they were')+' recorded first', items, cids=>{
     const snap = recs.map(r=>({r, was:(r.classIds||[]).slice()}));
-    recs.forEach(r=>recSetClass(r, cid, true)); persist(); rlRefresh();
+    recs.forEach(r=>cids.forEach(cid=>recSetClass(r, cid, true))); persist(); rlRefresh();
     if(libSel.recording.on) libExit('recording');
     if(viewingRecordingId){ const vr = S.recordings.find(r=>r.id===viewingRecordingId); if(vr && $('#m-recording-view').classList.contains('open')) refreshRecClassUI(vr); }
-    const c = S.classes.find(x=>x.cid===cid);
-    undoToast(recs.length+' recording'+(recs.length===1?'':'s')+' linked to '+recClassLabel(c), ()=>{ snap.forEach(x=>{ x.r.classIds = x.was; x.r.updatedAt = Date.now(); }); persist(); });
-  });
+    undoToast(recs.length+' recording'+(recs.length===1?'':'s')+' linked to '+cids.length+' class'+(cids.length===1?'':'es'), ()=>{ snap.forEach(x=>{ x.r.classIds = x.was; x.r.updatedAt = Date.now(); }); persist(); rlRefresh(); });
+  }, {multi:true});
 }
 $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='recording' || !libSel.recording.set.size) return; recPickClass([...libSel.recording.set]); });
+
+/* ---- select many in the Links lists ---- */
+let lkSelOn = false, lkSel = new Set(), rlSelOn = false, rlSel = new Set();
+function lkToggle(cid){ if(lkSel.has(cid)) lkSel.delete(cid); else lkSel.add(cid); lkSelDecorate(); }
+function rlToggle(id){ if(rlSel.has(id)) rlSel.delete(id); else rlSel.add(id); rlSelDecorate(); }
+function lkSelDecorate(){
+  const on = lkSelOn && lkView==='class';
+  $('#lkSelBtn').parentElement.style.display = lkView==='class' ? '' : 'none';
+  $('#lkSelBtn').classList.toggle('on', on);
+  $('#m-links').classList.toggle('lk-selmode', on);
+  $$('#lkList .lk-row[data-lkcid]').forEach(r=>{
+    let cb = r.querySelector(':scope > .lk-cb');
+    if(on && !cb){ r.insertAdjacentHTML('afterbegin','<input type="checkbox" class="lk-cb" aria-label="Select class">'); cb = r.querySelector(':scope > .lk-cb'); }
+    if(!on && cb) cb.remove();
+    if(cb && on) cb.checked = lkSel.has(r.dataset.lkcid);
+    r.classList.toggle('lk-picked', on && lkSel.has(r.dataset.lkcid));
+  });
+  $('#lkSelBar').classList.toggle('on', on);
+  $('#lkSelCount').textContent = lkSel.size+' selected';
+  $('#lkSelNot').disabled = $('#lkSelRec').disabled = !lkSel.size;
+}
+function rlSelDecorate(){
+  const on = rlSelOn, sel = rlView==='rec' ? '.rl-row[data-rlrid]' : '.lk-row[data-rlcid]';
+  $('#rlSelBtn').classList.toggle('on', on);
+  $('#rlSelBtn span').textContent = rlView==='rec' ? 'Select recordings' : 'Select classes';
+  $('#m-rec-links').classList.toggle('lk-selmode', on);
+  $$('#rlList '+sel).forEach(r=>{
+    const id = r.dataset.rlrid || r.dataset.rlcid;
+    let cb = r.querySelector(':scope > .lk-cb');
+    if(on && !cb){ r.insertAdjacentHTML('afterbegin','<input type="checkbox" class="lk-cb" aria-label="Select">'); cb = r.querySelector(':scope > .lk-cb'); }
+    if(!on && cb) cb.remove();
+    if(cb && on) cb.checked = rlSel.has(id);
+    r.classList.toggle('lk-picked', on && rlSel.has(id));
+  });
+  $('#rlSelBar').classList.toggle('on', on);
+  $('#rlSelCount').textContent = rlSel.size+' selected';
+  $('#rlSelNot').style.display = $('#rlSelCls').style.display = rlView==='rec' ? '' : 'none';
+  $('#rlSelRec').style.display = rlView==='class' ? '' : 'none';
+  $('#rlSelNot').disabled = $('#rlSelCls').disabled = $('#rlSelRec').disabled = !rlSel.size;
+}
+{ const _rlm = renderLinksManager; renderLinksManager = function(){ _rlm.apply(this, arguments); try{ lkSelDecorate(); }catch(e){} }; }
+{ const _rrl = renderRecLinks; renderRecLinks = function(){ _rrl.apply(this, arguments); try{ rlSelDecorate(); }catch(e){} }; }
+function lkSelExit(){ lkSelOn = false; lkSel.clear(); lkSelDecorate(); }
+function rlSelExit(){ rlSelOn = false; rlSel.clear(); rlSelDecorate(); }
+$('#lkSelBtn').addEventListener('click', ()=>{ if(lkSelOn) lkSelExit(); else { lkSelOn = true; lkSelDecorate(); } });
+$('#rlSelBtn').addEventListener('click', ()=>{ if(rlSelOn) rlSelExit(); else { rlSelOn = true; rlSelDecorate(); } });
+$('#lkSelDone').addEventListener('click', lkSelExit);
+$('#rlSelDone').addEventListener('click', rlSelExit);
+$('#lkSelAll').addEventListener('click', ()=>{ const ids = $$('#lkList .lk-row[data-lkcid]').map(r=>r.dataset.lkcid); const all = ids.every(id=>lkSel.has(id)); ids.forEach(id=>all ? lkSel.delete(id) : lkSel.add(id)); lkSelDecorate(); });
+$('#rlSelAll').addEventListener('click', ()=>{ const ids = $$('#rlList .rl-row[data-rlrid], #rlList .lk-row[data-rlcid]').map(r=>r.dataset.rlrid || r.dataset.rlcid); const all = ids.every(id=>rlSel.has(id)); ids.forEach(id=>all ? rlSel.delete(id) : rlSel.add(id)); rlSelDecorate(); });
+// leaving a view or closing the pop-up ends selecting
+['#lkViewSeg','#lkSrcSeg'].forEach(q=>$(q).addEventListener('click', ()=>{ if(lkSelOn) lkSelExit(); }, true));
+['#rlViewSeg','#rlSrcSeg'].forEach(q=>$(q).addEventListener('click', ()=>{ if(rlSelOn){ rlSelOn = false; rlSel.clear(); } }, true));
+// press and hold a row to start selecting
+function lkHold(listSel, rowSel, start){
+  let t = 0, x0 = 0, y0 = 0;
+  $(listSel).addEventListener('pointerdown', e=>{ const row = e.target.closest(rowSel); if(!row || e.target.closest('button,input,a,select')) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(()=>{ start(row); }, 550); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>$(listSel).addEventListener(ev, ()=>clearTimeout(t)));
+  $(listSel).addEventListener('pointermove', e=>{ if(Math.abs(e.clientX-x0)>8 || Math.abs(e.clientY-y0)>8) clearTimeout(t); });
+}
+lkHold('#lkList', '.lk-row[data-lkcid]', row=>{ if(lkView!=='class') return; lkSelOn = true; lkSel.add(row.dataset.lkcid); lkSelDecorate(); });
+lkHold('#rlList', '.rl-row[data-rlrid], .lk-row[data-rlcid]', row=>{ rlSelOn = true; rlSel.add(row.dataset.rlrid || row.dataset.rlcid); rlSelDecorate(); });
+// actions
+function lnkLinkMany(classes, nid){
+  const snap = classes.map(c=>({c, ids:(c.notationIds||[]).slice(), ok:(c.notationOk||[]).slice(), off:(c.notationOff||[]).slice(), nn:c.noNotation}));
+  classes.forEach(c=>{ lnkSet(c, nid, true); delete c.noNotation; });
+  lnkChanged();
+  undoToast(classes.length+' class'+(classes.length===1?'':'es')+' linked to '+notById(nid).title, ()=>{ snap.forEach(x=>{ x.c.notationIds = x.ids; x.c.notationOk = x.ok; x.c.notationOff = x.off; if(x.nn) x.c.noNotation = true; x.c.updatedAt = Date.now(); }); lnkChanged(); });
+}
+$('#lkSelNot').addEventListener('click', ()=>{
+  const cs = [...lkSel].map(id=>S.classes.find(c=>c.cid===id)).filter(Boolean); if(!cs.length) return;
+  const items = lnkTeachingComps().map(n=>({id:n.id, label:n.title, sub:[n.type,n.raga].filter(Boolean).join(' · ')})).sort((a,b)=>a.label.localeCompare(b.label));
+  openPicker('Link to a notation', cs.length+' class'+(cs.length===1?'':'es')+' selected', items, nid=>{ lnkLinkMany(cs, nid); lkSelExit(); });
+});
+$('#lkSelRec').addEventListener('click', ()=>{ const cs = [...lkSel].map(id=>S.classes.find(c=>c.cid===id)).filter(Boolean); if(cs.length) clsAttachRecording(cs, ()=>{ lkSelExit(); renderLinksManager(); }); });
+function lnkPickClassesFor(nid){
+  const n = notById(nid); if(!n) return;
+  const items = lnkClasses().filter(c=>!lnkLinked(c).includes(nid)).map(c=>{ const sg = lnkSugFor(c).some(x=>x.id===nid);
+    return {id:c.cid, label:lnkClassMeta(c).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'), sub:c.topic||'(no topic)', tag: sg ? 'Suggested' : '', d:c.date}; })
+    .sort((a,b)=>(b.tag?1:0)-(a.tag?1:0) || (a.d<b.d?1:-1));
+  openPicker('Link classes to '+n.title, 'Newest first, suggested ones at the top', items, cids=>lnkLinkMany(cids.map(id=>S.classes.find(c=>c.cid===id)).filter(Boolean), nid), {multi:true});
+}
+$('#rlSelNot').addEventListener('click', ()=>{ const ids = [...rlSel]; if(!ids.length) return; rlSelOn = false; rlSel.clear(); recPickComposition(ids); });
+$('#rlSelCls').addEventListener('click', ()=>{ const ids = [...rlSel]; if(!ids.length) return; rlSelOn = false; rlSel.clear(); recPickClass(ids); });
+$('#rlSelRec').addEventListener('click', ()=>{ const cs = [...rlSel].map(id=>S.classes.find(c=>c.cid===id)).filter(Boolean); if(!cs.length) return; clsAttachRecording(cs, ()=>{ rlSelExit(); }); });
+
+/* ---- Repertoire: notations with their recordings, plus recordings with no notation ---- */
+function repAllItems(st){
+  const done = S.classes.filter(c=>c.kind!=='own-lesson' && c.studentIds.includes(st.id) && c.att[st.id]==='Completed');
+  const span = cs=>{ const ds = cs.map(c=>c.date).sort(); return ds.length ? {n:ds.length, first:ds[0], last:ds[ds.length-1]} : null; };
+  const items = repItems(st).map(x=>({key:x.n.id, kind:'not', n:x.n, t:x.t, sg:x.sg, title:x.n.title}));
+  const byKey = new Map(items.map(x=>[x.key, x]));
+  const extraRecs = new Map();   // notation id -> recordings from this student's classes
+  const recOnly = new Map();
+  done.forEach(c=>{
+    const L = lnkLinked(c);
+    recActive().filter(r=>(r.classIds||[]).includes(c.cid)).forEach(r=>{
+      const rn = r.linkedNotationId && notById(r.linkedNotationId);
+      if(rn){
+        if(!byKey.has(rn.id)){ const it = {key:rn.id, kind:'not', n:rn, t:null, sg:repStageOf(st, rn.id), title:rn.title, viaRec:[]}; items.push(it); byKey.set(rn.id, it); }
+        const it = byKey.get(rn.id); if(it.viaRec){ it.viaRec.push(c); }
+        return;
+      }
+      if(L.length){ L.forEach(id=>{ if(!extraRecs.has(id)) extraRecs.set(id, new Set()); extraRecs.get(id).add(r.id); }); return; }
+      const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId);
+      const key = alb ? 'alb:'+alb.id : 'rec:'+r.id;
+      if(!recOnly.has(key)) recOnly.set(key, {key, kind:'rec', title: alb ? alb.name : (r.title||'(untitled)'), sub: alb ? (alb.description||'') : (r.notes||''), recs:new Set(), classes:new Set()});
+      const it = recOnly.get(key); it.recs.add(r.id); it.classes.add(c);
+    });
+  });
+  items.forEach(it=>{
+    if(it.viaRec){ it.t = span([...new Set(it.viaRec)]); delete it.viaRec; }
+    const rs = new Set(recActive().filter(r=>r.linkedNotationId===it.n.id).map(r=>r.id));
+    (extraRecs.get(it.n.id)||[]).forEach(id=>rs.add(id));
+    it.recs = [...rs].map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean);
+  });
+  const order = t=>{ const i = NOTATION_TYPES.indexOf(t); return i<0 ? 99 : i; };
+  items.sort((a,b)=> order(a.n.type)-order(b.n.type) || (a.title||'').localeCompare(b.title||''));
+  const ro = [...recOnly.values()].map(x=>({key:x.key, kind:'rec', title:x.title, sub:x.sub, recs:[...x.recs].map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean), t:span([...x.classes]), sg:repStageOf(st, x.key)}))
+    .sort((a,b)=>a.title.localeCompare(b.title));
+  return items.concat(ro);
+}
 
 /* Heads Up: after you're sent somewhere from it, it comes back once you're done there */
 var huReturn = false, huT = 0;
@@ -16617,7 +16786,7 @@ function recGroupHTML(recs, o){
     return '<div class="rg-row">'+play+'<button type="button" class="rg-open" data-rgopen="'+r.id+'" title="Open this recording">'+main+'</button>'+(o.unlink ? '<button type="button" class="lk-x" data-rgx="'+r.id+'" title="Unlink from this class">&#10005;</button>' : '')+'</div>';
   };
   const sorted = recs.slice().sort((a,b)=>(a.title||'').localeCompare(b.title||'', undefined, {numeric:true}) || (a.createdAt||0)-(b.createdAt||0));
-  if(o.flat) return '<div class="rg-list">'+sorted.map(row).join('')+'</div>';
+  if(o.flat || (!o.check && !sorted.some(r=>r.albumId && (S.recordingAlbums||[]).some(a=>a.id===r.albumId)))) return '<div class="rg-list">'+sorted.map(row).join('')+'</div>';
   const groups = new Map();
   sorted.forEach(r=>{ const a = r.albumId && (S.recordingAlbums||[]).find(x=>x.id===r.albumId); const k = a ? a.id : ''; if(!groups.has(k)) groups.set(k, {a, recs:[]}); groups.get(k).recs.push(r); });
   const keys = [...groups.keys()].sort((x,y)=>(x?0:1)-(y?0:1) || ((groups.get(x).a||{}).name||'').localeCompare((groups.get(y).a||{}).name||''));
@@ -16647,14 +16816,19 @@ document.addEventListener('click', async e=>{
 }, true);
 document.addEventListener('click', e=>{ if(e.target.closest('.modal-backdrop') && !e.target.closest('.modal')) { if(rgAudio) rgAudio.pause(); } });
 // pick a recording to attach to a class (class pop-up and Links)
-function clsAttachRecording(c, after){
-  const t0 = clsStartMs(c), own = c.kind==='own-lesson';
-  const items = recActive().filter(r=>((r.source||'teaching')==='own-practice')===own && !(r.classIds||[]).includes(c.cid)).map(r=>{
-    const during = recTimeMatches(r).some(x=>x.cid===c.cid), piece = r.linkedNotationId && (c.notationIds||[]).includes(r.linkedNotationId);
+function clsAttachRecording(cls, after){
+  const list = Array.isArray(cls) ? cls : [cls]; if(!list.length) return;
+  const c = list[0], t0 = clsStartMs(c), own = c.kind==='own-lesson';
+  const items = recActive().filter(r=>((r.source||'teaching')==='own-practice')===own && !list.every(x=>(r.classIds||[]).includes(x.cid))).map(r=>{
+    const during = list.some(x=>recTimeMatches(r).some(y=>y.cid===x.cid)), piece = r.linkedNotationId && list.some(x=>(x.notationIds||[]).includes(r.linkedNotationId));
     const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId);
     return {id:r.id, label:r.title||'(untitled)', sub:[fmtDuration(r.durationSec), fmtRecDate(r.createdAt), alb ? alb.name : '', r.notes||''].filter(Boolean).join(' · '), tag: during ? 'Recorded during this class' : (piece ? 'Same notation' : ''), d: Math.abs((r.createdAt||0)-t0)};
   }).sort((a,b)=>(b.tag==='Recorded during this class')-(a.tag==='Recorded during this class') || (b.tag?1:0)-(a.tag?1:0) || a.d-b.d);
-  openPicker('Attach a recording', recClassLabel(c), items, rid=>{ const r = S.recordings.find(x=>x.id===rid); if(r){ recSetClass(r, c.cid, true); persist(); if(after) after(); toast('Recording attached to the class'); } });
+  openPicker('Attach recordings', list.length===1 ? recClassLabel(c) : list.length+' classes', items, rids=>{
+    const snap = rids.map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean).map(r=>({r, was:(r.classIds||[]).slice()}));
+    snap.forEach(x=>list.forEach(k=>recSetClass(x.r, k.cid, true))); persist(); rlRefresh(); if(after) after();
+    undoToast(snap.length+' recording'+(snap.length===1?'':'s')+' attached to '+list.length+' class'+(list.length===1?'':'es'), ()=>{ snap.forEach(x=>{ x.r.classIds = x.was; x.r.updatedAt = Date.now(); }); persist(); rlRefresh(); if(after) after(); });
+  }, {multi:true, done:'Attach'});
 }
 // + New notation for a class with nothing in the library
 let nnClass = null;
@@ -16922,7 +17096,7 @@ function rlRecRow(r){
   if(!cs.length){ const m = rlTime(r).filter(c=>!(r.classOff||[]).includes(c.cid))[0];
     if(m) cls += '<span class="lk-sug" title="Recorded during this class"><button type="button" class="lk-sug-t" data-rlclink="'+r.id+'|'+m.cid+'">'+esc(recClassLabel(m))+'?</button><button type="button" class="lk-sug-x" data-rlcoff="'+r.id+'|'+m.cid+'" title="Not this class">&#10005;</button></span>'; }
   cls += '<button type="button" class="lk-add" data-rlcpick="'+r.id+'" title="Pick the class this recording was made in">'+(cs.length?'+ Another…':'+ Link…')+'</button>';
-  return '<div class="lk-row rl-row"><div class="rl-head"><button type="button" class="rl-title" data-rlopen="'+r.id+'"><span class="rl-ico">&#9835;</span><b>'+esc(r.title||'(untitled)')+'</b></button><span class="lk-meta">'+fmtDuration(r.durationSec)+' · '+fmtRecDate(r.createdAt)+(alb?' · '+esc(alb.name):'')+'</span></div>'+
+  return '<div class="lk-row rl-row" data-rlrid="'+r.id+'"><div class="rl-head"><button type="button" class="rl-title" data-rlopen="'+r.id+'"><span class="rl-ico">&#9835;</span><b>'+esc(r.title||'(untitled)')+'</b></button><span class="lk-meta">'+fmtDuration(r.durationSec)+' · '+fmtRecDate(r.createdAt)+(alb?' · '+esc(alb.name):'')+'</span></div>'+
     '<div class="rl-line"><span class="rl-lbl">Notation</span><div class="lk-chips">'+comp+'</div></div>'+
     '<div class="rl-line"><span class="rl-lbl">Class</span><div class="lk-chips">'+cls+'</div></div></div>';
 }
@@ -16944,6 +17118,7 @@ $('#rlSearch').addEventListener('input', ()=>{ rlLimit = 80; renderRecLinks(); }
 ['rlFAlbum','rlFWho','rlFMonth'].forEach(id=>$('#'+id).addEventListener('change', ()=>{ rlLimit = 80; renderRecLinks(); }));
 $('#rlList').addEventListener('click', e=>{
   const g = sel=>e.target.closest(sel), rec = id=>S.recordings.find(x=>x.id===id); let b;
+  if(rlSelOn && !g('button,input,a,select')){ const row = g('.rl-row[data-rlrid], .lk-row[data-rlcid]'); if(row){ rlToggle(row.dataset.rlrid || row.dataset.rlcid); return; } }
   if((b=g('#rlMore'))){ rlLimit += 120; renderRecLinks(); return; }
   if((b=g('[data-rlopen]'))){ openRecordingView(b.dataset.rlopen); return; }
   if((b=g('[data-rlcopen]'))){ openClassModal(b.dataset.rlcopen); return; }
@@ -17020,19 +17195,7 @@ $('#cRecs').addEventListener('click', e=>{
 
 });
 // student profile: recordings from their classes
-function renderProfRecordings(st){
-  const panel = $('#profRecPanel'); if(!panel || !st) return;
-  const cids = new Set(S.classes.filter(c=>c.studentIds.includes(st.id)).map(c=>c.cid));
-  const fromCls = recActive().filter(r=>(r.classIds||[]).some(id=>cids.has(id))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  const nots = repItems(st).map(x=>x.n).filter(n=>recActive().some(r=>r.linkedNotationId===n.id));
-  const total = new Set([...fromCls.map(r=>r.id), ...recActive().filter(r=>nots.some(n=>n.id===r.linkedNotationId)).map(r=>r.id)]).size;
-  panel.style.display = total ? '' : 'none'; if(!total) return;
-  $('#profRecHint').textContent = total+' recording'+(total===1?'':'s');
-  $('#profRecList').innerHTML =
-    (fromCls.length ? '<div class="rep-type">From '+esc(firstName(st.id))+'’s classes</div>'+recGroupHTML(fromCls, {flat:true, cls:st.id}) : '')+
-    (nots.length ? '<div class="rep-type">For the notations in '+esc(firstName(st.id))+'’s repertoire</div>'+nots.map(n=>{ const rs = recActive().filter(r=>r.linkedNotationId===n.id);
-      return '<details class="rg-more"><summary>'+esc(n.title)+' <span class="rg-n">'+rs.length+'</span></summary>'+recGroupHTML(rs, {})+'</details>'; }).join('') : '');
-}
+function renderProfRecordings(st){ const p = $('#profRecPanel'); if(p) p.style.display = 'none'; }
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-crecopen2]'); if(b) openRecordingView(b.dataset.crecopen2); });
 // after sharing a class recording: offer to mark that class's material as sent
 function recOfferMat(rid){
