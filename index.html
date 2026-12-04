@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03h -->
+<!-- Build: 2027-01-03i -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -824,6 +824,83 @@
   .rec-state-label{color:var(--muted);font-size:.84rem}
   .rec-review{width:100%;display:flex;flex-direction:column;gap:12px;align-items:stretch}
   .rec-review audio{width:100%}
+  /* Recordings library, styled like the Notation library (Build 2027-01-03i) */
+  .lt-short{display:none}
+  .lib-tbtn .lt-long{margin-left:-3px}
+  .lib-tbtn .lt-short + .lt-long{margin-left:0}
+  .lib-tbtn.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+  .lib-tbtn.primary svg{color:#fff}
+  [data-theme="dark"] .lib-tbtn.primary,[data-theme="dark"] .lib-tbtn.primary svg{color:#14181B}
+  .lib-tbtn.primary:hover{filter:brightness(1.05);background:var(--gold);border-color:var(--gold)}
+  .lib-tbtn.gold:not(.primary){border-color:var(--gold);background:var(--gold-bg-subtle);color:var(--gold-ink)}
+  .rec-fixnote{display:flex;align-items:center;gap:10px;margin:12px 20px 0;padding:9px 12px;border:1px solid var(--gold-bg);border-radius:12px;background:var(--gold-bg-subtle);font-size:.84rem;color:var(--ink)}
+  .rec-fixnote:has(#btnFixAllRecordings[style*="none"]){display:none}
+  .rec-fixnote-ico svg{width:18px;height:18px;fill:none;stroke:var(--gold-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .rec-fixnote-t{flex:1 1 auto;min-width:0}
+  .rec-fixnote .nv-btn{height:32px;padding:0 12px;font-size:.8rem}
+  .rec-newalb{margin-left:4px;flex:0 0 auto}
+  #recAlbumHeader{padding:8px 20px 0}
+  .rec-albhead{border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;background:var(--card)}
+  .rec-back{margin:0 0 10px;display:inline-block}
+  .rec-albhead-row{display:flex;align-items:flex-start;gap:12px}
+  .rec-albhead-text{flex:1 1 auto;min-width:0}
+  .rec-albhead-title{font-family:'Marcellus',serif;font-size:1.35rem;line-height:1.2;color:var(--ink)}
+  .rec-albhead-desc{font-size:.86rem;color:var(--muted);margin-top:3px}
+  .rec-row{position:relative;align-items:flex-start;gap:12px;padding:12px 44px 12px 14px;margin-bottom:10px;border-radius:11px}
+  .rec-row.playing{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .rec-row .lib-sel-check{margin-top:10px}
+  .rec-play-btn{width:40px;height:40px;border:1.5px solid var(--gold);background:var(--card);color:var(--gold-ink);font-size:0;margin-top:1px;transition:background .12s,color .12s}
+  .rec-play-btn svg{width:17px;height:17px;fill:currentColor}
+  .rec-play-btn:hover,.rec-row.playing .rec-play-btn{background:var(--gold);color:#fff;border-color:var(--gold)}
+  [data-theme="dark"] .rec-play-btn:hover,[data-theme="dark"] .rec-row.playing .rec-play-btn{color:#14181B}
+  .rec-play-btn.rec-folder{border-color:var(--gold-bg);background:var(--gold-bg-subtle);pointer-events:none}
+  .rec-play-btn.rec-folder svg,.rec-pick-ico svg{fill:none;stroke:var(--gold-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}
+  .rec-pick-ico svg{display:block}
+  .rec-row-head{display:flex;align-items:baseline;gap:10px}
+  .rec-row-title{flex:1 1 auto;min-width:0;font-size:1.02rem;color:var(--ink)}
+  .rec-type-tag{flex:0 0 auto;font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-row-sub{font-size:.8rem;margin-top:3px}
+  .rec-1l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-row-note{font-style:normal;color:var(--muted);opacity:1}
+  .rec-row-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:5px}
+  .rec-dur{font-variant-numeric:tabular-nums}
+  .rec-row.playing .rec-dur{color:var(--gold-ink);font-weight:700}
+  .rec-inalb{display:inline-flex;align-items:center;gap:4px}
+  .rec-inalb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+  .rec-row .rec-waveform-wrap{margin-top:8px}
+  .rec-more{position:absolute;right:6px;bottom:6px}
+  .rec-more-btn{width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .rec-more-btn:hover,.rec-more-btn[aria-expanded="true"]{background:var(--line-soft);color:var(--ink)}
+  .rec-more-btn svg{width:18px;height:18px;fill:currentColor}
+  .rec-more .dd-menu svg{width:16px;height:16px;fill:none;stroke:var(--gold-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  .dd-menu .dd-danger,.dd-menu .dd-danger svg{color:var(--red-ink);stroke:var(--red-ink)}
+  body.lib-selecting .rec-more{display:none}
+  .rec-chev{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1.4rem;line-height:1}
+  .rec-album .nt-tags{margin-top:6px}
+  /* shared Select many bar (Notation + Recordings) */
+  .lib-sel-bar{border-color:var(--gold-bg);padding:12px 14px}
+  .lib-sel-bar #libSelCount{font-size:.92rem}
+  .lib-sel-bar .lib-selall{margin-left:4px}
+  .lib-sel-bar .tb-btn{height:34px;padding:0 13px;font-size:.82rem}
+  .lib-sel-bar .tb-danger,.lib-sel-bar .tb-danger svg{color:var(--red-ink)}
+  .lib-sel-bar .tb-danger:hover{border-color:var(--red);background:var(--red-bg)}
+  .lib-sel-bar .nv-btn.gold:not(.primary){border-color:var(--gold);background:var(--gold-bg-subtle);color:var(--gold-ink)}
+  .lib-sel-bar .tb-btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .lib-sel-bar .tb-btn:disabled:hover{border-color:var(--line);background:var(--card)}
+  .lib-sel-bar .nv-btn.primary:disabled:hover{border-color:var(--gold);background:var(--gold)}
+  .lib-enh-lbl{font-size:.8rem;color:var(--muted);font-weight:600}
+  .lib-enh-seg{flex:1 1 auto;max-width:360px}
+  .lib-enh-seg button{padding:6px 0;font-size:.82rem}
+  @media (max-width:600px){
+    .lt-short{display:inline}
+    .studio-pane[data-pane="recordings"] .lib-bar{gap:6px}
+    .studio-pane[data-pane="recordings"] .lib-bar .lib-tbtn{padding:0 4px;gap:5px;font-size:.78rem;min-width:0}
+    .studio-pane[data-pane="recordings"] .lib-bar .lib-filter-wrap{min-width:0}
+    #recAlbumHeader{padding:8px 14px 0}
+    .rec-fixnote{margin:12px 14px 0}
+    .rec-row{padding:11px 40px 11px 12px;gap:10px}
+    .lib-sel-bar .lib-acts .tb-btn{flex:1 1 auto;justify-content:center;padding:0 10px}
+  }
   /* sliders: one style everywhere (Build 2027-01-03h) */
   :root{--range-track:#E1E7EE}
   [data-theme="dark"]{--range-track:#2E3A47}
@@ -2499,36 +2576,43 @@
 
       <div class="studio-pane" data-pane="recordings" style="display:none">
         <div class="panel">
-          <div class="panel-head"><h3>Recordings</h3><span class="hint">your voice recording library — for what you teach and your own practice recordings</span></div>
+          <div class="panel-head"><h3>Recordings</h3><span class="hint">your recording library</span></div>
           <div class="studio-banner-wrap">
             <img id="recordingsBannerImg" class="banner studio-banner" alt="Recordings">
           </div>
           <div class="not-toolbar">
-            <input id="recSearch" class="search-input" placeholder="Search title, raga, tala, composer…" style="flex:1 1 220px;min-width:0">
-            <button class="btn gold" id="btnNewRecording">&#127908; New recording</button>
-            <button class="btn" id="btnUploadRecording">&#128228; Upload recording</button>
+            <div class="tp-seg lib-src" id="recSrcSeg" role="group" aria-label="Library"><button type="button" id="recSrcTeachingBtn" data-src="teaching">My Teaching</button><button type="button" id="recSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button></div>
+          </div>
+          <div class="not-toolbar lib-bar">
+            <input id="recSearch" class="search-input" placeholder="Search title, raga, tala, composer…">
+            <button type="button" class="lib-tbtn primary" id="btnNewRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="lt-short">Record</span><span class="lt-long">New recording</span></button>
+            <button type="button" class="lib-tbtn" id="btnUploadRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload<span class="lt-long"> recording</span></button>
             <input id="recUploadFile" type="file" accept="audio/*" multiple style="display:none">
-            <button class="btn tiny" id="btnFixAllRecordings" style="display:none">Fix all playback</button>
-            <button class="btn tiny" id="recSelectBtn" title="Tick several recordings — or press and hold any one">&#9745; Select many</button>
+            <button type="button" class="lib-tbtn" id="recSelectBtn" title="Tick several recordings — or press and hold any one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select<span class="lt-long"> many</span></button>
+            <span class="row-more lib-filter-wrap"><button type="button" class="lib-tbtn" id="recFilterBtn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<span class="lt-long"> &amp; sort</span> <span id="recFilterCount"></span></button>
+              <div class="lib-filter-panel" id="recFilterPanel" hidden>
+                <label>Sort<select id="recSortBy">
+                  <option value="createdAt">Date added (newest first)</option>
+                  <option value="createdAtAsc">Date added (oldest first)</option>
+                  <option value="title">Alphabetical (A–Z)</option>
+                  <option value="type">Type</option>
+                  <option value="raga">Raga</option>
+                  <option value="tala">Tala</option>
+                  <option value="composer">Composer</option>
+                </select></label>
+                <label>Type<select id="recFilterType"><option value="">All types</option></select></label>
+                <label>Raga<select id="recFilterRaga"><option value="">All ragas</option></select></label>
+                <label>Tala<select id="recFilterTala"><option value="">All talas</option></select></label>
+                <label>Composer<select id="recFilterComposer"><option value="">All composers</option></select></label>
+                <div class="lib-filter-foot"><button type="button" class="tp-linkbtn" id="recFilterClear">Clear all</button><button type="button" class="btn small gold" id="recFilterDone">Done</button></div>
+              </div>
+            </span>
           </div>
-          <div class="not-toolbar" style="padding-top:8px">
-            <button type="button" class="btn gold" id="recSrcTeachingBtn" data-src="teaching">My Teaching</button>
-            <button type="button" class="btn" id="recSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button>
-          </div>
-          <div class="not-toolbar" style="padding-top:10px">
-            <select id="recSortBy" title="Sort by">
-              <option value="title">Sort: Alphabetical (A–Z)</option>
-              <option value="type">Sort: Type</option>
-              <option value="raga">Sort: Raga</option>
-              <option value="tala">Sort: Tala</option>
-              <option value="composer">Sort: Composer</option>
-              <option value="createdAt">Sort: Date added (newest first)</option>
-              <option value="createdAtAsc">Sort: Date added (oldest first)</option>
-            </select>
-            <select id="recFilterType"><option value="">All types</option></select>
-            <select id="recFilterRaga"><option value="">All ragas</option></select>
-            <select id="recFilterTala"><option value="">All talas</option></select>
-            <select id="recFilterComposer"><option value="">All composers</option></select>
+          <div class="rec-fixnote" id="recFixNote"><span class="rec-fixnote-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></svg></span><span class="rec-fixnote-t">Some recordings may not play on iPhone or iPad.</span><button type="button" class="nv-btn" id="btnFixAllRecordings" style="display:none">Fix all</button></div>
+          <div class="not-toolbar lib-filterbar" style="padding-top:8px">
+            <span class="lib-chips" id="recChips"></span>
+            <span class="lib-count" id="recCount"></span>
+            <button type="button" class="nv-link rec-newalb" id="recNewAlbumBtn">+ New album</button>
           </div>
           <div id="recAlbumHeader" style="display:none"></div>
           <div class="rec-list" id="recordingsList"></div>
@@ -3063,22 +3147,20 @@
 <div class="lib-sel-bar" id="libSelBar" style="display:none" role="region" aria-label="Selection actions">
   <div class="row">
     <b id="libSelCount">0 selected</b>
+    <button type="button" class="nv-link lib-selall" id="libSelAll">Select all</button>
     <span style="flex:1 1 auto"></span>
-    <button type="button" class="btn tiny" id="libSelAll">Select all</button>
-    <button type="button" class="btn tiny" id="libSelDone">Done</button>
+    <button type="button" class="nv-btn tb-btn" id="libSelDone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</button>
   </div>
-  <div class="row">
-    <button type="button" class="btn small gold" id="libActDownload" disabled>Download</button>
-    <button type="button" class="btn small" id="libActShare" disabled>Share</button>
-    <button type="button" class="btn small" id="libActEnhance" disabled style="display:none">&#10024; Enhance</button>
-    <button type="button" class="btn small" id="libActAlbum" disabled style="display:none">&#128193; Move to album</button>
-    <button type="button" class="btn small" id="libActDelete" disabled style="color:var(--red)">Delete</button>
+  <div class="row lib-acts">
+    <button type="button" class="nv-btn primary tb-btn" id="libActDownload" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</button>
+    <button type="button" class="nv-btn tb-btn" id="libActShare" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share</button>
+    <button type="button" class="nv-btn tb-btn" id="libActEnhance" disabled style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Enhance</button>
+    <button type="button" class="nv-btn tb-btn" id="libActAlbum" disabled style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>Move to album</button>
+    <button type="button" class="nv-btn tb-btn tb-danger" id="libActDelete" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Delete</button>
   </div>
   <div class="row" id="libEnhanceRow" style="display:none">
-    <span class="tiny" style="color:var(--muted)">Enhance with:</span>
-    <button type="button" class="btn tiny" data-bulk-preset="natural">Natural</button>
-    <button type="button" class="btn tiny" data-bulk-preset="clear">Clear</button>
-    <button type="button" class="btn tiny" data-bulk-preset="warm">Warm</button>
+    <span class="lib-enh-lbl">Enhance with</span>
+    <span class="tp-seg lib-enh-seg"><button type="button" data-bulk-preset="natural">Natural</button><button type="button" data-bulk-preset="clear">Clear</button><button type="button" data-bulk-preset="warm">Warm</button></span>
   </div>
   <div class="row" id="libSelStatusRow" style="display:none"><span class="tiny" id="libSelStatus" style="color:var(--muted)"></span></div>
 </div>
@@ -11526,7 +11608,7 @@ const libActiveKind = () => libSel.notation.on ? 'notation' : (libSel.recording.
 const libSafeName = t => (t||'untitled').replace(/[^\w\-]+/g,'_');
 function libItem(kind,id){ return LIB[kind].items().find(x=>x.id===id); }
 function libEnter(kind,id){
-  const st=libSel[kind]; st.on=true;
+  const st=libSel[kind]; if(!st.on) st.set.clear(); st.on=true;
   if(id){ st.set.add(id); libPrefetch(kind,id); }
   libRefresh(kind);
 }
@@ -11573,8 +11655,8 @@ function libUpdateBar(){
   $$('#libEnhanceRow [data-bulk-preset]').forEach(b=> b.disabled = libEnhanceBusy);
   $('#libSelAll').disabled = $('#libSelDone').disabled = libEnhanceBusy;
   $('#libSelStatusRow').style.display = $('#libSelStatus').textContent ? 'flex' : 'none';
-  $('#libActDownload').textContent = kind==='notation' ? 'Download…' : 'Download';
-  $('#libActShare').textContent = libPreparedShare ? 'Ready — tap to share' : 'Share';
+  $('#libActDownload').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'+(kind==='notation' ? 'Download…' : 'Download');
+  $('#libActShare').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>'+(libPreparedShare ? 'Ready — tap to share' : 'Share');
 }
 // Called for every card/row as the list renders: normal tap opens it; in select mode a tap toggles
 // it; pressing and holding (touch or mouse) starts select mode with that item ticked.
@@ -11586,18 +11668,19 @@ function libAttachSelection(kind,id,el,openFn){
     el.insertBefore(chk, el.firstChild);
     el.addEventListener('click', e=>{
       if(Date.now()-libLastLongPress<700) return;          // the release of the press that started select mode
-      if(e.target.closest('.rec-play-btn,.rec-waveform-wrap')) return;
+      if(e.target.closest('.rec-play-btn,.rec-waveform-wrap,.row-more')) return;
       if(e.target!==chk) chk.checked=!chk.checked;
       libToggle(kind,id,chk.checked);
       el.classList.toggle('lib-selected', chk.checked);
     });
     return;
   }
-  el.addEventListener('click', ()=>{ if(Date.now()-libLastLongPress<700) return; openFn(); });
+  el.addEventListener('click', e=>{ if(Date.now()-libLastLongPress<700) return; if(e.target.closest('.row-more')) return; openFn(); });
   let timer=null, sx=0, sy=0;
   const cancel=()=>{ if(timer){ clearTimeout(timer); timer=null; } };
   el.addEventListener('pointerdown', e=>{
     if(e.pointerType==='mouse' && e.button!==0) return;
+    if(e.target.closest('.row-more,.rec-play-btn')) return;
     sx=e.clientX; sy=e.clientY; cancel();
     timer=setTimeout(()=>{ timer=null; libLastLongPress=Date.now(); try{ navigator.vibrate && navigator.vibrate(18); }catch(_){} libEnter(kind,id); }, 480);
   });
@@ -15971,7 +16054,7 @@ $('#notFilterTaught').addEventListener('change', e=>{ notTaughtFilter = e.target
 /* =====================================================
    RECORDINGS LIBRARY
    ===================================================== */
-let recSearchQuery = '', recTypeFilter = '', recRagaFilter = '', recTalaFilter = '', recComposerFilter = '', recSortBy = 'title', recSourceFilter = 'teaching', recAlbumOpen = '';
+let recSearchQuery = '', recTypeFilter = '', recRagaFilter = '', recTalaFilter = '', recComposerFilter = '', recSortBy = 'createdAt', recSourceFilter = 'teaching', recAlbumOpen = '';
 // Enhance now lives in the shared "Select many" bar (next to Download / Share / Delete) and works on
 // whatever recordings are ticked there.
 $('#libActEnhance').addEventListener('click', ()=>{
@@ -16055,23 +16138,37 @@ function matchesRecordingFilter(r){
   return true;
 }
 function renderRecordingsFilters(){
-  const typeSel = $('#recFilterType');
-  if(typeSel){
-    const current = typeSel.value;
-    const used = Array.from(new Set((S.recordings||[]).map(r=>r.type).filter(Boolean)));
-    const ordered = [...NOTATION_TYPES.filter(t=>used.includes(t)), ...used.filter(t=>!NOTATION_TYPES.includes(t))];
-    typeSel.innerHTML = '<option value="">All types</option>' + ordered.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');
-    if(ordered.includes(current)) typeSel.value = current;
-    else recTypeFilter = '';
-  }
-  const fill=(id,field,varSet)=>{
-    const sel = $('#'+id); if(!sel) return;
-    const current = sel.value;
-    const vals = Array.from(new Set((S.recordings||[]).map(r=>r[field]).filter(Boolean))).sort();
-    sel.innerHTML = '<option value="">All '+varSet+'</option>' + vals.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
-    if(vals.includes(current)) sel.value = current;
+  const typeSel = $('#recFilterType'); if(!typeSel) return;
+  const pool = (S.recordings||[]).filter(r=>!r.deletedAt && (r.source||'teaching')===recSourceFilter);   // only this library's values
+  const keep = (selEl, vals, label, cur)=>{
+    selEl.innerHTML = '<option value="">'+label+'</option>' + vals.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+    if(vals.includes(cur)){ selEl.value = cur; return cur; }
+    selEl.value = ''; return '';
   };
-  fill('recFilterRaga','raga','ragas'); fill('recFilterTala','tala','talas'); fill('recFilterComposer','composer','composers');
+  const used = Array.from(new Set(pool.map(r=>r.type).filter(Boolean)));
+  const ordered = [...NOTATION_TYPES.filter(t=>used.includes(t)), ...used.filter(t=>!NOTATION_TYPES.includes(t))];
+  recTypeFilter = keep(typeSel, ordered, 'All types', recTypeFilter);
+  const vals = f=>Array.from(new Set(pool.map(r=>r[f]).filter(Boolean))).sort((a,b)=>a.localeCompare(b));
+  recRagaFilter = keep($('#recFilterRaga'), vals('raga'), 'All ragas', recRagaFilter);
+  recTalaFilter = keep($('#recFilterTala'), vals('tala'), 'All talas', recTalaFilter);
+  recComposerFilter = keep($('#recFilterComposer'), vals('composer'), 'All composers', recComposerFilter);
+  $('#recSortBy').value = recSortBy;
+  const cnt = src=>(S.recordings||[]).filter(r=>!r.deletedAt && (r.source||'teaching')===src).length;
+  $('#recSrcTeachingBtn').textContent = 'My Teaching · '+cnt('teaching');
+  $('#recSrcOwnBtn').textContent = 'My Lessons/Practice · '+cnt('own-practice');
+  $$('#recSrcSeg button').forEach(b=>{ const on=b.dataset.src===recSourceFilter; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+}
+function recRenderChips(){
+  const chips = [];
+  const add = (lbl, val, clear)=>{ if(val) chips.push('<button type="button" class="lib-chip" data-clr="'+clear+'">'+lbl+': <b>'+esc(val)+'</b> &#10005;</button>'); };
+  add('Type', recTypeFilter, 'type'); add('Raga', recRagaFilter, 'raga'); add('Tala', recTalaFilter, 'tala'); add('Composer', recComposerFilter, 'composer');
+  $('#recChips').innerHTML = chips.join('');
+  $('#recFilterCount').textContent = chips.length ? '('+chips.length+')' : '';
+  $('#recFilterBtn').classList.toggle('on', chips.length>0);
+}
+function fmtTotalMins(sec){
+  const m = Math.round((sec||0)/60); if(!m) return '';
+  return m<60 ? m+' min' : Math.floor(m/60)+' h'+(m%60 ? ' '+(m%60)+' min' : '');
 }
 function fmtBytesShort(n){
   if(n==null) return '';
@@ -16148,15 +16245,19 @@ function renderRecAlbumHeader(){
   if(!a){ el.style.display = 'none'; el.innerHTML = ''; return; }
   const n = albumCount(a.id);
   el.style.display = '';
-  el.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0 12px">'
-    + '<button type="button" class="btn tiny" id="albBack">&#8592; All recordings</button>'
-    + '<div style="flex:1 1 180px;min-width:0"><div style="font-weight:700">&#128193; '+esc(a.name)+'</div>'
-    + (a.description ? '<div class="tiny" style="color:var(--muted)">'+esc(a.description)+'</div>' : '')
-    + '<div class="tiny" style="color:var(--muted)">'+n+' recording'+(n===1?'':'s')+'</div></div>'
-    + '<button type="button" class="btn tiny" id="albEdit">Edit</button>'
-    + '<button type="button" class="btn tiny" id="albDelete" style="color:var(--red)">Delete album</button></div>';
+  el.innerHTML = '<div class="rec-albhead">'
+    + '<button type="button" class="nv-link rec-back" id="albBack">&#8592; All recordings</button>'
+    + '<div class="rec-albhead-row"><span class="rec-play-btn rec-folder" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></span>'
+    + '<div class="rec-albhead-text"><div class="nv-type">Album</div>'
+    + '<div class="rec-albhead-title">'+esc(a.name)+'</div>'
+    + (a.description ? '<div class="rec-albhead-desc">'+esc(a.description)+'</div>' : '')
+    + '</div><div class="nv-head-acts">'
+    + '<button type="button" class="nv-ibtn" id="albEdit" title="Edit album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg><span>Edit</span></button>'
+    + '<button type="button" class="nv-ibtn danger" id="albDelete" title="Delete album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg><span>Delete</span></button>'
+    + '</div></div></div>';
   $('#albBack').addEventListener('click', ()=>{ recAlbumOpen=''; renderRecordingsList(); });
   $('#albEdit').addEventListener('click', ()=>{
+    $('#albEditTitle').textContent = 'Edit album'; $('#albEditSave').textContent = 'Save';
     $('#albEditName').value = a.name; $('#albEditDesc').value = a.description||'';
     $('#albEditSave').dataset.albumId = a.id; openModal('m-rec-album-edit');
   });
@@ -16171,8 +16272,16 @@ function renderRecAlbumHeader(){
   });
 }
 $('#albEditSave').addEventListener('click', ()=>{
-  const a = (S.recordingAlbums||[]).find(x=>x.id===$('#albEditSave').dataset.albumId); if(!a) return;
   const name = $('#albEditName').value.trim(); if(!name){ toast('Give the album a name'); return; }
+  const wantId = $('#albEditSave').dataset.albumId;
+  if(!wantId){   // + New album
+    const now = Date.now();
+    (S.recordingAlbums ||= []).push({id:newAlbumId(), name, description:$('#albEditDesc').value.trim(), source:recSourceFilter, createdAt:now, updatedAt:now});
+    persist(); closeModal('m-rec-album-edit'); renderRecordingsList();
+    toast('Album “'+name+'” created — tick recordings and choose Move to album, or use ⋯ on any recording');
+    return;
+  }
+  const a = (S.recordingAlbums||[]).find(x=>x.id===wantId); if(!a) return;
   a.name = name; a.description = $('#albEditDesc').value.trim(); a.updatedAt = Date.now();
   persist(); closeModal('m-rec-album-edit'); renderRecordingsList();
 });
@@ -16183,7 +16292,7 @@ function renderAlbumPick(){
   const albums = albumsForSource().filter(a=>a.id!==recAlbumOpen).sort((a,b)=>a.name.localeCompare(b.name));
   const anyFiled = ids.some(id=>recAlbumOf(S.recordings.find(r=>r.id===id)));
   const rowStyle = 'display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer';
-  let html = albums.map(a=>'<div data-alb="'+a.id+'" style="'+rowStyle+'"><span>&#128193;</span><div style="flex:1;min-width:0"><div>'+esc(a.name)+'</div>'
+  let html = albums.map(a=>'<div data-alb="'+a.id+'" style="'+rowStyle+'"><span class="rec-pick-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></span><div style="flex:1;min-width:0"><div>'+esc(a.name)+'</div>'
     + (a.description?'<div class="tiny" style="color:var(--muted)">'+esc(a.description)+'</div>':'')
     + '</div><span class="tiny" style="color:var(--muted)">'+albumCount(a.id)+'</span></div>').join('');
   if(anyFiled) html += '<div data-alb-none="1" style="'+rowStyle+'"><span>&#8617;</span><div>Take out of album (back to the main list)</div></div>';
@@ -16210,48 +16319,81 @@ $('#albPickList').addEventListener('click', e=>{
   moveRecordingsToAlbum(ids, row.hasAttribute('data-alb-none') ? '' : row.dataset.alb);
 });
 
+const REC_ICO = {
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+  more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
+  share:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>', dl:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', bin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>'
+};
 function renderRecordingsList(){
   refreshRecDriveStorageNote();
   renderRecAlbumHeader();
+  recRenderChips();
   const listEl = $('#recordingsList'); if(!listEl) return;
   const list = (S.recordings||[]).filter(matchesRecordingFilter).sort((a,b)=>libSortCompare(a,b,recSortBy));
   listEl.innerHTML = '';
   const empty = $('#recordingsEmpty');
   const albums = visibleAlbums();
+  // summary line: "6 recordings · 1 album · 21 min"
+  const base = (S.recordings||[]).filter(r=>!r.deletedAt && (r.source||'teaching')===recSourceFilter && (!recAlbumOpen || r.albumId===recAlbumOpen));
+  const filtering = recIsFiltering(), shown = filtering ? list : base;
+  const nA = recAlbumOpen ? 0 : albumsForSource().length;
+  const mins = fmtTotalMins(shown.reduce((t,r)=>t+(r.durationSec||0),0));
+  $('#recCount').textContent = base.length||nA ? ((filtering ? list.length+' of ' : '')+base.length+' recording'+(base.length===1?'':'s')
+    + (nA && !filtering ? ' · '+nA+' album'+(nA===1?'':'s') : '') + (mins ? ' · '+mins : '')) : '';
+  $('#recNewAlbumBtn').style.display = recAlbumOpen ? 'none' : '';
   if(!list.length && !albums.length){
     empty.style.display = '';
-    $('#recordingsEmptyMsg').textContent = recAlbumOpen ? 'This album is empty — go back, tap Select many, tick recordings and choose Move to album.'
-      : ((S.recordings||[]).length ? 'Nothing matches this search or filter.' : 'No recordings yet — tap New recording to make your first one.');
+    $('#recordingsEmptyMsg').textContent = recAlbumOpen ? 'This album is empty — use ⋯ on a recording, or Select, then Move to album.'
+      : ((S.recordings||[]).length ? 'Nothing matches this search or filter.' : 'No recordings yet — tap Record to make your first one.');
   } else { empty.style.display = 'none'; }
   albums.forEach(a=>{
     const n = albumCount(a.id);
     const row = document.createElement('div');
-    row.className = 'rec-row';
+    row.className = 'rec-row rec-album';
     row.innerHTML =
-      '<div class="rec-play-btn" style="pointer-events:none;font-size:1rem">&#128193;</div>'+
-      '<div class="rec-row-body"><div class="rec-row-title">'+esc(a.name)+'</div>'+
-      (a.description ? '<div class="rec-row-note">'+esc(a.description)+'</div>' : '')+
-      '<div class="rec-row-sub">Album · '+n+' recording'+(n===1?'':'s')+'</div></div>'+
-      '<div style="color:var(--muted);font-size:1.3rem;flex:0 0 auto">&#8250;</div>';
+      '<span class="rec-play-btn rec-folder" aria-hidden="true">'+REC_ICO.folder+'</span>'+
+      '<div class="rec-row-body"><div class="rec-row-head"><div class="rec-row-title">'+esc(a.name)+'</div><span class="rec-type-tag">Album</span></div>'+
+      (a.description ? '<div class="rec-row-sub rec-1l">'+esc(a.description)+'</div>' : '')+
+      '<div class="nt-tags"><span class="nt-tag pdf">'+n+' recording'+(n===1?'':'s')+'</span></div></div>'+
+      '<span class="rec-chev" aria-hidden="true">&#8250;</span>';
     row.addEventListener('click', ()=>{
       if(libSel.recording.on) return;            // in select mode, albums aren't selectable — use Move to album
       recAlbumOpen = a.id; renderRecordingsList(); window.scrollTo({top:0});
     });
     listEl.appendChild(row);
   });
+  const groupBy = ['type','raga','tala','composer'].includes(recSortBy) ? recSortBy : '';
+  let lastGroup = null;
   list.forEach(r=>{
+    if(groupBy){
+      const g = r[groupBy] || 'Not set';
+      if(g!==lastGroup){ lastGroup = g; const cnt = list.filter(x=>(x[groupBy]||'Not set')===g).length;
+        listEl.insertAdjacentHTML('beforeend','<div class="not-group">'+esc(g)+' <span>'+cnt+'</span></div>'); }
+    }
     const row = document.createElement('div');
-    row.className = 'rec-row';
     const isPlaying = recPlayingId === r.id;
-    const tags = recordingTagsLine(r);
+    row.className = 'rec-row'+(isPlaying?' playing':'');
+    const sub = [r.raga,r.tala,r.composer].filter(Boolean).map(esc).join(' · ');
+    const alb = !recAlbumOpen && recAlbumOf(r);
     row.innerHTML =
-      '<button type="button" class="rec-play-btn" aria-label="'+(isPlaying?'Pause':'Play')+'">'+(isPlaying?'&#10074;&#10074;':'&#9658;')+'</button>'+
-      '<div class="rec-row-body"><div class="rec-row-title">'+esc(r.title||'(untitled)')+'</div>'+
-      (tags ? '<div class="rec-row-sub">'+esc(tags)+'</div>' : '')+
-      (r.notes ? '<div class="rec-row-note">'+esc(r.notes)+'</div>' : '')+
-      '<div class="rec-row-sub">'+fmtDuration(r.durationSec)+' · '+fmtRecDate(r.createdAt)+(!recAlbumOpen && recAlbumOf(r) ? ' · &#128193; '+esc(recAlbumOf(r).name) : '')+'</div>'+
-      '<div class="rec-waveform-wrap'+(isPlaying?' on':'')+'" data-recid="'+r.id+'"><canvas></canvas><div class="rec-waveform-progress"></div></div>'+
-      '</div>';
+      '<button type="button" class="rec-play-btn" aria-label="'+(isPlaying?'Pause':'Play')+'">'+(isPlaying?REC_ICO.pause:REC_ICO.play)+'</button>'+
+      '<div class="rec-row-body">'+
+        '<div class="rec-row-head"><div class="rec-row-title">'+esc(r.title||'(untitled)')+'</div>'+(r.type ? '<span class="rec-type-tag">'+esc(r.type)+'</span>' : '')+'</div>'+
+        (sub ? '<div class="rec-row-sub rec-1l">'+sub+'</div>' : '')+
+        (r.notes ? '<div class="rec-row-note rec-1l">'+esc(r.notes)+'</div>' : '')+
+        '<div class="rec-row-meta"><span class="rec-dur" data-recdur="'+r.id+'">'+(isPlaying && recSharedAudio.duration ? fmtDuration(recSharedAudio.currentTime)+' / '+fmtDuration(r.durationSec||recSharedAudio.duration) : fmtDuration(r.durationSec))+'</span>'+
+          '<span>&middot;</span><span>'+fmtRecDate(r.createdAt)+'</span>'+
+          (alb ? '<span>&middot;</span><span class="rec-inalb">'+REC_ICO.folder+esc(alb.name)+'</span>' : '')+'</div>'+
+        '<div class="rec-waveform-wrap'+(isPlaying?' on':'')+'" data-recid="'+r.id+'"><canvas></canvas><div class="rec-waveform-progress"></div></div>'+
+      '</div>'+
+      '<span class="row-more rec-more"><button type="button" class="rec-more-btn" data-billmore data-recmore="'+r.id+'" aria-expanded="false" aria-label="More actions" title="More">'+REC_ICO.more+'</button><span class="dd-menu">'+
+        (navigator.share ? '<button type="button" data-recact="share" data-id="'+r.id+'">'+REC_ICO.share+'Share</button>' : '')+
+        '<button type="button" data-recact="download" data-id="'+r.id+'">'+REC_ICO.dl+'Download</button>'+
+        '<button type="button" data-recact="album" data-id="'+r.id+'">'+REC_ICO.folder+'Move to album</button>'+
+        '<button type="button" class="dd-danger" data-recact="delete" data-id="'+r.id+'">'+REC_ICO.bin+'Delete</button>'+
+      '</span></span>';
     row.querySelector('.rec-play-btn').addEventListener('click', e=>{ e.stopPropagation(); toggleRecordingPlayback(r.id); });
     libAttachSelection('recording', r.id, row, ()=>openRecordingView(r.id)); // in select mode, tapping the row toggles it instead of opening the editor
     const wfWrap = row.querySelector('.rec-waveform-wrap');
@@ -16572,6 +16714,8 @@ recSharedAudio.addEventListener('timeupdate', ()=>{
   const frac = recSharedAudio.currentTime/recSharedAudio.duration;
   const bar = wrap.querySelector('.rec-waveform-progress');
   if(bar) bar.style.width = (frac*100)+'%';
+  const t = document.querySelector('[data-recdur="'+recPlayingId+'"]');
+  if(t) t.textContent = fmtDuration(recSharedAudio.currentTime)+' / '+fmtDuration(recSharedAudio.duration);
 });
 let pendingRecordingTags = null; // set by "Record student singing this" in a notation view — applied to the next saved recording
 let notationLinkTargetRecordingId = null; // set by "Create notation from this" in a recording view — the new/edited notation gets linked back to this recording on save
@@ -17272,7 +17416,7 @@ $('#recUploadFile').addEventListener('change', async (e)=>{
   btn.disabled = true;
   let ok = 0, unconvertedCount = 0, lastEntry = null;
   for(const file of files){
-    btn.textContent = files.length>1 ? '\u{1F4E4} Uploading… ('+(ok+1)+'/'+files.length+')' : '\u{1F4E4} Uploading…';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>'+(files.length>1 ? 'Uploading… ('+(ok+1)+'/'+files.length+')' : 'Uploading…');
     try{
       const {entry, converted} = await importOneRecording(file);
       ok++; lastEntry = entry;
@@ -17282,7 +17426,7 @@ $('#recUploadFile').addEventListener('change', async (e)=>{
     }
   }
   btn.disabled = false;
-  btn.innerHTML = '&#128228; Upload recording';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload<span class="lt-long"> recording</span>';
   renderRecordingsFilters(); renderRecordingsList(); scheduleSync();
   if(ok>0){
     toast(ok+' recording'+(ok>1?'s':'')+' uploaded'+(unconvertedCount?' ('+unconvertedCount+' kept in original format — could not convert)':''));
@@ -17296,8 +17440,6 @@ $('#recUploadFile').addEventListener('change', async (e)=>{
 $('#recSearch').addEventListener('input', e=>{ recSearchQuery = e.target.value.trim(); renderRecordingsList(); });
 function setRecSourceFilter(src){
   recSourceFilter = src; recAlbumOpen = '';
-  $('#recSrcTeachingBtn').className = 'btn'+(src==='teaching'?' gold':'');
-  $('#recSrcOwnBtn').className = 'btn'+(src==='own-practice'?' gold':'');
   renderRecordingsFilters(); renderRecordingsList();
 }
 $('#recSrcTeachingBtn').addEventListener('click', ()=>setRecSourceFilter('teaching'));
@@ -17307,6 +17449,63 @@ $('#recFilterRaga').addEventListener('change', e=>{ recRagaFilter = e.target.val
 $('#recFilterTala').addEventListener('change', e=>{ recTalaFilter = e.target.value; renderRecordingsList(); });
 $('#recFilterComposer').addEventListener('change', e=>{ recComposerFilter = e.target.value; renderRecordingsList(); });
 $('#recSortBy').addEventListener('change', e=>{ recSortBy = e.target.value; renderRecordingsList(); });
+(function(){ // the Filter & sort panel, as in the Notation library
+  const btn=$('#recFilterBtn'), panel=$('#recFilterPanel');
+  const close=()=>{ panel.hidden=true; btn.setAttribute('aria-expanded','false'); };
+  btn.addEventListener('click', e=>{ e.stopPropagation(); const open=panel.hidden; panel.hidden=!open; btn.setAttribute('aria-expanded', open?'true':'false'); });
+  $('#recFilterDone').addEventListener('click', close);
+  $('#recFilterClear').addEventListener('click', ()=>{ recTypeFilter=recRagaFilter=recTalaFilter=recComposerFilter=''; renderRecordingsFilters(); renderRecordingsList(); });
+  document.addEventListener('click', e=>{ if(!panel.hidden && !e.target.closest('#recFilterPanel') && !e.target.closest('#recFilterBtn')) close(); });
+  $('#recChips').addEventListener('click', e=>{ const c=e.target.closest('[data-clr]'); if(!c) return; const k=c.dataset.clr;
+    if(k==='type') recTypeFilter=''; if(k==='raga') recRagaFilter=''; if(k==='tala') recTalaFilter=''; if(k==='composer') recComposerFilter='';
+    renderRecordingsFilters(); renderRecordingsList(); });
+})();
+// + New album (no need to select recordings first)
+$('#recNewAlbumBtn').addEventListener('click', ()=>{
+  $('#albEditTitle').textContent = 'New album';
+  $('#albEditName').value = ''; $('#albEditDesc').value = '';
+  $('#albEditSave').dataset.albumId = ''; $('#albEditSave').textContent = 'Create album';
+  openModal('m-rec-album-edit'); setTimeout(()=>$('#albEditName').focus(), 120);
+});
+// ⋯ menu on each recording: Share / Download / Move to album / Delete
+const recMenuBlob = new Map();
+function recMenuFetch(r){ if(!recMenuBlob.has(r.id)) recMenuBlob.set(r.id, mediaGetWithDriveFallback('recording-audio:'+r.id, r.driveFileId).catch(()=>null)); return recMenuBlob.get(r.id); }
+async function recDownloadOne(r){
+  let rec;
+  try{ rec = await recMenuFetch(r); }catch(e){ rec = null; }
+  if(!rec){ recMenuBlob.delete(r.id); toast('Recording not found on this device or in Drive'); return; }
+  const fname = (r.title||'recording').replace(/[^\w\-]+/g,'_')+'.'+audioExtFromType(rec.blob.type);
+  const url = URL.createObjectURL(rec.blob);
+  const a=document.createElement('a'); a.href=url; a.download=fname;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  toast('Downloaded');
+}
+async function recShareOne(r){
+  const rec = await recMenuFetch(r);
+  if(!rec){ recMenuBlob.delete(r.id); toast('Recording not found on this device or in Drive'); return; }
+  const file = new File([rec.blob], (r.title||'recording').replace(/[^\w\-]+/g,'_')+'.'+audioExtFromType(rec.blob.type), {type:rec.blob.type});
+  if(!(navigator.canShare && navigator.canShare({files:[file]}))){ toast('Sharing files isn\'t supported here — use Download'); return; }
+  try{ await navigator.share({files:[file], title:r.title||'Recording'}); }
+  catch(e){ if(e && e.name!=='AbortError') toast('Could not share — try again, or use Download'); }
+}
+document.addEventListener('click', e=>{
+  const more = e.target.closest('[data-recmore]');
+  if(more){ const r=S.recordings.find(x=>x.id===more.dataset.recmore); if(r && navigator.share) recMenuFetch(r); return; }   // start fetching now, so Share is instant
+  const b = e.target.closest('[data-recact]'); if(!b) return;
+  const r = S.recordings.find(x=>x.id===b.dataset.id); if(!r) return;
+  const act = b.dataset.recact;
+  if(act==='download') recDownloadOne(r);
+  else if(act==='share') recShareOne(r);
+  else if(act==='album'){ libSel.recording.set = new Set([r.id]); renderAlbumPick(); openModal('m-rec-album-pick'); }
+  else if(act==='delete'){
+    if(!confirm('Delete "'+(r.title||'(untitled)')+'"? It moves to Recently Deleted and is permanently removed after 30 days — restorable any time before that.')) return;
+    if(recPlayingId===r.id){ recSharedAudio.pause(); recPlayingId=null; }
+    r.deletedAt = Date.now(); persist();
+    renderRecordingsFilters(); renderRecordingsList();
+    toast('Deleted — recoverable from Recently Deleted for 30 days');
+  }
+});
 
 let viewingRecordingId = null;
 let viewingRecordingBlob = null;
