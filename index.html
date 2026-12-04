@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04g -->
+<!-- Build: 2027-01-04i -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -15837,12 +15837,16 @@ const NOT_VARIANTS = (()=>{ const m = {}; [
   ['tarastayi','tarastai'],
   ['madyastayi','madyastai']
 ].forEach(g=>{ const canon = looseKey(g[0]); g.forEach(v=>{ m[looseKey(v)] = canon; }); }); return m; })();
+var _nwMemo = new Map();
+function notWordsC(s){ s = String(s||''); let v = _nwMemo.get(s); if(v===undefined){ v = notWords(s); if(_nwMemo.size>40000) _nwMemo.clear(); _nwMemo.set(s, v); } return v; }   // read-only result
+var _ntMemo = new Map();
+function notTitleKey(title){ let v = _ntMemo.get(title); if(v===undefined){ v = notWords(title).join('').replace(/(.)\1+/g,'$1'); if(_ntMemo.size>40000) _ntMemo.clear(); _ntMemo.set(title, v); } return v; }
 function notWords(s){ return String(s||'').split(/[^A-Za-z0-9\u0900-\u0DFF]+/).map(looseKey).filter(Boolean).map(w=>NOT_VARIANTS[w]||w); }
 // a search key that treats those variants alike (used by the Notation, Recordings and Links searches)
 function looseSearchKey(s){ return notWords(s).join(''); }
 // the title must appear as whole word(s) — "Ninnu Kori" / "Ninnukori", "Alankara" / "Alankaras", never inside another word
 function notTitleInWords(words, n){
-  const tk = notWords(n.title).join('').replace(/(.)\1+/g,'$1'); if(tk.length<5) return false;
+  const tk = notTitleKey(n.title||''); if(tk.length<5) return false;
   for(let i=0;i<words.length;i++){
     let acc = '';
     for(let j=i;j<Math.min(words.length,i+6);j++){
@@ -16144,7 +16148,7 @@ function lnkWhy(c, id){
 }
 // Suggested notations for a class, best first: [{id, score, why}]
 function lnkSuggest(c){
-  const words = notWords(c.topic), wset = new Set(words), linked = lnkLinked(c), off = c.notationOff||[];
+  const words = notWordsC(c.topic), wset = new Set(words), linked = lnkLinked(c), off = c.notationOff||[];
   const comps = lnkTeachingComps().filter(n=>!linked.includes(n.id) && !off.includes(n.id));
   const out = [];
   // the same student's nearest earlier completed class with links (within 30 days)
@@ -16158,7 +16162,7 @@ function lnkSuggest(c){
   const recNots = new Set((S.recordings||[]).filter(r=>!r.deletedAt && (r.classIds||[]).includes(c.cid) && r.linkedNotationId).map(r=>r.linkedNotationId));
   comps.forEach(n=>{
     let score = 0, why = '';
-    const tw = notWords(n.title), dist = tw.filter(w=>w.length>=4 && !LNK_GENERIC.has(w));
+    const tw = notWordsC(n.title), dist = tw.filter(w=>w.length>=4 && !LNK_GENERIC.has(w));
     if(notTitleInWords(words, n)){ score = 100; why = 'The title appears in the topic'; }
     else if(dist.length && dist.every(w=>wset.has(w) || wset.has(w+'s'))){ score = 85; why = 'Topic mentions “'+dist.map(w=>w).join(' ')+'”'; }
     else {
@@ -16200,6 +16204,7 @@ function lnkCompOpts(sel, cur, first){
   sel.value = cur && notById(cur) ? cur : '';
 }
 function openLinksManager(compId, src, view){
+  if(lkSelOn || lkSel.size){ lkSelOn = false; lkSel.clear(); }
   lkOnly = '';
   if(view) lkView = view;
   lkSrc = src || (compId && notById(compId) ? (notById(compId).source||'teaching') : (typeof notSourceFilter!=='undefined' && notSourceFilter) || lkSrc || 'teaching');
@@ -16256,7 +16261,12 @@ function lnkAddResults(){
   else { const sug = lnkSuggest(c).map(x=>x.id); list = [...sug.map(notById).filter(Boolean), ...list.filter(n=>!sug.includes(n.id))]; }
   box.innerHTML = list.slice(0,6).map(n=>'<button type="button" data-lkpick="'+c.cid+'|'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('') || '<div class="lk-none">No match</div>';
 }
+var lkHdrT = 0;
+function lkHdrSoon(){ clearTimeout(lkHdrT); lkHdrT = setTimeout(()=>{ try{ if(!$('#m-links').classList.contains('open')) return;
+    const pending = lnkAssistQueue().length; $('#lkAssistCount').textContent = pending ? pending : ''; $('#lkAssistCount').classList.toggle('on', !!pending);
+    const exN = lnkClearCount(); $('#lkExactBtn').style.display = exN ? '' : 'none'; $('#lkExactCount').textContent = exN || ''; $('#lkExactCount').classList.toggle('on', !!exN); }catch(e){} }, 120); }
 function renderLinksManager(){
+  const _typed = (lkAddFor && $('#lkAddInput')) ? $('#lkAddInput').value : null;
   lkSugCache = null; rlMemo = null; rlSrc = lkSrc;
   lkChipsRender();
   $$('#lkViewSeg button').forEach(b=>{ const on=b.dataset.v===lkView; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
@@ -16265,10 +16275,8 @@ function renderLinksManager(){
   $$('#lkLinkSeg button').forEach(b=>{ const on=b.dataset.v===lkLinkF; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
 
   const list = lnkFiltered(), el = $('#lkList');
-  const pending = lnkAssistQueue().length;
-  $('#lkAssistCount').textContent = pending ? pending : ''; $('#lkAssistCount').classList.toggle('on', !!pending);
+  lkHdrSoon();
   const autoN = lnkAutoCount(); $('#lkCleanBtn').style.display = autoN ? '' : 'none';
-  const exN = lnkClearCount(); $('#lkExactBtn').style.display = exN ? '' : 'none'; $('#lkExactCount').textContent = exN || ''; $('#lkExactCount').classList.toggle('on', !!exN);
   const linkedN = list.filter(c=>lnkLinked(c).length).length, nnN = list.filter(c=>c.noNotation && !lnkLinked(c).length).length;
   $('#lkCount').textContent = list.length+' class'+(list.length===1?'':'es')+' · '+linkedN+' linked · '+(list.length-linkedN-nnN)+' not linked'+(nnN?' · '+nnN+' no notation needed':'')+(autoN?' · '+autoN+' auto link'+(autoN===1?'':'s')+' to check':'');
   $('#m-links').classList.remove('lk-recview');
@@ -16306,7 +16314,7 @@ function renderLinksManager(){
         (!cs.length && !sg.length ? '<div class="lk-gnone">No classes linked or suggested yet.</div>' : '')+'</div>';
     }).join('') || '<div class="nv-empty">No notations.</div>';
   }
-  if(lkAddFor){ lnkAddResults(); const i=$('#lkAddInput'); if(i) setTimeout(()=>i.focus(),30); }
+  if(lkAddFor){ const i=$('#lkAddInput'); if(i && _typed) i.value = _typed; lnkAddResults(); if(i) setTimeout(()=>i.focus(),30); }
   lnkBadge();
 }
 function lnkChanged(){ persist(); renderLinksManager(); try{ renderNotationList(); }catch(e){} }
@@ -16634,10 +16642,10 @@ $('#profRepPdf').addEventListener('click', ()=>{ const r = repRepertoire(profile
 
 /* ---- recordings ↔ notations ---- */
 function recSuggestComps(r){
-  const words = notWords([r.title, r.notes].filter(Boolean).join(' ')), wset = new Set(words), off = r.notationOff||[];
+  const words = notWordsC([r.title, r.notes].filter(Boolean).join(' ')), wset = new Set(words), off = r.notationOff||[];
   const out = [];
   notActive().filter(n=>(n.source||'teaching')===(r.source||'teaching') && n.id!==r.linkedNotationId && !off.includes(n.id)).forEach(n=>{
-    const dist = notWords(n.title).filter(w=>w.length>=4 && !LNK_GENERIC.has(w));
+    const dist = notWordsC(n.title).filter(w=>w.length>=4 && !LNK_GENERIC.has(w));
     let score = 0, why = '';
     if(notTitleInWords(words, n)){ score = 100; why = 'The title is in the recording’s name'; }
     else if(dist.length && dist.every(w=>wset.has(w)||wset.has(w+'s'))){ score = 85; why = 'The recording’s name mentions “'+dist.join(' ')+'”'; }
@@ -17229,6 +17237,7 @@ let lkSelOn = false, lkSel = new Set(), rlSelOn = false, rlSel = new Set();
 function lkToggle(cid){ if(lkSel.has(cid)) lkSel.delete(cid); else lkSel.add(cid); lkSelDecorate(); }
 function rlToggle(id){ if(rlSel.has(id)) rlSel.delete(id); else rlSel.add(id); rlSelDecorate(); }
 function lkSelDecorate(){
+  if(lkSel.size){ const have = new Set($$('#lkList [data-lkcid],#lkList [data-rlrid]').map(e=>e.dataset.lkcid||e.dataset.rlrid)); [...lkSel].forEach(id=>{ if(!have.has(id)) lkSel.delete(id); }); }
   const on = lkSelOn && lkView!=='comp', sel = lkView==='rec' ? '.rl-row[data-rlrid]' : '.lk-row[data-lkcid]';
   $('#lkSelBtn').parentElement.style.display = lkView==='comp' ? 'none' : '';
   $('#lkSelBtn').classList.toggle('on', on);
