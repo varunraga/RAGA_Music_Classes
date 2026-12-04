@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03f -->
+<!-- Build: 2027-01-03g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -824,6 +824,27 @@
   .rec-state-label{color:var(--muted);font-size:.84rem}
   .rec-review{width:100%;display:flex;flex-direction:column;gap:12px;align-items:stretch}
   .rec-review audio{width:100%}
+  /* Recently deleted: select-many bar (Build 2027-01-03g) */
+  .trash-bar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:12px}
+  .trash-bar.on{padding:10px 12px;border:1px solid var(--gold-bg);border-radius:12px;background:var(--gold-bg-subtle)}
+  .trash-bar .tb-top{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+  .trash-bar .tb-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .trash-bar .tb-btn{height:34px;padding:0 13px;font-size:.82rem}
+  .trash-bar .tb-count{font-size:.84rem;font-weight:700;color:var(--ink)}
+  .trash-bar .tb-count:empty{display:none}
+  .trash-bar .tb-all{margin-left:0}
+  .trash-bar .tb-danger{color:var(--red-ink)}
+  .trash-bar .tb-danger svg{color:var(--red-ink)}
+  .trash-bar .tb-danger:hover{border-color:var(--red);background:var(--red-bg)}
+  .trash-bar .tb-btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .trash-bar .tb-btn:disabled:hover{border-color:var(--line);background:var(--card)}
+  .trash-bar .nv-btn.primary:disabled:hover{border-color:var(--gold);background:var(--gold)}
+  .trash-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
+  .trash-row.sel{background:var(--gold-bg-subtle);border-radius:8px;box-shadow:-8px 0 0 var(--gold-bg-subtle),8px 0 0 var(--gold-bg-subtle)}
+  @media (max-width:600px){
+    .trash-bar.on .tb-acts{flex:1 1 100%}
+    .trash-bar.on .tb-acts .tb-btn{flex:1 1 0;justify-content:center}
+  }
   /* money + class-status pop-ups (Build 2027-01-03e) */
   .pf-modal .modal-foot{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line);z-index:6;border-radius:0 0 14px 14px}
   .pf-modal .nf-head h3{font-family:'Marcellus',serif;font-size:1.45rem;line-height:1.2;margin:0}
@@ -3005,12 +3026,16 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="recentlyDeletedTitle" style="max-width:640px">
     <h3 id="recentlyDeletedTitle">Recently deleted</h3>
     <div class="sub">Deleted recordings, compositions, and tala videos stay here for 30 days before being permanently removed — restore anything you didn't mean to delete.</div>
-    <div id="trashBar-items" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button type="button" class="btn tiny" data-trash-toggle>&#9745; Select many</button>
-      <span class="tiny" data-trash-count style="color:var(--muted)"></span>
-      <button type="button" class="btn tiny" data-trash-all style="display:none">Select all</button>
-      <button type="button" class="btn tiny gold" data-trash-restore style="display:none" disabled>Restore</button>
-      <button type="button" class="btn tiny" data-trash-purge style="display:none;color:var(--red)" disabled>Delete permanently</button>
+    <div id="trashBar-items" class="trash-bar" style="display:none">
+      <span class="tb-top">
+        <button type="button" class="nv-btn tb-btn" data-trash-toggle></button>
+        <span class="tb-count" data-trash-count></span>
+        <button type="button" class="nv-link tb-all" data-trash-all style="display:none">Select all</button>
+      </span>
+      <span class="tb-acts">
+        <button type="button" class="nv-btn primary tb-btn" data-trash-restore style="display:none" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Restore</button>
+        <button type="button" class="nv-btn tb-btn tb-danger" data-trash-purge style="display:none" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Delete permanently</button>
+      </span>
     </div>
     <div id="recentlyDeletedList" style="margin:12px 0;max-height:440px;overflow-y:auto"></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-recently-deleted">Close</button></div></div>
@@ -3059,12 +3084,16 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="recentlyDeletedClassesTitle" style="max-width:640px">
     <h3 id="recentlyDeletedClassesTitle">Recently deleted classes</h3>
     <div class="sub">A deleted class stays here for 30 days before being permanently removed — restore anything you deleted by mistake, any time, not just in the few seconds right after.</div>
-    <div id="trashBar-classes" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button type="button" class="btn tiny" data-trash-toggle>&#9745; Select many</button>
-      <span class="tiny" data-trash-count style="color:var(--muted)"></span>
-      <button type="button" class="btn tiny" data-trash-all style="display:none">Select all</button>
-      <button type="button" class="btn tiny gold" data-trash-restore style="display:none" disabled>Restore</button>
-      <button type="button" class="btn tiny" data-trash-purge style="display:none;color:var(--red)" disabled>Delete permanently</button>
+    <div id="trashBar-classes" class="trash-bar" style="display:none">
+      <span class="tb-top">
+        <button type="button" class="nv-btn tb-btn" data-trash-toggle></button>
+        <span class="tb-count" data-trash-count></span>
+        <button type="button" class="nv-link tb-all" data-trash-all style="display:none">Select all</button>
+      </span>
+      <span class="tb-acts">
+        <button type="button" class="nv-btn primary tb-btn" data-trash-restore style="display:none" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Restore</button>
+        <button type="button" class="nv-btn tb-btn tb-danger" data-trash-purge style="display:none" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Delete permanently</button>
+      </span>
     </div>
     <div id="recentlyDeletedClassesList" style="margin:12px 0;max-height:440px;overflow-y:auto"></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-recently-deleted-classes">Close</button></div></div>
@@ -11739,7 +11768,10 @@ function trashBarSync(name, barId, keys){
   if(!keys.length) st.on = false;
   bar.style.display = keys.length ? 'flex' : 'none';
   const n = st.set.size;
-  bar.querySelector('[data-trash-toggle]').innerHTML = st.on ? 'Done' : '&#9745; Select many';
+  bar.classList.toggle('on', st.on);
+  bar.querySelector('[data-trash-toggle]').innerHTML = st.on
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1.5"/><path d="M4.5 7l1.2 1.2L7.8 6"/><rect x="3" y="14" width="6" height="6" rx="1.5"/><path d="M12 7h9M12 17h9"/></svg>Select many';
   bar.querySelector('[data-trash-count]').textContent = st.on ? n+' selected' : '';
   const all = bar.querySelector('[data-trash-all]');
   all.style.display = st.on ? '' : 'none';
@@ -11757,13 +11789,13 @@ function trashWire(name, barId, listId, o){
     else if(b.hasAttribute('data-trash-restore')){
       const ks = Array.from(st.set); if(!ks.length) return;
       await o.restore(ks); finish();
-      toast('Restored '+ks.length+' '+o.noun+(ks.length===1?'':'s'));
+      toast('Restored '+ks.length+' '+(ks.length===1 ? o.noun : o.noun+(/s$/.test(o.noun)?'es':'s')));
     }
     else if(b.hasAttribute('data-trash-purge')){
       const ks = Array.from(st.set); if(!ks.length) return;
-      if(!confirm('Permanently delete '+ks.length+' '+o.noun+(ks.length===1?'':'s')+'?\n\nThis cannot be undone.')) return;
+      if(!confirm('Permanently delete '+ks.length+' '+(ks.length===1 ? o.noun : o.noun+(/s$/.test(o.noun)?'es':'s'))+'?\n\nThis cannot be undone.')) return;
       await o.purge(ks); finish();
-      toast('Permanently deleted '+ks.length+' '+o.noun+(ks.length===1?'':'s'));
+      toast('Permanently deleted '+ks.length+' '+(ks.length===1 ? o.noun : o.noun+(/s$/.test(o.noun)?'es':'s')));
     }
   });
   list.addEventListener('click', e=>{
@@ -11794,7 +11826,7 @@ function renderRecentlyDeletedClassesList(){
   const sel = trashSel.classes;
   el.innerHTML = items.map(c=>{
     const daysLeft = Math.max(0, RECENTLY_DELETED_DAYS - Math.floor((Date.now()-c.deletedAt)/86400000));
-    return '<div data-trash-key="'+c.cid+'" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)'+(sel.on?';cursor:pointer':'')+'">'
+    return '<div class="trash-row'+(sel.on && sel.set.has(c.cid)?' sel':'')+'" data-trash-key="'+c.cid+'" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)'+(sel.on?';cursor:pointer':'')+'">'
       + (sel.on ? '<input type="checkbox" style="pointer-events:none;flex:0 0 auto" '+(sel.set.has(c.cid)?'checked':'')+'>' : '')
       + '<div style="flex:1;min-width:0"><div>'+esc(sessionNames(c))+'</div>'
       + '<div class="tiny" style="color:var(--muted)">'+fmtD(c.date)+' '+fmtTime12(c.time)+' · deleted '+fmtRecDate(c.deletedAt)+' · auto-removed in '+daysLeft+' day'+(daysLeft===1?'':'s')+'</div></div>'
@@ -11865,7 +11897,7 @@ function renderRecentlyDeletedList(){
   const sel = trashSel.items;
   el.innerHTML = items.map(it=>{
     const daysLeft = Math.max(0, RECENTLY_DELETED_DAYS - Math.floor((Date.now()-it.obj.deletedAt)/86400000));
-    return '<div data-trash-key="'+rdKey(it)+'" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)'+(sel.on?';cursor:pointer':'')+'">'
+    return '<div class="trash-row'+(sel.on && sel.set.has(rdKey(it))?' sel':'')+'" data-trash-key="'+rdKey(it)+'" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)'+(sel.on?';cursor:pointer':'')+'">'
       + (sel.on ? '<input type="checkbox" style="pointer-events:none;flex:0 0 auto" '+(sel.set.has(rdKey(it))?'checked':'')+'>' : '')
       + '<div style="flex:1;min-width:0"><div>'+esc(it.obj.title||'(untitled)')+'</div>'
       + '<div class="tiny" style="color:var(--muted)">'+it.label+' · deleted '+fmtRecDate(it.obj.deletedAt)+' · auto-removed in '+daysLeft+' day'+(daysLeft===1?'':'s')+'</div></div>'
