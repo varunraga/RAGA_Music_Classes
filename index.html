@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03v -->
+<!-- Build: 2027-01-03w -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2264,6 +2264,34 @@
   .lk-recs{margin-top:6px}
   .lk-nn{font-size:.8rem;color:var(--muted);margin-top:6px;display:flex;gap:8px;align-items:center}
   .lk-nonote{opacity:.75}
+  /* Build 2027-01-03w: class history - sections, month summaries, compact rows */
+  .pc-chips{padding:6px 16px 0;margin:4px 0 0}
+  .pc-cn{font-size:.68rem;font-weight:800;opacity:.8;margin-left:2px}
+  #profClasses tr.pc-h{background:none;border:none;padding:2px 2px 0}
+  #profClasses tr.pc-h td{flex:1 1 100%}
+  #profClasses tr.pc-sec td{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:8px!important}
+  #profClasses tr.pc-sec b{font-weight:800}
+  .pc-hn{font-size:.7rem;font-weight:800;color:var(--gold-ink);background:var(--gold-bg-subtle);border-radius:999px;padding:1px 8px;margin-left:4px;letter-spacing:0}
+  .pc-fold{font:inherit;font-size:.84rem;font-weight:700;color:var(--gold-ink);background:var(--gold-bg-subtle);border:1px dashed var(--gold);border-radius:12px;padding:9px 12px;width:100%;text-align:left;cursor:pointer}
+  #profClasses tr.pc-mrow{padding:0}
+  .pc-month{display:flex;align-items:center;gap:10px;width:100%;font:inherit;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;cursor:pointer;color:var(--ink)}
+  .pc-month[aria-expanded="true"]{border-color:transparent;background:none;padding:6px 4px 0}
+  .pc-mt{font-weight:800;font-size:.9rem;flex:0 0 auto}
+  .pc-ms{font-size:.76rem;color:var(--muted);flex:1 1 auto;min-width:0}
+  .pc-chev{color:var(--muted);flex:0 0 auto}
+  #profClasses tr[data-pcrow]{cursor:pointer}
+  #profClasses tr[data-pcrow]:hover{border-color:var(--gold-bg)}
+  @media (max-width:760px){
+    /* compact rows on the phone: line 1 date, time, status, material; line 2 the topic on one line; tap the row to open it */
+    #profClasses tr[data-pcrow]{padding:8px 10px;row-gap:3px}
+    #profClasses tr[data-pcrow] td:nth-child(5){font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;order:9;flex-basis:100%}
+    #profClasses tr[data-pcrow] td:nth-child(6){order:4;flex:0 0 auto;margin-left:6px}
+    #profClasses tr[data-pcrow] td:nth-child(7){display:none}
+    #profClasses tr[data-pcrow]::before,#profClasses tr[data-pcrow]::after{display:none}
+    #profClasses tr[data-pcrow] td:nth-child(4){margin-left:auto}
+    #profClasses tr[data-pcrow] .badge{font-size:.7rem}
+    .pc-ms{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
 </style>
 </head>
 <body>
@@ -2488,6 +2516,7 @@
           <div class="panel-head"><h3>Class history</h3><span class="hint" id="profClassHint"></span></div>
           <div class="heat" id="profHeat"></div>
           <div class="heat-key" id="profHeatKey"><span><i class="hc"></i>Completed</span><span><i class="hx"></i>Cancelled</span><span><i class="ha"></i>Absent</span><span><i class="hs"></i>Scheduled</span></div>
+          <div class="lk-chipseg pc-chips" id="profHistChips" role="group" aria-label="Show"></div>
           <div class="tscroll"><table id="profClasses"><thead><tr><th style="width:30px"><input type="checkbox" id="profClassAll" aria-label="Select all classes shown"></th><th>Date</th><th>Time</th><th>Status</th><th>Topic</th><th>Material</th><th class="r">Action</th></tr></thead><tbody></tbody></table></div>
           <button type="button" class="btn small" id="profOlder" style="display:none;margin:10px 16px 4px"></button>
           <div class="empty" id="profClassesEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="12" cy="15.5" r="1.7" fill="currentColor" stroke="none"/></svg>No classes yet for this student.</div>
@@ -6304,7 +6333,8 @@ $('#placeFilter').addEventListener('change',renderStudents);
    STUDENT PROFILE VIEW
    ===================================================== */
 let profileId=null;
-let profOlderFor=null;   // the profile whose older classes (before the last 4 months) are opened
+let profOlderFor=null;
+let profHistFor=null, profUpOpen=false, profHistF='', profMonthOpen=new Set();   // class history: which student, upcoming unfolded, filter, open months   // the profile whose older classes (before the last 4 months) are opened
 function openProfile(id){ profileId=id; renderProfile(); go('student'); }
 /* ---------- student profile: tick classes / payments to total them ---------- */
 let profSelFor=null, profSelClasses=new Set(), profSelPays=new Set(), profShownClasses=[], profShownPays=[], profStudent=null;
@@ -6417,26 +6447,72 @@ function renderProfile(){
   $('#profClassHint').textContent = hist.length+' total';
   $('#profClassesEmpty').style.display = hist.length?'none':'';
   $('#profClasses').style.display = hist.length?'':'none';
-  profShownClasses=shownHist.slice();
-  { const ob=$('#profOlder');
-    if(older.length){
-      const ms=[...new Set(older.map(c=>monthKey(c.date)))].sort(), rng=ms.length>1 ? shortM(ms[0])+(ms[0].slice(0,4)!==ms[ms.length-1].slice(0,4)?' '+ms[0].slice(0,4):'')+'\u2013'+shortM(ms[ms.length-1])+' '+ms[ms.length-1].slice(0,4) : shortM(ms[0])+' '+ms[0].slice(0,4);
-      ob.style.display=''; ob.innerHTML = showAll ? 'Hide older classes \u25B4' : 'Show older classes ('+rng+' \u00b7 '+older.length+' class'+(older.length===1?'':'es')+') \u25BE';
-    } else ob.style.display='none'; }
-  profShownClasses.forEach(c=>{
+  $('#profOlder').style.display = 'none';
+  const prevM = (()=>{ const d = new Date(+CURM.slice(0,4), +CURM.slice(5,7)-2, 1); return d.getFullYear()+'-'+pad(d.getMonth()+1); })();
+  if(profHistFor!==st.id){ profHistFor = st.id; profUpOpen = false; profHistF = ''; profMonthOpen = new Set([CURM, prevM]); }
+  const isUp = c=>{ const v = c.att[st.id]; return c.date>=TODAY && v!=='Completed' && v!=='Absent' && !CANC.includes(v); };
+  const upcoming = hist.filter(isUp).sort((a,b)=> a.date===b.date ? toMin(a.time)-toMin(b.time) : (a.date<b.date?-1:1));
+  const past = hist.filter(c=>!isUp(c));
+  const matPending = c=>c.att[st.id]==='Completed' && !['sent','na'].includes(matStatus(c, st.id));
+  const HF = [['','All'],['done','Completed'],['canc','Cancelled / Absent'],['mat','Material pending']];
+  const fOk = c=>{ const v = c.att[st.id];
+    return !profHistF || (profHistF==='done' && v==='Completed') || (profHistF==='canc' && (v==='Absent' || CANC.includes(v))) || (profHistF==='mat' && matPending(c)); };
+  $('#profHistChips').style.display = hist.length ? '' : 'none';
+  $('#profHistChips').innerHTML = HF.map(([v,t])=>{ const n = v ? past.filter(c=>{ const o = profHistF; profHistF = v; const r = fOk(c); profHistF = o; return r; }).length : 0;
+    return '<button type="button" data-pchf="'+v+'" class="'+(v===profHistF?'on':'')+'" aria-pressed="'+(v===profHistF)+'">'+t+(v&&n?' <span class="pc-cn">'+n+'</span>':'')+'</button>'; }).join('');
+  const shown = [], html = [];
+  const rowHTML = c=>{
+    shown.push(c);
     const stt=c.att[st.id];
     const cls = stt==='Completed' ? 'completed' : (CANC.includes(stt) ? 'cancelled' : (stt==='Absent' ? 'hold' : 'scheduled'));
     const partner = c.studentIds.length>1 ? c.studentIds.filter(x=>x!==st.id).map(firstName).join(', ') : '';
     const rowId='pc'+c.cid+'-'+st.id;
-    tb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-pcsel="'+c.cid+'"'+(profSelClasses.has(c.cid)?' checked':'')+' aria-label="Select class"></td><td class="muted pc-date">'+fmtD(c.date)+'</td><td class="muted pc-time">'+fmtTime12(c.time)+'</td>'+
+    return '<tr data-pcrow="'+c.cid+'"><td><input type="checkbox" data-pcsel="'+c.cid+'"'+(profSelClasses.has(c.cid)?' checked':'')+' aria-label="Select class"></td><td class="muted pc-date">'+fmtD(c.date)+'</td><td class="muted pc-time">'+fmtTime12(c.time)+'</td>'+
       '<td><span class="badge '+cls+'">'+attLabel(stt)+'</span>'+
         (isUSD(st)&&stt==='Completed' ? (classINR(c,st.id)!=null?' <span class="num muted">'+RUPEE.format(classINR(c,st.id))+'</span>':' <span class="badge hold">₹ pending</span>') : '')+
         (partner ? ' <span class="muted" style="font-size:.72rem">with '+esc(partner)+'</span>' : '')+'</td>'+
-      '<td class="muted">'+esc(c.topic||'—')+'</td>'+
+      '<td class="muted pc-topic">'+esc(c.topic||'—')+'</td>'+
       '<td id="'+rowId+'">'+(stt==='Completed'?matCellHTML(c,st.id,true):'')+'</td>'+
-      '<td class="r"><button class="btn tiny" data-pm="'+c.cid+'">Manage</button></td></tr>');
-    if(stt==='Completed') wireMatQuick($('#'+rowId), c.cid, st.id);
-  });
+      '<td class="r"><button class="btn tiny" data-pm="'+c.cid+'">Manage</button></td></tr>';
+  };
+  const hrow = (inner, attrs, cls)=>'<tr class="pc-h'+(cls?' '+cls:'')+'"'+(attrs||'')+'><td colspan="7">'+inner+'</td></tr>';
+  // upcoming: the next 2, the rest of a regular slot folded into one line
+  if(upcoming.length && !profHistF){
+    html.push(hrow('<b>Upcoming</b> <span class="pc-hn">'+upcoming.length+'</span>', '', 'pc-sec'));
+    upcoming.slice(0,2).forEach(c=>html.push(rowHTML(c)));
+    const rest = upcoming.slice(2);
+    if(rest.length){
+      if(profUpOpen){ rest.forEach(c=>html.push(rowHTML(c))); html.push(hrow('<button type="button" class="pc-fold" data-pcup="0">Show less ▴</button>', '', 'pc-foldrow')); }
+      else {
+        const groups = new Map();
+        rest.forEach(c=>{ const k = new Date(c.date+'T00:00:00').getDay()+'|'+c.time; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
+        const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        [...groups.values()].forEach(g=>{
+          if(g.length===1){ html.push(rowHTML(g[0])); return; }
+          const d0 = new Date(g[0].date+'T00:00:00').getDay();
+          html.push(hrow('<button type="button" class="pc-fold" data-pcup="1" title="Show these classes">Every '+DAYS[d0]+' '+fmtTime12(g[0].time)+' · '+g.length+' more until '+fmtD(g[g.length-1].date)+' ▾</button>', '', 'pc-foldrow'));
+        });
+      }
+    }
+  }
+  // history by month: this month and last month open, older ones as a one-line summary
+  const pastF = past.filter(fOk);
+  if(pastF.length){
+    html.push(hrow('<b>'+(profHistF ? HF.find(x=>x[0]===profHistF)[1] : 'History')+'</b> <span class="pc-hn">'+pastF.length+'</span>', '', 'pc-sec'));
+    const months = new Map(); pastF.forEach(c=>{ const m = c.date.slice(0,7); if(!months.has(m)) months.set(m, []); months.get(m).push(c); });
+    [...months.entries()].forEach(([m, cs])=>{
+      const all = past.filter(c=>c.date.slice(0,7)===m);
+      const done = all.filter(c=>c.att[st.id]==='Completed'), canc = all.filter(c=>CANC.includes(c.att[st.id])).length, abs = all.filter(c=>c.att[st.id]==='Absent').length;
+      const matN = done.filter(c=>matStatus(c,st.id)!=='na'), matS = matN.filter(c=>matStatus(c,st.id)==='sent').length;
+      const open = profMonthOpen.has(m) || !!profHistF;
+      const sum = [done.length+' completed', canc ? canc+' cancelled' : '', abs ? abs+' absent' : '', matN.length ? 'material '+matS+'/'+matN.length+' sent' : ''].filter(Boolean).join(' · ');
+      html.push(hrow('<button type="button" class="pc-month" data-pcmonth="'+m+'" aria-expanded="'+open+'"><span class="pc-mt">'+monthLabel(m)+'</span><span class="pc-ms">'+sum+'</span><span class="pc-chev">'+(open?'▴':'▾')+'</span></button>', '', 'pc-mrow'));
+      if(open) cs.forEach(c=>html.push(rowHTML(c)));
+    });
+  } else if(profHistF){ html.push(hrow('<span class="muted">No classes match.</span>', '', 'pc-sec')); }
+  tb.innerHTML = html.join('');
+  profShownClasses = shown.slice();
+  shown.forEach(c=>{ if(c.att[st.id]==='Completed'){ const el = $('#pc'+c.cid+'-'+st.id); if(el) wireMatQuick(el, c.cid, st.id); } });
   tb.querySelectorAll('[data-pm]').forEach(b=>b.addEventListener('click',()=>openClassModal(b.dataset.pm)));
   profSelClasses.forEach(id=>{ if(!profShownClasses.some(c=>c.cid===id)) profSelClasses.delete(id); });
   if(st.cat==='RAGA'){
@@ -6510,6 +6586,15 @@ function sendMonthSummary(sid, m){
   waSendToStudent(st, text, done);
 }
 $('#profOlder').addEventListener('click',()=>{ profOlderFor = profOlderFor===profileId ? null : profileId; renderProfile(); });
+$('#profHistChips').addEventListener('click', e=>{ const b = e.target.closest('[data-pchf]'); if(!b) return; profHistF = b.dataset.pchf; renderProfile(); });
+$('#profClasses tbody').addEventListener('click', e=>{
+  let b;
+  if((b = e.target.closest('[data-pcup]'))){ profUpOpen = b.dataset.pcup==='1'; renderProfile(); return; }
+  if((b = e.target.closest('[data-pcmonth]'))){ const m = b.dataset.pcmonth; if(profMonthOpen.has(m)) profMonthOpen.delete(m); else profMonthOpen.add(m); renderProfile(); return; }
+  // tapping a class row opens it (not when using the tick box, a button or a link inside it)
+  const tr = e.target.closest('tr[data-pcrow]'); if(!tr || e.target.closest('input,button,a,label,.mat-quick,select')) return;
+  openClassModal(tr.dataset.pcrow);
+});
 
 /* =====================================================
    CLASSES / SCHEDULING
