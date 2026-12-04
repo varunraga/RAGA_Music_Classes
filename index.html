@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03g -->
+<!-- Build: 2027-01-03h -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -824,6 +824,24 @@
   .rec-state-label{color:var(--muted);font-size:.84rem}
   .rec-review{width:100%;display:flex;flex-direction:column;gap:12px;align-items:stretch}
   .rec-review audio{width:100%}
+  /* sliders: one style everywhere (Build 2027-01-03h) */
+  :root{--range-track:#E1E7EE}
+  [data-theme="dark"]{--range-track:#2E3A47}
+  input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;padding:0;background:transparent;cursor:pointer;--p:50%;accent-color:auto}
+  input[type=range]:focus{outline:none}
+  .field input[type=range],.tp-controls input[type=range],.tala-tempo-row input[type=range]{border:none;box-shadow:none;background:transparent;padding:0;height:26px;border-radius:0;min-height:0}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--gold) 0,var(--gold) var(--p),var(--range-track) var(--p),var(--range-track) 100%)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;border:2px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .12s ease,box-shadow .12s ease}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15);box-shadow:0 0 0 7px var(--gold-bg-subtle),0 1px 4px rgba(0,0,0,.2)}
+  input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--gold-bg),0 1px 4px rgba(0,0,0,.2)}
+  input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--range-track);border:none}
+  input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--gold)}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  input[type=range]:disabled{opacity:.45;cursor:not-allowed}
+  .tala-tempo-row{display:flex;align-items:center;gap:10px}
+  #talaBpmMinus,#talaBpmPlus{flex:0 0 auto;width:32px;height:32px;min-width:0;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+  #talaBpmMinus:hover,#talaBpmPlus:hover{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .tp-controls .field .tp-sl label{margin:0;font-size:inherit;letter-spacing:inherit;color:inherit}
   /* Recently deleted: select-many bar (Build 2027-01-03g) */
   .trash-bar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:12px}
   .trash-bar.on{padding:10px 12px;border:1px solid var(--gold-bg);border-radius:12px;background:var(--gold-bg-subtle)}
@@ -2639,14 +2657,14 @@
           </div>
 
           <div class="tp-controls cols-3">
-            <div class="field"><label for="talaTempo">Tempo — <span id="talaBpmLabel">80 BPM</span></label>
+            <div class="field"><div class="tp-sl"><label for="talaTempo">Tempo</label><b id="talaBpmLabel">80 BPM</b></div>
               <div class="tala-tempo-row">
                 <button type="button" class="btn tiny" id="talaBpmMinus" aria-label="Decrease BPM">&minus;</button>
                 <input type="range" id="talaTempo" min="20" max="250" value="80" step="1">
                 <button type="button" class="btn tiny" id="talaBpmPlus" aria-label="Increase BPM">+</button>
               </div>
             </div>
-            <div class="field"><label for="talaVol">Click volume</label><input type="range" id="talaVol" min="0" max="100" value="60" step="1"></div>
+            <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div><input type="range" id="talaVol" min="0" max="100" value="60" step="1"></div>
             <div class="field">
               <label for="talaTickToggleBtn">Tick sound</label>
               <button type="button" class="btn" id="talaTickToggleBtn" style="width:auto;max-width:100%;height:38px;box-sizing:border-box;padding:0 14px;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center;gap:8px" aria-pressed="false">
@@ -4011,6 +4029,24 @@
   <button class="btn tiny gold" id="pwaUpdateBtn">Update now</button>
 </div>
 
+<script>
+/* Slider fill (Build 2027-01-03h): --p tells the track how far to paint gold. */
+(function(){
+  function fill(el){ const mn=+el.min||0, mx=(el.max===''?100:+el.max), v=+el.value; el.style.setProperty('--p', (mx>mn ? Math.max(0,Math.min(100,(v-mn)/(mx-mn)*100)) : 0)+'%'); }
+  window.rangeFill = fill;
+  const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  if(d && d.set){
+    Object.defineProperty(HTMLInputElement.prototype, 'value', { configurable:true, enumerable:d.enumerable,
+      get(){ return d.get.call(this); },
+      set(v){ d.set.call(this, v); if(this.type==='range') fill(this); } });
+  }
+  document.addEventListener('input', e=>{ if(e.target && e.target.type==='range') fill(e.target); }, true);
+  document.addEventListener('change', e=>{ if(e.target && e.target.type==='range') fill(e.target); }, true);
+  const all = ()=>document.querySelectorAll('input[type=range]').forEach(fill);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', all); else all();
+  window.addEventListener('load', all);
+})();
+</script>
 <script>
 'use strict';
 /* =====================================================
