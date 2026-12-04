@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03n -->
+<!-- Build: 2027-01-03o -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2112,6 +2112,7 @@
     .studio-pane[data-pane="notation"] .lib-bar .lib-filter-wrap{min-width:0}
     .la-sug{flex-wrap:wrap} .la-sug .nv-btn{flex:1 1 100%;justify-content:center}
   }
+  .nb-last{font-weight:500;color:var(--muted);font-size:.85em}
 </style>
 </head>
 <body>
@@ -7022,7 +7023,7 @@ $('#clsSave').addEventListener('click', async ()=>{
     const oldLink=(c.link||'').trim();
     Object.assign(c,{kind:'teaching', studentIds:ids, att:newAtt, inr:newInr, mat:newMat, rs:rsCollect(ids,c.rs), date, time, dur, mode, link,
       topic:$('#cTopic').value.trim(), hw:$('#cHw').value.trim(), updatedAt:Date.now(),
-      notationIds: clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff), notationOff: clsNotOff.slice()});
+      notationIds: clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff, clsNotOk), notationOff: clsNotOff.slice()});
     c.notationOk = clsNotOk.filter(id=>(c.notationIds||[]).includes(id));
     let seriesCount = 0;
     if($('#cApplySeries').checked && c.seriesId){
@@ -15361,11 +15362,22 @@ var NOT_BUILTIN = {
 function notActive(){ return (S.notations||[]).filter(n=>!n.deletedAt); }
 function notById(id){ return (S.notations||[]).find(n=>n.id===id && !n.deletedAt); }
 // compositions whose title appears in a class topic (titles of 5+ letters, loose spelling)
-// words of a text, each in loose spelling
-function notWords(s){ return String(s||'').split(/[^A-Za-z0-9\u0900-\u0DFF]+/).map(looseKey).filter(Boolean); }
+// words of a text, each in loose spelling; common spelling variants of lesson words count as one word
+const NOT_VARIANTS = (()=>{ const m = {}; [
+  ['varasai','varase','varisai','varise','varisa','varasa','varsai','varisey','varasey'],
+  ['sarali','sarale','saralee'],
+  ['janti','janta','jantai','jante'],
+  ['alankara','alankaram','alankaramu'],
+  ['mandrastayi','mandrastai'],
+  ['tarastayi','tarastai'],
+  ['madyastayi','madyastai']
+].forEach(g=>{ const canon = looseKey(g[0]); g.forEach(v=>{ m[looseKey(v)] = canon; }); }); return m; })();
+function notWords(s){ return String(s||'').split(/[^A-Za-z0-9\u0900-\u0DFF]+/).map(looseKey).filter(Boolean).map(w=>NOT_VARIANTS[w]||w); }
+// a search key that treats those variants alike (used by the Notation, Recordings and Links searches)
+function looseSearchKey(s){ return notWords(s).join(''); }
 // the title must appear as whole word(s) — "Ninnu Kori" / "Ninnukori", "Alankara" / "Alankaras", never inside another word
 function notTitleInWords(words, n){
-  const tk = looseKey(n.title); if(tk.length<5) return false;
+  const tk = notWords(n.title).join('').replace(/(.)\1+/g,'$1'); if(tk.length<5) return false;
   for(let i=0;i<words.length;i++){
     let acc = '';
     for(let j=i;j<Math.min(words.length,i+6);j++){
@@ -15401,9 +15413,10 @@ function notSetLearnt(sid, nid, on){
   st.updatedAt = Date.now(); persist();
 }
 // a class's links = compositions picked + titles found in its topic − ones removed by hand
-function clsNotationIds(topic, picked, off){
-  const ids = [...new Set([...(picked||[]), ...notDetectInTopic(topic)])];
-  return ids.filter(id=>notById(id) && !(off||[]).includes(id));
+function clsNotationIds(topic, picked, off, ok){
+  const found = notDetectInTopic(topic);
+  const ids = [...new Set([...(picked||[]), ...found])];
+  return ids.filter(id=>notById(id) && !(off||[]).includes(id) && (!ok || ok.includes(id) || found.includes(id)));
 }
 // one time: link past classes whose topic names a composition already in the library
 function notAutoLinkPast(onlyId){
@@ -15431,14 +15444,14 @@ function notLinkPastOnce(){
 }
 function notButtonsForClass(c){
   if(!c || c.kind==='own-lesson') return '';
-  let ids = (c.notationIds||[]).filter(id=>notById(id));
+  let ids = (c.notationIds||[]).filter(id=>notById(id)), fromLast = false;
   if(!ids.length){
     // nothing linked yet (class just started): what this student was on in their previous class
     const prev = S.classes.filter(x=>x.cid!==c.cid && x.kind!=='own-lesson' && x.studentIds.some(s=>c.studentIds.includes(s)) && (x.notationIds||[]).length &&
       (x.date<c.date || (x.date===c.date && toMin(x.time||'00:00')<toMin(c.time||'00:00')))).sort((a,b)=>a.date===b.date ? toMin(b.time||'00:00')-toMin(a.time||'00:00') : (a.date<b.date?1:-1))[0];
-    ids = prev ? prev.notationIds.filter(id=>notById(id)) : [];
+    ids = prev ? prev.notationIds.filter(id=>notById(id)) : []; fromLast = !!ids.length;
   }
-  return ids.slice(0,3).map(id=>{ const n = notById(id); return '<button type="button" class="btn small" data-opennot="'+id+'" title="Open the notation">&#128196; '+esc(n.title)+'</button>'; }).join('');
+  return ids.slice(0,3).map(id=>{ const n = notById(id); return '<button type="button" class="btn small" data-opennot="'+id+'" title="'+(fromLast?'From the last class — not linked to this class yet':'Open the notation')+'">&#128196; '+esc(n.title)+(fromLast?' <span class="nb-last">&middot; last class</span>':'')+'</button>'; }).join('');
 }
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-opennot]'); if(!b) return;
@@ -15484,8 +15497,8 @@ function matchesNotationFilters(n){
   if(notComposerFilter && n.composer!==notComposerFilter) return false;
   if(notTaughtFilter && !notTaughtInfo(n.id).some(o=>o.sid===notTaughtFilter)) return false;
   if(notSearchQuery){
-    const q = looseKey(notSearchQuery);
-    const hay = looseKey([n.title,n.raga,n.tala,n.composer,n.deity,n.type,n.lyrics,n.meaning].filter(Boolean).join(' '));
+    const q = looseSearchKey(notSearchQuery);
+    const hay = looseSearchKey([n.title,n.raga,n.tala,n.composer,n.deity,n.type,n.lyrics,n.meaning].filter(Boolean).join(' '));
     if(q && !hay.includes(q)) return false;
   }
   return true;
@@ -15550,7 +15563,7 @@ function clsNotReset(c){ clsNotOk = c && c.notationOk ? c.notationOk.slice() : [
 function clsTopicSegment(v){ const parts = v.split(/[,;—–]| - /); return parts[parts.length-1]; }
 function clsRenderNotLinks(){
   const box = $('#cNotLinks'); if(!box) return;
-  const ids = clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff);
+  const ids = clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff, clsNotOk);
   box.innerHTML = ids.map(id=>{ const n = notById(id), auto = !clsNotOk.includes(id); return '<span class="cls-notchip'+(auto?' auto':'')+'"><button type="button" data-opennot="'+id+'" title="'+(auto?'Linked automatically from the topic — not checked yet':'Open the notation')+'">&#128196; '+esc(n.title)+(auto?' <i>auto</i>':'')+'</button><button type="button" data-clsnotx="'+id+'" aria-label="Unlink '+esc(n.title)+'">&#10005;</button></span>'; }).join('');
   if(ids.length) box.insertAdjacentHTML('afterbegin','<span class="cls-notlbl">Linked:</span>');
 }
@@ -15558,7 +15571,7 @@ function clsRenderTopicSug(){
   const box = $('#cTopicSug'); if(!box) return;
   const seg = clsTopicSegment($('#cTopic').value), q = looseKey(seg);
   if(q.length<2){ box.innerHTML = ''; return; }
-  const linked = clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff);
+  const linked = clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff, clsNotOk);
   const hits = notActive().filter(n=>(n.source||'teaching')==='teaching' && !linked.includes(n.id) && looseKey(n.title).includes(q)).slice(0,5);
   box.innerHTML = hits.map(n=>'<button type="button" data-clsnotpick="'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga,n.tala].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('');
 }
@@ -15713,7 +15726,7 @@ function openLinksManager(compId){
   renderLinksManager(); openModal('m-links');
 }
 function lnkFiltered(){
-  const q = looseKey($('#lkSearch').value), sid = $('#lkFStudent').value, comp = $('#lkFComp').value, m = $('#lkFMonth').value, st = $('#lkFStatus').value;
+  const q = looseSearchKey($('#lkSearch').value), sid = $('#lkFStudent').value, comp = $('#lkFComp').value, m = $('#lkFMonth').value, st = $('#lkFStatus').value;
   return lnkClasses().filter(c=>{
     const L = lnkLinked(c);
     if(sid && !c.studentIds.includes(sid)) return false;
@@ -15722,7 +15735,7 @@ function lnkFiltered(){
     if(st==='none' && L.length) return false;
     if(st==='auto' && !L.some(id=>lnkIsAuto(c,id))) return false;
     if(st==='ok' && (!L.length || L.some(id=>lnkIsAuto(c,id)))) return false;
-    if(q){ const hay = looseKey([c.topic, sessionNames(c), ...L.map(id=>notById(id).title)].join(' ')); if(!hay.includes(q)) return false; }
+    if(q){ const hay = looseSearchKey([c.topic, sessionNames(c), ...L.map(id=>notById(id).title)].join(' ')); if(!hay.includes(q)) return false; }
     return true;
   });
 }
@@ -15739,9 +15752,9 @@ function lnkAddBox(c){
 function lnkAddResults(){
   const box = $('#lkAddRes'), inp = $('#lkAddInput'); if(!box || !inp) return;
   const c = S.classes.find(x=>x.cid===lkAddFor); if(!c) return;
-  const q = looseKey(inp.value), L = lnkLinked(c);
+  const q = looseSearchKey(inp.value), L = lnkLinked(c);
   let list = lnkTeachingComps().filter(n=>!L.includes(n.id));
-  if(q) list = list.filter(n=>looseKey(n.title+' '+(n.raga||'')).includes(q));
+  if(q) list = list.filter(n=>looseSearchKey(n.title+' '+(n.raga||'')).includes(q));
   else { const sug = lnkSuggest(c).map(x=>x.id); list = [...sug.map(notById).filter(Boolean), ...list.filter(n=>!sug.includes(n.id))]; }
   box.innerHTML = list.slice(0,6).map(n=>'<button type="button" data-lkpick="'+c.cid+'|'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('') || '<div class="lk-none">No match</div>';
 }
@@ -15850,8 +15863,8 @@ function renderLinkAssistant(){
 }
 function laPickResults(){
   const it = laQueue[laPos]; if(!it) return;
-  const q = looseKey($('#laPickInput').value), L = lnkLinked(it.c);
-  let list = lnkTeachingComps().filter(n=>!L.includes(n.id)); if(q) list = list.filter(n=>looseKey(n.title+' '+(n.raga||'')).includes(q));
+  const q = looseSearchKey($('#laPickInput').value), L = lnkLinked(it.c);
+  let list = lnkTeachingComps().filter(n=>!L.includes(n.id)); if(q) list = list.filter(n=>looseSearchKey(n.title+' '+(n.raga||'')).includes(q));
   $('#laPickRes').innerHTML = list.slice(0,6).map(n=>'<button type="button" data-la="link" data-id="'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('') || '<div class="lk-none">No match</div>';
 }
 $('#laBody').addEventListener('input', e=>{ if(e.target.id==='laPickInput') laPickResults(); });
@@ -16672,9 +16685,9 @@ function matchesRecordingFilter(r){
   if(recTalaFilter && r.tala!==recTalaFilter) return false;
   if(recComposerFilter && r.composer!==recComposerFilter) return false;
   if(recSearchQuery){
-    const q = recSearchQuery.toLowerCase();
-    const hay = [r.title,r.type,r.raga,r.tala,r.composer,r.notes,alb&&alb.name].filter(Boolean).join(' ').toLowerCase();
-    if(!hay.includes(q)) return false;
+    const q = looseSearchKey(recSearchQuery);
+    const hay = looseSearchKey([r.title,r.type,r.raga,r.tala,r.composer,r.notes,alb&&alb.name].filter(Boolean).join(' '));
+    if(q && !hay.includes(q)) return false;
   }
   return true;
 }
