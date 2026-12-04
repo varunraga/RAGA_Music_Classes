@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03r -->
+<!-- Build: 2027-01-03s -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2188,6 +2188,21 @@
   .prof-rec-main small{font-size:.76rem;color:var(--muted)}
   .rc-dtext{flex:1 1 200px;min-width:0}
   @media (max-width:600px){ .rep-row{flex-wrap:wrap} .rep-row .rep-meta{flex-basis:100%} .rep-found-acts{flex-basis:100%} }
+  /* Build 2027-01-03s: Recording links */
+  .rl-row{padding:12px 14px}
+  .rl-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .rl-title{display:inline-flex;align-items:center;gap:8px;font:inherit;border:none;background:none;padding:0;color:var(--ink);cursor:pointer;text-align:left}
+  .rl-title b{font-size:.95rem}
+  .rl-title:hover b{text-decoration:underline}
+  .rl-ico{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;display:inline-grid;place-items:center;font-size:.8rem;flex:0 0 auto}
+  .rl-line{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .rl-lbl{flex:0 0 92px;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .rl-line .lk-chips{margin:0;flex:1 1 auto}
+  .rl-pieces{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);margin:4px 0}
+  .rl-pieces svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+  .lk-sug-t i{font-style:normal;font-size:.68rem;color:var(--muted);font-weight:600;margin-left:4px}
+  #rlViewSeg{margin-top:8px}
+  @media (max-width:600px){ .rl-line{flex-direction:column;align-items:flex-start;gap:4px} .rl-lbl{flex:none} }
 </style>
 </head>
 <body>
@@ -2795,6 +2810,7 @@
             <button type="button" class="lib-tbtn primary" id="btnNewRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="lt-short">Record</span><span class="lt-long">New recording</span></button>
             <button type="button" class="lib-tbtn" id="btnUploadRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload<span class="lt-long"> recording</span></button>
             <input id="recUploadFile" type="file" accept="audio/*" multiple style="display:none">
+            <button type="button" class="lib-tbtn" id="recLinksBtn" title="Link recordings to compositions and classes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Links<span class="lt-long"> to classes</span><span class="lk-badge" id="recLinksBadge"></span></button>
             <button type="button" class="lib-tbtn" style="display:none" id="recSelectBtn" title="Tick several recordings — or press and hold any one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select<span class="lt-long"> many</span></button>
             <span class="row-more lib-filter-wrap"><button type="button" class="lib-tbtn" id="recFilterBtn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<span class="lt-long"> &amp; sort</span> <span id="recFilterCount"></span></button>
               <div class="lib-filter-panel" id="recFilterPanel" hidden>
@@ -3419,10 +3435,9 @@
     <div class="lk-acts">
       <button type="button" class="nv-btn primary" id="lkAssistBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>Link assistant<span class="lk-badge on" id="lkAssistCount"></span></button>
       <button type="button" class="nv-btn" id="lkExactBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Link all exact matches<span class="lk-badge" id="lkExactCount"></span></button>
-      <button type="button" class="nv-btn" id="lkRecTimeBtn" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Link recordings to their classes<span class="lk-badge" id="lkRecTimeCount"></span></button>
       <button type="button" class="nv-btn tb-danger" id="lkCleanBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Remove unchecked auto links</button>
     </div>
-    <div class="tp-seg nf-src lk-seg" id="lkViewSeg" role="group" aria-label="View"><button type="button" data-v="class">By class</button><button type="button" data-v="comp">By composition</button><button type="button" data-v="rec">Recordings</button></div>
+    <div class="tp-seg nf-src lk-seg" id="lkViewSeg" role="group" aria-label="View"><button type="button" data-v="class">By class</button><button type="button" data-v="comp">By composition</button></div>
     <div class="tp-seg lk-lseg" id="lkLinkSeg" role="group" aria-label="Show"><button type="button" data-v="">All</button><button type="button" data-v="linked">Linked</button><button type="button" data-v="unlinked">Not linked</button></div>
     <div class="lk-filters">
       <input id="lkSearch" class="rc-input" placeholder="Search topic, student, composition…" autocomplete="off">
@@ -3434,6 +3449,31 @@
     <div class="lk-count" id="lkCount"></div>
     <div id="lkList" class="lk-list"></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-links">Close</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-rec-links">
+  <div class="modal nf-modal pf-modal lk-modal" role="dialog" aria-modal="true" aria-labelledby="rlTitle">
+    <div class="nf-head">
+      <h3 id="rlTitle">Recording links</h3>
+      <div class="nf-sub">Which composition each recording is of, and which class it was recorded in.</div>
+    </div>
+    <div class="lk-acts">
+      <button type="button" class="nv-btn" id="rlTitleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Link all by title<span class="lk-badge" id="rlTitleCount"></span></button>
+      <button type="button" class="nv-btn" id="rlTimeBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Link all by recording time<span class="lk-badge" id="rlTimeCount"></span></button>
+    </div>
+    <div class="tp-seg nf-src lk-seg" id="rlSrcSeg" role="group" aria-label="Recordings"><button type="button" data-v="teaching">Teaching</button><button type="button" data-v="own-practice">My Lessons</button></div>
+    <div class="tp-seg lk-seg" id="rlViewSeg" role="group" aria-label="View"><button type="button" data-v="rec">By recording</button><button type="button" data-v="class">By class</button></div>
+    <div class="tp-seg lk-lseg" id="rlShowSeg" role="group" aria-label="Show"></div>
+    <div class="lk-filters">
+      <input id="rlSearch" class="rc-input" placeholder="Search…" autocomplete="off">
+      <select id="rlFAlbum" class="rc-select" aria-label="Album"></select>
+      <select id="rlFWho" class="rc-select" aria-label="Student"></select>
+      <select id="rlFMonth" class="rc-select" aria-label="Month"></select>
+    </div>
+    <div class="lk-count" id="rlCount"></div>
+    <div id="rlList" class="lk-list"></div>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-rec-links">Close</button></div></div>
   </div>
 </div>
 
@@ -15696,7 +15736,8 @@ function clsTopicSegment(v){ const parts = v.split(/[,;—–]| - /); return par
 function clsRenderNotLinks(){
   const box = $('#cNotLinks'); if(!box) return;
   const ids = clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff, clsNotOk);
-  box.innerHTML = ids.map(id=>{ const n = notById(id), auto = !clsNotOk.includes(id); return '<span class="cls-notchip'+(auto?' auto':'')+'"><button type="button" data-opennot="'+id+'" title="'+(auto?'Linked automatically from the topic — not checked yet':'Open the notation')+'">&#128196; '+esc(n.title)+(auto?' <i>auto</i>':'')+'</button><button type="button" data-clsnotx="'+id+'" aria-label="Unlink '+esc(n.title)+'">&#10005;</button></span>'; }).join('');
+  const tw = notWords(($('#cTopic')||{}).value||'');
+  box.innerHTML = ids.map(id=>{ const n = notById(id), auto = !clsNotOk.includes(id) && !(n && notTitleInWords(tw, n)); return '<span class="cls-notchip'+(auto?' auto':'')+'"><button type="button" data-opennot="'+id+'" title="'+(auto?'Linked automatically from the topic — not checked yet':'Open the notation')+'">&#128196; '+esc(n.title)+(auto?' <i>auto</i>':'')+'</button><button type="button" data-clsnotx="'+id+'" aria-label="Unlink '+esc(n.title)+'">&#10005;</button></span>'; }).join('');
   if(ids.length) box.insertAdjacentHTML('afterbegin','<span class="cls-notlbl">Linked:</span>');
 }
 function clsRenderTopicSug(){
@@ -15774,7 +15815,7 @@ function lnkClasses(){
     .sort((a,b)=> a.date===b.date ? toMin(b.time||'00:00')-toMin(a.time||'00:00') : (a.date<b.date?1:-1));
 }
 function lnkLinked(c){ return (c.notationIds||[]).filter(id=>notById(id)); }
-function lnkIsAuto(c,id){ return !(c.notationOk||[]).includes(id); }
+function lnkIsAuto(c,id){ if((c.notationOk||[]).includes(id)) return false; const n = notById(id); return !(n && notTitleInWords(notWords(c.topic), n)); }
 function lnkAutoCount(){ let n=0; lnkClasses().forEach(c=>lnkLinked(c).forEach(id=>{ if(lnkIsAuto(c,id)) n++; })); return n; }
 function lnkSet(c, id, on){
   const ids = (c.notationIds||[]).filter(x=>x!==id), ok = (c.notationOk||[]).filter(x=>x!==id), off = (c.notationOff||[]).filter(x=>x!==id);
@@ -15846,6 +15887,7 @@ function lnkCompOpts(sel, cur, first){
   sel.value = cur && notById(cur) ? cur : '';
 }
 function openLinksManager(compId){
+  if(lkView==='rec') lkView = 'class';
   lkAddFor = ''; lkLimit = 120;
   const stu = $('#lkFStudent'), cur = stu.value;
   const sids = new Set(); lnkClasses().forEach(c=>c.studentIds.forEach(s=>sids.add(s)));
@@ -15909,7 +15951,6 @@ function renderLinksManager(){
   const linkedN = list.filter(c=>lnkLinked(c).length).length;
   $('#lkCount').textContent = list.length+' class'+(list.length===1?'':'es')+' · '+linkedN+' linked · '+(list.length-linkedN)+' not linked'+(autoN?' · '+autoN+' auto link'+(autoN===1?'':'s')+' to check':'');
   $('#m-links').classList.toggle('lk-recview', lkView==='rec');
-  { const tn = lkView==='rec' ? recTimePairs().length : 0; $('#lkRecTimeBtn').style.display = tn ? '' : 'none'; $('#lkRecTimeCount').textContent = tn||''; $('#lkRecTimeCount').classList.toggle('on', !!tn); }
   if(lkView==='rec'){ renderLinksRecordings(el); }
   else if(lkView==='class'){
     el.innerHTML = list.slice(0,lkLimit).map(c=>{
@@ -16006,7 +16047,7 @@ function lnkAssistQueue(){
       (notTitleInWords(notWords(c.topic), notById(id)) ? right : wrong).push({k, type:'check', c, id}); });
     if(!(c.topic||'').trim()) return;
     const k = 's|'+c.cid;
-    const sug = lnkSuggest(c);
+    const sug = lnkSuggest(c).filter(x=>!L.length || x.score>=85);
     if(!sug.length){ const cands = pieceCandsFor(c); if(cands.length) (L.length ? more : unlinked).push({k:'p|'+c.cid, type:'piece', c, cands}); return; }
     (L.length ? more : unlinked).push({k, type:'suggest', c, sug});
   });
@@ -16267,6 +16308,7 @@ function recSetComp(ids, nid){
   snap.forEach(x=>{ x.r.linkedNotationId = nid; x.r.updatedAt = Date.now(); });
   persist(); try{ renderRecordingsList(); renderNotationList(); }catch(e){}
   if($('#m-links').classList.contains('open')) renderLinksManager();
+  rlRefresh();
   return ()=>{ snap.forEach(x=>{ x.r.linkedNotationId = x.was; x.r.updatedAt = Date.now(); }); persist(); try{ renderRecordingsList(); renderNotationList(); }catch(e){} if($('#m-links').classList.contains('open')) renderLinksManager(); };
 }
 function recLinkExact(){
@@ -16315,7 +16357,7 @@ function recTimeMatches(r){
     const st = clsStartMs(c), en = st + (c.dur||60)*60000; return t>=st-15*60000 && t<=en+45*60000;
   });
 }
-function recTimePairs(){ const out=[]; recActive().forEach(r=>{ if((r.classIds||[]).length) return; const m = recTimeMatches(r); if(m.length===1) out.push({r, c:m[0]}); }); return out; }
+function recTimePairs(src){ const out=[]; recActive().forEach(r=>{ if((r.classIds||[]).length || (src && (r.source||'teaching')!==src)) return; const m = recTimeMatches(r).filter(c=>!(r.classOff||[]).includes(c.cid)); if(m.length===1) out.push({r, c:m[0]}); }); return out; }
 function recClassesOf(r){ return (r.classIds||[]).map(id=>S.classes.find(c=>c.cid===id)).filter(Boolean); }
 function recSetClass(r, cid, on){ const ids = new Set(r.classIds||[]); if(on) ids.add(cid); else ids.delete(cid); r.classIds = [...ids]; r.updatedAt = Date.now(); }
 function recPickClass(ids){
@@ -16327,7 +16369,7 @@ function recPickClass(ids){
     .sort((a,b)=>(b.tag?1:0)-(a.tag?1:0) || a.d-b.d).slice(0,150);
   openPicker('Link to a class', recs.length+' recording'+(recs.length===1?'':'s')+' · classes nearest to when '+(recs.length===1?'it was':'they were')+' recorded come first', items, cid=>{
     const snap = recs.map(r=>({r, was:(r.classIds||[]).slice()}));
-    recs.forEach(r=>recSetClass(r, cid, true)); persist();
+    recs.forEach(r=>recSetClass(r, cid, true)); persist(); rlRefresh();
     if(libSel.recording.on) libExit('recording');
     if(viewingRecordingId){ const vr = S.recordings.find(r=>r.id===viewingRecordingId); if(vr && $('#m-recording-view').classList.contains('open')) refreshRecClassUI(vr); }
     const c = S.classes.find(x=>x.cid===cid);
@@ -16335,9 +16377,151 @@ function recPickClass(ids){
   });
 }
 $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='recording' || !libSel.recording.set.size) return; recPickClass([...libSel.recording.set]); });
+
+/* ---- Recording links pop-up (Recordings tab) ---- */
+let rlSrc = 'teaching', rlView = 'rec', rlShow = '', rlLimit = 80, rlBadgeT = 0;
+function rlOpen(){ return $('#m-rec-links').classList.contains('open'); }
+function rlRefresh(){ if(rlOpen()) renderRecLinks(); rlBadgeSoon(); }
+function rlBadgeSoon(){ clearTimeout(rlBadgeT); rlBadgeT = setTimeout(()=>{ try{ const n = recExactPairs().length + recTimePairs().length; const b = $('#recLinksBadge'); b.textContent = n||''; b.classList.toggle('on', !!n); }catch(e){} }, 400); }
+function rlRecs(){ return recActive().filter(r=>(r.source||'teaching')===rlSrc); }
+function rlClasses(){
+  const own = rlSrc==='own-practice';
+  return S.classes.filter(c=>own ? (c.kind==='own-lesson' && sessionStatus(c)==='completed') : (c.kind!=='own-lesson' && c.studentIds.some(sid=>c.att[sid]==='Completed')))
+    .sort((a,b)=> a.date===b.date ? toMin(b.time||'00:00')-toMin(a.time||'00:00') : (a.date<b.date?1:-1));
+}
+function rlClassMeta(c){ return c.kind==='own-lesson' ? fmtD(c.date)+' · '+fmtTime12(c.time)+' · My lesson'+(c.withWhom?' with '+esc(c.withWhom):'') : lnkClassMeta(c); }
+function rlWho(c){ return c.kind==='own-lesson' ? (c.withWhom||'') : c.studentIds.join(' '); }
+// recordings worth suggesting for a class: made during it, of the piece it covered, or named like its topic
+function rlClassSugs(c){
+  const off = c.recOff||[], tw = new Set(notWords(c.topic).filter(w=>w.length>=4 && !LNK_GENERIC.has(w) && !LNK_CONT.has(w))), nids = lnkLinked(c);
+  const out = [];
+  rlRecs().forEach(r=>{
+    if((r.classIds||[]).includes(c.cid) || off.includes(r.id) || (r.classOff||[]).includes(c.cid)) return;
+    let score = 0, why = '';
+    if(recTimeMatches(r).some(x=>x.cid===c.cid)){ score = 100; why = 'Recorded during this class'; }
+    else if((r.classIds||[]).length) return;    // already belongs to another class
+    else if(r.linkedNotationId && nids.includes(r.linkedNotationId)){ score = 60; why = 'Same piece: '+notById(r.linkedNotationId).title; }
+    else if(tw.size){ const rw = notWords(r.title||''); const hit = rw.filter(w=>tw.has(w)); if(hit.length){ score = 40 + hit.length*10; why = 'Title matches the topic'; } }
+    if(score) out.push({r, score, why});
+  });
+  return out.sort((a,b)=>b.score-a.score || Math.abs((a.r.createdAt||0)-clsStartMs(c))-Math.abs((b.r.createdAt||0)-clsStartMs(c))).slice(0,4);
+}
+function rlFillFilters(){
+  const albs = (S.recordingAlbums||[]).filter(a=>(a.source||'teaching')===rlSrc);
+  const fa = $('#rlFAlbum'), va = fa.value; fa.innerHTML = '<option value="">All albums</option><option value="-">Not in an album</option>'+albs.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join(''); fa.value = [...fa.options].some(o=>o.value===va) ? va : '';
+  const fw = $('#rlFWho'), vw = fw.value;
+  if(rlSrc==='own-practice'){ const g = [...new Set(rlClasses().map(c=>c.withWhom).filter(Boolean))].sort(); fw.innerHTML = '<option value="">All Gurus</option>'+g.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join(''); }
+  else fw.innerHTML = '<option value="">All students</option>'+S.students.filter(x=>!x.archived).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+  fw.value = [...fw.options].some(o=>o.value===vw) ? vw : '';
+  const fm = $('#rlFMonth'), vm = fm.value, ms = [...new Set(rlClasses().map(c=>c.date.slice(0,7)))].sort().reverse();
+  fm.innerHTML = '<option value="">All months</option>'+ms.map(m=>'<option value="'+m+'">'+monthLabel(m)+'</option>').join(''); fm.value = [...fm.options].some(o=>o.value===vm) ? vm : '';
+}
+const RL_SHOW = {rec:[['','All'],['nocomp','No piece'],['nocls','No class'],['done','Both linked']], class:[['','All'],['sug','Has suggestions'],['with','With recordings'],['without','Without recordings']]};
+function renderRecLinks(){
+  $$('#rlSrcSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===rlSrc));
+  $$('#rlViewSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===rlView));
+  if(!RL_SHOW[rlView].some(x=>x[0]===rlShow)) rlShow = '';
+  $('#rlShowSeg').innerHTML = RL_SHOW[rlView].map(([v,t])=>'<button type="button" data-v="'+v+'" class="'+(v===rlShow?'on':'')+'">'+t+'</button>').join('');
+  $('#rlFAlbum').style.display = rlView==='rec' ? '' : 'none';
+  $('#rlFWho').style.display = $('#rlFMonth').style.display = rlView==='class' ? '' : 'none';
+  $('#rlSearch').placeholder = rlView==='rec' ? 'Search recording title, notes, composition…' : 'Search topic, '+(rlSrc==='own-practice'?'Guru':'student')+', recording…';
+  const tn = recExactPairs().filter(p=>(p.r.source||'teaching')===rlSrc).length, mn = recTimePairs(rlSrc).length;
+  $('#rlTitleBtn').style.display = tn ? '' : 'none'; $('#rlTitleCount').textContent = tn||''; $('#rlTitleCount').classList.toggle('on', !!tn);
+  $('#rlTimeBtn').style.display = mn ? '' : 'none'; $('#rlTimeCount').textContent = mn||''; $('#rlTimeCount').classList.toggle('on', !!mn);
+  const q = looseSearchKey($('#rlSearch').value), el = $('#rlList');
+  if(rlView==='rec'){
+    const alb = $('#rlFAlbum').value;
+    const list = rlRecs().filter(r=>{
+      const n = r.linkedNotationId && notById(r.linkedNotationId), hasC = recClassesOf(r).length;
+      if(alb==='-' ? r.albumId : (alb && r.albumId!==alb)) return false;
+      if(rlShow==='nocomp' && n) return false; if(rlShow==='nocls' && hasC) return false; if(rlShow==='done' && !(n && hasC)) return false;
+      if(q && !looseSearchKey([r.title, r.notes, n?n.title:'', ...recClassesOf(r).map(c=>c.topic||'')].join(' ')).includes(q)) return false;
+      return true;
+    }).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    const all = rlRecs(), nc = all.filter(r=>!(r.linkedNotationId && notById(r.linkedNotationId))).length, ncl = all.filter(r=>!recClassesOf(r).length).length;
+    $('#rlCount').textContent = list.length+' of '+all.length+' recording'+(all.length===1?'':'s')+' · '+nc+' without a composition · '+ncl+' without a class';
+    el.innerHTML = list.slice(0,rlLimit).map(rlRecRow).join('') + (list.length>rlLimit ? '<button type="button" class="nv-btn lk-more" id="rlMore">Show more ('+(list.length-rlLimit)+')</button>' : '') || '<div class="nv-empty">No recordings match.</div>';
+  } else {
+    const who = $('#rlFWho').value, m = $('#rlFMonth').value;
+    const list = rlClasses().filter(c=>{
+      if(who && (rlSrc==='own-practice' ? c.withWhom!==who : !c.studentIds.includes(who))) return false;
+      if(m && c.date.slice(0,7)!==m) return false;
+      const recs = recActive().filter(r=>(r.classIds||[]).includes(c.cid));
+      if(rlShow==='with' && !recs.length) return false; if(rlShow==='without' && recs.length) return false;
+      if(q && !looseSearchKey([c.topic, rlSrc==='own-practice'?c.withWhom:sessionNames(c), ...recs.map(r=>r.title)].join(' ')).includes(q)) return false;
+      if(rlShow==='sug' && !rlClassSugs(c).length) return false;
+      return true;
+    });
+    const withR = list.filter(c=>recActive().some(r=>(r.classIds||[]).includes(c.cid))).length;
+    $('#rlCount').textContent = list.length+' class'+(list.length===1?'':'es')+' · '+withR+' with recordings';
+    el.innerHTML = list.slice(0,rlLimit).map(rlClassRow).join('') + (list.length>rlLimit ? '<button type="button" class="nv-btn lk-more" id="rlMore">Show more ('+(list.length-rlLimit)+')</button>' : '') || '<div class="nv-empty">No classes match.</div>';
+  }
+}
+function rlRecRow(r){
+  const n = r.linkedNotationId && notById(r.linkedNotationId), cs = recClassesOf(r), alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId);
+  let comp;
+  if(n) comp = '<span class="lk-chip"><button type="button" class="lk-chip-t" data-opennot="'+n.id+'">'+esc(n.title)+'</button><button type="button" class="lk-x" data-rlnx="'+r.id+'" title="Unlink">&#10005;</button></span>';
+  else { const sg = recSuggestComps(r).filter(x=>x.score>=65)[0];
+    comp = (sg ? '<span class="lk-sug" title="'+esc(sg.why)+'"><button type="button" class="lk-sug-t" data-rlnlink="'+r.id+'|'+sg.id+'">'+esc(notById(sg.id).title)+'?</button><button type="button" class="lk-sug-x" data-rlnoff="'+r.id+'|'+sg.id+'" title="Not this">&#10005;</button></span>' : '')+
+      '<button type="button" class="lk-add" data-rlnpick="'+r.id+'">'+(sg?'Other…':'+ Link…')+'</button>'; }
+  let cls = cs.map(c=>'<span class="lk-chip"><button type="button" class="lk-chip-t" data-rlcopen="'+c.cid+'">'+esc(recClassLabel(c))+'</button><button type="button" class="lk-x" data-rlcx="'+r.id+'|'+c.cid+'" title="Unlink">&#10005;</button></span>').join('');
+  if(!cs.length){ const m = recTimeMatches(r).filter(c=>!(r.classOff||[]).includes(c.cid))[0];
+    if(m) cls += '<span class="lk-sug" title="Recorded during this class"><button type="button" class="lk-sug-t" data-rlclink="'+r.id+'|'+m.cid+'">'+esc(recClassLabel(m))+'?</button><button type="button" class="lk-sug-x" data-rlcoff="'+r.id+'|'+m.cid+'" title="Not this class">&#10005;</button></span>'; }
+  cls += '<button type="button" class="lk-add" data-rlcpick="'+r.id+'">'+(cs.length?'+ Another…':'+ Link…')+'</button>';
+  return '<div class="lk-row rl-row"><div class="rl-head"><button type="button" class="rl-title" data-rlopen="'+r.id+'"><span class="rl-ico">&#9835;</span><b>'+esc(r.title||'(untitled)')+'</b></button><span class="lk-meta">'+fmtDuration(r.durationSec)+' · '+fmtRecDate(r.createdAt)+(alb?' · '+esc(alb.name):'')+'</span></div>'+
+    '<div class="rl-line"><span class="rl-lbl">Composition</span><div class="lk-chips">'+comp+'</div></div>'+
+    '<div class="rl-line"><span class="rl-lbl">Class</span><div class="lk-chips">'+cls+'</div></div></div>';
+}
+function rlClassRow(c){
+  const recs = recActive().filter(r=>(r.classIds||[]).includes(c.cid)), sg = rlClassSugs(c), L = lnkLinked(c);
+  return '<div class="lk-row" data-rlcid="'+c.cid+'"><div class="lk-meta">'+rlClassMeta(c)+'</div>'+lnkTopicHTML(c)+
+    (L.length ? '<div class="rl-pieces">'+DOCI+L.map(id=>esc(notById(id).title)).join(', ')+'</div>' : '')+
+    '<div class="lk-chips">'+recs.map(r=>'<span class="lk-chip"><button type="button" class="lk-chip-t" data-rlopen="'+r.id+'">&#9835; '+esc(r.title||'(untitled)')+'</button><button type="button" class="lk-x" data-rlcx="'+r.id+'|'+c.cid+'" title="Unlink">&#10005;</button></span>').join('')+
+    sg.map(x=>'<span class="lk-sug" title="'+esc(x.why)+'"><button type="button" class="lk-sug-t" data-rlclink="'+x.r.id+'|'+c.cid+'">&#9835; '+esc(x.r.title||'(untitled)')+' <i>'+esc(x.why)+'</i></button><button type="button" class="lk-sug-x" data-rlcoff="'+x.r.id+'|'+c.cid+'" title="Not this">&#10005;</button></span>').join('')+
+    '<button type="button" class="lk-add" data-rlattach="'+c.cid+'">+ Attach…</button></div></div>';
+}
+const DOCI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+function openRecLinks(){ rlSrc = recSourceFilter || 'teaching'; rlView = 'rec'; rlShow = ''; rlLimit = 80; $('#rlSearch').value = ''; rlFillFilters(); renderRecLinks(); openModal('m-rec-links'); }
+$('#recLinksBtn').addEventListener('click', openRecLinks);
+$('#rlSrcSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-v]'); if(!b) return; rlSrc = b.dataset.v; rlLimit = 80; rlFillFilters(); renderRecLinks(); });
+$('#rlViewSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-v]'); if(!b) return; rlView = b.dataset.v; rlLimit = 80; renderRecLinks(); });
+$('#rlShowSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-v]'); if(!b) return; rlShow = b.dataset.v; renderRecLinks(); });
+$('#rlSearch').addEventListener('input', ()=>{ rlLimit = 80; renderRecLinks(); });
+['rlFAlbum','rlFWho','rlFMonth'].forEach(id=>$('#'+id).addEventListener('change', ()=>{ rlLimit = 80; renderRecLinks(); }));
+$('#rlList').addEventListener('click', e=>{
+  const g = sel=>e.target.closest(sel), rec = id=>S.recordings.find(x=>x.id===id); let b;
+  if((b=g('#rlMore'))){ rlLimit += 120; renderRecLinks(); return; }
+  if((b=g('[data-rlopen]'))){ openRecordingView(b.dataset.rlopen); return; }
+  if((b=g('[data-rlcopen]'))){ openClassModal(b.dataset.rlcopen); return; }
+  if((b=g('[data-rlnpick]'))){ recPickComposition([b.dataset.rlnpick]); return; }
+  if((b=g('[data-rlcpick]'))){ recPickClass([b.dataset.rlcpick]); return; }
+  if((b=g('[data-rlnx]'))){ const r = rec(b.dataset.rlnx), nid = r.linkedNotationId; r.notationOff = [...new Set([...(r.notationOff||[]), nid])]; const undo = recSetComp([r.id], null); undoToast('Unlinked from '+(notById(nid)||{}).title, ()=>{ r.notationOff = (r.notationOff||[]).filter(x=>x!==nid); undo(); }); return; }
+  if((b=g('[data-rlnlink]'))){ const [rid,nid] = b.dataset.rlnlink.split('|'); recSetComp([rid], nid); toast('Linked to '+notById(nid).title); return; }
+  if((b=g('[data-rlnoff]'))){ const [rid,nid] = b.dataset.rlnoff.split('|'), r = rec(rid); r.notationOff = [...new Set([...(r.notationOff||[]), nid])]; r.updatedAt = Date.now(); persist(); renderRecLinks(); return; }
+  if((b=g('[data-rlclink]'))){ const [rid,cid] = b.dataset.rlclink.split('|'), r = rec(rid); recSetClass(r, cid, true); persist(); renderRecLinks(); rlBadgeSoon(); toast('Linked to the class'); return; }
+  if((b=g('[data-rlcoff]'))){ const [rid,cid] = b.dataset.rlcoff.split('|'), r = rec(rid); r.classOff = [...new Set([...(r.classOff||[]), cid])]; r.updatedAt = Date.now(); persist(); renderRecLinks(); rlBadgeSoon(); return; }
+  if((b=g('[data-rlcx]'))){ const [rid,cid] = b.dataset.rlcx.split('|'), r = rec(rid); recSetClass(r, cid, false); r.classOff = [...new Set([...(r.classOff||[]), cid])]; persist(); renderRecLinks();
+    undoToast('Unlinked from the class', ()=>{ recSetClass(r, cid, true); r.classOff = (r.classOff||[]).filter(x=>x!==cid); persist(); rlRefresh(); }); return; }
+  if((b=g('[data-rlattach]'))){ const c = S.classes.find(x=>x.cid===b.dataset.rlattach), t0 = clsStartMs(c), sg = new Map(rlClassSugs(c).map(x=>[x.r.id, x.why]));
+    const items = rlRecs().filter(r=>!(r.classIds||[]).includes(c.cid)).map(r=>({id:r.id, label:r.title||'(untitled)', sub:fmtDuration(r.durationSec)+' · '+fmtRecDate(r.createdAt)+(r.linkedNotationId&&notById(r.linkedNotationId)?' · '+notById(r.linkedNotationId).title:''), tag: sg.get(r.id)||'', d: Math.abs((r.createdAt||0)-t0)}))
+      .sort((a,b)=>(b.tag?1:0)-(a.tag?1:0) || a.d-b.d);
+    openPicker('Attach a recording', rlClassMeta(c).replace(/&amp;/g,'&'), items, rid=>{ recSetClass(rec(rid), c.cid, true); persist(); rlRefresh(); toast('Recording attached'); }); return; }
+});
+$('#rlTitleBtn').addEventListener('click', ()=>{
+  const pairs = recExactPairs().filter(p=>(p.r.source||'teaching')===rlSrc); if(!pairs.length) return;
+  if(!confirm('Link '+pairs.length+' recording'+(pairs.length===1?'':'s')+' to the composition named in their title?\n\nYou can undo straight after.')) return;
+  const undos = pairs.map(p=>recSetComp([p.r.id], p.id));
+  undoToast('Linked '+pairs.length+' recording'+(pairs.length===1?'':'s'), ()=>undos.reverse().forEach(u=>u()));
+});
+$('#rlTimeBtn').addEventListener('click', ()=>{
+  const pairs = recTimePairs(rlSrc); if(!pairs.length) return;
+  if(!confirm('Link '+pairs.length+' recording'+(pairs.length===1?'':'s')+' to the class '+(pairs.length===1?'it was':'they were')+' recorded in (made during, or just after, that class’s time)?\n\nYou can undo straight after.')) return;
+  pairs.forEach(p=>recSetClass(p.r, p.c.cid, true)); persist(); rlRefresh();
+  undoToast('Linked '+pairs.length+' recording'+(pairs.length===1?'':'s')+' to their classes', ()=>{ pairs.forEach(p=>recSetClass(p.r, p.c.cid, false)); persist(); rlRefresh(); });
+});
 function refreshRecClassUI(r){
   const box = $('#recClassBody'); if(!box) return;
-  const cs = recClassesOf(r), during = recTimeMatches(r).filter(c=>!(r.classIds||[]).includes(c.cid));
+  const cs = recClassesOf(r), during = recTimeMatches(r).filter(c=>!(r.classIds||[]).includes(c.cid) && !(r.classOff||[]).includes(c.cid));
   box.innerHTML =
     (cs.length ? '<div class="rv-link-row">'+cs.map(c=>'<span class="lk-chip"><button type="button" class="lk-chip-t" data-rcopen="'+c.cid+'">'+esc(recClassLabel(c))+'</button><button type="button" class="lk-x" data-rcx="'+c.cid+'" title="Unlink">&#10005;</button></span>').join('')+'</div>' : '')+
     during.map(c=>'<div class="rc-during"><span class="rc-dtext">Recorded during <b>'+esc(recClassLabel(c))+'</b>'+(c.topic?' — '+esc(c.topic):'')+'?</span><button type="button" class="nv-btn primary rc-sm" data-rclink="'+c.cid+'">Link</button></div>').join('')+
@@ -16428,7 +16612,7 @@ function recLinksClick(e){
     if(!ids.length) return true; const undo = recSetComp(ids, nid); undoToast('Linked '+ids.length+' recording'+(ids.length===1?'':'s')+' to '+notById(nid).title, undo); return true; }
   return false;
 }
-$('#lkRecTimeBtn').addEventListener('click', ()=>{
+if(0) $('#lkRecTimeBtn').addEventListener('click', ()=>{
   const pairs = recTimePairs(); if(!pairs.length) return;
   if(!confirm('Link '+pairs.length+' recording'+(pairs.length===1?'':'s')+' to the class '+(pairs.length===1?'it was':'they were')+' recorded in (made during, or just after, that class’s time)?\n\nYou can undo straight after.')) return;
   pairs.forEach(p=>recSetClass(p.r, p.c.cid, true)); persist(); renderLinksManager();
@@ -17439,6 +17623,7 @@ const REC_ICO = {
   share:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>', dl:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', bin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>'
 };
 function renderRecordingsList(){
+  rlBadgeSoon();
   refreshRecDriveStorageNote();
   renderRecAlbumHeader();
   recRenderChips();
