@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03p -->
+<!-- Build: 2027-01-03q -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2129,6 +2129,13 @@
   .lk-group.empty .lk-ghead{border-bottom:none;padding-bottom:0}
   .lk-gnone{font-size:.8rem;color:var(--muted);padding-top:4px}
   @media (max-width:600px){ .lk-gcount{margin-left:0;flex-basis:100%} .lk-linkall{margin-left:0} }
+  /* Build 2027-01-03q */
+  .lib-tbtn{position:relative}
+  .lib-tbtn .lk-badge{position:absolute;top:-8px;right:-6px;margin:0;min-width:18px;height:18px;line-height:18px;font-size:.66rem;box-shadow:0 0 0 2px var(--card)}
+  .dd-menu{max-width:calc(100vw - 16px)}
+  .lk-lseg{margin:0 0 10px}
+  .lk-lseg button{padding:7px 0;font-size:.82rem}
+  #laSub .tp-linkbtn{font-size:.8rem;margin-left:4px}
 </style>
 </head>
 <body>
@@ -2676,10 +2683,10 @@
             <div class="tp-seg lib-src" id="notSrcSeg" role="group" aria-label="Library"><button type="button" id="notSrcTeachingBtn" data-src="teaching">My Teaching</button><button type="button" id="notSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button></div>
           </div>
           <div class="not-toolbar lib-bar">
-            <input id="notSearch" class="search-input" placeholder="Search title, raga, tala, composer, lyrics…">
+            <input id="notSearch" class="search-input" placeholder="Search title, raga, tala, composer, lyrics…" title="Tip: press and hold a composition to select several">
             <button type="button" class="lib-tbtn" id="btnAddNotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add<span class="lt-long"> composition</span></button>
             <button type="button" class="lib-tbtn" id="notLinksBtn" title="Composition links: which classes each composition was taught in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Links<span class="lt-long"> to classes</span><span class="lk-badge" id="notLinksBadge"></span></button>
-            <button type="button" class="lib-tbtn" id="notSelectBtn" title="Tick several compositions — or press and hold any one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select<span class="lt-long"> many</span></button>
+            <button type="button" class="lib-tbtn" style="display:none" id="notSelectBtn" title="Tick several compositions — or press and hold any one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select<span class="lt-long"> many</span></button>
             <span class="row-more lib-filter-wrap"><button type="button" class="lib-tbtn" id="notFilterBtn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<span class="lt-long"> &amp; sort</span> <span id="notFilterCount"></span></button>
               <div class="lib-filter-panel" id="notFilterPanel" hidden>
                 <label>Sort<select id="notSortBy">
@@ -2726,7 +2733,7 @@
             <button type="button" class="lib-tbtn primary" id="btnNewRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="lt-short">Record</span><span class="lt-long">New recording</span></button>
             <button type="button" class="lib-tbtn" id="btnUploadRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload<span class="lt-long"> recording</span></button>
             <input id="recUploadFile" type="file" accept="audio/*" multiple style="display:none">
-            <button type="button" class="lib-tbtn" id="recSelectBtn" title="Tick several recordings — or press and hold any one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select<span class="lt-long"> many</span></button>
+            <button type="button" class="lib-tbtn" style="display:none" id="recSelectBtn" title="Tick several recordings — or press and hold any one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select<span class="lt-long"> many</span></button>
             <span class="row-more lib-filter-wrap"><button type="button" class="lib-tbtn" id="recFilterBtn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<span class="lt-long"> &amp; sort</span> <span id="recFilterCount"></span></button>
               <div class="lib-filter-panel" id="recFilterPanel" hidden>
                 <label>Sort<select id="recSortBy">
@@ -3350,6 +3357,7 @@
       <button type="button" class="nv-btn tb-danger" id="lkCleanBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Remove unchecked auto links</button>
     </div>
     <div class="tp-seg nf-src lk-seg" id="lkViewSeg" role="group" aria-label="View"><button type="button" data-v="class">By class</button><button type="button" data-v="comp">By composition</button></div>
+    <div class="tp-seg lk-lseg" id="lkLinkSeg" role="group" aria-label="Show"><button type="button" data-v="">All</button><button type="button" data-v="linked">Linked</button><button type="button" data-v="unlinked">Not linked</button></div>
     <div class="lk-filters">
       <input id="lkSearch" class="rc-input" placeholder="Search topic, student, composition…" autocomplete="off">
       <select id="lkFStudent" class="rc-select" aria-label="Student"></select>
@@ -8648,7 +8656,8 @@ document.addEventListener('click',e=>{
   document.querySelectorAll('.row-more .dd-menu.open').forEach(m=>{ if(!b || m!==b.nextElementSibling){ m.classList.remove('open'); m.previousElementSibling.setAttribute('aria-expanded','false'); } });
   if(b){ const m=b.nextElementSibling, on=!m.classList.contains('open'); m.classList.toggle('open',on); b.setAttribute('aria-expanded',on?'true':'false');
     if(on){ // fixed position, so a scrolling table can't clip it
-      const r=b.getBoundingClientRect(); m.style.position='fixed'; m.style.right=Math.max(8,window.innerWidth-r.right)+'px';
+      const r=b.getBoundingClientRect(); m.style.position='fixed'; m.style.left='auto'; m.style.right=Math.max(8,window.innerWidth-r.right)+'px';
+      const mw=m.offsetWidth; if(window.innerWidth-Math.max(8,window.innerWidth-r.right)-mw<8){ m.style.right='auto'; m.style.left=Math.max(8,Math.min(r.left, window.innerWidth-mw-8))+'px'; }
       const h=m.offsetHeight||60; m.style.top=((r.bottom+6+h>window.innerHeight)? Math.max(8,r.top-6-h) : r.bottom+6)+'px'; } }
   else if(e.target.closest('.row-more .dd-menu button')){ const m=e.target.closest('.dd-menu'); m.classList.remove('open'); }
 });
@@ -15725,7 +15734,7 @@ function lnkTopicHTML(c){ return (c.topic||'').trim() ? '<div class="lk-topic">'
 function lnkBadge(){ const b=$('#notLinksBadge'); if(!b) return; const n = lnkAutoCount(); b.textContent = n ? n : ''; b.classList.toggle('on', !!n); }
 
 /* ----- Links manager ----- */
-let lkView = 'class', lkAddFor = '', lkLimit = 120;
+let lkView = 'class', lkAddFor = '', lkLimit = 120, lkLinkF = '';
 function lnkCompOpts(sel, cur, first){
   sel.innerHTML = '<option value="">'+first+'</option>'+lnkTeachingComps().sort((a,b)=>(a.title||'').localeCompare(b.title||'')).map(n=>'<option value="'+n.id+'">'+esc(n.title)+'</option>').join('');
   sel.value = cur && notById(cur) ? cur : '';
@@ -15753,6 +15762,8 @@ function lnkFiltered(){
     if(m && c.date.slice(0,7)!==m) return false;
     if(comp && !L.includes(comp)) return false;
     if(st==='none' && L.length) return false;
+    if(lkView==='class' && lkLinkF==='linked' && !L.length) return false;
+    if(lkView==='class' && lkLinkF==='unlinked' && L.length) return false;
     if(st==='auto' && !L.some(id=>lnkIsAuto(c,id))) return false;
     if(st==='ok' && (!L.length || L.some(id=>lnkIsAuto(c,id)))) return false;
     if(st==='sug' && !lnkSugFor(c).length) return false;
@@ -15782,6 +15793,8 @@ function lnkAddResults(){
 function renderLinksManager(){
   lkSugCache = null;
   $$('#lkViewSeg button').forEach(b=>{ const on=b.dataset.v===lkView; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  $$('#lkLinkSeg button').forEach(b=>{ const on=b.dataset.v===lkLinkF; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+
   const list = lnkFiltered(), el = $('#lkList');
   const pending = lnkAssistQueue().length;
   $('#lkAssistCount').textContent = pending ? pending : ''; $('#lkAssistCount').classList.toggle('on', !!pending);
@@ -15801,7 +15814,7 @@ function renderLinksManager(){
       lnkLinked(c).forEach(id=>{ (linked[id] ||= []).push(c); });
       lnkSugFor(c).forEach(x=>{ (sugg[x.id] ||= []).push({c, why:x.why}); });
     });
-    const comps = lnkTeachingComps().filter(n=>!comp || n.id===comp).sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+    const comps = lnkTeachingComps().filter(n=>(!comp || n.id===comp) && (lkLinkF!=='linked' || (linked[n.id]||[]).length) && (lkLinkF!=='unlinked' || !(linked[n.id]||[]).length)).sort((a,b)=>(a.title||'').localeCompare(b.title||''));
     el.innerHTML = comps.map(n=>{
       const id = n.id, cs = linked[id]||[], sg = sugg[id]||[], au = cs.filter(c=>lnkIsAuto(c,id)).length;
       const row = (c, auto)=>'<div class="lk-grow'+(auto?' auto':'')+'"><div class="lk-grow-main"><div class="lk-meta">'+lnkClassMeta(c)+(auto?' <span class="lk-auto" title="'+esc(lnkWhy(c,id))+'">auto</span>':'')+'</div>'+lnkTopicHTML(c)+'</div>'+
@@ -15819,6 +15832,7 @@ function renderLinksManager(){
   lnkBadge();
 }
 function lnkChanged(){ persist(); renderLinksManager(); try{ renderNotationList(); }catch(e){} }
+$('#lkLinkSeg').addEventListener('click', e=>{ const b=e.target.closest('[data-v]'); if(!b) return; lkLinkF=b.dataset.v; lkLimit=120; lkAddFor=''; renderLinksManager(); });
 $('#lkViewSeg').addEventListener('click', e=>{ const b=e.target.closest('[data-v]'); if(!b) return; lkView=b.dataset.v; lkAddFor=''; renderLinksManager(); });
 ['lkFStudent','lkFComp','lkFMonth','lkFStatus'].forEach(id=>$('#'+id).addEventListener('change', ()=>{ lkLimit=120; renderLinksManager(); }));
 $('#lkSearch').addEventListener('input', ()=>{ lkLimit=120; renderLinksManager(); });
@@ -15866,29 +15880,34 @@ $('#lkCleanBtn').addEventListener('click', ()=>{
 });
 
 /* ----- Link assistant ----- */
-let laQueue = [], laPos = 0, laSkip = new Set(), laDone = 0;
+let laQueue = [], laPos = 0, laDone = 0;
+let laSkip = (()=>{ try{ return new Set(JSON.parse(localStorage.getItem('raga.lnkSkip')||'[]')); }catch(e){ return new Set(); } })();
+function laSaveSkip(){ try{ localStorage.setItem('raga.lnkSkip', JSON.stringify([...laSkip])); }catch(e){} }
 function lnkAssistQueue(){
   const wrong = [], unlinked = [], right = [], more = [];
   lnkClasses().forEach(c=>{
     const L = lnkLinked(c);
-    L.filter(id=>lnkIsAuto(c,id)).forEach(id=>{ const k='k|'+c.cid+'|'+id; if(laSkip.has(k)) return;
+    if(laSkip.has(c.cid)) return;   // skipped class: nothing from it until "Show skipped again"
+    L.filter(id=>lnkIsAuto(c,id)).forEach(id=>{ const k='k|'+c.cid+'|'+id;
       (notTitleInWords(notWords(c.topic), notById(id)) ? right : wrong).push({k, type:'check', c, id}); });
     if(!(c.topic||'').trim()) return;
-    const k = 's|'+c.cid; if(laSkip.has(k)) return;
+    const k = 's|'+c.cid;
     const sug = lnkSuggest(c); if(!sug.length) return;
     (L.length ? more : unlinked).push({k, type:'suggest', c, sug});
   });
   return [...wrong, ...unlinked, ...right, ...more];
 }
-function openLinkAssistant(){ laSkip = new Set(); laDone = 0; laQueue = lnkAssistQueue(); laPos = 0; renderLinkAssistant(); openModal('m-lnk-assist'); }
-function laNext(skip){ const it = laQueue[laPos]; if(it && skip) laSkip.add(it.k); else if(it) laDone++; laQueue = lnkAssistQueue(); laPos = 0; renderLinkAssistant(); }
+function openLinkAssistant(){ laDone = 0; laQueue = lnkAssistQueue(); laPos = 0; renderLinkAssistant(); openModal('m-lnk-assist'); }
+function laNext(skip){ const it = laQueue[laPos]; if(it && skip){ laSkip.add(it.c.cid); laSaveSkip(); } else if(it) laDone++; laQueue = lnkAssistQueue(); laPos = 0; renderLinkAssistant(); }
 function renderLinkAssistant(){
   const it = laQueue[laPos], total = laQueue.length + laDone;
-  $('#laSub').textContent = it ? (laQueue.length+' to review'+(laDone?' · '+laDone+' done':'')) : (laDone ? laDone+' reviewed' : '');
+  const nSk = lnkClasses().filter(c=>laSkip.has(c.cid)).length;
+  const subParts = []; if(it) subParts.push(laQueue.length+' to review'); if(laDone) subParts.push(laDone+(it?' done':' reviewed')); if(nSk) subParts.push(nSk+' skipped <button type="button" class="tp-linkbtn" id="laUnskip">Show skipped again</button>');
+  $('#laSub').innerHTML = subParts.join(' \u00b7 ');
   $('#laFill').style.width = (total ? Math.round(laDone/total*100) : 100)+'%';
   $('#laOpenClass').style.display = it ? '' : 'none';
   if(!it){
-    $('#laBody').innerHTML = '<div class="la-done"><div class="la-done-ico">&#10003;</div><div class="la-done-t">All caught up</div><div class="la-done-s">Every automatic link has been checked and there are no more suggestions.'+(laSkip.size?' You skipped '+laSkip.size+' — they’ll come back next time.':'')+'</div></div>';
+    $('#laBody').innerHTML = '<div class="la-done"><div class="la-done-ico">&#10003;</div><div class="la-done-t">All caught up</div><div class="la-done-s">Every automatic link has been checked and there are no more suggestions.'+(nSk?' Classes you skipped stay hidden until you tap Show skipped again.':'')+'</div></div>';
     return;
   }
   const c = it.c;
@@ -15897,12 +15916,12 @@ function renderLinkAssistant(){
     const n = notById(it.id), likely = notTitleInWords(notWords(c.topic), n);
     q = '<div class="la-q">This class was linked to <b>'+esc(n.title)+'</b> automatically.</div>'+
       '<div class="la-why'+(likely?'':' warn')+'">'+esc(lnkWhy(c,it.id))+'</div>'+
-      '<div class="la-btns"><button type="button" class="nv-btn primary" data-la="keep">&#10003; Keep this link</button><button type="button" class="nv-btn tb-danger" data-la="remove">&#10005; Remove it</button><button type="button" class="nv-btn" data-la="skip">Skip</button></div>';
+      '<div class="la-btns"><button type="button" class="nv-btn primary" data-la="keep">&#10003; Keep this link</button><button type="button" class="nv-btn tb-danger" data-la="remove">&#10005; Remove it</button><button type="button" class="nv-btn" data-la="skip" title="Skip this class — it won\u2019t come back until you tap Show skipped again">Skip class</button></div>';
   } else {
     const L = lnkLinked(c);
     q = '<div class="la-q">'+(L.length ? 'Already linked to '+L.map(id=>'<b>'+esc(notById(id).title)+'</b>').join(', ')+'. Did this class <i>also</i> cover…' : 'Does this topic mean…')+'</div>'+
       '<div class="la-sugs">'+it.sug.map(x=>{ const n=notById(x.id); return '<div class="la-sug"><div class="la-sug-main"><div class="la-sug-t">'+esc(n.title)+'</div><div class="la-sug-s">'+[n.type,n.raga,n.tala].filter(Boolean).map(esc).join(' · ')+'</div><div class="la-sug-why">'+esc(x.why)+'</div></div><button type="button" class="nv-btn primary" data-la="link" data-id="'+x.id+'">Yes, link</button></div>'; }).join('')+'</div>'+
-      '<div class="la-btns"><button type="button" class="nv-btn" data-la="none">None of these</button><button type="button" class="nv-btn" data-la="pick">Pick another…</button><button type="button" class="nv-btn" data-la="skip">Skip</button></div>'+
+      '<div class="la-btns"><button type="button" class="nv-btn" data-la="none">None of these</button><button type="button" class="nv-btn" data-la="pick">Pick another\u2026</button><button type="button" class="nv-btn" data-la="skip" title="Skip this class — it won\u2019t come back until you tap Show skipped again">Skip class</button></div>'+
       '<div class="lk-addbox la-pick" id="laPick" style="display:none"><input class="rc-input" id="laPickInput" placeholder="Type a composition…" autocomplete="off"><div class="lk-addres" id="laPickRes"></div></div>';
   }
   $('#laBody').innerHTML = '<div class="la-card"><div class="lk-meta">'+lnkClassMeta(c)+'</div><div class="la-tlabel">Topic covered</div>'+lnkTopicHTML(c)+'</div>'+q;
@@ -15914,6 +15933,7 @@ function laPickResults(){
   $('#laPickRes').innerHTML = list.slice(0,6).map(n=>'<button type="button" data-la="link" data-id="'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('') || '<div class="lk-none">No match</div>';
 }
 $('#laBody').addEventListener('input', e=>{ if(e.target.id==='laPickInput') laPickResults(); });
+$('#laSub').addEventListener('click', e=>{ if(e.target.id!=='laUnskip') return; laSkip = new Set(); laSaveSkip(); laQueue = lnkAssistQueue(); laPos = 0; renderLinkAssistant(); if($('#m-links').classList.contains('open')) renderLinksManager(); });
 $('#laBody').addEventListener('click', e=>{
   const b = e.target.closest('[data-la]'); if(!b) return;
   const it = laQueue[laPos]; if(!it) return;
