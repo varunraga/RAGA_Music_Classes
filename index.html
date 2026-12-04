@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03o -->
+<!-- Build: 2027-01-03p -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2113,6 +2113,22 @@
     .la-sug{flex-wrap:wrap} .la-sug .nv-btn{flex:1 1 100%;justify-content:center}
   }
   .nb-last{font-weight:500;color:var(--muted);font-size:.85em}
+  /* Links manager suggestions (Build 2027-01-03p) */
+  .lk-sug{display:inline-flex;align-items:center;border:1px dashed var(--gold);border-radius:999px;overflow:hidden;font-size:.8rem;background:var(--card)}
+  .lk-sug button{font:inherit;background:none;border:none;cursor:pointer;padding:4px 8px}
+  .lk-sug-t{color:var(--gold-ink);font-weight:700;padding-left:11px!important}
+  .lk-sug-t:hover{background:var(--gold-bg-subtle)}
+  .lk-sug-x{color:var(--muted)} .lk-sug-x:hover{color:var(--red-ink)}
+  .lk-grow.sug{background:linear-gradient(90deg,var(--gold-bg-subtle),transparent 70%);border-radius:8px;padding-left:8px;padding-right:4px}
+  .lk-sugtag{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-ink);border:1px dashed var(--gold);border-radius:999px;padding:1px 6px}
+  .lk-sugwhy{font-size:.76rem;color:var(--gold-ink);margin-top:3px}
+  .lk-linkbtn{width:auto!important;padding:0 12px;border-radius:999px!important;background:var(--gold)!important;border-color:var(--gold)!important;color:#fff;font:inherit;font-size:.8rem;font-weight:700}
+  [data-theme="dark"] .lk-linkbtn{color:#14181B}
+  .lk-linkall{height:30px;padding:0 12px;font-size:.78rem;margin-left:6px}
+  .lk-group,.lk-row{text-align:left}
+  .lk-group.empty .lk-ghead{border-bottom:none;padding-bottom:0}
+  .lk-gnone{font-size:.8rem;color:var(--muted);padding-top:4px}
+  @media (max-width:600px){ .lk-gcount{margin-left:0;flex-basis:100%} .lk-linkall{margin-left:0} }
 </style>
 </head>
 <body>
@@ -3330,6 +3346,7 @@
     </div>
     <div class="lk-acts">
       <button type="button" class="nv-btn primary" id="lkAssistBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>Link assistant<span class="lk-badge on" id="lkAssistCount"></span></button>
+      <button type="button" class="nv-btn" id="lkExactBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Link all exact matches<span class="lk-badge" id="lkExactCount"></span></button>
       <button type="button" class="nv-btn tb-danger" id="lkCleanBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Remove unchecked auto links</button>
     </div>
     <div class="tp-seg nf-src lk-seg" id="lkViewSeg" role="group" aria-label="View"><button type="button" data-v="class">By class</button><button type="button" data-v="comp">By composition</button></div>
@@ -3338,7 +3355,7 @@
       <select id="lkFStudent" class="rc-select" aria-label="Student"></select>
       <select id="lkFComp" class="rc-select" aria-label="Composition"></select>
       <select id="lkFMonth" class="rc-select" aria-label="Month"></select>
-      <select id="lkFStatus" class="rc-select" aria-label="Status"><option value="">All classes</option><option value="none">Not linked</option><option value="auto">Has auto links (unchecked)</option><option value="ok">All links checked</option></select>
+      <select id="lkFStatus" class="rc-select" aria-label="Status"><option value="">All classes</option><option value="none">Not linked</option><option value="auto">Has auto links (unchecked)</option><option value="ok">All links checked</option><option value="sug">Has suggestions</option></select>
     </div>
     <div class="lk-count" id="lkCount"></div>
     <div id="lkList" class="lk-list"></div>
@@ -15725,6 +15742,9 @@ function openLinksManager(compId){
   if(compId){ lkView = 'comp'; $('#lkSearch').value=''; $('#lkFStatus').value=''; }
   renderLinksManager(); openModal('m-links');
 }
+let lkSugCache = null;
+function lnkSugFor(c){ if(!lkSugCache) lkSugCache = new Map(); if(!lkSugCache.has(c.cid)) lkSugCache.set(c.cid, lnkSuggest(c).filter(x=>x.score>=50)); return lkSugCache.get(c.cid); }
+function lnkExactPairs(){ const out=[]; lnkClasses().forEach(c=>{ if(!(c.topic||'').trim()) return; lnkSuggest(c).forEach(x=>{ if(x.score>=100) out.push({c, id:x.id}); }); }); return out; }
 function lnkFiltered(){
   const q = looseSearchKey($('#lkSearch').value), sid = $('#lkFStudent').value, comp = $('#lkFComp').value, m = $('#lkFMonth').value, st = $('#lkFStatus').value;
   return lnkClasses().filter(c=>{
@@ -15735,6 +15755,7 @@ function lnkFiltered(){
     if(st==='none' && L.length) return false;
     if(st==='auto' && !L.some(id=>lnkIsAuto(c,id))) return false;
     if(st==='ok' && (!L.length || L.some(id=>lnkIsAuto(c,id)))) return false;
+    if(st==='sug' && !lnkSugFor(c).length) return false;
     if(q){ const hay = looseSearchKey([c.topic, sessionNames(c), ...L.map(id=>notById(id).title)].join(' ')); if(!hay.includes(q)) return false; }
     return true;
   });
@@ -15746,7 +15767,7 @@ function lnkChip(c, id){
     '<button type="button" class="lk-x" data-lkx="'+c.cid+'|'+id+'" title="Remove this link">&#10005;</button></span>';
 }
 function lnkAddBox(c){
-  if(lkAddFor!==c.cid) return '<button type="button" class="lk-add" data-lkadd="'+c.cid+'">+ Link</button>';
+  if(lkAddFor!==c.cid) return lnkSugFor(c).map(x=>{ const n=notById(x.id); return '<span class="lk-sug" title="Suggested: '+esc(x.why)+'"><button type="button" class="lk-sug-t" data-lksug="'+c.cid+'|'+x.id+'">+ '+esc(n.title)+'?</button><button type="button" class="lk-sug-x" data-lksugx="'+c.cid+'|'+x.id+'" title="Not this — don\u2019t suggest it again for this class">&#10005;</button></span>'; }).join('')+'<button type="button" class="lk-add" data-lkadd="'+c.cid+'">+ Link</button>';
   return '<div class="lk-addbox"><input class="rc-input" id="lkAddInput" placeholder="Type a composition…" autocomplete="off"><div class="lk-addres" id="lkAddRes"></div></div>';
 }
 function lnkAddResults(){
@@ -15759,11 +15780,13 @@ function lnkAddResults(){
   box.innerHTML = list.slice(0,6).map(n=>'<button type="button" data-lkpick="'+c.cid+'|'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('') || '<div class="lk-none">No match</div>';
 }
 function renderLinksManager(){
+  lkSugCache = null;
   $$('#lkViewSeg button').forEach(b=>{ const on=b.dataset.v===lkView; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
   const list = lnkFiltered(), el = $('#lkList');
   const pending = lnkAssistQueue().length;
   $('#lkAssistCount').textContent = pending ? pending : ''; $('#lkAssistCount').classList.toggle('on', !!pending);
   const autoN = lnkAutoCount(); $('#lkCleanBtn').style.display = autoN ? '' : 'none';
+  const exN = lnkExactPairs().length; $('#lkExactBtn').style.display = exN ? '' : 'none'; $('#lkExactCount').textContent = exN || ''; $('#lkExactCount').classList.toggle('on', !!exN);
   const linkedN = list.filter(c=>lnkLinked(c).length).length;
   $('#lkCount').textContent = list.length+' class'+(list.length===1?'':'es')+' · '+linkedN+' linked · '+(list.length-linkedN)+' not linked'+(autoN?' · '+autoN+' auto link'+(autoN===1?'':'s')+' to check':'');
   if(lkView==='class'){
@@ -15773,18 +15796,24 @@ function renderLinksManager(){
         '<div class="lk-chips">'+L.map(id=>lnkChip(c,id)).join('')+lnkAddBox(c)+'</div></div>';
     }).join('') + (list.length>lkLimit ? '<button type="button" class="nv-btn lk-more" id="lkMore">Show more ('+(list.length-lkLimit)+')</button>' : '') + (list.length ? '' : '<div class="nv-empty">No classes match.</div>');
   } else {
-    const comp = $('#lkFComp').value, groups = {};
-    list.forEach(c=>lnkLinked(c).forEach(id=>{ if(!comp || id===comp) (groups[id] ||= []).push(c); }));
-    const ids = Object.keys(groups).sort((a,b)=>notById(a).title.localeCompare(notById(b).title));
-    el.innerHTML = ids.map(id=>{
-      const n = notById(id), cs = groups[id], au = cs.filter(c=>lnkIsAuto(c,id)).length;
-      return '<div class="lk-group"><div class="lk-ghead"><button type="button" class="lk-gtitle" data-opennot="'+id+'">'+esc(n.title)+'</button><span class="lk-gsub">'+[n.type,n.raga].filter(Boolean).map(esc).join(' · ')+'</span><span class="lk-gcount">'+cs.length+' class'+(cs.length===1?'':'es')+(au?' · <b>'+au+' auto</b>':'')+'</span></div>'+
-        cs.map(c=>{ const auto = lnkIsAuto(c,id); return '<div class="lk-grow'+(auto?' auto':'')+'"><div class="lk-grow-main"><div class="lk-meta">'+lnkClassMeta(c)+(auto?' <span class="lk-auto" title="'+esc(lnkWhy(c,id))+'">auto</span>':'')+'</div>'+lnkTopicHTML(c)+'</div>'+
-          '<span class="lk-gacts">'+(auto?'<button type="button" class="lk-ok" data-lkok="'+c.cid+'|'+id+'" title="Looks right — keep it">&#10003;</button>':'')+'<button type="button" class="lk-x" data-lkx="'+c.cid+'|'+id+'" title="Remove this link">&#10005;</button></span></div>'; }).join('')+'</div>';
-    }).join('');
-    const unlinked = comp ? [] : lnkTeachingComps().filter(n=>!groups[n.id]).sort((a,b)=>a.title.localeCompare(b.title));
-    if(unlinked.length) el.insertAdjacentHTML('beforeend','<div class="lk-unl"><b>Not linked to any class:</b> '+unlinked.map(n=>esc(n.title)).join(', ')+'</div>');
-    if(!ids.length && !unlinked.length) el.innerHTML = '<div class="nv-empty">No links match.</div>';
+    const comp = $('#lkFComp').value, linked = {}, sugg = {};
+    list.forEach(c=>{
+      lnkLinked(c).forEach(id=>{ (linked[id] ||= []).push(c); });
+      lnkSugFor(c).forEach(x=>{ (sugg[x.id] ||= []).push({c, why:x.why}); });
+    });
+    const comps = lnkTeachingComps().filter(n=>!comp || n.id===comp).sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+    el.innerHTML = comps.map(n=>{
+      const id = n.id, cs = linked[id]||[], sg = sugg[id]||[], au = cs.filter(c=>lnkIsAuto(c,id)).length;
+      const row = (c, auto)=>'<div class="lk-grow'+(auto?' auto':'')+'"><div class="lk-grow-main"><div class="lk-meta">'+lnkClassMeta(c)+(auto?' <span class="lk-auto" title="'+esc(lnkWhy(c,id))+'">auto</span>':'')+'</div>'+lnkTopicHTML(c)+'</div>'+
+        '<span class="lk-gacts">'+(auto?'<button type="button" class="lk-ok" data-lkok="'+c.cid+'|'+id+'" title="Looks right — keep it">&#10003;</button>':'')+'<button type="button" class="lk-x" data-lkx="'+c.cid+'|'+id+'" title="Remove this link">&#10005;</button></span></div>';
+      const srow = x=>'<div class="lk-grow sug"><div class="lk-grow-main"><div class="lk-meta">'+lnkClassMeta(x.c)+' <span class="lk-sugtag">suggested</span></div>'+lnkTopicHTML(x.c)+'<div class="lk-sugwhy">'+esc(x.why)+'</div></div>'+
+        '<span class="lk-gacts"><button type="button" class="lk-linkbtn" data-lksug="'+x.c.cid+'|'+id+'">Link</button><button type="button" class="lk-x" data-lksugx="'+x.c.cid+'|'+id+'" title="Not this">&#10005;</button></span></div>';
+      return '<div class="lk-group'+(!cs.length&&!sg.length?' empty':'')+'"><div class="lk-ghead"><button type="button" class="lk-gtitle" data-opennot="'+id+'">'+esc(n.title)+'</button><span class="lk-gsub">'+[n.type,n.raga].filter(Boolean).map(esc).join(' · ')+'</span>'+
+        '<span class="lk-gcount">'+cs.length+' linked'+(au?' · <b>'+au+' auto</b>':'')+(sg.length?' · <b>'+sg.length+' suggested</b>':'')+'</span>'+
+        (sg.length ? '<button type="button" class="nv-btn lk-linkall" data-lklinkall="'+id+'">Link all '+sg.length+'</button>' : '')+'</div>'+
+        cs.map(c=>row(c, lnkIsAuto(c,id))).join('')+sg.map(srow).join('')+
+        (!cs.length && !sg.length ? '<div class="lk-gnone">No classes linked or suggested yet.</div>' : '')+'</div>';
+    }).join('') || '<div class="nv-empty">No compositions.</div>';
   }
   if(lkAddFor){ lnkAddResults(); const i=$('#lkAddInput'); if(i) setTimeout(()=>i.focus(),30); }
   lnkBadge();
@@ -15801,12 +15830,29 @@ $('#lkList').addEventListener('click', e=>{
   if((b=g('[data-lkx]'))){ const [cid,id]=b.dataset.lkx.split('|'), c=S.classes.find(x=>x.cid===cid); if(c){ const was={ids:(c.notationIds||[]).slice(),ok:(c.notationOk||[]).slice(),off:(c.notationOff||[]).slice()};
       lnkSet(c,id,false); lnkChanged(); undoToast('Unlinked '+notById(id).title+' from '+fmtD(c.date), ()=>{ c.notationIds=was.ids; c.notationOk=was.ok; c.notationOff=was.off; c.updatedAt=Date.now(); lnkChanged(); }); } return; }
   if((b=g('[data-lkadd]'))){ lkAddFor = b.dataset.lkadd; renderLinksManager(); return; }
+  if((b=g('[data-lksug]'))){ const [cid,id]=b.dataset.lksug.split('|'), c=S.classes.find(x=>x.cid===cid); if(c){ lnkSet(c,id,true); lnkChanged(); toast('Linked '+notById(id).title+' to '+fmtD(c.date)); } return; }
+  if((b=g('[data-lksugx]'))){ const [cid,id]=b.dataset.lksugx.split('|'), c=S.classes.find(x=>x.cid===cid); if(c){ lnkNever(c,[id]); lnkChanged(); } return; }
+  if((b=g('[data-lklinkall]'))){ const id=b.dataset.lklinkall, n=notById(id); const cs=lnkFiltered().filter(c=>lnkSugFor(c).some(x=>x.id===id));
+    if(!cs.length) return;
+    const snap = cs.map(c=>({c, ids:(c.notationIds||[]).slice(), ok:(c.notationOk||[]).slice(), off:(c.notationOff||[]).slice()}));
+    cs.forEach(c=>lnkSet(c,id,true)); lnkChanged();
+    undoToast('Linked '+n.title+' to '+cs.length+' class'+(cs.length===1?'':'es'), ()=>{ snap.forEach(x=>{ x.c.notationIds=x.ids; x.c.notationOk=x.ok; x.c.notationOff=x.off; x.c.updatedAt=Date.now(); }); lnkChanged(); });
+    return; }
   if((b=g('[data-lkpick]'))){ const [cid,id]=b.dataset.lkpick.split('|'), c=S.classes.find(x=>x.cid===cid); if(c){ lnkSet(c,id,true); lkAddFor=''; lnkChanged(); toast('Linked '+notById(id).title+' to '+fmtD(c.date)); } return; }
   if((b=g('#lkMore'))){ lkLimit += 120; renderLinksManager(); return; }
 });
 document.addEventListener('click', e=>{ if(lkAddFor && $('#m-links').classList.contains('open') && !e.target.closest('.lk-addbox,[data-lkadd]')){ lkAddFor=''; renderLinksManager(); } });
 $('#notLinksBtn').addEventListener('click', ()=>openLinksManager());
 $('#notLinksOpen').addEventListener('click', ()=>{ const id=viewingNotationId; closeModal('m-notation-view'); openLinksManager(id); });
+// link every class whose topic contains a composition's full title
+$('#lkExactBtn').addEventListener('click', ()=>{
+  const pairs = lnkExactPairs(); if(!pairs.length) return;
+  const cls = new Set(pairs.map(p=>p.c.cid)), comps = new Set(pairs.map(p=>p.id));
+  if(!confirm('Make '+pairs.length+' link'+(pairs.length===1?'':'s')+' across '+cls.size+' class'+(cls.size===1?'':'es')+' ('+comps.size+' composition'+(comps.size===1?'':'s')+')?\n\nOnly classes whose topic contains the composition\u2019s full title (as whole words) are linked. You can undo straight after.')) return;
+  const snap = [...cls].map(cid=>{ const c=S.classes.find(x=>x.cid===cid); return {c, ids:(c.notationIds||[]).slice(), ok:(c.notationOk||[]).slice(), off:(c.notationOff||[]).slice()}; });
+  pairs.forEach(p=>lnkSet(p.c, p.id, true)); lnkChanged();
+  undoToast('Linked '+pairs.length+' exact match'+(pairs.length===1?'':'es'), ()=>{ snap.forEach(x=>{ x.c.notationIds=x.ids; x.c.notationOk=x.ok; x.c.notationOff=x.off; x.c.updatedAt=Date.now(); }); lnkChanged(); });
+});
 // 4. clean slate
 $('#lkCleanBtn').addEventListener('click', ()=>{
   const snap = [], cls = new Set(); let n = 0;
