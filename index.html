@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03y -->
+<!-- Build: 2027-01-03z -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2333,6 +2333,10 @@
   .ct-main small{font-size:.74rem;color:var(--muted)}
   .ct-note{font-size:.72rem;color:var(--muted);margin-top:4px}
   #m-links .lk-seg button{font-size:.84rem}
+  /* Build 2027-01-03z */
+  .cls-learnt{font:inherit;font-size:.72rem;font-weight:800;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:2px 9px;margin:0 2px;cursor:pointer}
+  .cls-learnt:hover{color:var(--ink);border-color:var(--gold)}
+  .cls-learnt.on{background:var(--green-bg);border-color:var(--green-bg);color:var(--green-ink)}
 </style>
 </head>
 <body>
@@ -3676,7 +3680,7 @@
         <div class="field nf-full"><label for="raName">Notation</label><input id="raName" placeholder="Pick from your library or type a new name" autocomplete="off"><div class="lk-addres" id="raRes"></div><div class="nf-hint" id="raPicked"></div></div>
         <div class="field ra-new"><label for="raType">Type</label><select id="raType"></select></div>
         <div class="field ra-new"><label for="raRaga">Raga</label><input id="raRaga" list="dlRaga" placeholder="optional" autocomplete="off"></div>
-        <div class="field"><label for="raStage">Stage</label><select id="raStage"><option value="learning">Learning</option><option value="learnt">Learnt</option><option value="ready">Performance-ready</option></select></div>
+        <div class="field"><label for="raStage">Stage</label><select id="raStage"><option value="learning">Learning</option><option value="learnt">Learnt</option></select></div>
         <div class="field"><label for="raDate">Since</label><input id="raDate" type="date"></div>
       </div>
       <div class="nf-note">A new name is added to your Notation library without a file — you can add the file later.</div>
@@ -15811,10 +15815,10 @@ function notTaughtInfo(nid){
   });
   return Object.values(out).filter(o=>sById(o.sid)).sort((a,b)=>a.last<b.last?1:-1);
 }
-function notLearnt(st, nid){ const sg = repStageOf(st, nid); return sg==='learnt' || sg==='ready'; }
+function notLearnt(st, nid){ return repStageOf(st, nid)==='learnt'; }
 function notSetLearnt(sid, nid, on){
   const st = sById(sid); if(!st) return;
-  if(on){ repSetStage(st, nid, repStageOf(st,nid)==='ready' ? 'ready' : 'learnt'); return; }
+  if(on){ repSetStage(st, nid, 'learnt'); return; }
   const r = st.repStage && st.repStage[nid];
   if(r && r.learning){ r.s = 'learning'; delete r.learnt; delete r.ready; if(st.learnt) delete st.learnt[nid]; st.updatedAt = Date.now(); persist(); }
   else repSetStage(st, nid, '');
@@ -16395,8 +16399,8 @@ setTimeout(()=>{ try{ lnkBadge(); }catch(e){} }, 3000);
 /* =====================================================
    REPERTOIRE (stages, lesson pieces from topics, + Add piece, report) and RECORDING LINKS (Build 2027-01-03r)
    ===================================================== */
-const REP_STAGES = {learning:'Learning', learnt:'Learnt', ready:'Performance-ready'};
-function repStageOf(st, nid){ const r = st && st.repStage && st.repStage[nid]; if(r && r.s) return r.s; return st && st.learnt && st.learnt[nid] ? 'learnt' : ''; }
+const REP_STAGES = {learning:'Learning', learnt:'Learnt'};
+function repStageOf(st, nid){ const r = st && st.repStage && st.repStage[nid]; if(r && r.s) return r.s==='ready' ? 'learnt' : r.s; return st && st.learnt && st.learnt[nid] ? 'learnt' : ''; }
 function repStageDates(st, nid){ const r = (st && st.repStage && st.repStage[nid]) || {}; return {learning:r.learning||'', learnt:r.learnt||(st && st.learnt && st.learnt[nid])||'', ready:r.ready||''}; }
 function repSetStage(st, nid, sg, date){
   st.repStage = st.repStage || {}; st.learnt = st.learnt || {};
@@ -16478,9 +16482,9 @@ function renderRepertoire(st){
   const panel = $('#profRepPanel'); if(!panel || !st) return;
   panel.style.display = '';
   const items = repAllItems(st), found = repFoundInTopics(st);
-  const learnt = items.filter(x=>x.sg==='learnt'||x.sg==='ready').length, ready = items.filter(x=>x.sg==='ready').length;
+  const learnt = items.filter(x=>x.sg==='learnt').length;
   const nRec = new Set(items.flatMap(x=>(x.recs||[]).map(r=>r.id))).size;
-  $('#profRepHint').textContent = items.length ? items.length+' item'+(items.length===1?'':'s')+' · '+learnt+' learnt'+(ready?' · '+ready+' performance-ready':'')+(nRec?' · '+nRec+' recording'+(nRec===1?'':'s'):'') : '';
+  $('#profRepHint').textContent = items.length ? items.length+' item'+(items.length===1?'':'s')+' · '+learnt+' learnt · '+(items.length-learnt)+' learning'+(nRec?' · '+nRec+' recording'+(nRec===1?'':'s'):'') : '';
   $('#profRepAll').style.display = items.length ? '' : 'none';
   $('#profRepAll').textContent = items.length && learnt===items.length ? 'Unmark all' : 'Mark all learnt';
   $('#profRepPdf').style.display = items.length ? '' : 'none';
@@ -16488,13 +16492,13 @@ function renderRepertoire(st){
   items.forEach(it=>{
     const g = it.kind==='rec' ? 'Recordings without a notation' : (it.n.type || 'Other');
     if(g!==last){ last = g; html += '<div class="rep-type">'+esc(g)+'</div>'; }
-    const d = repStageDates(st, it.key), when = it.sg ? d[it.sg] : '', t = it.t;
+    const d = repStageDates(st, it.key), t = it.t, when = it.sg==='learnt' ? d.learnt : (d.learning || (t && t.first) || '');
     const title = it.kind==='not'
       ? '<button type="button" class="rep-title" data-opennot="'+it.n.id+'">'+esc(it.title)+(it.n.lessonPiece && !it.n.hasPdf ? ' <span class="rep-lp">no file</span>':'')+'<small>'+[it.n.raga,it.n.tala].filter(Boolean).map(esc).join(' · ')+'</small></button>'
       : '<button type="button" class="rep-title" data-rgopen="'+it.recs[0].id+'">&#9835; '+esc(it.title)+'<small>'+esc(it.sub||'')+'</small></button>';
     html += '<div class="rep-item"><div class="rep-row">'+title+
       '<span class="rep-meta">'+(t ? t.n+' class'+(t.n===1?'':'es')+' · '+(t.first===t.last?fmtD(t.first):fmtD(t.first)+' → '+fmtD(t.last)) : 'Added by you')+(when ? '<br><b>'+REP_STAGES[it.sg]+'</b> since '+fmtD(when) : '')+'</span>'+
-      '<select class="rep-stage s-'+(it.sg||'none')+'" data-repstage="'+esc(it.key)+'" aria-label="Stage for '+esc(it.title)+'"><option value="">'+(t?'Taught':'Added')+'</option>'+Object.entries(REP_STAGES).map(([k,v])=>'<option value="'+k+'"'+(k===it.sg?' selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
+      '<select class="rep-stage s-'+it.sg+'" data-repstage="'+esc(it.key)+'" aria-label="Stage for '+esc(it.title)+'" title="Learning from the first class; mark Learnt when it\u2019s done">'+Object.entries(REP_STAGES).map(([k,v])=>'<option value="'+k+'"'+(k===it.sg?' selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
       ((it.recs||[]).length ? '<details class="rg-more rep-recs"><summary>&#9835; '+it.recs.length+' recording'+(it.recs.length===1?'':'s')+'</summary>'+recGroupHTML(it.recs, {})+'</details>' : '')+'</div>';
   });
   if(!items.length) html = '<div class="rep-empty">Nothing yet. Notations appear here when classes are linked to them, recordings when they are attached to a class, or tap <b>Add notation</b>.</div>';
@@ -16557,12 +16561,12 @@ $('#raSave').addEventListener('click', ()=>{
 // ---- Repertoire report (Reports and the profile) ----
 function repRepertoire(sid){
   const studs = sid ? [sById(sid)].filter(Boolean) : S.students.filter(x=>!x.archived).sort((a,b)=>a.name.localeCompare(b.name));
-  const head = ['Type','Notation','Raga','Tala','Stage','Classes','First class','Last class','Learning since','Learnt on','Performance-ready on'];
+  const head = ['Type','Notation','Raga','Tala','Stage','Classes','First class','Last class','Learning since','Learnt on'];
   const sheets = [];
   studs.forEach(st=>{
     const items = repAllItems(st); if(!items.length) return;
-    const aoa = [head].concat(items.map(it=>{ const {t, sg} = it, n = it.n || {}, d = repStageDates(st, it.key);
-      return [it.kind==='rec' ? 'Recording' : (n.type||''), it.title||'', n.raga||'', n.tala||'', sg ? REP_STAGES[sg] : (t?'Taught':'Added'), t?t.n:'', t?fmtDMY(t.first):'', t?fmtDMY(t.last):'', d.learning?fmtDMY(d.learning):'', d.learnt?fmtDMY(d.learnt):'', d.ready?fmtDMY(d.ready):'']; }));
+    const aoa = [head].concat(items.map(it=>{ const {t, sg} = it, n = it.n || {}, d = repStageDates(st, it.key), since = d.learning || (t ? t.first : '');
+      return [it.kind==='rec' ? 'Recording' : (n.type||''), it.title||'', n.raga||'', n.tala||'', REP_STAGES[sg], t?t.n:'', t?fmtDMY(t.first):'', t?fmtDMY(t.last):'', since?fmtDMY(since):'', sg==='learnt' && d.learnt ? fmtDMY(d.learnt) : '']; }));
     sheets.push({name:(st.name||'Student').replace(/[\\/?*\[\]:]/g,'').slice(0,31), title:st.name+' — '+items.length+' item'+(items.length===1?'':'s'), aoa});
   });
   if(!sheets.length){ toast(sid ? 'No repertoire for this student yet' : 'No repertoire yet'); return null; }
@@ -16666,6 +16670,23 @@ function recPickClass(ids){
   }, {multi:true});
 }
 $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='recording' || !libSel.recording.set.size) return; recPickClass([...libSel.recording.set]); });
+
+/* class pop-up: mark a linked notation learnt for the class's students */
+function clsLearntState(id){
+  const c = S.classes.find(x=>x.cid===editingClassId); if(!c || c.kind==='own-lesson') return null;
+  const sids = c.studentIds.filter(sid=>sById(sid)); if(!sids.length || c.date>TODAY) return null;
+  return {c, sids, all: sids.every(sid=>notLearnt(sById(sid), id))};
+}
+{ const _r = clsRenderNotLinks; clsRenderNotLinks = function(){ _r.apply(this, arguments);
+    $$('#cNotLinks .cls-notchip').forEach(ch=>{ const x = ch.querySelector('[data-clsnotx]'); if(!x) return; const id = x.dataset.clsnotx, st = clsLearntState(id); if(!st) return;
+      x.insertAdjacentHTML('beforebegin', '<button type="button" class="cls-learnt'+(st.all?' on':'')+'" data-clslearnt="'+id+'" title="'+(st.all?'Learnt \u2014 tap to set back to Learning':'Mark this notation learnt for '+st.sids.map(firstName).join(' & '))+'">'+(st.all?'&#10003; Learnt':'Mark learnt')+'</button>'); }); }; }
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-clslearnt]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+  const id = b.dataset.clslearnt, st = clsLearntState(id); if(!st) return;
+  st.sids.forEach(sid=>notSetLearnt(sid, id, !st.all));
+  clsRenderNotLinks(); try{ if(profileId && st.sids.includes(profileId)) renderRepertoire(sById(profileId)); }catch(_){}
+  toast((st.all ? 'Back to Learning \u2014 ' : 'Learnt \u2014 ')+notById(id).title+' ('+st.sids.map(firstName).join(' & ')+')');
+}, true);
 
 /* ===== Build 2027-01-03y: one Links pop-up ===== */
 var lkOnly = '';
@@ -16946,7 +16967,8 @@ function repAllItems(st){
   });
   const order = t=>{ const i = NOTATION_TYPES.indexOf(t); return i<0 ? 99 : i; };
   items.sort((a,b)=> order(a.n.type)-order(b.n.type) || (a.title||'').localeCompare(b.title||''));
-  const ro = [...recOnly.values()].map(x=>({key:x.key, kind:'rec', title:x.title, sub:x.sub, recs:[...x.recs].map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean), t:span([...x.classes]), sg:repStageOf(st, x.key)}))
+  items.forEach(it=>{ it.sg = it.sg==='learnt' ? 'learnt' : 'learning'; });
+  const ro = [...recOnly.values()].map(x=>({key:x.key, kind:'rec', title:x.title, sub:x.sub, recs:[...x.recs].map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean), t:span([...x.classes]), sg:repStageOf(st, x.key)==='learnt' ? 'learnt' : 'learning'}))
     .sort((a,b)=>a.title.localeCompare(b.title));
   return items.concat(ro);
 }
