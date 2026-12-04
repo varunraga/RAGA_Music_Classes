@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03c -->
+<!-- Build: 2027-01-03d -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -824,6 +824,85 @@
   .rec-state-label{color:var(--muted);font-size:.84rem}
   .rec-review{width:100%;display:flex;flex-direction:column;gap:12px;align-items:stretch}
   .rec-review audio{width:100%}
+  /* recording pop-ups (Build 2027-01-03d) */
+  #m-recording-view .modal-foot,#m-recording-capture .modal-foot{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line);z-index:6;border-radius:0 0 14px 14px}
+  #recViewTitle{font-family:'Marcellus',serif;font-size:1.55rem;line-height:1.2;margin:0}
+  #recCapTitle{font-family:'Marcellus',serif;font-size:1.45rem;line-height:1.2;margin:0}
+  .rv-sub{font-size:.84rem;color:var(--muted);margin-top:6px}
+  .rv-player audio{width:100%;display:block}
+  .rv-enh-row{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft)}
+  .rv-enh-text{flex:1 1 200px;min-width:0}
+  .rv-enh-title{font-size:.88rem;font-weight:700;color:var(--ink)}
+  .rv-enh-sub{font-size:.76rem;color:var(--muted);margin-top:2px;line-height:1.4}
+  .rv-enh-panel{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .rv-enh-panel audio{width:100%}
+  .rv-enh-panel .nv-btn{align-self:flex-start;white-space:normal;height:auto;min-height:36px;padding:6px 14px;text-align:left}
+  .rv-presets{width:100%}
+  .rv-src{margin-top:14px}
+  .rv-opt{font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)}
+  .rv-link-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .rv-open{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .rv-open b{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+  .rv-tools .rv-format-note{flex-basis:100%;margin-top:0}
+  #m-recording-view .field,#m-recording-capture .field{margin:0}
+  #m-recording-view .field label,#m-recording-capture .field label{font-size:.7rem;letter-spacing:.1em;font-weight:800;margin-bottom:5px}
+  #m-recording-view .field input,#m-recording-view .field select,#m-recording-view .field textarea,#m-recording-capture .field input{width:100%;font:inherit;font-size:.92rem;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-sizing:border-box}
+  #m-recording-view .field input,#m-recording-view .field select,#m-recording-capture .field input{height:40px}
+  #m-recording-view .field textarea{min-height:80px;line-height:1.6;resize:vertical}
+  #m-recording-view .field input:focus,#m-recording-view .field select:focus,#m-recording-view .field textarea:focus,#m-recording-capture .field input:focus,.rc-select:focus,.rc-input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  .rc-card{padding:12px 14px}
+  .rc-card-h{display:flex;align-items:center;gap:12px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0}
+  .rc-card-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+  .rc-card-title{font-size:.92rem;font-weight:800;color:var(--ink)}
+  .rc-card-sub{font-size:.76rem;color:var(--gold-ink);margin-top:2px}
+  .rc-card-sub:empty{display:none}
+  .rc-switch{-webkit-appearance:none;appearance:none;width:42px;height:24px;margin:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:0 0 auto;transition:background .15s;border:none}
+  .rc-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+  .rc-switch:checked{background:var(--gold)}
+  .rc-switch:checked::after{transform:translateX(18px)}
+  .rc-switch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .rc-fields{flex-direction:column}
+  .rc-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 0;border-top:1px solid var(--line-soft);margin:0}
+  .rc-card-h+.rc-row,.rc-card-h+.rc-fields,.rc-card-h+.rc-group{margin-top:10px}
+  .rc-solo .rc-row{border-top:none;padding:0}
+  .rc-tog{cursor:pointer;text-transform:none;letter-spacing:0}
+  .rc-lbl{flex:1 1 150px;min-width:0;font-size:.88rem;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;margin:0}
+  .rc-val{font-weight:800;color:var(--gold-ink);margin-left:4px}
+  .rc-lsub{display:block;font-size:.76rem;font-weight:500;color:var(--muted);margin-top:2px;line-height:1.4}
+  .rc-slide .rc-ctl{flex:0 1 280px}
+  .rc-ctl{flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+  .rc-wide .rc-ctl{flex:1 1 280px;flex-wrap:wrap}
+  .rc-select,.rc-input{font:inherit;font-size:.88rem;height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-sizing:border-box;min-width:0}
+  .rc-ctl>.rc-select:not(.rc-grow){width:170px}
+  .rc-grow{flex:1 1 160px}
+  .rc-slider input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--gold);margin:0}
+  .rc-step{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:1rem;line-height:1;cursor:pointer;padding:0}
+  .rc-step:hover{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .rc-sm{height:32px;padding:0 11px;font-size:.8rem}
+  .rc-edit{flex-basis:100%;display:flex;gap:8px;align-items:center}
+  .rc-edit .rc-input{flex:1 1 auto}
+  .rc-note{font-size:.76rem;color:var(--muted);line-height:1.4;margin-top:2px}
+  .rc-note:empty{display:none}
+  .rc-group>.rc-note,.rc-fields>.rc-note{padding-bottom:2px}
+  #m-recording-capture .rec-capture-body{padding:22px 0 4px;gap:10px}
+  #m-recording-capture .rec-mic-btn{width:88px;height:88px;background:var(--gold);border-color:var(--gold);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  [data-theme="dark"] #m-recording-capture .rec-mic-btn{color:#14181B}
+  #m-recording-capture .rec-mic-btn svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #m-recording-capture .rec-mic-btn.recording{background:var(--red);border-color:var(--red);color:#fff}
+  #m-recording-capture .rec-mic-btn.recording svg{fill:currentColor;stroke:none;width:30px;height:30px}
+  #m-recording-capture .rec-state-label{margin-top:10px}
+  #m-recording-capture .rec-timer{margin-top:10px}
+  #m-recording-capture .rec-review{text-align:left;margin-top:0;gap:12px}
+  #m-recording-capture .rec-review .nv-card-h{margin-bottom:0}
+  .rc-review-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  @media (max-width:600px){
+    .rc-slide .rc-ctl{flex:1 1 100%}
+    .rc-lbl{flex-basis:100px}
+    .rc-ctl>.rc-select:not(.rc-grow){width:170px}
+    .rv-tools .nv-btn{flex:1 1 calc(50% - 4px);justify-content:center}
+    .rc-review-acts .nv-btn{flex:1 1 0;justify-content:center}
+    #recViewTitle{font-size:1.3rem}
+  }
   .tp-controls{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;padding:6px 4px}
   .tp-controls.cols-3{grid-template-columns:1fr 1fr 1fr}
   .tp-controls .field label{display:block;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
@@ -2986,129 +3065,144 @@
 </div>
 
 <div class="modal-backdrop" id="m-recording-capture">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="recCapTitle">
-    <h3 id="recCapTitle">New recording</h3>
-    <div class="sub" id="recCapSub">Tap the mic to start.</div>
-    <div class="rec-tanpura-mix" style="display:flex;flex-direction:column;gap:8px;padding:10px 0;border-bottom:1px solid var(--line,#eee);margin-bottom:10px">
-      <label class="check"><input type="checkbox" id="recTanpuraToggle"> Tanpura in background</label>
-      <label class="check" id="recHeadphonesField"><input type="checkbox" id="recHeadphonesToggle"> Using wired earphones</label>
-      <div class="field" id="recTpScaleField"><label for="recTpScale">Tanpura scale</label>
-        <select id="recTpScale">
+  <div class="modal nv-modal rc-modal" role="dialog" aria-modal="true" aria-labelledby="recCapTitle">
+    <div class="nf-head">
+      <h3 id="recCapTitle">New recording</h3>
+      <div class="nf-sub" id="recCapSub">Tap the mic to start.</div>
+    </div>
+
+    <section class="nv-card rc-card rec-tanpura-mix">
+      <label class="rc-card-h" for="recTanpuraToggle">
+        <span class="rc-card-text"><span class="rc-card-title">Tanpura in background</span><span class="rc-card-sub" id="recTanpuraSrcHint"></span></span>
+        <input type="checkbox" class="rc-switch" id="recTanpuraToggle" role="switch">
+      </label>
+      <div class="rc-row" id="recTpScaleField"><label class="rc-lbl" for="recTpScale">Scale</label>
+        <div class="rc-ctl"><select id="recTpScale" class="rc-select">
           <option value="A#">A#</option><option value="B">B</option><option value="C" selected>C</option>
           <option value="C#">C#</option><option value="D">D</option><option value="D#">D#</option>
           <option value="E">E</option><option value="F">F</option><option value="F#">F#</option>
           <option value="G">G</option><option value="G#">G#</option><option value="A">A</option>
-        </select>
+        </select></div>
       </div>
-      <div class="field" id="recTpTuningField"><label for="recTpTuning">First string</label>
-        <select id="recTpTuning">
+      <div class="rc-row" id="recTpTuningField"><label class="rc-lbl" for="recTpTuning">First string</label>
+        <div class="rc-ctl"><select id="recTpTuning" class="rc-select">
           <option value="pa">Pa</option>
           <option value="ma">Ma</option>
-        </select>
+        </select></div>
       </div>
-      <div class="field" id="recTanpuraVolField"><label for="recTanpuraVol">Recording volume</label>
-        <div style="display:flex;align-items:center;gap:8px">
-          <button type="button" class="btn small" id="recTanpuraVolDown" aria-label="Decrease mix volume" style="width:32px;padding:0;flex:0 0 auto">−</button>
-          <input type="range" id="recTanpuraVol" min="0" max="100" value="18" step="1" style="flex:1 1 auto">
-          <button type="button" class="btn small" id="recTanpuraVolUp" aria-label="Increase mix volume" style="width:32px;padding:0;flex:0 0 auto">+</button>
+      <div class="rc-row rc-slide" id="recTanpuraVolField"><label class="rc-lbl" for="recTanpuraVol">Recording volume</label>
+        <div class="rc-ctl rc-slider">
+          <button type="button" class="rc-step" id="recTanpuraVolDown" aria-label="Decrease mix volume">&minus;</button>
+          <input type="range" id="recTanpuraVol" min="0" max="100" value="18" step="1">
+          <button type="button" class="rc-step" id="recTanpuraVolUp" aria-label="Increase mix volume">+</button>
         </div>
       </div>
-      <div class="field" id="recMonitorVolField"><label for="recMonitorVol">Volume you hear</label>
-        <div id="recMonitorVolSliderRow" style="display:flex;align-items:center;gap:8px">
-          <button type="button" class="btn small" id="recMonitorVolDown" aria-label="Decrease monitor volume" style="width:32px;padding:0;flex:0 0 auto">−</button>
-          <input type="range" id="recMonitorVol" min="0" max="100" value="8" step="1" style="flex:1 1 auto">
-          <button type="button" class="btn small" id="recMonitorVolUp" aria-label="Increase monitor volume" style="width:32px;padding:0;flex:0 0 auto">+</button>
-        </div>
-        <label class="check" id="recMuteSpeakerCheck" style="font-weight:400;margin:8px 0 0;white-space:normal"><input type="checkbox" id="recMuteSpeakerToggle"> Mute tanpura from speaker</label>
-        <div class="tiny" id="recMonitorVolNote" style="color:var(--muted);margin-top:4px">Keep this low on the phone speaker to avoid echo. It does not change what is recorded.</div>
-      </div>
-      <div class="hint" id="recTanpuraSrcHint"></div>
-    </div>
-    <div class="rec-metro-mix" style="display:flex;flex-direction:column;gap:8px;padding:0 0 10px;border-bottom:1px solid var(--line,#eee);margin-bottom:10px">
-      <label class="check"><input type="checkbox" id="recMetroToggle"> Metronome in background</label>
-      <div id="recMetroFields" style="display:none;flex-direction:column;gap:8px">
-        <div class="field"><label for="recMetroBpm">Tempo — <b id="recMetroBpmLabel">80 BPM</b></label>
-          <div style="display:flex;align-items:center;gap:8px">
-            <button type="button" class="btn small" id="recMetroBpmDown" aria-label="Slower" style="width:32px;padding:0;flex:0 0 auto">−</button>
-            <input type="range" id="recMetroBpm" min="30" max="240" value="80" step="1" style="flex:1 1 auto">
-            <button type="button" class="btn small" id="recMetroBpmUp" aria-label="Faster" style="width:32px;padding:0;flex:0 0 auto">+</button>
+      <div class="rc-group" id="recMonitorVolField">
+        <div class="rc-row rc-slide" id="recMonitorVolSliderRow"><label class="rc-lbl" for="recMonitorVol">Volume you hear</label>
+          <div class="rc-ctl rc-slider">
+            <button type="button" class="rc-step" id="recMonitorVolDown" aria-label="Decrease monitor volume">&minus;</button>
+            <input type="range" id="recMonitorVol" min="0" max="100" value="8" step="1">
+            <button type="button" class="rc-step" id="recMonitorVolUp" aria-label="Increase monitor volume">+</button>
           </div>
         </div>
-        <div class="field"><label for="recMetroSound">Metronome sound</label>
-          <select id="recMetroSound">
+        <label class="rc-row rc-tog" id="recMuteSpeakerCheck" for="recMuteSpeakerToggle"><span class="rc-lbl">Mute tanpura from speaker</span><input type="checkbox" class="rc-switch" id="recMuteSpeakerToggle" role="switch"></label>
+        <div class="rc-note" id="recMonitorVolNote">Keep this low on the phone speaker to avoid echo. It does not change what is recorded.</div>
+      </div>
+    </section>
+
+    <section class="nv-card rc-card rec-metro-mix">
+      <label class="rc-card-h" for="recMetroToggle">
+        <span class="rc-card-text"><span class="rc-card-title">Metronome in background</span></span>
+        <input type="checkbox" class="rc-switch" id="recMetroToggle" role="switch">
+      </label>
+      <div id="recMetroFields" class="rc-fields" style="display:none">
+        <div class="rc-row rc-slide"><label class="rc-lbl" for="recMetroBpm">Tempo <span class="rc-val" id="recMetroBpmLabel">80 BPM</span></label>
+          <div class="rc-ctl rc-slider">
+            <button type="button" class="rc-step" id="recMetroBpmDown" aria-label="Slower">&minus;</button>
+            <input type="range" id="recMetroBpm" min="30" max="240" value="80" step="1">
+            <button type="button" class="rc-step" id="recMetroBpmUp" aria-label="Faster">+</button>
+          </div>
+        </div>
+        <div class="rc-row"><label class="rc-lbl" for="recMetroSound">Sound</label>
+          <div class="rc-ctl"><select id="recMetroSound" class="rc-select">
             <option value="low" selected>Classic — low tick</option>
             <option value="high">Classic — high tick</option>
-          </select>
+          </select></div>
         </div>
-        <div class="field"><label for="recMetroProfile">Sync profile (earphones / speaker)</label>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-            <select id="recMetroProfile" style="flex:1 1 140px;min-width:0"></select>
-            <button type="button" class="btn small" id="recMetroProfNew">+ New</button>
-            <button type="button" class="btn small" id="recMetroProfRen" style="display:none">Rename</button>
-            <button type="button" class="btn small" id="recMetroProfDel" style="display:none">Delete</button>
+        <div class="rc-row rc-wide"><label class="rc-lbl" for="recMetroProfile">Sync profile<span class="rc-lsub">For each pair of earphones or speaker</span></label>
+          <div class="rc-ctl">
+            <select id="recMetroProfile" class="rc-select rc-grow"></select>
+            <button type="button" class="nv-btn rc-sm" id="recMetroProfNew">New</button>
+            <button type="button" class="nv-btn rc-sm" id="recMetroProfRen" style="display:none">Rename</button>
+            <button type="button" class="nv-btn rc-sm" id="recMetroProfDel" style="display:none">Delete</button>
           </div>
-          <div id="recMetroProfEdit" style="display:none;gap:6px;margin-top:6px;align-items:center">
-            <input id="recMetroProfName" placeholder="e.g. boAt headphones" maxlength="30" style="flex:1 1 auto;min-width:0">
-            <button type="button" class="btn small gold" id="recMetroProfOk">Save</button>
-            <button type="button" class="btn small" id="recMetroProfCancel">Cancel</button>
-          </div>
-        </div>
-        <div class="field"><label for="recMetroSync">Sync correction — <b id="recMetroSyncLabel">auto</b></label>
-          <div style="display:flex;align-items:center;gap:8px">
-            <button type="button" class="btn small" id="recMetroSyncDown" aria-label="Ticks earlier" style="width:32px;padding:0;flex:0 0 auto">−</button>
-            <input type="range" id="recMetroSync" min="-300" max="500" value="0" step="1" style="flex:1 1 auto">
-            <button type="button" class="btn small" id="recMetroSyncUp" aria-label="Ticks later" style="width:32px;padding:0;flex:0 0 auto">+</button>
-          </div>
-          <div class="tiny" style="color:var(--muted);margin-top:4px">Fine-tune in 1 ms steps. Voice ahead of ticks: go −. Voice behind: go +.</div>
-        </div>
-        <div class="field">
-          <button type="button" class="btn gold" id="recMetroCalBtn">&#127919; Auto-calibrate sync</button>
-          <div class="tiny" id="recMetroCalMsg" style="margin-top:6px;color:var(--muted)">Clap (or say "ta") on each of 14 ticks, with the earphones/speaker you will record with.</div>
-        </div>
-        <div class="field"><label for="recMetroVol">Recording volume</label>
-          <div style="display:flex;align-items:center;gap:8px">
-            <button type="button" class="btn small" id="recMetroVolDown" aria-label="Decrease metronome mix volume" style="width:32px;padding:0;flex:0 0 auto">−</button>
-            <input type="range" id="recMetroVol" min="0" max="100" value="60" step="1" style="flex:1 1 auto">
-            <button type="button" class="btn small" id="recMetroVolUp" aria-label="Increase metronome mix volume" style="width:32px;padding:0;flex:0 0 auto">+</button>
+          <div class="rc-edit" id="recMetroProfEdit" style="display:none">
+            <input id="recMetroProfName" class="rc-input" placeholder="e.g. boAt headphones" maxlength="30">
+            <button type="button" class="nv-btn rc-sm" id="recMetroProfOk">Save</button>
+            <button type="button" class="nv-btn rc-sm" id="recMetroProfCancel">Cancel</button>
           </div>
         </div>
-        <div class="field"><label for="recMetroMonVol">Volume you hear</label>
-          <div id="recMetroMonRow" style="display:flex;align-items:center;gap:8px">
-            <button type="button" class="btn small" id="recMetroMonDown" aria-label="Decrease metronome monitor volume" style="width:32px;padding:0;flex:0 0 auto">−</button>
-            <input type="range" id="recMetroMonVol" min="0" max="100" value="40" step="1" style="flex:1 1 auto">
-            <button type="button" class="btn small" id="recMetroMonUp" aria-label="Increase metronome monitor volume" style="width:32px;padding:0;flex:0 0 auto">+</button>
+        <div class="rc-row rc-slide"><label class="rc-lbl" for="recMetroSync">Sync correction <span class="rc-val" id="recMetroSyncLabel">auto</span><span class="rc-lsub">Voice ahead of the ticks: go &minus;. Voice behind: go +.</span></label>
+          <div class="rc-ctl rc-slider">
+            <button type="button" class="rc-step" id="recMetroSyncDown" aria-label="Ticks earlier">&minus;</button>
+            <input type="range" id="recMetroSync" min="-300" max="500" value="0" step="1">
+            <button type="button" class="rc-step" id="recMetroSyncUp" aria-label="Ticks later">+</button>
           </div>
-          <label class="check" style="font-weight:400;margin:8px 0 0;white-space:normal"><input type="checkbox" id="recMetroMuteSpk"> Mute metronome from speaker</label>
-          <div class="tiny" id="recMetroNote" style="color:var(--muted);margin-top:4px">Plain ticks only. Use earphones, or mute the speaker.</div>
         </div>
+        <div class="rc-row rc-wide"><div class="rc-lbl">Auto-calibrate<span class="rc-lsub" id="recMetroCalMsg">Clap (or say "ta") on each of 14 ticks, with the earphones or speaker you will record with.</span></div>
+          <div class="rc-ctl"><button type="button" class="nv-btn" id="recMetroCalBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Calibrate</button></div>
+        </div>
+        <div class="rc-row rc-slide"><label class="rc-lbl" for="recMetroVol">Recording volume</label>
+          <div class="rc-ctl rc-slider">
+            <button type="button" class="rc-step" id="recMetroVolDown" aria-label="Decrease metronome mix volume">&minus;</button>
+            <input type="range" id="recMetroVol" min="0" max="100" value="60" step="1">
+            <button type="button" class="rc-step" id="recMetroVolUp" aria-label="Increase metronome mix volume">+</button>
+          </div>
+        </div>
+        <div class="rc-row rc-slide" id="recMetroMonRow"><label class="rc-lbl" for="recMetroMonVol">Volume you hear</label>
+          <div class="rc-ctl rc-slider">
+            <button type="button" class="rc-step" id="recMetroMonDown" aria-label="Decrease metronome monitor volume">&minus;</button>
+            <input type="range" id="recMetroMonVol" min="0" max="100" value="40" step="1">
+            <button type="button" class="rc-step" id="recMetroMonUp" aria-label="Increase metronome monitor volume">+</button>
+          </div>
+        </div>
+        <label class="rc-row rc-tog" for="recMetroMuteSpk"><span class="rc-lbl">Mute metronome from speaker</span><input type="checkbox" class="rc-switch" id="recMetroMuteSpk" role="switch"></label>
+        <div class="rc-note" id="recMetroNote">Plain ticks only. Use earphones, or mute the speaker.</div>
       </div>
-    </div>
+    </section>
+
+    <section class="nv-card rc-card rc-solo" id="recHeadphonesField">
+      <label class="rc-row rc-tog" for="recHeadphonesToggle"><span class="rc-lbl">Using wired earphones</span><input type="checkbox" class="rc-switch" id="recHeadphonesToggle" role="switch"></label>
+    </section>
+
     <div class="rec-capture-body">
       <div id="recReadyBlock">
-        <button type="button" class="rec-mic-btn" id="recMicBtn" aria-label="Start recording">&#127908;</button>
-        <div class="rec-state-label" style="margin-top:10px">Tap to start</div>
+        <button type="button" class="rec-mic-btn" id="recMicBtn" aria-label="Start recording"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <div class="rec-state-label">Tap to start</div>
       </div>
       <div id="recActiveBlock" style="display:none">
-        <button type="button" class="rec-mic-btn recording" id="recStopBtn" aria-label="Stop recording">&#9632;</button>
-        <div class="rec-timer" id="recTimer" style="margin-top:10px">0:00</div>
+        <button type="button" class="rec-mic-btn recording" id="recStopBtn" aria-label="Stop recording"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>
+        <div class="rec-timer" id="recTimer">0:00</div>
         <div class="rec-state-label">Recording… tap to stop</div>
       </div>
-      <div id="recReviewBlock" class="rec-review" style="display:none">
-        <div id="recProcessingProgress" style="display:none;margin:6px 0 12px">
+      <div id="recReviewBlock" class="rec-review nv-card" style="display:none">
+        <div class="nv-card-h"><span class="nv-card-t">Listen back</span></div>
+        <div id="recProcessingProgress" style="display:none">
           <div class="tala-export-progress-track"><div class="tala-export-progress-fill" id="recProcessingFill"></div></div>
         </div>
         <audio id="recPreviewAudio" controls></audio>
         <div class="field"><label for="recTitleInput">Title</label><input id="recTitleInput" placeholder="e.g. Varnam demo for Ananya"></div>
-        <div id="recUploadProgress" style="display:none;margin:6px 0">
+        <div id="recUploadProgress" style="display:none">
           <div class="tala-export-progress-track"><div class="tala-export-progress-fill" id="recUploadFill"></div></div>
-          <div class="tiny" id="recUploadStatus" style="color:var(--muted)">Uploading to Drive…</div>
+          <div class="rc-note" id="recUploadStatus">Uploading to Drive…</div>
         </div>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-          <button class="btn" id="recReRecordBtn">Re-record</button>
-          <button class="btn gold" id="recKeepBtn">Keep recording</button>
+        <div class="rc-review-acts">
+          <button type="button" class="nv-btn" id="recReRecordBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>Re-record</button>
+          <button type="button" class="nv-btn primary" id="recKeepBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Keep recording</button>
         </div>
       </div>
     </div>
+
     <div class="modal-foot">
       <div class="right"><button class="btn" id="recCaptureCancelBtn" data-close="m-recording-capture">Cancel</button></div>
     </div>
@@ -3116,71 +3210,86 @@
 </div>
 
 <div class="modal-backdrop" id="m-recording-view">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="recViewTitle">
-    <h3 id="recViewTitle">Recording</h3>
-    <div class="sub" id="recViewSub"></div>
-    <audio id="recViewAudio" controls style="width:100%;margin:12px 0"></audio>
-    <div id="recEnhanceSection" style="margin-bottom:14px">
-      <button type="button" class="btn small" id="recEnhanceOpenBtn">✨ Enhance audio</button>
-      <div id="recEnhancePanel" style="display:none;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:8px">
-        <div class="tiny" style="color:var(--muted);margin-bottom:8px">Preview a few seconds with each preset before deciding — the saved recording isn't touched until you confirm.</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn small" data-preset="natural">Natural</button>
-          <button type="button" class="btn small" data-preset="clear">Clear</button>
-          <button type="button" class="btn small" data-preset="warm">Warm</button>
-        </div>
-        <div id="recEnhanceStatus" class="tiny" style="color:var(--muted);margin-top:8px"></div>
-        <audio id="recEnhancePreviewAudio" controls style="width:100%;margin-top:8px;display:none"></audio>
-        <button type="button" class="btn small gold" id="recEnhanceConfirmBtn" style="display:none;margin-top:8px">Use this version (replaces the saved recording)</button>
+  <div class="modal nv-modal rv-modal" role="dialog" aria-modal="true" aria-labelledby="recViewTitle">
+    <div class="nv-head">
+      <div class="nv-head-main">
+        <div class="nv-type" id="recViewType">Recording</div>
+        <h3 id="recViewTitle">Recording</h3>
+        <div class="rv-sub" id="recViewSub"></div>
+      </div>
+      <div class="nv-head-acts">
+        <button type="button" class="nv-ibtn danger" id="recDeleteBtn" title="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg><span>Delete</span></button>
       </div>
     </div>
-    <div class="form-grid2" style="margin-bottom:20px">
-      <button type="button" class="btn small gold" id="recModalSrcTeachingBtn" data-src="teaching">My Teaching</button>
-      <button type="button" class="btn small" id="recModalSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button>
-    </div>
-    <div class="form-grid2">
-      <div class="field span2"><label for="recEditTitle">Title</label><input id="recEditTitle"></div>
-      <div class="field"><label for="recEditRaga">Raga</label><input id="recEditRaga" list="dlRaga" placeholder="e.g. Hamsadhwani"></div>
-      <div class="field"><label for="recEditTala">Tala</label><input id="recEditTala" list="dlTala" placeholder="e.g. Adi"></div>
-      <div class="field span2"><label for="recEditComposer">Composer</label><input id="recEditComposer" list="dlComposer" placeholder="e.g. Muthuswami Dikshitar"></div>
-      <div class="field span2"><label for="recEditType">Type</label>
-        <select id="recEditType">
-          <option value="">— select —</option>
-          <option>Varase &amp; Alankaras</option>
-          <option>Kriti</option><option>Varnam</option><option>Geetham</option><option>Swarajathi</option>
-          <option>Padam</option><option>Javali</option><option>Thillana</option><option>Devarnama</option>
-          <option>Abhang</option><option value="__other">Other</option>
-        </select>
-        <input id="recEditTypeOther" placeholder="Type it in" style="display:none;margin-top:6px">
-      </div>
-      <div class="field span2"><label for="recEditNotes">Notes (optional)</label><textarea id="recEditNotes" placeholder="e.g. which students this suits" style="min-height:64px"></textarea></div>
-      <div class="field span2">
-        <label>Notation</label>
-        <div id="recNotationLinkedRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap">
-          <button class="btn tiny" id="recOpenNotationBtn" type="button"></button>
-          <button class="btn tiny" id="recUnlinkNotationBtn" type="button" style="color:var(--red)">Unlink</button>
+
+    <section class="nv-card rv-player">
+      <audio id="recViewAudio" controls></audio>
+      <div id="recEnhanceSection">
+        <div class="rv-enh-row">
+          <div class="rv-enh-text"><div class="rv-enh-title">Enhance audio</div><div class="rv-enh-sub">Preview each preset first; the saved recording isn't touched until you confirm.</div></div>
+          <button type="button" class="nv-btn" id="recEnhanceOpenBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Presets</button>
         </div>
-        <div id="recNotationUnlinkedRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap">
-          <button class="btn tiny" id="recCreateNotationBtn" type="button">Create notation from this</button>
-          <select id="recLinkNotationSelect" style="max-width:220px"><option value="">— link existing notation —</option></select>
-          <button class="btn tiny" id="recLinkNotationBtn" type="button">Link</button>
+        <div id="recEnhancePanel" class="rv-enh-panel" style="display:none">
+          <div class="tp-seg rv-presets" role="group" aria-label="Enhance preset">
+            <button type="button" data-preset="natural">Natural</button>
+            <button type="button" data-preset="clear">Clear</button>
+            <button type="button" data-preset="warm">Warm</button>
+          </div>
+          <div id="recEnhanceStatus" class="rc-note"></div>
+          <audio id="recEnhancePreviewAudio" controls style="display:none"></audio>
+          <button type="button" class="nv-btn" id="recEnhanceConfirmBtn" style="display:none">Use this version (replaces the saved recording)</button>
         </div>
       </div>
-    </div>
-    <div class="modal-foot" style="flex-wrap:wrap;gap:10px">
-      <div class="not-share-row">
-        <select id="recMsgStudent"><option value="">— pick a student —</option></select>
-        <button class="btn" id="recMsgBtn">Message student</button>
-        <button class="btn" id="recShareBtn">Share audio</button>
-        <button class="btn" id="recDownloadBtn">Download audio</button>
-        <button class="btn" id="recFixFormatBtn" style="display:none">Fix playback on other devices</button>
-        <button class="btn" id="recVersionsBtn" style="display:none">Version history</button>
+    </section>
+
+    <div class="tp-seg nf-src rv-src" id="recModalSrcSeg" role="group" aria-label="Library"><button type="button" id="recModalSrcTeachingBtn" data-src="teaching">My Teaching</button><button type="button" id="recModalSrcOwnBtn" data-src="own-practice">My Lessons/Practice</button></div>
+
+    <section class="nv-card nf-card">
+      <div class="nv-card-h"><span class="nv-card-t">Details</span></div>
+      <div class="nf-grid">
+        <div class="field nf-full"><label for="recEditTitle">Title <span class="nf-req">*</span></label><input id="recEditTitle"></div>
+        <div class="field nf-full"><label for="recEditType">Type</label>
+          <select id="recEditType">
+            <option value="">— select —</option>
+            <option>Varase &amp; Alankaras</option><option>Geetham</option><option>Swarajathi</option><option>Varnam</option><option>Kriti</option>
+            <option>Padam</option><option>Javali</option><option>Thillana</option><option>Devarnama</option><option>Abhang</option>
+            <option>Ashtapadi</option><option>Bhajan</option><option>Ugabhoga/Virutham</option><option>Tiruppugazh</option><option>Thiruppavai</option><option>Nottuswaram</option>
+            <option value="__other">Other</option>
+          </select>
+          <input id="recEditTypeOther" placeholder="Type it in" style="display:none;margin-top:8px">
+        </div>
+        <div class="field"><label for="recEditRaga">Raga</label><input id="recEditRaga" list="dlRaga" placeholder="e.g. Hamsadhwani" autocomplete="off"></div>
+        <div class="field"><label for="recEditTala">Tala</label><input id="recEditTala" list="dlTala" placeholder="e.g. Adi" autocomplete="off"></div>
+        <div class="field nf-full"><label for="recEditComposer">Composer</label><input id="recEditComposer" list="dlComposer" placeholder="e.g. Muthuswami Dikshitar" autocomplete="off"></div>
+        <div class="field nf-full"><label for="recEditNotes">Notes <span class="rv-opt">optional</span></label><textarea id="recEditNotes" placeholder="e.g. which students this suits"></textarea></div>
       </div>
-      <div class="sub" id="recFormatNote" style="display:none;width:100%"></div>
-      <div class="right" style="display:flex;gap:8px">
-        <button class="btn gold" id="recSaveBtn">Save changes</button>
-        <button class="btn" id="recDeleteBtn" style="color:var(--red)">Delete</button>
+    </section>
+
+    <section class="nv-card">
+      <div class="nv-card-h"><span class="nv-card-t">Notation</span></div>
+      <div id="recNotationLinkedRow" class="rv-link-row" style="display:none">
+        <button type="button" class="nv-btn rv-open" id="recOpenNotationBtn"></button>
+        <button type="button" class="nv-btn" id="recUnlinkNotationBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/><path d="M3 3l18 18"/></svg>Unlink</button>
+      </div>
+      <div id="recNotationUnlinkedRow" class="rv-link-row" style="display:none">
+        <select id="recLinkNotationSelect" class="rc-select rc-grow" aria-label="Link an existing composition"><option value="">— link existing notation —</option></select>
+        <button type="button" class="nv-btn" id="recLinkNotationBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Link</button>
+        <button type="button" class="nv-btn" id="recCreateNotationBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Create from this</button>
+      </div>
+    </section>
+
+    <div class="nv-tools rv-tools">
+      <button type="button" class="nv-btn" id="recShareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share</button>
+      <button type="button" class="nv-btn" id="recDownloadBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</button>
+      <button type="button" class="nv-btn" id="recFixFormatBtn" style="display:none" title="Convert so it plays on every device"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Fix playback</button>
+      <button type="button" class="nv-btn" id="recVersionsBtn" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4M12 8v4l3 2"/></svg>Versions</button>
+      <div class="rc-note rv-format-note" id="recFormatNote" style="display:none"></div>
+    </div>
+
+    <div class="modal-foot">
+      <div class="right">
         <button class="btn" data-close="m-recording-view">Close</button>
+        <button class="btn gold" id="recSaveBtn">Save changes</button>
       </div>
     </div>
   </div>
@@ -15025,8 +15134,7 @@ $('#recEditType').addEventListener('change', ()=>{ $('#recEditTypeOther').style.
 let recModalSrc = 'teaching';
 function setRecModalSrc(src){
   recModalSrc = src;
-  $('#recModalSrcTeachingBtn').className = 'btn small'+(src==='teaching'?' gold':'');
-  $('#recModalSrcOwnBtn').className = 'btn small'+(src==='own-practice'?' gold':'');
+  $$('#recModalSrcSeg button').forEach(b=>{ const on=b.dataset.src===src; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
 }
 $('#recModalSrcTeachingBtn').addEventListener('click', ()=>setRecModalSrc('teaching'));
 /* ---- add / edit form helpers ---- */
@@ -17060,6 +17168,7 @@ function resetRecEnhancePanel(){
   $('#recEnhancePreviewAudio').pause();
   $('#recEnhancePreviewAudio').src = '';
   $('#recEnhanceConfirmBtn').style.display = 'none';
+  $$('#recEnhancePanel [data-preset]').forEach(b=>b.classList.remove('on'));
   recEnhanceLastPreset = null;
   recEnhanceOriginalBlob = null;
   if(recEnhancePreviewUrl){ URL.revokeObjectURL(recEnhancePreviewUrl); recEnhancePreviewUrl = null; }
@@ -17070,6 +17179,7 @@ async function openRecordingView(id){
   resetRecEnhancePanel(); // a stale preview from whichever recording was open last should never carry over
   $('#recViewTitle').textContent = r.title || '(untitled)';
   $('#recViewSub').textContent = fmtDuration(r.durationSec)+' · recorded '+fmtRecDate(r.createdAt);
+  $('#recViewType').textContent = r.type || 'Recording';
   setRecModalSrc(r.source||'teaching');
   $('#recEditTitle').value = r.title || '';
   $('#recEditRaga').value = r.raga || '';
@@ -17092,9 +17202,6 @@ async function openRecordingView(id){
   // Open the modal FIRST so the user sees it immediately, then fetch the audio in the background.
   // Without this, the modal only appeared after the 5-6 second Drive download — looking like
   // nothing happened when you tapped the recording.
-  studentOptions($('#recMsgStudent'), false);
-  $('#recMsgStudent').insertAdjacentHTML('afterbegin', '<option value="">— pick a student —</option>');
-  $('#recMsgStudent').value = '';
   openModal('m-recording-view');
   // Show a loading hint while the audio fetches (especially from Drive on first open)
   $('#recViewAudio').style.opacity = '0.4';
@@ -17121,7 +17228,8 @@ function refreshRecNotationLinkUI(r){
   $('#recNotationLinkedRow').style.display = linked ? 'flex' : 'none';
   $('#recNotationUnlinkedRow').style.display = linked ? 'none' : 'flex';
   if(linked){
-    $('#recOpenNotationBtn').textContent = 'Open notation: '+(linked.title||'(untitled)');
+    $('#recOpenNotationBtn').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><b>'+esc(linked.title||'(untitled)')+'</b>';
+    $('#recOpenNotationBtn').title = 'Open notation';
   } else {
     const opts = (S.notations||[]).slice().sort((a,b)=>(a.title||'').localeCompare(b.title||''))
       .map(n=>{
@@ -17190,6 +17298,7 @@ $('#recEnhancePanel').addEventListener('click', async (e)=>{
   const btn = e.target.closest('[data-preset]'); if(!btn || recEnhanceBusy) return;
   const presetKey = btn.dataset.preset;
   const preset = ENHANCE_PRESETS[presetKey];
+  $$('#recEnhancePanel [data-preset]').forEach(b=>b.classList.toggle('on', b===btn));
   const r = S.recordings.find(x=>x.id===viewingRecordingId); if(!r) return;
   recEnhanceBusy = true;
   $('#recEnhanceStatus').textContent = 'Rendering '+preset.name+' preview…';
@@ -17258,14 +17367,6 @@ $('#recSaveBtn').addEventListener('click', ()=>{
   // Best-effort, doesn't block or delay the save above — keeps Drive's filename matching
   // the title instead of quietly drifting out of sync with it, the way it used to.
   if(titleChanged && gToken && r.driveFileId) driveRenameFileToMatchTitle(r.driveFileId, title, 'wav');
-});
-$('#recMsgBtn').addEventListener('click', ()=>{
-  const r = S.recordings.find(x=>x.id===viewingRecordingId); if(!r) return;
-  const sid = $('#recMsgStudent').value;
-  if(!sid){ toast('Pick a student first'); return; }
-  const st = sById(sid); if(!st){ toast('Could not find that student'); return; }
-  const text = 'Sharing a recording: '+(r.title||'(untitled)')+' — attaching the audio now.';
-  waSendToStudent(st, text, ()=>toast('Chat opened — attach the audio file from there'));
 });
 $('#recDownloadBtn').addEventListener('click', async ()=>{
   const r = S.recordings.find(x=>x.id===viewingRecordingId); if(!r) return;
@@ -18548,7 +18649,7 @@ renderRecentlyDeletedClassesBadge();
 syncBrandDecor();
 // to download — relabel them so the UI isn't misleading.
 if(!navigator.share){
-  if($('#recShareBtn')) $('#recShareBtn').textContent = 'Download audio';
+  if($('#recShareBtn')) $('#recShareBtn').style.display = 'none';   // Download sits right beside it
   if($('#talaExportShareBtn')) $('#talaExportShareBtn').textContent = 'Download video';
   if($('#talaVideoShareBtn')) $('#talaVideoShareBtn').textContent = 'Download video';
 }
