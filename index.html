@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04a -->
+<!-- Build: 2027-01-04b -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -13679,10 +13679,11 @@ async function pushToDrive(){
   try{
     const f=await driveFind();
     if(f && S.meta.driveModified && f.modifiedTime!==S.meta.driveModified){
+      // the other device saved meanwhile: merge its changes in (newest edit of each item wins, deletions kept), then save both
       const remote=await driveDownload(f.id);
-      driveBusy=false;
-      offerConflict(remote, f);
-      return;
+      const st=mergeData(normalizeData(remote));
+      S.meta.driveModified=f.modifiedTime;
+      if(st.added||st.updated){ renderAll(); try{ refreshHeadsUpIfOpen(); }catch(_){} }
     }
     const body=JSON.stringify(S);
     const res=await driveUpload(f && f.id, body);
@@ -13727,6 +13728,14 @@ async function initialSync(){
       return;
     }
     const remote=await driveDownload(f.id);
+    if(hasAnyData() && S.meta.driveModified){
+      // this device has synced before: merge quietly instead of asking every time
+      const st=mergeData(normalizeData(remote));
+      S.meta.driveModified=f.modifiedTime;
+      persist(); renderAll();
+      if(st.added||st.updated) toast('Updated with changes from your other device');
+      initialSyncBusy=false; await pushToDrive(); return;
+    }
     if(!hasAnyData()){
       S=normalizeData(remote);
       S.meta.driveModified=f.modifiedTime;
@@ -16307,7 +16316,7 @@ $('#lkList').addEventListener('click', e=>{
   if((b=g('#lkMore'))){ lkLimit += 120; renderLinksManager(); return; }
 });
 document.addEventListener('click', e=>{ if(lkAddFor && $('#m-links').classList.contains('open') && !e.target.closest('.lk-addbox,[data-lkadd]')){ lkAddFor=''; renderLinksManager(); } });
-$('#notLinksBtn').addEventListener('click', ()=>openLinksManager());
+$('#notLinksBtn').addEventListener('click', ()=>openLinksManager(null, undefined, 'comp'));
 $('#notLinksOpen').addEventListener('click', ()=>{ const id=viewingNotationId; closeModal('m-notation-view'); openLinksManager(id); });
 // link every class whose topic contains a notation's full title
 if(0) $('#lkExactBtn').addEventListener('click', ()=>{
@@ -16688,6 +16697,30 @@ function recPickClass(ids){
 }
 $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='recording' || !libSel.recording.set.size) return; recPickClass([...libSel.recording.set]); });
 
+/* ===== Build 2027-01-04b: live sync ===== */
+async function drivePull(){
+  if(!gToken || driveBusy || initialSyncBusy || pendingRemote || !driveInitialRan || document.hidden || navigator.onLine===false) return;
+  if($('#m-conflict').classList.contains('open') || (typeof modalDirty!=='undefined' && modalDirty.size)) return;   // not while you're typing in a form
+  driveBusy = true;
+  try{
+    const f = await driveFind();
+    if(!f || f.modifiedTime===S.meta.driveModified){ driveBusy = false; return; }
+    const remote = await driveDownload(f.id);
+    const hadLocal = JSON.stringify(S)!==lastPushedJSON;
+    const st = mergeData(normalizeData(remote));
+    S.meta.driveModified = f.modifiedTime;
+    persist();
+    driveBusy = false;
+    if(st.added || st.updated){ renderAll(); try{ refreshHeadsUpIfOpen(); }catch(_){} toast('Updated with changes from your other device'); }
+    if(hadLocal) pushToDrive();
+    else { lastPushedJSON = JSON.stringify(S); markSyncClean(); setDriveStatus('Synced just now'); }
+  }catch(e){ driveBusy = false; }
+}
+setInterval(drivePull, 20000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(drivePull, 800); });
+window.addEventListener('focus', ()=>setTimeout(drivePull, 800));
+window.addEventListener('online', ()=>setTimeout(drivePull, 1500));
+
 /* ===== Build 2027-01-04a ===== */
 /* ---- 8. turn a recording-only Repertoire item into a notation ---- */
 let nnMake = null;
@@ -16735,16 +16768,17 @@ document.addEventListener('click', e=>{ if(e.target.closest('#m-newnot [data-clo
 
 /* ---- 9. Library check ---- */
 var notNoFileOnly = false;
-function libCheckData(){
-  const noFile = notActive().filter(n=>!n.hasPdf);
-  const noNot = S.classes.filter(c=>c.kind!=='own-lesson' && c.studentIds.some(s=>c.att[s]==='Completed') && !lnkLinked(c).length && !c.noNotation)
-    .concat(S.classes.filter(c=>c.kind==='own-lesson' && c.ownStatus==='Completed' && !lnkLinked(c).length && !c.noNotation));
-  const unl = recActive().filter(r=>!(r.linkedNotationId && notById(r.linkedNotationId)));
-  return {noFile, noNot, unl};
+function libCheckData(src){
+  src = src || (typeof notSourceFilter!=='undefined' && notSourceFilter) || 'teaching';
+  const own = src==='own-practice';
+  const noFile = notActive().filter(n=>!n.hasPdf && (n.source||'teaching')===src);
+  const noNot = S.classes.filter(c=>(own ? (c.kind==='own-lesson' && c.ownStatus==='Completed') : (c.kind!=='own-lesson' && c.studentIds.some(s=>c.att[s]==='Completed'))) && !lnkLinked(c).length && !c.noNotation);
+  const unl = recActive().filter(r=>(r.source||'teaching')===src && !(r.linkedNotationId && notById(r.linkedNotationId)));
+  return {noFile, noNot, unl, src};
 }
 function renderLibCheck(){
   const box = $('#libCheck'); if(!box) return;
-  const d = libCheckData(), sig = [d.noFile.length, d.noNot.length, d.unl.length].join('|');
+  const d = libCheckData(), sig = [d.src, d.noFile.length, d.noNot.length, d.unl.length].join('|');
   if(notNoFileOnly){
     box.style.display = ''; box.className = 'lib-check on';
     box.innerHTML = '<span>Showing notations without a file ('+d.noFile.length+')</span><button type="button" class="tp-linkbtn" data-lc="all">Show all</button>'; return;
@@ -16753,15 +16787,15 @@ function renderLibCheck(){
   if(!any || (S.meta && S.meta.libCheckHide===sig)){ box.style.display = 'none'; return; }
   box.style.display = ''; box.className = 'lib-check';
   const item = (n, t, k, tip)=> n ? '<button type="button" class="lc-item" data-lc="'+k+'" title="'+tip+'"><b>'+n+'</b> '+t+'</button>' : '';
-  box.innerHTML = '<span class="lc-h">Library check</span>'+
+  box.innerHTML = '<span class="lc-h">Library check \u00b7 '+(d.src==='own-practice' ? 'My Lessons' : 'Teaching')+'</span>'+
     item(d.noFile.length, 'notation'+(d.noFile.length===1?'':'s')+' without a file', 'file', 'Show them in the list')+
-    item(d.noNot.length, 'class'+(d.noNot.length===1?'':'es')+' without a notation', 'cls', 'Open Links \u2192 Classes \u2192 Not linked')+
+    item(d.noNot.length, (d.src==='own-practice' ? 'lesson' : 'class')+(d.noNot.length===1?'':(d.src==='own-practice'?'s':'es'))+' without a notation', 'cls', 'Open Links \u2192 Classes \u2192 Not linked')+
     item(d.unl.length, 'recording'+(d.unl.length===1?'':'s')+' not linked', 'rec', 'Open Links \u2192 Recordings \u2192 No notation')+
     '<button type="button" class="lk-x lc-x" data-lc="hide" title="Hide until something changes">&#10005;</button>';
 }
 $('#libCheck').addEventListener('click', e=>{
   const b = e.target.closest('[data-lc]'); if(!b) return; const k = b.dataset.lc;
-  if(k==='hide'){ const d = libCheckData(); S.meta.libCheckHide = [d.noFile.length, d.noNot.length, d.unl.length].join('|'); persistLazy(); renderLibCheck(); return; }
+  if(k==='hide'){ const d = libCheckData(); S.meta.libCheckHide = [d.src, d.noFile.length, d.noNot.length, d.unl.length].join('|'); persistLazy(); renderLibCheck(); return; }
   if(k==='file'){ notNoFileOnly = true; renderNotationList(); return; }
   if(k==='all'){ notNoFileOnly = false; renderNotationList(); return; }
   if(k==='cls'){ openLinksManager(null, notSourceFilter || 'teaching', 'class'); lkLinkF = 'unlinked'; renderLinksManager(); return; }
@@ -16769,18 +16803,18 @@ $('#libCheck').addEventListener('click', e=>{
 });
 { const _rn = renderNotationList; renderNotationList = function(){ _rn.apply(this, arguments); try{ renderLibCheck(); }catch(e){} }; }
 function repLibCheck(){
-  const d = libCheckData();
+  const who = c=> c.kind==='own-lesson' ? 'My lesson'+(c.withWhom?' with '+c.withWhom:'') : c.studentIds.map(s=>(sById(s)||{}).name||'').filter(Boolean).join(', ');
   const cnt = {}; S.classes.forEach(c=>{ if(c.kind==='own-lesson') return; const done = c.studentIds.filter(s=>c.att[s]==='Completed'); if(!done.length) return;
     lnkLinked(c).forEach(id=>{ const o = cnt[id] || (cnt[id] = {sids:new Set(), n:0, last:''}); o.n++; done.forEach(s=>o.sids.add(s)); if(c.date>o.last) o.last = c.date; }); });
   const most = Object.entries(cnt).map(([id,o])=>({n:notById(id), o})).filter(x=>x.n).sort((a,b)=>b.o.sids.size-a.o.sids.size || b.o.n-a.o.n);
-  const who = c=> c.kind==='own-lesson' ? 'My lesson'+(c.withWhom?' with '+c.withWhom:'') : c.studentIds.map(s=>(sById(s)||{}).name||'').filter(Boolean).join(', ');
-  const sheets = [
-    {name:'Most taught', title:'Notations you teach most', aoa:[['Notation','Type','Raga','Students','Classes','Last taught']].concat(most.map(x=>[x.n.title, x.n.type||'', x.n.raga||'', x.o.sids.size, x.o.n, fmtDMY(x.o.last)]))},
-    {name:'Without a file', title:'Notations without a file ('+d.noFile.length+')', aoa:[['Notation','Type','Raga','Source']].concat(d.noFile.map(n=>[n.title, n.type||'', n.raga||'', (n.source||'teaching')==='own-practice' ? 'My Lessons' : 'Teaching']))},
-    {name:'Classes no notation', title:'Completed classes without a notation ('+d.noNot.length+')', aoa:[['Date','Time','With','Topic','Recordings']].concat(d.noNot.sort((a,b)=>a.date<b.date?1:-1).map(c=>[fmtDMY(c.date), fmtTime12(c.time), who(c), c.topic||'', recActive().filter(r=>(r.classIds||[]).includes(c.cid)).length]))},
-    {name:'Recordings not linked', title:'Recordings not linked to a notation ('+d.unl.length+')', aoa:[['Recording','Recorded','Length','Album','Class']].concat(d.unl.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(r=>{ const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId), c = recClassesOf(r)[0];
-      return [r.title||'(untitled)', fmtRecDate(r.createdAt), fmtDuration(r.durationSec), alb ? alb.name : '', c ? fmtDMY(c.date)+' '+who(c) : '']; }))}
-  ];
+  const sheets = [{name:'Most taught', title:'Notations you teach most', aoa:[['Notation','Type','Raga','Students','Classes','Last taught']].concat(most.map(x=>[x.n.title, x.n.type||'', x.n.raga||'', x.o.sids.size, x.o.n, fmtDMY(x.o.last)]))}];
+  [['teaching','Teaching'],['own-practice','My Lessons']].forEach(([src, lbl])=>{
+    const d = libCheckData(src);
+    sheets.push({name:lbl+' - no file', title:lbl+': notations without a file ('+d.noFile.length+')', aoa:[['Notation','Type','Raga']].concat(d.noFile.map(n=>[n.title, n.type||'', n.raga||'']))});
+    sheets.push({name:lbl+' - no notation', title:lbl+': '+(src==='own-practice'?'lessons':'classes')+' without a notation ('+d.noNot.length+')', aoa:[['Date','Time','With','Topic','Recordings']].concat(d.noNot.sort((a,b)=>a.date<b.date?1:-1).map(c=>[fmtDMY(c.date), fmtTime12(c.time), who(c), c.topic||'', recActive().filter(r=>(r.classIds||[]).includes(c.cid)).length]))});
+    sheets.push({name:lbl+' - recordings', title:lbl+': recordings not linked to a notation ('+d.unl.length+')', aoa:[['Recording','Recorded','Length','Album','Class']].concat(d.unl.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(r=>{ const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId), c = recClassesOf(r)[0];
+      return [r.title||'(untitled)', fmtRecDate(r.createdAt), fmtDuration(r.durationSec), alb ? alb.name : '', c ? fmtDMY(c.date)+' '+who(c) : '']; }))});
+  });
   return {name:'libcheck', file:'Library check \u2013 '+fmtDMY(TODAY), title:'Library check', sheets};
 }
 
@@ -17192,6 +17226,7 @@ function askSent(todo, what){
 }
 $('#asYes').addEventListener('click', ()=>{ const t = asTodo; asTodo = null; closeModal('m-asksent'); if(!t) return;
   t.forEach(x=>setMatStatus(x.c.cid, x.sid, 'sent')); renderAll();
+  t.forEach(x=>{ if(editingClassId===x.c.cid && $('#m-class').classList.contains('open')){ const g = $('#m-class [data-matgroup="'+x.sid+'"]'); if(g){ g.dataset.selected = 'sent'; g.querySelectorAll('[data-matval]').forEach(b=>b.classList.toggle('on', b.dataset.matval==='sent')); } } });
   try{ const oc = S.classes.find(x=>x.cid===editingClassId); if(oc && $('#m-class').classList.contains('open')) renderClsRecs(oc); }catch(e){}
   toast('Material marked sent — '+[...new Set(t.map(x=>firstName(x.sid)))].join(' & ')); });
 $('#asNo').addEventListener('click', ()=>{ asTodo = null; closeModal('m-asksent'); });
