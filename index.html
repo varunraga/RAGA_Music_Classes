@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03l -->
+<!-- Build: 2027-01-03m -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -14825,16 +14825,16 @@ function attachSwipe(el, onSwipe){
 attachSwipe(document.getElementById('view-studio'), d=>paneGo('studio', d));
 attachSwipe(document.getElementById('view-earnings'), d=>paneGo('earnings', d));
 attachSwipe(document.getElementById('view-calendar'), d=>{ const b=$(d>0 ? '#calNext' : '#calPrev'); if(b) b.click(); });
-// Laptop: ← / → and number keys switch the inner tabs in Studio and Earnings (not while typing or in a pop-up)
+// Laptop: Ctrl + ← / → and the number keys switch the inner tabs in Studio and Earnings (not while typing or in a pop-up)
 document.addEventListener('keydown', e=>{
-  if(e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  if(e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
   if(document.querySelector('.modal-backdrop.open')) return;
   const a = document.activeElement; if(a && a.matches && a.matches('input,textarea,select,[contenteditable="true"]')) return;
   const v = document.querySelector('.view.active'), key = v ? v.id.replace('view-','') : '';
   const set = paneSets()[key]; if(!set) return;
   let moved = false;
-  if(e.key==='ArrowLeft' || e.key==='ArrowRight') moved = paneGo(key, e.key==='ArrowRight' ? 1 : -1) || true;
-  else if(/^[1-9]$/.test(e.key) && +e.key<=set.order.length) moved = paneGo(key, set.order[+e.key-1]) || true;
+  if(e.ctrlKey && (e.key==='ArrowLeft' || e.key==='ArrowRight')) moved = paneGo(key, e.key==='ArrowRight' ? 1 : -1) || true;
+  else if(!e.ctrlKey && /^[1-9]$/.test(e.key) && +e.key<=set.order.length) moved = paneGo(key, set.order[+e.key-1]) || true;
   if(moved) e.preventDefault();
 });
 $$('.studio-pill').forEach(b=>b.addEventListener('click', ()=>showStudioPane(b.dataset.pane, b)));
