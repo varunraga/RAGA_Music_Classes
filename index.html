@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-03s -->
+<!-- Build: 2027-01-03t -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2203,6 +2203,23 @@
   .lk-sug-t i{font-style:normal;font-size:.68rem;color:var(--muted);font-weight:600;margin-left:4px}
   #rlViewSeg{margin-top:8px}
   @media (max-width:600px){ .rl-line{flex-direction:column;align-items:flex-start;gap:4px} .rl-lbl{flex:none} }
+  /* Build 2027-01-03t: Send class materials */
+  .sm-modal{max-width:560px}
+  .sm-sect{margin-bottom:14px}
+  .sm-h{font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:4px 2px 6px}
+  .sm-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;margin-bottom:6px;background:var(--card);cursor:pointer}
+  .sm-item:has(input:checked){border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .sm-item.off{opacity:.55;cursor:default}
+  .sm-item input{width:18px;height:18px;accent-color:var(--gold);flex:0 0 auto}
+  .sm-ico{width:30px;height:30px;border-radius:50%;background:var(--gold-bg);display:grid;place-items:center;flex:0 0 auto;font-size:.85rem}
+  .sm-main{display:flex;flex-direction:column;min-width:0}
+  .sm-main b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sm-main small{font-size:.76rem;color:var(--muted)}
+  .sm-more{margin:2px 4px}
+  .sm-mark{display:flex;align-items:center;gap:10px;font-size:.88rem;font-weight:600;padding:10px 2px;border-top:1px solid var(--line-soft)}
+  .sm-mark input{width:18px;height:18px;accent-color:var(--gold)}
+  .sm-status{font-size:.8rem;color:var(--muted);min-height:1.2em;padding:0 2px}
+  #smDownload svg,#smShare svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px;margin-right:6px}
 </style>
 </head>
 <body>
@@ -3474,6 +3491,16 @@
     <div class="lk-count" id="rlCount"></div>
     <div id="rlList" class="lk-list"></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-rec-links">Close</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-send">
+  <div class="modal nf-modal pf-modal sm-modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+    <div class="nf-head"><h3 id="smTitle">Send class materials</h3><div class="nf-sub" id="smSub"></div></div>
+    <div id="smBody"></div>
+    <label class="sm-mark" id="smMarkRow"><input type="checkbox" id="smMark" checked> <span id="smMarkLbl">Mark material as sent</span></label>
+    <div class="sm-status" id="smStatus"></div>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
   </div>
 </div>
 
@@ -16378,6 +16405,107 @@ function recPickClass(ids){
 }
 $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='recording' || !libSel.recording.set.size) return; recPickClass([...libSel.recording.set]); });
 
+/* ---- Send class materials: pick notation + recordings, share as separate files or download each ---- */
+let smClass = null, smItems = [], smBlobs = new Map(), smShowAll = false, smBatch = 0;
+function smPieces(c){ return (c.notationIds||[]).map(notById).filter(Boolean); }
+function smDirect(c){ return recActive().filter(r=>(r.classIds||[]).includes(c.cid)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); }
+function smViaPiece(c){ const ids = smPieces(c).map(n=>n.id), d = new Set(smDirect(c).map(r=>r.id)); return recActive().filter(r=>!d.has(r.id) && r.linkedNotationId && ids.includes(r.linkedNotationId)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); }
+function smHasMaterial(c){ return !!(c && c.kind!=='own-lesson' && (smPieces(c).some(n=>n.hasPdf) || smDirect(c).length || smViaPiece(c).length)); }
+function smSafe(name){ return String(name||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim() || 'file'; }
+function smFileName(it, blob){
+  if(it.kind==='not'){ const n = it.obj; if(n.pdfName) return smSafe(n.pdfName); const ext = /png/.test(blob.type)?'png':(/jpe?g/.test(blob.type)?'jpg':'pdf'); return smSafe(n.title||'notation')+'.'+ext; }
+  return smSafe(it.obj.title||'recording')+'.'+audioExtFromType(blob.type);
+}
+function smTodo(c){ const out=[]; c.studentIds.forEach(sid=>{ const m = matStatus(c,sid); if(c.att[sid]==='Completed' && m!=='sent' && m!=='na') out.push(sid); }); return out; }
+function openSendMaterials(c){
+  smClass = c; smShowAll = false; smBatch = 0; smBlobs = new Map();
+  smItems = [];
+  smPieces(c).forEach(n=>smItems.push({key:'n:'+n.id, kind:'not', obj:n, on:false, off:!n.hasPdf}));
+  smDirect(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'class', obj:r, on:true}));
+  smViaPiece(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'piece', obj:r, on:false}));
+  $('#smSub').textContent = recClassLabel(c)+((c.topic||'').trim() ? ' — '+c.topic : '');
+  const todo = smTodo(c);
+  $('#smMarkRow').style.display = todo.length ? '' : 'none'; $('#smMark').checked = true;
+  $('#smMarkLbl').textContent = 'Mark material as sent'+(c.studentIds.length>1 ? ' for '+todo.map(firstName).join(' & ') : '');
+  const canShare = !!(navigator.share && navigator.canShare);
+  $('#smShare').style.display = canShare ? '' : 'none';
+  $('#smShare').classList.toggle('gold', canShare); $('#smDownload').classList.toggle('gold', !canShare);
+  smRender(); openModal('m-send'); smPrefetch();
+}
+function smRender(){
+  const it = smItems, nots = it.filter(x=>x.kind==='not'), cls = it.filter(x=>x.group==='class'), pc = it.filter(x=>x.group==='piece');
+  const row = x=>{ const o = x.obj, sub = x.kind==='not' ? (x.off ? 'No notation file' : [o.type, o.raga].filter(Boolean).join(' · ')) : fmtDuration(o.durationSec)+' · '+fmtRecDate(o.createdAt);
+    return '<label class="sm-item'+(x.off?' off':'')+'"><input type="checkbox" data-smk="'+x.key+'"'+(x.on?' checked':'')+(x.off?' disabled':'')+'><span class="sm-ico">'+(x.kind==='not'?'&#128196;':'&#9835;')+'</span><span class="sm-main"><b>'+esc(o.title||'(untitled)')+'</b><small>'+esc(sub)+'</small></span></label>'; };
+  const sect = (t, list, extra)=> list.length ? '<div class="sm-sect"><div class="sm-h">'+t+'</div>'+list.map(row).join('')+(extra||'')+'</div>' : '';
+  const pcShown = smShowAll ? pc : pc.slice(0,6);
+  const pids = [...new Set(pc.map(x=>x.obj.linkedNotationId))], pieceName = pids.length===1 ? notById(pids[0]).title : 'these pieces';
+  $('#smBody').innerHTML =
+    sect('Notation', nots) +
+    sect('Recordings from this class', cls) +
+    sect('Other recordings of '+esc(pieceName), pcShown, pc.length>pcShown.length ? '<button type="button" class="tp-linkbtn sm-more" id="smMore">Show all '+pc.length+'</button>' : '') +
+    (!it.length ? '<div class="nv-empty">Nothing linked to this class yet.</div>' : '');
+  smUpdateBtns();
+}
+function smChosen(){ return smItems.filter(x=>x.on && !x.off); }
+function smUpdateBtns(){
+  const ch = smChosen(), nN = ch.filter(x=>x.kind==='not').length, nR = ch.length-nN;
+  const what = [nN ? nN+' notation'+(nN===1?'':'s') : '', nR ? nR+' recording'+(nR===1?'':'s') : ''].filter(Boolean).join(', ');
+  $('#smStatus').textContent = ch.length ? what+' selected' : 'Tick what you want to send';
+  $('#smDownload span').textContent = ch.length ? 'Download '+ch.length : 'Download';
+  $('#smShare span').textContent = smBatch ? 'Share next' : (ch.length ? 'Share '+ch.length : 'Share');
+  $('#smDownload').disabled = $('#smShare').disabled = !ch.length;
+}
+// fetch the chosen files ahead of time, so Share opens straight away (phones only allow sharing right after a tap)
+function smFetch(it){ if(!smBlobs.has(it.key)) smBlobs.set(it.key, (it.kind==='not' ? mediaGetWithDriveFallback('notation-pdf:'+it.obj.id, it.obj.driveFileId) : recMenuFetch(it.obj)).then(x=>x && x.blob ? new File([x.blob], smFileName(it, x.blob), {type:x.blob.type||'application/octet-stream'}) : null).catch(()=>null)); return smBlobs.get(it.key); }
+function smPrefetch(){ smChosen().forEach(smFetch); }
+$('#smBody').addEventListener('change', e=>{ const k = e.target.dataset.smk; if(!k) return; const it = smItems.find(x=>x.key===k); it.on = e.target.checked; smBatch = 0; if(it.on) smFetch(it); smUpdateBtns(); });
+$('#smBody').addEventListener('click', e=>{ if(e.target.id==='smMore'){ smShowAll = true; smRender(); } });
+async function smFiles(){ const ch = smChosen(); const files = await Promise.all(ch.map(smFetch)); const missing = ch.filter((x,i)=>!files[i]).map(x=>x.obj.title||'(untitled)'); return {files: files.filter(Boolean), missing}; }
+function smMarkSent(){
+  if(!$('#smMark').checked || $('#smMarkRow').style.display==='none' || !smClass) return;
+  const todo = smTodo(smClass); if(!todo.length) return;
+  todo.forEach(sid=>setMatStatus(smClass.cid, sid, 'sent')); renderAll(); try{ renderClsRecs(smClass); }catch(e){}
+  $('#smMarkRow').style.display = 'none';
+}
+$('#smDownload').addEventListener('click', async ()=>{
+  const btn = $('#smDownload'); btn.disabled = true; $('#smStatus').textContent = 'Getting the files…';
+  const {files, missing} = await smFiles();
+  for(let i=0;i<files.length;i++){
+    $('#smStatus').textContent = 'Downloading '+(i+1)+' of '+files.length+'…';
+    const url = URL.createObjectURL(files[i]); const a = document.createElement('a'); a.href = url; a.download = files[i].name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 8000);
+    await new Promise(r=>setTimeout(r, 450));
+  }
+  btn.disabled = false;
+  if(files.length) smMarkSent();
+  $('#smStatus').textContent = files.length ? 'Downloaded '+files.length+' file'+(files.length===1?'':'s')+(missing.length ? ' · not found: '+missing.join(', ') : '') : 'Could not get the files'+(missing.length ? ': '+missing.join(', ') : '');
+  if(files.length) toast('Downloaded '+files.length+' file'+(files.length===1?'':'s'));
+});
+$('#smShare').addEventListener('click', async ()=>{
+  const ch = smChosen(), ready = ch.every(x=>smBlobs.has(x.key));
+  let all;
+  // files already fetched: share at once, while the tap still counts
+  if(ready){ const settled = await Promise.race([Promise.all(ch.map(smFetch)), new Promise(r=>setTimeout(()=>r(null), 60))]); all = settled; }
+  if(!all){
+    $('#smShare').disabled = true; $('#smStatus').textContent = 'Getting the files ready…';
+    await smFiles(); $('#smShare').disabled = false;
+    $('#smStatus').textContent = 'Files ready — tap Share again'; toast('Files ready — tap Share again'); return;
+  }
+  const files = all.filter(Boolean), missing = ch.filter((x,i)=>!all[i]).map(x=>x.obj.title||'(untitled)');
+  if(!files.length){ $('#smStatus').textContent = 'Could not get the files'+(missing.length?': '+missing.join(', '):''); return; }
+  // share together if the phone allows; otherwise a few at a time, one tap each
+  let size = files.length; while(size>1 && !navigator.canShare({files:files.slice(smBatch, smBatch+size)})) size = Math.max(1, Math.floor(size/2));
+  const part = files.slice(smBatch, smBatch+size);
+  if(!navigator.canShare({files:part})){ $('#smStatus').textContent = 'Sharing these files isn’t supported here — use Download'; return; }
+  try{
+    await navigator.share({files:part});
+    smBatch += part.length;
+    if(smBatch < files.length){ smUpdateBtns(); $('#smStatus').textContent = 'Shared '+smBatch+' of '+files.length+' — tap Share next for the rest'; return; }
+    smBatch = 0; smMarkSent(); smUpdateBtns();
+    $('#smStatus').textContent = 'Shared '+files.length+' file'+(files.length===1?'':'s')+(missing.length ? ' · not found: '+missing.join(', ') : '');
+  }catch(e){ if(e && e.name!=='AbortError') $('#smStatus').textContent = 'Could not share — try again, or use Download'; }
+});
+
 /* ---- Recording links pop-up (Recordings tab) ---- */
 let rlSrc = 'teaching', rlView = 'rec', rlShow = '', rlLimit = 80, rlBadgeT = 0;
 function rlOpen(){ return $('#m-rec-links').classList.contains('open'); }
@@ -16547,13 +16675,14 @@ function renderClsRecs(c){
   box.innerHTML = '<div class="cls-recs-h">Recordings</div>'+
     (direct.length ? '<div class="lk-chips">'+direct.map(r=>chip(r,true)).join('')+'</div>' : '<div class="cls-recs-none">None from this class yet.</div>')+
     (viaPiece.length ? '<div class="cls-recs-sub">For '+(nids.length===1?esc(notById(nids[0]).title):'these pieces')+':</div><div class="lk-chips">'+viaPiece.map(r=>chip(r,false)).join('')+'</div>' : '')+
-    '<div class="cls-recs-acts"><button type="button" class="nv-btn rc-sm" id="cRecNow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button><button type="button" class="nv-btn rc-sm" id="cRecAttach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Attach a recording</button></div>';
+    '<div class="cls-recs-acts">'+(smHasMaterial(c) ? '<button type="button" class="nv-btn primary rc-sm" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+'<button type="button" class="nv-btn rc-sm" id="cRecNow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button><button type="button" class="nv-btn rc-sm" id="cRecAttach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Attach a recording</button></div>';
 }
 $('#cRecs').addEventListener('click', e=>{
   const c = S.classes.find(x=>x.cid===editingClassId); if(!c) return;
   let b;
   if((b=e.target.closest('[data-crecopen]'))){ openRecordingView(b.dataset.crecopen); return; }
   if((b=e.target.closest('[data-crecx]'))){ const r = S.recordings.find(x=>x.id===b.dataset.crecx); if(r){ recSetClass(r, c.cid, false); persist(); renderClsRecs(c); } return; }
+  if(e.target.closest('#cSendMat')){ openSendMaterials(c); return; }
   if(e.target.closest('#cRecNow')){
     const n = (c.notationIds||[]).map(notById).filter(Boolean)[0];
     pendingRecordingTags = {classId:c.cid, source:'teaching', notationId: n ? n.id : null, title: (n ? n.title : (c.topic||'Class')) +' — '+c.studentIds.map(firstName).join(' & ')+' — '+fmtD(c.date), type:n?n.type:'', raga:n?n.raga:'', tala:n?n.tala:'', composer:n?n.composer:''};
