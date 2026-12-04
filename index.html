@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04d -->
+<!-- Build: 2027-01-04f -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2351,6 +2351,27 @@
   /* Build 2027-01-04d */
   #m-reminder .modal-foot{display:flex;align-items:center;gap:10px}
   .hu-quiet{font-size:.84rem;color:var(--muted)}
+
+  /* Build 04f */
+  .pk-gh{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--paper);border-top:1px solid var(--line-soft);position:sticky;top:0;z-index:1}
+  .pk-grp:first-child .pk-gh{border-top:none}
+  .pk-gt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+  .pk-gt b{font-size:.8rem;font-weight:800;color:var(--gold-ink)}
+  .pk-gt small{font-size:.74rem;color:var(--muted);white-space:normal}
+  .pk-gn{font-size:.72rem;font-weight:800;color:var(--muted)}
+  .pk-gall{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:800;color:var(--gold-ink);cursor:pointer}
+  .pk-gall input{width:18px;height:18px;accent-color:var(--gold)}
+  /* the "selected" bar was hiding under the Close bar: while selecting it takes its place */
+  .lk-selmode .modal-foot{display:none}
+  body:has(.modal-backdrop.open .lk-selbar.on) .toast{bottom:auto;top:14px}   /* the message goes to the top so it never covers the buttons */
+  .lk-selbar{z-index:8;bottom:0;box-shadow:0 -6px 16px rgba(0,0,0,.12);background:var(--card)}
+  .lk-list,.pk-list{overflow-anchor:none}
+  .lk-open{margin-left:8px;font:inherit;font-size:.72rem;font-weight:800;color:var(--gold-ink);background:none;border:1px solid var(--gold);border-radius:999px;padding:1px 9px;cursor:pointer;white-space:nowrap}
+  .lk-open:hover{background:var(--gold-bg-subtle)}
+  /* scroll handle */
+  #sHandle{position:fixed;z-index:200;width:30px;display:none;touch-action:none;opacity:0;transition:opacity .25s;pointer-events:none}
+  #sHandle.on{display:block;opacity:1;pointer-events:auto}
+  #sHandle i{position:absolute;right:4px;width:12px;border-radius:8px;background:var(--gold);box-shadow:0 1px 6px rgba(0,0,0,.35);border:2px solid #fff;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -3535,6 +3556,7 @@
     <button type="button" class="nv-btn tb-btn" id="libActShare" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share</button>
     <button type="button" class="nv-btn tb-btn" id="libActEnhance" disabled style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Enhance</button>
     <button type="button" class="nv-btn tb-btn" id="libActLinkNot" disabled style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Link to notation</button>
+    <button type="button" class="nv-btn tb-btn" id="libActNewNot" disabled style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New notation</button>
     <button type="button" class="nv-btn tb-btn" id="libActLinkCls" disabled style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Link to class</button>
     <button type="button" class="nv-btn tb-btn" id="libActAlbum" disabled style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>Move to album</button>
     <button type="button" class="nv-btn tb-btn tb-danger" id="libActDelete" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Delete</button>
@@ -3607,7 +3629,7 @@
     </div>
     <div class="lk-count" id="lkCount"></div>
     <div id="lkList" class="lk-list"></div>
-    <div class="lk-selbar" id="lkSelBar"><span class="lk-selcount" id="lkSelCount"></span><button type="button" class="tp-linkbtn" id="lkSelAll">All shown</button><span class="lk-selacts"><button type="button" class="nv-btn primary rc-sm" id="lkSelNot">Link to notation…</button><button type="button" class="nv-btn rc-sm" id="lkSelCls">Link to classes…</button><button type="button" class="nv-btn rc-sm" id="lkSelRec">Attach recordings…</button><button type="button" class="nv-btn rc-sm" id="lkSelDone">Done</button></span></div>
+    <div class="lk-selbar" id="lkSelBar"><span class="lk-selcount" id="lkSelCount"></span><button type="button" class="tp-linkbtn" id="lkSelAll">All shown</button><span class="lk-selacts"><button type="button" class="nv-btn primary rc-sm" id="lkSelNot">Link to notation…</button><button type="button" class="nv-btn rc-sm" id="lkSelNew">+ New notation…</button><button type="button" class="nv-btn rc-sm" id="lkSelCls">Link to classes…</button><button type="button" class="nv-btn rc-sm" id="lkSelRec">Attach recordings…</button><button type="button" class="nv-btn rc-sm" id="lkSelDone">Done</button></span></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-links">Close</button></div></div>
   </div>
 </div>
@@ -3635,7 +3657,7 @@
     </div>
     <div class="lk-count" id="rlCount"></div>
     <div id="rlList" class="lk-list"></div>
-    <div class="lk-selbar" id="rlSelBar"><span class="lk-selcount" id="rlSelCount"></span><button type="button" class="tp-linkbtn" id="rlSelAll">All shown</button><span class="lk-selacts"><button type="button" class="nv-btn primary rc-sm" id="rlSelNot">Link to notation…</button><button type="button" class="nv-btn rc-sm" id="rlSelCls">Link to classes…</button><button type="button" class="nv-btn primary rc-sm" id="rlSelRec">Attach recordings…</button><button type="button" class="nv-btn rc-sm" id="rlSelDone">Done</button></span></div>
+    <div class="lk-selbar" id="rlSelBar"><span class="lk-selcount" id="rlSelCount"></span><button type="button" class="tp-linkbtn" id="rlSelAll">All shown</button><span class="lk-selacts"><button type="button" class="nv-btn primary rc-sm" id="rlSelNot">Link to notation…</button><button type="button" class="nv-btn rc-sm" id="rlSelNew">+ New notation…</button><button type="button" class="nv-btn rc-sm" id="rlSelCls">Link to classes…</button><button type="button" class="nv-btn primary rc-sm" id="rlSelRec">Attach recordings…</button><button type="button" class="nv-btn rc-sm" id="rlSelDone">Done</button></span></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-rec-links">Close</button></div></div>
   </div>
 </div>
@@ -3657,6 +3679,8 @@
         <div class="field nf-full"><label for="nnName">Name</label><input id="nnName" autocomplete="off" placeholder="e.g. Lambodara"></div>
         <div class="field"><label for="nnType">Type</label><select id="nnType"></select></div>
         <div class="field"><label for="nnRaga">Raga</label><input id="nnRaga" list="dlRaga" placeholder="optional" autocomplete="off"></div>
+        <div class="field"><label for="nnTala">Tala</label><input id="nnTala" list="dlTala" placeholder="optional" autocomplete="off"></div>
+        <div class="field"><label for="nnComposer">Composer</label><input id="nnComposer" list="dlComposer" placeholder="optional" autocomplete="off"></div>
       </div>
       <div class="nf-note">Added to your Notation library without a file (add it later), linked to this class, and shown in the student&rsquo;s Repertoire.</div>
     </section>
@@ -12075,7 +12099,7 @@ function maybeShowReminder(manual){
 }
 // Builds the pop-up body. Returns false when there is nothing to show (and it wasn't opened manually).
 function fillReminder(manual){
-  try{ const q = $('#remQuiet'); if(q){ const pend = huKeys().some(k=>!k.startsWith('day:')); q.style.display = pend && huState().quiet!==TODAY ? '' : 'none'; } }catch(e){}
+  try{ const q = $('#remQuiet'); if(q){ const pend = huKeys().some(k=>!k.startsWith('day:')); q.style.display = pend && huQuietDay()!==TODAY ? '' : 'none'; } }catch(e){}
   const {t,tm,un,bOver,needCount,needUrgent,matP,rsTodo,rsNo} = reminderState();
   const nothing = !syncAlerts().length && !earlyClasses().length && !t.length && !tm.length && !bOver && !needCount && !matP.today && !matP.overdue && !un.length && !rsTodo.length && !rsNo.length;
   if(nothing && !manual) return false;
@@ -12286,7 +12310,7 @@ function libUpdateBar(){
   enh.style.display = isRec ? '' : 'none';
   enh.disabled = !n || libEnhanceBusy;
   const albBtn=$('#libActAlbum'); albBtn.style.display = isRec ? '' : 'none'; albBtn.disabled = !n || libEnhanceBusy;
-  ['libActLinkNot','libActLinkCls'].forEach(id=>{ const b=$('#'+id); b.style.display = isRec ? '' : 'none'; b.disabled = !n || libEnhanceBusy; });
+  ['libActLinkNot','libActNewNot','libActLinkCls'].forEach(id=>{ const b=$('#'+id); b.style.display = isRec ? '' : 'none'; b.disabled = !n || libEnhanceBusy; });
   if(!n) libEnhanceOpen=false;
   enh.classList.toggle('gold', isRec && libEnhanceOpen);
   $('#libEnhanceRow').style.display = (isRec && libEnhanceOpen && n) ? 'flex' : 'none';
@@ -12942,6 +12966,7 @@ function mergeData(inc){
   if(incMeta.gcalCalId && (!S.meta.gcalCalId || incMeta.gcalCalId < S.meta.gcalCalId)) S.meta.gcalCalId = incMeta.gcalCalId;   // two devices that each made one: both settle on the same one
   S.meta.gcalAll = [...new Set([].concat(S.meta.gcalAll||[], incMeta.gcalAll||[], incMeta.gcalCalId||[]))].filter(Boolean);
   if(incMeta.early && (!S.meta.early || (incMeta.early.at||0) > (S.meta.early.at||0))) S.meta.early = incMeta.early;
+  if(incMeta.huQuiet && (incMeta.huQuiet.at||0) > ((S.meta.huQuiet&&S.meta.huQuiet.at)||0)) S.meta.huQuiet = incMeta.huQuiet;   // newest 'Quiet for today' wins
   resyncPartners();
   return stats;
 }
@@ -16483,7 +16508,7 @@ function pieceCandsFor(c){ return (c && c.kind!=='own-lesson') ? pieceCandidates
 // add a lesson piece to the library (no notation file) and link it to the given classes (and, as auto, to other classes naming it)
 function pieceAdd(cand, classes){
   const id = 'NOT'+pad(S.seq.not||1).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.not = (S.seq.not||1)+1;
-  const n = {id, title:cand.title, type:cand.type||'', raga:cand.raga||'', tala:'', composer:'', deity:'', source:cand.source||'teaching', lessonPiece:true, hasPdf:false, pdfName:null, createdAt:Date.now(), updatedAt:Date.now()};
+  const n = {id, title:cand.title, type:cand.type||'', raga:cand.raga||'', tala:cand.tala||'', composer:cand.composer||'', deity:'', source:cand.source||'teaching', lessonPiece:true, hasPdf:false, pdfName:null, createdAt:Date.now(), updatedAt:Date.now()};
   (S.notations ||= []).push(n);
   (classes||[]).forEach(c=>lnkSet(c, id, true));
   try{ notAutoLinkPast(id); }catch(e){}
@@ -16645,14 +16670,30 @@ function openPicker(title, sub, items, onPick, opts){
 }
 function pkRender(){
   const q = looseSearchKey($('#pkSearch').value);
-  const list = pkItems.filter(x=>!q || looseSearchKey(x.label+' '+(x.sub||'')).includes(q)).slice(0, pkMulti ? 250 : 80);
-  $('#pkList').innerHTML = list.map(x=> pkMulti
+  const list = pkItems.filter(x=>!q || looseSearchKey(x.label+' '+(x.sub||'')+' '+(x.gn||'')+' '+(x.gd||'')).includes(q)).slice(0, pkMulti ? 400 : 80);
+  const row = x=> pkMulti
     ? '<label class="pk-item pk-m'+(x.tag?' tagged':'')+(pkSel.has(x.id)?' on':'')+'"><input type="checkbox" data-pkm="'+esc(x.id)+'"'+(pkSel.has(x.id)?' checked':'')+'><span class="pk-main"><b>'+esc(x.label)+'</b>'+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+(x.tag?'<span class="pk-tag">'+esc(x.tag)+'</span>':'')+'</label>'
-    : '<button type="button" class="pk-item'+(x.tag?' tagged':'')+'" data-pk="'+esc(x.id)+'"><span class="pk-main"><b>'+esc(x.label)+'</b>'+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+(x.tag?'<span class="pk-tag">'+esc(x.tag)+'</span>':'')+'</button>').join('') || '<div class="lk-none">Nothing matches.</div>';
+    : '<button type="button" class="pk-item'+(x.tag?' tagged':'')+'" data-pk="'+esc(x.id)+'"><span class="pk-main"><b>'+esc(x.label)+'</b>'+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+(x.tag?'<span class="pk-tag">'+esc(x.tag)+'</span>':'')+'</button>';
+  let html;
+  if(pkMulti && list.some(x=>x.gn!==undefined)){
+    // recordings: albums as headings (with their description), the suggested ones first
+    const groups = new Map(), order = [];
+    const add = (k, h, x)=>{ if(!groups.has(k)){ groups.set(k, {h, items:[]}); order.push(k); } groups.get(k).items.push(x); };
+    list.filter(x=>x.tag).forEach(x=>add('~sug', {name:'Suggested', desc:''}, x));
+    list.filter(x=>!x.tag).forEach(x=>add(x.g ? 'a:'+x.g : '~none', x.g ? {name:x.gn, desc:x.gd||'', alb:true} : {name:'Not in an album', desc:''}, x));
+    const rank = k=> k==='~sug' ? 0 : (k==='~none' ? 2 : 1);
+    order.sort((a,b)=>rank(a)-rank(b) || (groups.get(a).h.name||'').localeCompare(groups.get(b).h.name||''));
+    html = order.map(k=>{ const g = groups.get(k), all = g.items.every(x=>pkSel.has(x.id));
+      return '<div class="pk-grp"><div class="pk-gh"><label class="pk-gall" title="Tick or untick every recording in this group"><input type="checkbox" data-pkgrp="'+esc(k)+'"'+(all?' checked':'')+'> All</label><span class="pk-gt"><b>'+(g.h.alb?'&#128193; ':'')+esc(g.h.name)+'</b>'+(g.h.desc?'<small>'+esc(g.h.desc)+'</small>':'')+'</span><span class="pk-gn">'+g.items.length+'</span></div>'+g.items.map(row).join('')+'</div>'; }).join('');
+  } else html = list.map(row).join('');
+  $('#pkList').innerHTML = html || '<div class="lk-none">Nothing matches.</div>';
   const d = $('#pkDone'); d.style.display = pkMulti ? '' : 'none'; d.disabled = !pkSel.size; d.textContent = pkDoneLbl+(pkSel.size ? ' '+pkSel.size : '');
 }
 $('#pkSearch').addEventListener('input', pkRender);
-$('#pkList').addEventListener('change', e=>{ const id = e.target.dataset.pkm; if(id===undefined) return; if(e.target.checked) pkSel.add(id); else pkSel.delete(id); e.target.closest('.pk-item').classList.toggle('on', e.target.checked); const d = $('#pkDone'); d.disabled = !pkSel.size; d.textContent = pkDoneLbl+(pkSel.size ? ' '+pkSel.size : ''); });
+$('#pkList').addEventListener('change', e=>{
+  if(e.target.dataset.pkgrp!==undefined){ const grp = e.target.closest('.pk-grp'); grp.querySelectorAll('input[data-pkm]').forEach(i=>{ i.checked = e.target.checked; if(e.target.checked) pkSel.add(i.dataset.pkm); else pkSel.delete(i.dataset.pkm); i.closest('.pk-item').classList.toggle('on', e.target.checked); }); const d0 = $('#pkDone'); d0.disabled = !pkSel.size; d0.textContent = pkDoneLbl+(pkSel.size ? ' '+pkSel.size : ''); return; }
+  const id = e.target.dataset.pkm; if(id===undefined) return;
+  { const grp = e.target.closest('.pk-grp'); if(grp){ const all = grp.querySelector('[data-pkgrp]'); if(all){ const boxes = [...grp.querySelectorAll('input[data-pkm]')]; setTimeout(()=>{ all.checked = boxes.every(b=>b.checked); },0); } } } if(e.target.checked) pkSel.add(id); else pkSel.delete(id); e.target.closest('.pk-item').classList.toggle('on', e.target.checked); const d = $('#pkDone'); d.disabled = !pkSel.size; d.textContent = pkDoneLbl+(pkSel.size ? ' '+pkSel.size : ''); });
 $('#pkDone').addEventListener('click', ()=>{ if(!pkSel.size) return; const fn = pkOnPick, ids = [...pkSel]; closeModal('m-pick'); if(fn) fn(ids); });
 $('#pkList').addEventListener('click', e=>{ const b = e.target.closest('[data-pk]'); if(!b) return; const fn = pkOnPick; closeModal('m-pick'); if(fn) fn(b.dataset.pk); });
 function recPickComposition(ids, albumId){
@@ -16702,6 +16743,154 @@ function recPickClass(ids){
 }
 $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='recording' || !libSel.recording.set.size) return; recPickClass([...libSel.recording.set]); });
 
+/* ===== Build 2027-01-04f ===== */
+/* ---- keep your place when ticking turns on / off (rows change size) ---- */
+function lkAnchorKeep(modalSel, listSel, fn){
+  const modal = $(modalSel+' .modal'), list = $(listSel);
+  if(!modal || !list) return fn();
+  const rows = [...list.querySelectorAll('.lk-row,.rl-row,.lk-group')], mt = modal.getBoundingClientRect().top;
+  let a = (lkLastRow && lkLastRow.isConnected && list.contains(lkLastRow)) ? lkLastRow : null;
+  if(!a) a = rows.find(r=>r.getBoundingClientRect().bottom > mt+90) || null;
+  const before = a ? a.getBoundingClientRect().top : 0;
+  fn();
+  if(a && a.isConnected){ const d = a.getBoundingClientRect().top - before; if(d) modal.scrollTop += d; }
+}
+var lkLastRow = null;
+document.addEventListener('pointerdown', e=>{ const r = e.target.closest && e.target.closest('.lk-row,.rl-row,.lk-group'); lkLastRow = r || null; }, true);
+{ const _d = lkSelDecorate; lkSelDecorate = function(){ const was = $('#m-links').classList.contains('lk-selmode'), now = lkSelOn && lkView!=='comp';
+    if(was===now) return _d.apply(this, arguments); lkAnchorKeep('#m-links', '#lkList', ()=>_d.apply(this, arguments)); }; }
+{ const _d = rlSelDecorate; rlSelDecorate = function(){ const was = $('#m-rec-links').classList.contains('lk-selmode');
+    if(was===rlSelOn) return _d.apply(this, arguments); lkAnchorKeep('#m-rec-links', '#rlList', ()=>_d.apply(this, arguments)); }; }
+// Back button leaves selecting first
+window.addEventListener('popstate', ()=>{
+  try{
+    if($('#m-links').classList.contains('open') && lkSelOn){ lkSelExit(); history.pushState({t:'modal', modalId:'m-links'}, ''); }
+    else if($('#m-rec-links').classList.contains('open') && rlSelOn){ rlSelExit(); history.pushState({t:'modal', modalId:'m-rec-links'}, ''); }
+  }catch(e){}
+});
+{ const _m = modalMayClose; modalMayClose = function(id){
+    try{ if(id==='m-links' && lkSelOn){ lkSelExit(); return false; } if(id==='m-rec-links' && rlSelOn){ rlSelExit(); return false; } }catch(e){}
+    return _m.apply(this, arguments); }; }
+
+/* ---- Open class from the Links lists ---- */
+function lkAddOpenBtns(){
+  $$('#m-links .lk-row[data-lkcid], #m-rec-links .lk-row[data-rlcid]').forEach(r=>{
+    const m = r.querySelector('.lk-meta'); if(!m || m.querySelector('.lk-open')) return;
+    m.insertAdjacentHTML('beforeend','<button type="button" class="lk-open" data-lkopen="'+(r.dataset.lkcid||r.dataset.rlcid)+'" title="Open this class to view or change it">Open class</button>');
+  });
+  $$('#m-links .lk-grow').forEach(r=>{
+    const m = r.querySelector('.lk-meta'); if(!m || m.querySelector('.lk-open')) return;
+    const a = r.querySelector('[data-lkx],[data-lkok],[data-lksug]'); if(!a) return;
+    const cid = (a.dataset.lkx||a.dataset.lkok||a.dataset.lksug).split('|')[0];
+    m.insertAdjacentHTML('beforeend','<button type="button" class="lk-open" data-lkopen="'+cid+'" title="Open this class to view or change it">Open class</button>');
+  });
+}
+{ const _r = renderLinksManager; renderLinksManager = function(){ _r.apply(this, arguments); try{ lkAddOpenBtns(); }catch(e){} }; }
+{ const _r = renderRecLinks; renderRecLinks = function(){ _r.apply(this, arguments); try{ lkAddOpenBtns(); }catch(e){} }; }
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-lkopen]'); if(!b) return; e.preventDefault(); e.stopPropagation(); openClassModal(b.dataset.lkopen); }, true);
+{ const _c = closeModal; closeModal = function(id){ _c.apply(this, arguments);
+    if(id==='m-class'){ setTimeout(()=>{ try{ if($('#m-links').classList.contains('open')) renderLinksManager(); }catch(e){} try{ if($('#m-rec-links').classList.contains('open')) renderRecLinks(); }catch(e){} }, 60); } }; }
+
+/* ---- + New notation from a selection ---- */
+function nnGuessFrom(text){ return String(text||'').split(/[,;.\n(]| - |–|—/)[0].replace(/\b(\d+\s*(-|to)\s*\d+|\d+)\b/g,'').replace(/\b(contd|continued|completed|revision|started)\b/gi,'').replace(/\s+/g,' ').trim(); }
+function openNewNotationForSel(o){
+  const cs = (o.classes||[]).map(id=>S.classes.find(c=>c.cid===id)).filter(Boolean), rs = (o.recs||[]).map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean);
+  if(!cs.length && !rs.length) return;
+  nnSel = {classes:cs.map(c=>c.cid), recs:rs.map(r=>r.id)}; nnClass = null; nnMake = null;
+  try{ refreshNotationDatalists(); }catch(e){}
+  const rr = rs.concat(cs.flatMap(c=>(S.recordings||[]).filter(r=>!r.deletedAt && (r.classIds||[]).includes(c.cid))));
+  const cand = cs[0] && pieceCandsFor(cs[0])[0];
+  $('#nnTitle').textContent = 'New notation';
+  $('#nnSub').textContent = (cs.length ? cs.length+' class'+(cs.length===1?'':'es') : rs.length+' recording'+(rs.length===1?'':'s'))+' selected — all will be linked to it';
+  $('#nnName').value = cand ? cand.title : nnGuessFrom(cs[0] ? cs[0].topic : (rs[0] && (rs[0].composition||rs[0].title)));
+  $('#nnType').value = cand ? cand.type : (rr.find(r=>r.type)||{}).type || '';
+  if($('#nnType').value!==(cand ? cand.type : (rr.find(r=>r.type)||{}).type||'')) $('#nnType').value = '';
+  $('#nnRaga').value = (cand && cand.raga) || (rr.find(r=>r.raga)||{}).raga || '';
+  $('#nnTala').value = (rr.find(r=>r.tala)||{}).tala || ''; $('#nnComposer').value = (rr.find(r=>r.composer)||{}).composer || '';
+  openModal('m-newnot'); setTimeout(()=>{ if(window.innerWidth>700) $('#nnName').select(); }, 120);
+}
+$('#nnSave').addEventListener('click', e=>{
+  if(!nnSel) return; e.stopImmediatePropagation();
+  const name = $('#nnName').value.trim(); if(!name){ toast('Type a name'); $('#nnName').focus(); return; }
+  const o = nnSel; nnSel = null;
+  const cs = o.classes.map(id=>S.classes.find(c=>c.cid===id)).filter(Boolean), rs = o.recs.map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean);
+  const src = cs.length ? (cs[0].kind==='own-lesson' ? 'own-practice' : 'teaching') : ((rs[0] && rs[0].source) || 'teaching');
+  const same = notActive().find(n=>(n.source||'teaching')===src && looseSearchKey(n.title)===looseSearchKey(name));
+  const snapC = cs.map(c=>({c, ids:(c.notationIds||[]).slice(), ok:(c.notationOk||[]).slice(), off:(c.notationOff||[]).slice(), nn:c.noNotation}));
+  const n = same || pieceAdd({title:name, type:$('#nnType').value, raga:$('#nnRaga').value.trim(), tala:$('#nnTala').value.trim(), composer:$('#nnComposer').value.trim(), source:src}, []);
+  cs.forEach(c=>{ lnkSet(c, n.id, true); delete c.noNotation; });
+  const undoR = rs.length ? recSetComp(rs.map(r=>r.id), n.id) : null;
+  closeModal('m-newnot');
+  try{ if(lkSelOn) lkSelExit(); }catch(_){} try{ if(rlSelOn) rlSelExit(); }catch(_){} try{ if(libSel.recording.on) libExit('recording'); }catch(_){}
+  persist(); try{ lnkChanged(); }catch(_){ try{ renderLinksManager(); }catch(__){} } try{ rlRefresh(); }catch(_){}
+  undoToast((same ? 'Linked to ' : 'Created ')+n.title+' — '+(cs.length ? cs.length+' class'+(cs.length===1?'':'es') : rs.length+' recording'+(rs.length===1?'':'s'))+' linked', ()=>{
+    snapC.forEach(x=>{ x.c.notationIds = x.ids; x.c.notationOk = x.ok; x.c.notationOff = x.off; if(x.nn) x.c.noNotation = true; x.c.updatedAt = Date.now(); });
+    if(undoR) undoR(); persist(); try{ lnkChanged(); }catch(_){} });
+});
+$('#lkSelNew').addEventListener('click', ()=>{ if(!lkSel.size) return; if(lkView==='rec') openNewNotationForSel({recs:[...lkSel]}); else openNewNotationForSel({classes:[...lkSel]}); });
+$('#rlSelNew').addEventListener('click', ()=>{ if(!rlSel.size) return; if(rlView==='rec') openNewNotationForSel({recs:[...rlSel]}); else openNewNotationForSel({classes:[...rlSel]}); });
+$('#libActNewNot').addEventListener('click', ()=>{ if(libActiveKind()!=='recording' || !libSel.recording.set.size) return; openNewNotationForSel({recs:[...libSel.recording.set]}); });
+{ const _d = lkSelDecorate; lkSelDecorate = function(){ _d.apply(this, arguments); $('#lkSelNew').style.display = ''; $('#lkSelNew').disabled = !lkSel.size; }; }
+{ const _d = rlSelDecorate; rlSelDecorate = function(){ _d.apply(this, arguments); $('#rlSelNew').disabled = !rlSel.size; }; }
+
+/* ---- scroll handle: drag it to move through a long page, tab or pop-up ---- */
+(function(){
+  const h = document.createElement('div'); h.id = 'sHandle'; h.innerHTML = '<i></i>'; document.body.appendChild(h);
+  const thumb = h.firstChild; let cur = null, hideT = 0, drag = null;
+  const touchy = ()=> (matchMedia('(pointer:coarse)').matches || window.innerWidth <= 900);
+  const isDoc = el=> el===document || el===document.documentElement || el===document.body || el===document.scrollingElement;
+  const scroller = el=> isDoc(el) ? (document.scrollingElement || document.documentElement) : el;
+  function canScroll(el){ const e = scroller(el); return e.scrollHeight - e.clientHeight > Math.max(240, e.clientHeight*0.6); }
+  function findScroller(t){
+    for(let el = t; el && el!==document; el = el.parentElement){
+      if(el===document.body || el===document.documentElement) break;
+      const cs = getComputedStyle(el);
+      if((cs.overflowY==='auto' || cs.overflowY==='scroll') && el.scrollHeight - el.clientHeight > 40) return el;
+    }
+    return document;
+  }
+  function box(el){
+    if(isDoc(el)){ const nav = document.querySelector('.bottom-nav'), nb = (nav && getComputedStyle(nav).display!=='none') ? nav.offsetHeight : 0; return {top:8, bottom:window.innerHeight-nb-8, right:window.innerWidth}; }
+    const r = el.getBoundingClientRect(); return {top:Math.max(r.top,0)+8, bottom:Math.min(r.bottom,window.innerHeight)-8, right:Math.min(r.right, window.innerWidth)};
+  }
+  function place(){
+    if(!cur) return; const e = scroller(cur), b = box(cur), track = Math.max(60, b.bottom-b.top), range = e.scrollHeight - e.clientHeight; if(range<=0) return;
+    const th = Math.max(46, Math.min(track-20, track*e.clientHeight/e.scrollHeight)), top = b.top + (e.scrollTop/range)*(track-th);
+    h.style.top = b.top+'px'; h.style.height = track+'px'; h.style.left = (b.right-30)+'px';
+    thumb.style.top = (top-b.top)+'px'; thumb.style.height = th+'px';
+  }
+  function show(el){
+    if(!touchy() || !canScroll(el)) return;
+    if(cur!==el){ cur = el; }
+    place(); h.classList.add('on'); clearTimeout(hideT);
+    if(!drag) hideT = setTimeout(()=>{ h.classList.remove('on'); }, 1400);
+  }
+  document.addEventListener('scroll', e=>{ if(drag) return; const t = e.target; show(isDoc(t) ? document : t); }, true);
+  // touching the right-hand edge brings the handle up straight away
+  document.addEventListener('pointerdown', e=>{
+    if(e.pointerType==='mouse' || !touchy() || e.target.closest('#sHandle')) return;
+    const el = findScroller(e.target), b = box(el);
+    if(e.clientX >= b.right-26) show(el);
+  }, true);
+  h.addEventListener('pointerdown', e=>{
+    if(!cur) return; e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId);
+    const el = scroller(cur), b = box(cur), track = b.bottom-b.top, th = thumb.offsetHeight;
+    const y = e.clientY - b.top, ty = parseFloat(thumb.style.top)||0;
+    drag = {el, b, track, th, grab: (y>=ty && y<=ty+th) ? y-ty : th/2};
+    clearTimeout(hideT);
+    mv(e);
+  });
+  function mv(e){
+    if(!drag) return; const {el, b, track, th, grab} = drag, range = el.scrollHeight - el.clientHeight;
+    const f = Math.min(1, Math.max(0, (e.clientY - b.top - grab) / Math.max(1, track-th)));
+    el.scrollTop = f*range; place();
+  }
+  h.addEventListener('pointermove', mv);
+  const end = ()=>{ if(!drag) return; drag = null; hideT = setTimeout(()=>h.classList.remove('on'), 1400); };
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+  window.addEventListener('resize', ()=>{ if(h.classList.contains('on')) place(); });
+})();
+
 /* ===== Build 2027-01-04d: when Heads Up opens by itself ===== */
 // Everything Heads Up is about, as keys, so we can tell what is new since it was last seen.
 function huKeys(){
@@ -16716,6 +16905,7 @@ function huKeys(){
   return k;
 }
 function huState(){ try{ return JSON.parse(localStorage.getItem(KEY+'.hu')||'{}'); }catch(e){ return {}; } }
+function huQuietDay(){ return (S.meta && S.meta.huQuiet && S.meta.huQuiet.day) || ''; }   // 'Quiet for today' is part of the synced data, so it covers every device
 function huSave(o){ try{ localStorage.setItem(KEY+'.hu', JSON.stringify(o)); }catch(e){} }
 function huMarkSeen(){ const o = huState(); o.seen = huKeys(); o.last = Date.now(); huSave(o); }
 var huSoonT = 0;
@@ -16728,14 +16918,14 @@ function huAutoCheck(startup){
   const o = huState(), seen = new Set(o.seen||[]), keys = huKeys();
   const pending = keys.filter(k=>!k.startsWith('day:'));
   const fresh = keys.filter(k=>!seen.has(k));
-  const hourly = pending.length && (Date.now()-(o.last||0) >= 3600000) && o.quiet!==TODAY;
+  const hourly = pending.length && (Date.now()-(o.last||0) >= 3600000) && huQuietDay()!==TODAY;
   if(!fresh.length && !hourly){ unupdatedMarkSeen(unupdatedClasses().map(c=>c.cid)); return; }
   if(fillReminder(false)){ huMarkSeen(); openModal('m-reminder'); }
   else { const n = huState(); n.seen = keys; huSave(n); }      // nothing worth showing: remember it as seen
 }
 setInterval(()=>huAutoCheck(false), 3*60*1000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) huAutoSoon(1500); });
-$('#remQuiet').addEventListener('click', ()=>{ const o = huState(); o.quiet = TODAY; o.last = Date.now(); huSave(o); huReturn = false; huPill(false); closeModal('m-reminder'); toast('Heads Up stays quiet today — anything new will still show'); });
+$('#remQuiet').addEventListener('click', ()=>{ const o = huState(); o.last = Date.now(); huSave(o); S.meta.huQuiet = {day:TODAY, at:Date.now()}; S.meta.updatedAt = Date.now(); persist(); huReturn = false; huPill(false); closeModal('m-reminder'); toast('Heads Up stays quiet today — anything new will still show'); });
 
 /* ===== Build 2027-01-04b: live sync ===== */
 async function drivePull(){
@@ -16771,7 +16961,9 @@ document.addEventListener('click', e=>{
   const r0 = it.recs[0], alb = it.key.startsWith('alb:') && (S.recordingAlbums||[]).find(a=>'alb:'+a.id===it.key);
   $('#nnTitle').textContent = 'Make this a notation';
   $('#nnSub').textContent = (alb ? 'Album \u201c'+alb.name+'\u201d' : 'Recording \u201c'+(r0.title||'')+'\u201d')+' \u2014 its recordings and classes will be linked to it';
+  nnSel = null; try{ refreshNotationDatalists(); }catch(e){}
   $('#nnName').value = it.title; $('#nnType').value = ''; $('#nnRaga').value = (r0 && r0.raga) || '';
+  $('#nnTala').value = (it.recs.find(r=>r.tala)||{}).tala || ''; $('#nnComposer').value = (it.recs.find(r=>r.composer)||{}).composer || '';
   openModal('m-newnot'); setTimeout(()=>{ if(window.innerWidth>700) $('#nnName').select(); }, 120);
 });
 $('#nnSave').addEventListener('click', e=>{
@@ -16785,7 +16977,7 @@ $('#nnSave').addEventListener('click', e=>{
   const classes = [...new Set(allRecs.flatMap(r=>r.classIds||[]))].map(cid=>S.classes.find(c=>c.cid===cid)).filter(c=>c && c.kind!=='own-lesson');
   const snapC = classes.map(c=>({c, ids:(c.notationIds||[]).slice(), ok:(c.notationOk||[]).slice(), off:(c.notationOff||[]).slice(), nn:c.noNotation}));
   const same = notActive().find(n=>(n.source||'teaching')==='teaching' && looseSearchKey(n.title)===looseSearchKey(name));
-  const n = same || pieceAdd({title:name, type:$('#nnType').value, raga:$('#nnRaga').value.trim(), source:'teaching'}, []);
+  const n = same || pieceAdd({title:name, type:$('#nnType').value, raga:$('#nnRaga').value.trim(), tala:$('#nnTala').value.trim(), composer:$('#nnComposer').value.trim(), source:'teaching'}, []);
   classes.forEach(c=>{ lnkSet(c, n.id, true); delete c.noNotation; });
   const snapR = allRecs.map(r=>({r, was:r.linkedNotationId||null})); allRecs.forEach(r=>{ r.linkedNotationId = n.id; r.updatedAt = Date.now(); });
   const alb = albId && (S.recordingAlbums||[]).find(a=>a.id===albId); const albWas = alb ? alb.notationId : undefined; if(alb){ alb.notationId = n.id; alb.updatedAt = Date.now(); }
@@ -16917,7 +17109,7 @@ function lkCompRecs(n){
 function lkPickRecsFor(nid){
   const n = notById(nid); if(!n) return;
   const items = rlRecs().filter(r=>r.linkedNotationId!==nid).map(r=>{ const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId), other = r.linkedNotationId && notById(r.linkedNotationId);
-    return {id:r.id, label:r.title||'(untitled)', sub:[fmtDuration(r.durationSec), fmtRecDate(r.createdAt), alb ? alb.name : '', other ? 'now: '+other.title : '', r.notes||''].filter(Boolean).join(' \u00b7 '), tag: rlComp(r).some(x=>x.id===nid && x.score>=65) ? 'Suggested' : '', d:-(r.createdAt||0)}; })
+    return {id:r.id, g:alb?alb.id:'', gn:alb?alb.name:'', gd:alb?(alb.description||''):'', label:r.title||'(untitled)', sub:[fmtDuration(r.durationSec), fmtRecDate(r.createdAt), other ? 'now: '+other.title : '', r.notes||''].filter(Boolean).join(' \u00b7 '), tag: rlComp(r).some(x=>x.id===nid && x.score>=65) ? 'Suggested' : '', d:-(r.createdAt||0)}; })
     .sort((a,b)=>(b.tag?1:0)-(a.tag?1:0) || a.d-b.d);
   openPicker('Recordings of '+n.title, 'Newest first, suggested ones at the top', items, ids=>{ const undo = recSetComp(ids, nid); undoToast(ids.length+' recording'+(ids.length===1?'':'s')+' linked to '+n.title, undo); }, {multi:true});
 }
@@ -17225,7 +17417,7 @@ function clsAttachRecording(cls, after){
   const items = recActive().filter(r=>((r.source||'teaching')==='own-practice')===own && !list.every(x=>(r.classIds||[]).includes(x.cid))).map(r=>{
     const during = list.some(x=>recTimeMatches(r).some(y=>y.cid===x.cid)), piece = r.linkedNotationId && list.some(x=>(x.notationIds||[]).includes(r.linkedNotationId));
     const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId);
-    return {id:r.id, label:r.title||'(untitled)', sub:[fmtDuration(r.durationSec), fmtRecDate(r.createdAt), alb ? alb.name : '', r.notes||''].filter(Boolean).join(' · '), tag: during ? 'Recorded during this class' : (piece ? 'Same notation' : ''), d: Math.abs((r.createdAt||0)-t0)};
+    return {id:r.id, g:alb?alb.id:'', gn:alb?alb.name:'', gd:alb?(alb.description||''):'', label:r.title||'(untitled)', sub:[fmtDuration(r.durationSec), fmtRecDate(r.createdAt), r.notes||''].filter(Boolean).join(' · '), tag: during ? 'Recorded during this class' : (piece ? 'Same notation' : ''), d: Math.abs((r.createdAt||0)-t0)};
   }).sort((a,b)=>(b.tag==='Recorded during this class')-(a.tag==='Recorded during this class') || (b.tag?1:0)-(a.tag?1:0) || a.d-b.d);
   openPicker('Attach recordings', list.length===1 ? recClassLabel(c) : list.length+' classes', items, rids=>{
     const snap = rids.map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean).map(r=>({r, was:(r.classIds||[]).slice()}));
@@ -17234,13 +17426,16 @@ function clsAttachRecording(cls, after){
   }, {multi:true, done:'Attach'});
 }
 // + New notation for a class with nothing in the library
-let nnClass = null;
+let nnClass = null, nnSel = null;
 $('#nnType').innerHTML = '<option value="">— type —</option>'+NOTATION_TYPES.map(t=>'<option>'+esc(t)+'</option>').join('');
 function openNewNotationFor(c){
   if(!c) return; nnClass = c;
   const cand = pieceCandsFor(c)[0];
   const guess = cand ? cand.title : String(c.topic||'').split(/[,;.\n(]| - |–|—/)[0].replace(/\b(\d+\s*(-|to)\s*\d+|\d+)\b/g,'').replace(/\b(contd|continued|completed|revision|started)\b/gi,'').replace(/\s+/g,' ').trim();
-  $('#nnName').value = guess; $('#nnType').value = cand ? cand.type : ''; $('#nnRaga').value = cand ? cand.raga : '';
+  nnSel = null; try{ refreshNotationDatalists(); }catch(e){}
+  const rc = (S.recordings||[]).filter(r=>!r.deletedAt && (r.classIds||[]).includes(c.cid));
+  $('#nnName').value = guess; $('#nnType').value = cand ? cand.type : ''; $('#nnRaga').value = (cand ? cand.raga : '') || (rc.find(r=>r.raga)||{}).raga || '';
+  $('#nnTala').value = (rc.find(r=>r.tala)||{}).tala || ''; $('#nnComposer').value = (rc.find(r=>r.composer)||{}).composer || '';
   $('#nnSub').textContent = recClassLabel(c)+(c.topic ? ' — '+c.topic : '');
   openModal('m-newnot'); setTimeout(()=>{ if(window.innerWidth>700) $('#nnName').select(); }, 120);
 }
@@ -17249,7 +17444,7 @@ $('#nnSave').addEventListener('click', ()=>{
   const src = c.kind==='own-lesson' ? 'own-practice' : 'teaching';
   const same = notActive().find(n=>(n.source||'teaching')===src && looseSearchKey(n.title)===looseSearchKey(name));
   let n;
-  if(same){ lnkSet(c, same.id, true); persist(); n = same; } else n = pieceAdd({title:name, type:$('#nnType').value, raga:$('#nnRaga').value.trim(), source:src}, [c]);
+  if(same){ lnkSet(c, same.id, true); persist(); n = same; } else n = pieceAdd({title:name, type:$('#nnType').value, raga:$('#nnRaga').value.trim(), tala:$('#nnTala').value.trim(), composer:$('#nnComposer').value.trim(), source:src}, [c]);
   delete c.noNotation;
   closeModal('m-newnot'); try{ lnkChanged(); }catch(e){ renderLinksManager(); }
   toast((same ? 'Linked to ' : 'Created and linked ')+n.title);
