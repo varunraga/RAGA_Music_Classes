@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04l -->
+<!-- Build: 2027-01-04m -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2373,6 +2373,32 @@
   #sHandle{position:fixed;z-index:200;width:30px;display:none;touch-action:none;opacity:0;transition:opacity .25s;pointer-events:none}
   #sHandle.on{display:block;opacity:1;pointer-events:auto}
   #sHandle i{position:absolute;right:4px;width:12px;border-radius:8px;background:var(--gold);box-shadow:0 1px 6px rgba(0,0,0,.35);border:2px solid #fff;box-sizing:border-box}
+
+  /* ---------- Voice: mic buttons, floating mic, "What can I say?" ---------- */
+  .vm-wrap{position:relative;max-width:100%;vertical-align:middle;min-width:0}
+  .vm-wrap > input{padding-right:40px!important;box-sizing:border-box}
+  .vm-mic{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--gold-ink);display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
+  .vm-mic svg,.vm-fab svg{width:17px;height:17px;display:block}
+  .vm-mic:hover{background:var(--gold-bg-subtle)}
+  .vm-mic.vm-on,.vm-fab.vm-on{background:var(--gold);color:#1b1200;animation:vmPulse 1.2s ease-out infinite}
+  .vm-fab{position:fixed;right:24px;bottom:26px;z-index:60;width:50px;height:50px;border-radius:50%;border:0;background:var(--gold);color:#1b1200;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  .vm-fab svg{width:22px;height:22px}
+  .vm-fabhelp{position:fixed;right:33px;bottom:84px;z-index:60;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--gold-ink);font:inherit;font-weight:800;font-size:.95rem;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:var(--shadow)}
+  @media (max-width:760px){ .vm-fab{right:14px;bottom:calc(78px + env(safe-area-inset-bottom))} .vm-fabhelp{right:23px;bottom:calc(136px + env(safe-area-inset-bottom))} }
+  #vmBubble{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-14px);z-index:101;max-width:min(92vw,460px);background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:14px;padding:10px 16px;font-size:.88rem;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;text-align:center}
+  #vmBubble.on{opacity:1;transform:translate(-50%,0)}
+  #vmBubble.bad{border-color:var(--line)}
+  #vmBubble .vm-hint{display:block;font-weight:500;font-size:.78rem;color:var(--muted);margin-top:2px}
+  #vmBubble button{pointer-events:auto;font:inherit;font-weight:700;font-size:.8rem;margin-top:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--gold);background:var(--gold-bg-subtle);color:var(--gold-ink);cursor:pointer}
+  #vmBubble.on:has(button){pointer-events:auto}
+  .vh-grp{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);margin:16px 0 6px}
+  .vh-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line-soft);padding:9px 2px;cursor:pointer;color:var(--ink)}
+  .vh-row:hover{background:var(--gold-bg-subtle)}
+  .vh-say{font-weight:700;font-size:.9rem}
+  .vh-do{font-size:.78rem;color:var(--muted);text-align:right}
+  @keyframes vmPulse{0%{box-shadow:0 0 0 0 rgba(255,149,0,.55)}100%{box-shadow:0 0 0 14px rgba(255,149,0,0)}}
+  @media (prefers-reduced-motion:reduce){ .vm-mic.vm-on,.vm-fab.vm-on{animation:none} }
+  @media print{ .vm-fab,.vm-fabhelp,#vmBubble,.vm-mic{display:none!important} }
 </style>
 </head>
 <body>
@@ -4583,6 +4609,14 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="m-voice-help">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="vhTitle" style="max-width:640px">
+    <h3 id="vhTitle">What can I say?</h3>
+    <div class="sub">Tap the gold mic, then say one of these (English). Tap any line here to try it now. Voice only opens screens and fills search boxes &mdash; it never saves, sends or deletes anything.</div>
+    <div id="vhList"></div>
+    <div class="modal-foot"><span></span><button class="btn" data-close="m-voice-help">Close</button></div>
+  </div>
+</div>
 <div class="modal-backdrop" id="m-allcompleted">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acTitle" style="max-width:820px">
     <h3 id="acTitle">All completed classes</h3>
@@ -16754,6 +16788,197 @@ function recPickClass(ids){
   }, {multi:true});
 }
 $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='recording' || !libSel.recording.set.size) return; recPickClass([...libSel.recording.set]); });
+
+/* ===== Voice: spoken commands + voice typing in search boxes (English India) ===== */
+(function(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return;                       // this browser can't listen: no mic buttons appear at all
+  const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  const clickId = id => { const b = document.getElementById(id); if(b) b.click(); };
+  const openMods = () => modalStack.filter(id=>{ const e = document.getElementById(id); return e && e.classList.contains('open'); });
+  function clearModals(){ const m = openMods().reverse(); for(const id of m){ if(!modalMayClose(id)) return false; closeModal(id); } return true; }
+
+  /* ---- what you can say ---- */
+  const CMD = [];
+  const add = (group, label, say, aliases, run, noClear) => CMD.push({group, label, say, aliases, run: noClear ? run : ()=>{ if(!clearModals()) return {err:'Finish or close the open pop-up first'}; return run(); }});
+  const V = v => () => go(v), P = p => () => goStudio(p), E = p => () => goEarnings(p), GB = (v,id) => () => { go(v); clickId(id); };
+  add('Main tabs','Dashboard','“dashboard”',['dashboard','home'],V('dashboard'));
+  add('Main tabs','Students','“students”',['students','student list','all students'],V('students'));
+  add('Main tabs','Calendar','“calendar”',['calendar'],V('calendar'));
+  add('Main tabs','Earnings','“earnings”',['earnings','income'],V('earnings'));
+  add('Main tabs','Reports','“reports”',['reports','report'],V('reports'));
+  add('Main tabs','Insights','“insights”',['insights'],V('insights'));
+  add('Main tabs','Studio','“studio”',['studio'],V('studio'));
+  add('Earnings sections','Earnings → Personal','“personal”',['personal','personal earnings'],E('personal'));
+  add('Earnings sections','Earnings → Raga Shiksha','“raga shiksha”',['raga shiksha','raga siksha','raga shikha','raga shikshak','raga shiksha earnings'],E('raga'));
+  add('Earnings sections','Earnings → My Lessons','“my lessons”',['my lessons','my lesson','my lessons earnings'],E('my-lessons'));
+  add('Studio sections','Notation','“notation”',['notation','notations','notation library'],P('notation'));
+  add('Studio sections','Recordings','“recordings”',['recordings','recording','recording library'],P('recordings'));
+  add('Studio sections','Tala','“tala”',['tala','thala'],P('tala'));
+  add('Studio sections','Tanpura','“tanpura”',['tanpura','tambura','thanpura'],P('tanpura'));
+  add('Forms (opens blank — you tap Save)','Add student','“add student”',['add student','new student','create student','add new student'],GB('students','btnAddStudent'));
+  add('Forms (opens blank — you tap Save)','Schedule class','“schedule class”',['schedule class','schedule','new class','add class','add new class','create class'],GB('calendar','btnSchedule'));
+  add('Forms (opens blank — you tap Save)','Add notation','“add notation”',['add notation','new notation','create notation','upload notation'],()=>{ goStudio('notation'); clickId('btnAddNotation'); });
+  add('Forms (opens blank — you tap Save)','New recording','“new recording”',['new recording','record','start recording','add recording','record audio'],()=>{ goStudio('recordings'); clickId('btnNewRecording'); });
+  add('Panels and pop-ups','Heads Up','“heads up”',['heads up','head up','headsup'],GB('dashboard','btnHeadsUp'));
+  add('Panels and pop-ups','Raga Shiksha tracker','“raga shiksha tracker”',['raga shiksha tracker','raga tracker','shiksha tracker','tracker','raga siksha tracker'],GB('dashboard','btnRagaTracker'));
+  add('Panels and pop-ups','Repeating Classes','“repeating classes”',['repeating classes','repeating class','recurring classes','series'],GB('calendar','btnSeriesMgr'));
+  add('Panels and pop-ups','Recently deleted classes','“recently deleted classes”',['recently deleted classes','deleted classes'],GB('calendar','btnRecentlyDeletedClasses'));
+  add('Panels and pop-ups','Recently deleted notations & recordings','“recently deleted notations”',['recently deleted notations','recently deleted recordings','recently deleted items','deleted notations','deleted recordings','trash'],()=>{ clickId('lnkDataBackup'); clickId('lnkRecentlyDeleted'); });
+  add('Panels and pop-ups','Recently deleted (asks which)','“recently deleted”',['recently deleted','deleted'],()=>({err:'Say “recently deleted classes” or “recently deleted notations”'}));
+  add('Panels and pop-ups','Print statement','“print statement”',['print statement','statement','statements'],GB('earnings','btnStatement'));
+  add('Panels and pop-ups','Export calendar','“export calendar”',['export calendar','calendar export'],GB('calendar','btnCalExport'));
+  add('Panels and pop-ups','All completed classes','“completed classes”',['completed classes','all completed classes','all completed'],GB('dashboard','lnkViewAllCompleted'));
+  add('Panels and pop-ups','Links','“links”',['links','link','linkage','links manager'],()=>openLinksManager(null,'teaching','class'));
+  add('Panels and pop-ups','Link assistant (To review)','“link assistant”',['link assistant','to review','review links','links to review'],()=>openLinkAssistant());
+  add('Panels and pop-ups','Calendar & alarms','“calendar and alarms”',['calendar and alarms','alarms','google calendar','calendar alarms'],()=>clickId('lnkGcal'));
+  add('Panels and pop-ups','Tanpura loops','“tanpura loops”',['tanpura loops','manage tanpura loops','tambura loops'],()=>{ goStudio('tanpura'); clickId('btnManageTanpuraLoops'); });
+  add('Settings and data','Data & Backup','“data and backup”',['data and backup','backup','data backup','backups'],()=>clickId('lnkDataBackup'));
+  add('Settings and data','Snapshots','“snapshots”',['snapshots','snapshot'],()=>{ if(!gToken) return {err:'Connect Google Drive first'}; clickId('lnkSnapshots'); });
+  add('Settings and data','Restore file','“restore file”',['restore file','restore backup','restore'],()=>{ clickId('lnkDataBackup'); return {msg:'Opened Data & Backup — tap “Restore file” there'}; });
+  add('Settings and data','Drive storage','“drive storage”',['drive storage','storage usage','google drive storage','storage','google drive'],()=>{ if(!gToken) return {err:'Connect Google Drive first'}; clickId('lnkDriveStorage'); });
+  add('Quick actions','Record withdrawal','“record withdrawal”',['record withdrawal','withdrawal','withdraw'],()=>clickId('qaWithdraw'));
+  add('Other','Close this pop-up','“close”',['close','go back','cancel','dismiss'],()=>{ const t = openMods().pop(); if(!t) return {msg:'Nothing to close'}; if(modalMayClose(t)) closeModal(t); return {msg:'Closed'}; },true);
+  add('Other','What can I say?','“what can I say”',['what can i say','help','voice help','commands','what can i do'],()=>{ vhOpen(); return {msg:'Here is the list'}; },true);
+
+  /* ---- understanding what was said ---- */
+  const FILL = new Set('please can you could would kindly the a an to me my now open go show take navigate launch see view display section tab page screen panel window popup and i want need like lets let us'.split(' '));
+  const tok = t => String(t||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean);
+  const nk = w => { let k = looseKey(w); if(k.length>3 && k.endsWith('s')) k = k.slice(0,-1); return k; };
+  const core = t => tok(t).filter(w=>!FILL.has(w)).map(nk).filter(Boolean);
+  CMD.forEach(c=>{ c._al = c.aliases.map(core).filter(a=>a.length); });
+  function matchCmd(utt){
+    const u = core(utt); if(!u.length) return null;
+    let best = null, bs = 0;
+    for(const c of CMD) for(const a of c._al){
+      const L = a.length; let sc = 0;
+      for(let i=0;i+L<=u.length;i++){ let ok = true; for(let j=0;j<L;j++) if(u[i+j]!==a[j]){ ok = false; break; } if(ok){ sc = 100*L + (L===u.length?50:0); break; } }
+      if(!sc){ const ju = u.join(''), ja = a.join(''); if(ja.length>=8 && ju.includes(ja)) sc = 60*L + (ju===ja?50:0); }
+      if(sc && L*2 < u.length) sc = 0;           // a long sentence that merely contains a word is not a command
+      if(sc>bs){ bs = sc; best = c; }
+    }
+    return best;
+  }
+  const visible = el => el && el.getClientRects().length>0;
+  function searchTarget(){
+    const top = openMods().pop(), scope = top ? document.getElementById(top) : document.querySelector('.view.active');
+    const pick = sc => sc && [...sc.querySelectorAll('input.search-input, input[type=search], input[id$="Search"], input#gsearch')].find(visible);
+    return pick(scope) || (!top ? document.getElementById('gsearch') : null);
+  }
+  function setSearch(inp, text){ inp.value = text; inp.dispatchEvent(new Event('input',{bubbles:true})); }
+  function findStudents(q){
+    const qt = core(q); if(!qt.length) return [];
+    const nameT = st => tok(st.name).map(looseKey).filter(Boolean);
+    let hit = S.students.filter(st=>{ const nt = nameT(st); return qt.every(w=>nt.some(n=>n.startsWith(w) || (n.length>=3 && w.startsWith(n)))); });
+    const live = hit.filter(st=>!st.archived); if(live.length) hit = live;
+    if(hit.length>1){ const ex = hit.filter(st=>nameT(st).join('')===qt.join('')); if(ex.length===1) hit = ex; }
+    return hit;
+  }
+  function runUtterance(text){
+    const o = String(text||'').trim().replace(/[.!?]+$/,''), t = o.toLowerCase();
+    if(!t) return null;
+    let m = o.match(/^(?:please\s+)?(?:search|find|look\s*up|look\s+for|filter)\s+(?:for\s+)?(.+)$/i);
+    if(m){ const inp = searchTarget(); if(!inp) return {err:'There is no search box on this screen'}; setSearch(inp, m[1].trim()); return {msg:'Searching “'+m[1].trim()+'”'}; }
+    m = o.match(/^(?:please\s+)?(?:(?:open|show|go\s+to|view)\s+)?(?:the\s+)?(?:student(?:\s+profile)?|profile)(?:\s+of)?\s+(.+)$/i) || o.match(/^(?:please\s+)?(?:open|show|view)\s+(.+?)(?:'s)?\s+profile$/i);
+    if(m && !/^(list|tab|page|section|records?|profiles?)$/.test(m[1].trim())){
+      const hits = findStudents(m[1]);
+      if(!hits.length) return {err:'No student named “'+m[1].trim()+'”'};
+      if(!clearModals()) return {err:'Finish or close the open pop-up first'};
+      if(hits.length===1){ openProfile(hits[0].id); return {msg:'Opening '+hits[0].name}; }
+      go('students'); const inp = document.getElementById('studentSearch'); if(inp) setSearch(inp, m[1].trim());
+      return {msg:hits.length+' students match — pick one from the list'};
+    }
+    const c = matchCmd(t); if(!c) return null;
+    const r = c.run();
+    if(r && r.err) return {err:r.err};
+    return {msg: (r && r.msg) || 'Opening '+c.label};
+  }
+
+  /* ---- the little bubble that says what is happening ---- */
+  const bub = document.createElement('div'); bub.id = 'vmBubble'; bub.setAttribute('role','status'); bub.setAttribute('aria-live','polite'); document.body.appendChild(bub);
+  let bubT = 0;
+  function say(html, o){ o = o||{}; bub.innerHTML = html; bub.classList.add('on'); bub.classList.toggle('bad', !!o.bad); clearTimeout(bubT); if(!o.hold) bubT = setTimeout(()=>bub.classList.remove('on'), o.ms||3200); }
+  bub.addEventListener('click', e=>{ if(e.target.closest('[data-vmhelp]')){ bub.classList.remove('on'); vhOpen(); } });
+
+  /* ---- listening ---- */
+  let rec = null, cur = null;
+  function endListen(){ if(cur){ cur.btn.classList.remove('vm-on'); cur.btn.setAttribute('aria-pressed','false'); } if(rec){ rec.onresult = rec.onerror = rec.onend = null; try{ rec.abort(); }catch(e){} } rec = null; cur = null; }
+  function finish(me, alts){
+    endListen();
+    if(!alts.length){ say(me.err==='not-allowed'||me.err==='service-not-allowed' ? 'The microphone is blocked — allow it in your browser’s site settings'
+                        : me.err==='network' ? 'Voice needs an internet connection'
+                        : 'Didn’t hear anything — tap the mic and try again', {bad:1, ms:4200}); return; }
+    if(me.kind==='search'){
+      let tx = alts[0].replace(/^(?:search|find|look\s*up|look\s+for|filter)\s+(?:for\s+)?/i,'').replace(/[.!?]+$/,'').trim();
+      setSearch(me.input, tx); say('Searching “'+esc(tx)+'”'); return;
+    }
+    let res = null;
+    for(const a of alts){ try{ res = runUtterance(a); }catch(e){ res = {err:'That didn’t work — please try again'}; } if(res) break; }
+    if(!res) say('Didn’t catch “'+esc(alts[0])+'”<button type="button" data-vmhelp>What can I say?</button>', {bad:1, ms:7000});
+    else if(res.err) say(esc(res.err), {bad:1, ms:4500});
+    else say('“'+esc(alts[0])+'”<span class="vm-hint">'+esc(res.msg)+'</span>', {ms:2600});
+  }
+  function start(kind, input, btn){
+    if(rec){ const same = cur && cur.btn===btn; endListen(); bub.classList.remove('on'); if(same) return; }
+    let r; try{ r = new SR(); }catch(e){ say('Voice isn’t available here', {bad:1}); return; }
+    r.lang = 'en-IN'; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+    const me = {kind, input, btn, r, final:null, interim:'', err:''}; cur = me; rec = r;
+    btn.classList.add('vm-on'); btn.setAttribute('aria-pressed','true');
+    say(kind==='cmd' ? 'Listening… <span class="vm-hint">say “open students” or “add student”</span>' : 'Listening… <span class="vm-hint">say what to search for</span>', {hold:1});
+    r.onresult = e=>{
+      for(let i=e.resultIndex;i<e.results.length;i++){ const res = e.results[i];
+        if(res.isFinal){ me.final = [...res].map(x=>x.transcript.trim()).filter(Boolean); }
+        else { me.interim = res[0].transcript.trim(); }
+      }
+      const live = me.final ? me.final[0] : me.interim; if(live) say('“'+esc(live)+'”', {hold:1});
+    };
+    r.onerror = e=>{ me.err = e.error||''; };
+    r.onend = ()=>{ if(cur!==me) return; finish(me, me.final || (me.interim ? [me.interim] : [])); };
+    try{ r.start(); }catch(e){ endListen(); say('Voice couldn’t start — try again', {bad:1}); }
+  }
+
+  /* ---- floating mic + help button ---- */
+  const fab = document.createElement('button'); fab.type = 'button'; fab.id = 'vmFab'; fab.className = 'vm-fab';
+  fab.setAttribute('aria-label','Voice commands — tap and speak'); fab.setAttribute('aria-pressed','false'); fab.title = 'Voice commands — tap and speak'; fab.innerHTML = MIC;
+  const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'vm-fabhelp'; hb.textContent = '?'; hb.setAttribute('aria-label','What can I say?'); hb.title = 'What can I say?';
+  document.body.appendChild(fab); document.body.appendChild(hb);
+  fab.addEventListener('click', ()=>start('cmd', null, fab));
+  hb.addEventListener('click', ()=>vhOpen());
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && rec){ endListen(); bub.classList.remove('on'); } }, true);
+
+  /* ---- "What can I say?" list ---- */
+  function vhOpen(){
+    let g = '', html = '';
+    CMD.forEach((c,i)=>{ if(c.label.indexOf('asks which')>=0) return;
+      if(c.group!==g){ g = c.group; html += '<div class="vh-grp">'+esc(g)+'</div>'; }
+      html += '<button type="button" class="vh-row" data-vhrun="'+i+'"><span class="vh-say">'+esc(c.say)+'</span><span class="vh-do">'+esc(c.label)+'</span></button>'; });
+    html += '<div class="vh-grp">With a name or words</div>'
+      + '<div class="vh-row" style="cursor:default"><span class="vh-say">“search Ananya”</span><span class="vh-do">types it in the search box you are on</span></div>'
+      + '<div class="vh-row" style="cursor:default"><span class="vh-say">“open student Ananya”</span><span class="vh-do">opens her profile</span></div>';
+    document.getElementById('vhList').innerHTML = html; openModal('m-voice-help');
+  }
+  document.getElementById('vhList').addEventListener('click', e=>{
+    const b = e.target.closest('[data-vhrun]'); if(!b) return; const c = CMD[+b.dataset.vhrun]; closeModal('m-voice-help');
+    if(c.label==='What can I say?') return;
+    setTimeout(()=>{ let r; try{ r = c.run(); }catch(x){ r = {err:'That didn’t work — please try again'}; } if(r && r.err) say(esc(r.err), {bad:1, ms:4500}); else say(esc((r && r.msg) || 'Opening '+c.label), {ms:2200}); }, 80);
+  });
+
+  /* ---- a mic inside every search box ---- */
+  function wrapSearch(inp){
+    if(!inp || inp.closest('.vm-wrap')) return;
+    const par = inp.parentElement, cs = getComputedStyle(inp), pcs = getComputedStyle(par);
+    const w = document.createElement('span'); w.className = 'vm-wrap';
+    if(/flex/.test(pcs.display)){ w.style.flex = cs.flex; w.style.minWidth = '0'; if(/px$/.test(cs.width)) w.style.width = cs.width; if(cs.maxWidth!=='none') w.style.maxWidth = cs.maxWidth; w.style.display = 'block'; inp.style.width = '100%'; }
+    else if(/grid/.test(pcs.display)){ w.style.display = 'block'; w.style.gridColumn = cs.gridColumn; w.style.gridRow = cs.gridRow; inp.style.width = '100%'; }
+    else if(inp.id==='gsearch' || /%$/.test(cs.width)){ w.style.display = 'block'; inp.style.width = '100%'; }
+    else w.style.display = 'inline-block';
+    w.style.margin = cs.margin; inp.style.margin = '0';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'vm-mic'; b.innerHTML = MIC; b.setAttribute('aria-label','Search by voice'); b.title = 'Search by voice'; b.setAttribute('aria-pressed','false');
+    par.insertBefore(w, inp); w.appendChild(inp); w.appendChild(b);
+    b.addEventListener('click', e=>{ e.preventDefault(); e.stopPropagation(); start('search', inp, b); });
+  }
+  ['gsearch','studentSearch','notSearch','recSearch','talaVideoSearch','lkSearch','rlSearch','pkSearch','sharePickerSearch','serSearch','rsPanelSearch','acSearch'].forEach(id=>wrapSearch(document.getElementById(id)));
+})();
 
 /* ===== Build 2027-01-04f ===== */
 /* ---- keep your place when ticking turns on / off (rows change size) ---- */
