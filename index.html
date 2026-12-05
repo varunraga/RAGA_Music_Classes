@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04o -->
+<!-- Build: 2027-01-04p -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3528,6 +3528,10 @@
     <div class="tiny" style="font-weight:700;color:var(--muted);margin:16px 0 4px;letter-spacing:.03em">TOOLS</div>
     <div class="data-backup-row"><a href="#" class="foot-link" id="lnkDetectSeries">Group recurring classes</a><div class="tiny" style="color:var(--muted)">One-time scan for weekly classes scheduled before series grouping existed, so they can be bulk-edited too.</div></div>
 
+    <div class="tiny" style="font-weight:700;color:var(--muted);margin:16px 0 4px;letter-spacing:.03em">CLEAN-UP LOG</div>
+    <div class="data-backup-row"><a href="#" class="foot-link" id="lnkCleanupLog">Show clean-up log</a><div class="tiny" style="color:var(--muted)">What the automatic clean-up on this device removed or skipped, and why.</div></div>
+    <div id="cleanupLogBox" style="display:none;margin:6px 0 4px;font-size:.82rem"></div>
+
     <div class="tiny" style="font-weight:700;color:var(--muted);margin:16px 0 4px;letter-spacing:.03em">ADVANCED</div>
     <div class="data-backup-row" style="border-bottom:none"><a href="#" class="foot-link" id="lnkChangeClientId">Change Client ID</a><div class="tiny" style="color:var(--muted)">Only needed if you're running your own copy of this app with your own Google Cloud project.</div></div>
 
@@ -4999,93 +5003,75 @@ function runCleanupSerially(fn, label){
   _cleanupChain = _cleanupChain.then(()=>fn().catch(e=>console.warn(label+' skipped:', e)));
   return _cleanupChain;
 }
+// A small, per-device record of what the clean-up did or skipped (shown in Data & Backup → Clean-up log).
+// Kept in this device's own storage on purpose: it describes this device's own checks, not shared data.
+function cleanupLogRead(){ try{ return JSON.parse(localStorage.getItem('raga_cleanup_log')||'[]'); }catch(e){ return []; } }
+function cleanupLogAdd(msg){
+  try{ const L = cleanupLogRead(); L.unshift({at:Date.now(), msg}); if(L.length>40) L.length=40; localStorage.setItem('raga_cleanup_log', JSON.stringify(L)); }catch(e){}
+}
 async function cleanOrphanedEntries(){
-  let cleaned = 0;
-  // Pass 1: remove entries with no driveFileId AND no local blob — definitely ghosts.
-  // --- Recordings ---
-  let recs = [];
-  for(const r of (S.recordings||[])){
-    if(r.driveFileId){ recs.push(r); continue; }
-    const exists = await mediaExistsLocally('recording-audio:'+r.id);
-    if(exists){ recs.push(r); } else { cleaned++; }
-  }
-  if(recs.length !== (S.recordings||[]).length) S.recordings = recs;
-
-  // --- Notations ---
-  let nots = [];
-  for(const n of (S.notations||[])){
-    if(!n.hasPdf){ nots.push(n); continue; }
-    if(n.driveFileId){ nots.push(n); continue; }
-    const exists = await mediaExistsLocally('notation-pdf:'+n.id);
-    if(exists){ nots.push(n); } else { cleaned++; }
-  }
-  if(nots.length !== (S.notations||[]).length) S.notations = nots;
-
-  // --- Tala videos ---
-  let vids = [];
-  for(const v of (S.talaExports||[])){
-    if(v.driveFileId){ vids.push(v); continue; }
-    const exists = await mediaExistsLocally('tala-video:'+v.id);
-    if(exists){ vids.push(v); } else { cleaned++; }
-  }
-  if(vids.length !== (S.talaExports||[]).length) S.talaExports = vids;
-
-  if(cleaned > 0){
-    persist();
-    renderRecordingsFilters(); renderRecordingsList();
-    renderNotationFilters(); renderNotationList();
-    renderTalaVideoList();
-    console.log('Pass 1: cleaned '+cleaned+' orphaned entries (no local data, no driveFileId)');
+  // This used to REMOVE any entry with no file on THIS device and no Drive link. But an entry whose file lives on
+  // another device (e.g. added on the PC before it reached Drive) looks exactly the same from the phone, so it was
+  // being wrongly removed here every time the app opened (and put back by the next sync). It now removes nothing:
+  // it only notes how many such entries there are, in the Clean-up log.
+  let noFile = 0;
+  for(const r of (S.recordings||[])){ if(r.deletedAt || r.driveFileId) continue; if(!(await mediaExistsLocally('recording-audio:'+r.id))) noFile++; }
+  for(const n of (S.notations||[])){ if(n.deletedAt || !n.hasPdf || n.driveFileId) continue; if(!(await mediaExistsLocally('notation-pdf:'+n.id))) noFile++; }
+  for(const v of (S.talaExports||[])){ if(v.deletedAt || v.driveFileId) continue; if(!(await mediaExistsLocally('tala-video:'+v.id))) noFile++; }
+  let last = ''; try{ last = localStorage.getItem('raga_cleanup_nofile')||''; }catch(e){}
+  if(String(noFile)!==last){
+    try{ localStorage.setItem('raga_cleanup_nofile', String(noFile)); }catch(e){}
+    if(noFile>0) cleanupLogAdd(noFile+' entr'+(noFile===1?'y has':'ies have')+' no file on this device and no Drive copy yet — all kept (the file may be on another device).');
   }
 }
 // Pass 2: runs AFTER Drive is connected (gToken is set). For entries that have a driveFileId
-// but no local blob, verifies the Drive file actually still exists. If Drive returns 404 or
-// an error for a file, the entry is a ghost — the file was deleted from Drive but the metadata
-// survived in localStorage. Removes the ghost and persists.
+// but no local blob, asks Drive whether the file still exists. ONLY a clear, repeated "not found" (404)
+// marks the entry as a ghost and removes it; any other answer (error, expired sign-in, offline) keeps it.
+// Asks Drive about one file. Returns 'ok', 'gone' (Drive clearly says it does not exist) or 'unknown' (anything else:
+// expired sign-in, busy Drive, weak connection …). dFetch THROWS on every non-OK answer, so the message is what tells them apart.
+async function driveFileCheck(fileId){
+  const ask = async()=>{
+    try{ await dFetch('https://www.googleapis.com/drive/v3/files/'+fileId+'?fields=id'); return 'ok'; }
+    catch(e){ return (e && e.message==='drive http 404') ? 'gone' : 'unknown'; }
+  };
+  let st = await ask();
+  if(st==='gone'){ await new Promise(r=>setTimeout(r,800)); st = await ask(); }   // "not found" must be said twice
+  return st;
+}
 async function cleanDriveGhosts(){
   if(!gToken) return; // not connected — skip, will run next time
-  let cleaned = 0;
-  // Helper: check if a Drive file actually exists (quick metadata fetch)
-  async function driveFileStillExists(fileId){
-    try{
-      const r = await dFetch('https://www.googleapis.com/drive/v3/files/'+fileId+'?fields=id');
-      return r.ok;
-    }catch(e){ return false; }
-  }
-
-  // --- Recordings with driveFileId but no local blob ---
-  let recs = [];
+  // An entry is removed ONLY when Drive clearly says its file no longer exists. Any other answer (an error, a
+  // lapsed sign-in, being offline) means "don't know" and the entry is kept. Removal is by id from the live list, so
+  // anything a sync added while this was running is never lost.
+  const gone = {rec:new Set(), not:new Set(), vid:new Set()}, goneMsgs = [];
+  let unsure = 0, stop = false;
+  const check = async (fileId)=>{
+    if(stop || !gToken){ stop = true; unsure++; return 'unknown'; }
+    const st = await driveFileCheck(fileId);
+    if(st==='unknown'){ unsure++; if(!gToken) stop = true; }
+    return st;
+  };
   for(const r of (S.recordings||[])){
-    if(!r.driveFileId){ recs.push(r); continue; } // no driveFileId — handled by pass 1
-    const hasLocal = await mediaExistsLocally('recording-audio:'+r.id);
-    if(hasLocal){ recs.push(r); continue; } // has local data — definitely alive
-    const driveOk = await driveFileStillExists(r.driveFileId);
-    if(driveOk){ recs.push(r); } else { cleaned++; }
+    if(!r.driveFileId || r.deletedAt) continue;
+    if(await mediaExistsLocally('recording-audio:'+r.id)) continue;
+    if(await check(r.driveFileId)==='gone'){ gone.rec.add(r.id); goneMsgs.push('Recording "'+(r.title||r.id)+'"'); }
   }
-  if(recs.length !== (S.recordings||[]).length) S.recordings = recs;
-
-  // --- Notations with hasPdf + driveFileId but no local blob ---
-  let nots = [];
   for(const n of (S.notations||[])){
-    if(!n.hasPdf || !n.driveFileId){ nots.push(n); continue; }
-    const hasLocal = await mediaExistsLocally('notation-pdf:'+n.id);
-    if(hasLocal){ nots.push(n); continue; }
-    const driveOk = await driveFileStillExists(n.driveFileId);
-    if(driveOk){ nots.push(n); } else { cleaned++; }
+    if(!n.hasPdf || !n.driveFileId || n.deletedAt) continue;
+    if(await mediaExistsLocally('notation-pdf:'+n.id)) continue;
+    if(await check(n.driveFileId)==='gone'){ gone.not.add(n.id); goneMsgs.push('Notation "'+(n.title||n.id)+'"'); }
   }
-  if(nots.length !== (S.notations||[]).length) S.notations = nots;
-
-  // --- Tala videos with driveFileId but no local blob ---
-  let vids = [];
   for(const v of (S.talaExports||[])){
-    if(!v.driveFileId){ vids.push(v); continue; }
-    const hasLocal = await mediaExistsLocally('tala-video:'+v.id);
-    if(hasLocal){ vids.push(v); continue; }
-    const driveOk = await driveFileStillExists(v.driveFileId);
-    if(driveOk){ vids.push(v); } else { cleaned++; }
+    if(!v.driveFileId || v.deletedAt) continue;
+    if(await mediaExistsLocally('tala-video:'+v.id)) continue;
+    if(await check(v.driveFileId)==='gone'){ gone.vid.add(v.id); goneMsgs.push('Tala video "'+(v.title||v.id)+'"'); }
   }
-  if(vids.length !== (S.talaExports||[]).length) S.talaExports = vids;
-
+  const cleaned = gone.rec.size + gone.not.size + gone.vid.size;
+  if(gone.rec.size) S.recordings = S.recordings.filter(x=>!gone.rec.has(x.id));
+  if(gone.not.size) S.notations = S.notations.filter(x=>!gone.not.has(x.id));
+  if(gone.vid.size) S.talaExports = S.talaExports.filter(x=>!gone.vid.has(x.id));
+  goneMsgs.forEach(m=>cleanupLogAdd('Removed — '+m+': Drive confirmed twice that its file no longer exists.'));
+  if(unsure) cleanupLogAdd('Drive could not be asked about '+unsure+' file'+(unsure===1?'':'s')+' (sign-in or connection problem) — all of them kept.');
   if(cleaned > 0){
     persist();
     renderRecordingsFilters(); renderRecordingsList();
@@ -12334,6 +12320,16 @@ $('#lnkFullBackup').addEventListener('click', async e=>{
 });
 $('#lnkFullRestore').addEventListener('click', e=>{ e.preventDefault(); $('#fullRestoreFile').click(); });
 $('#lnkDataBackup').addEventListener('click', e=>{ e.preventDefault(); openModal('m-data-backup'); });
+$('#lnkCleanupLog').addEventListener('click', e=>{
+  e.preventDefault();
+  const box = $('#cleanupLogBox'), open = box.style.display==='none';
+  box.style.display = open ? '' : 'none';
+  $('#lnkCleanupLog').textContent = open ? 'Hide clean-up log' : 'Show clean-up log';
+  if(!open) return;
+  const L = cleanupLogRead();
+  box.innerHTML = L.length ? L.map(x=>'<div style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="color:var(--muted)">'+esc(new Date(x.at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</span> &middot; '+esc(x.msg)+'</div>').join('')
+    : '<div style="color:var(--muted);padding:6px 0">Nothing has been removed or skipped on this device.</div>';
+});
 /* =====================================================
    MULTI-SELECT for the Notation library and Recordings — tick several (or press and hold on touch)
    and Download / Share / Delete them together. Notation Download also offers the practice sheet and
