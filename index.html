@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04n -->
+<!-- Build: 2027-01-04o -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2406,6 +2406,7 @@
   .hm-it{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;font:inherit;font-weight:600;font-size:.9rem;background:none;border:0;border-radius:8px;padding:10px;cursor:pointer;color:var(--ink);text-align:left}
   .hm-it:hover,.hm-it:focus-visible{background:var(--gold-bg-subtle);outline:none}
   .hm-it .ok{color:var(--gold-ink);font-size:.78rem;font-weight:700}
+  .tala-loop-est{font-size:.75rem;color:var(--muted);font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3211,7 +3212,7 @@
           <div class="tp-playrow">
             <button type="button" class="btn gold" id="talaPlay">&#9658; Play</button>
             <button type="button" class="btn" id="talaSaveBtn">Save this pattern</button>
-            <span class="tala-loop-field"><label for="talaLoopCount">Loops</label><input type="number" id="talaLoopCount" min="1" max="50" value="10"></span>
+            <span class="tala-loop-field"><label for="talaLoopCount">Loops</label><input type="number" id="talaLoopCount" min="1" max="50" value="10"><span class="tala-loop-est" id="talaExportEst" title="Exporting runs in real time, so keep the screen on for about this long"></span></span>
             <span class="tala-loop-field"><label for="talaExportQuality">Quality</label>
               <select id="talaExportQuality">
                 <option value="high">High</option>
@@ -20883,6 +20884,7 @@ function talaSetTimelineActive(idx){
 }
 function renderTalaSequence(){
   const wrap = $('#talaSequence'); if(!wrap) return;
+  talaSyncPresetSelect(); talaUpdateExportEst();
   if(talaType==='chapu'){
     wrap.innerHTML = '';
     const beats = talaCurrentBeats();
@@ -20914,11 +20916,11 @@ function renderTalaSequence(){
       }
       inner += '<button type="button" aria-label="Remove">&times;</button>';
       chip.innerHTML = inner;
-      chip.querySelector('button').addEventListener('click',()=>{ talaAngas.splice(i,1); talaStop(); renderTalaSequence(); });
+      chip.querySelector('button').addEventListener('click',()=>{ talaAngas.splice(i,1); talaEdit(); renderTalaSequence(); });
       const kalaiSel = chip.querySelector('.anga-kalai-select');
-      if(kalaiSel) kalaiSel.addEventListener('change', e=>{ talaAngas[i].kalai = parseInt(e.target.value,10); talaStop(); renderTalaSequence(); });
+      if(kalaiSel) kalaiSel.addEventListener('change', e=>{ talaAngas[i].kalai = parseInt(e.target.value,10); talaEdit(); renderTalaSequence(); });
       const nadaiSel = chip.querySelector('.anga-nadai-select');
-      if(nadaiSel) nadaiSel.addEventListener('change', e=>{ talaAngas[i].nadai = e.target.value; talaStop(); renderTalaSequence(); });
+      if(nadaiSel) nadaiSel.addEventListener('change', e=>{ talaAngas[i].nadai = e.target.value; talaEdit(); renderTalaSequence(); });
       wrap.appendChild(chip);
     });
   }
@@ -20934,13 +20936,9 @@ $('#talaSuladiPreset').addEventListener('change', ()=>{
     $('#talaSuladiPreset').value = ''; // they declined — don't leave the dropdown showing a name that wasn't actually applied
     return;
   }
-  talaStop();
+  talaEdit();
   talaAngas = preset.angas.map(t=>({type:t, kalai:talaKalai, nadai:talaNadai}));
   renderTalaSequence();
-  // Deliberately left showing the selected preset's name on the dropdown, rather than resetting
-  // to blank — this is the one thing worth knowing if you go on to manually add/remove an anga
-  // afterward: the dropdown will keep showing the last preset you picked even though the pattern
-  // itself no longer matches it exactly.
 });
 $('#talaAddLaghu').addEventListener('click',()=>{ talaAngas.push({type:'laghu', kalai:talaKalai, nadai:talaNadai}); renderTalaSequence(); });
 $('#talaAddDhruta').addEventListener('click',()=>{ talaAngas.push({type:'dhruta', kalai:talaKalai, nadai:talaNadai}); renderTalaSequence(); });
@@ -20950,12 +20948,12 @@ $('#talaJaati').addEventListener('change',()=>{ talaJaati = $('#talaJaati').valu
 $('#talaKalai').addEventListener('change',()=>{
   talaKalai = parseInt($('#talaKalai').value,10);
   if(!talaDwiNadai) talaAngas.forEach(a=>{ a.kalai = talaKalai; });
-  talaStop(); renderTalaSequence();
+  talaEdit(); renderTalaSequence();
 });
 $('#talaNadai').addEventListener('change',()=>{
   talaNadai = $('#talaNadai').value;
   if(!talaDwiNadai) talaAngas.forEach(a=>{ a.nadai = talaNadai; });
-  talaStop(); renderTalaSequence();
+  talaEdit(); renderTalaSequence();
 });
 $('#talaDwiNadaiBtn').addEventListener('change',()=>{
   talaDwiNadai = $('#talaDwiNadaiBtn').value === 'yes';
@@ -20965,7 +20963,7 @@ $('#talaDwiNadaiBtn').addEventListener('change',()=>{
     talaAngas.forEach(a=>{ a.kalai = talaKalai; a.nadai = talaNadai; });
   }
   talaUpdateTypeVisibility();
-  talaStop(); renderTalaSequence();
+  talaEdit(); renderTalaSequence();
 });
 $('#talaMukhi').addEventListener('change',()=>{
   talaMukhi = $('#talaMukhi').value;
@@ -20978,7 +20976,7 @@ $('#talaMukhi').addEventListener('change',()=>{
     talaAngas.forEach(a=>{ a.kalai = talaKalai; a.nadai = talaNadai; });
   }
   talaUpdateTypeVisibility();
-  talaStop(); renderTalaSequence();
+  talaEdit(); renderTalaSequence();
 });
 function talaSetTickSound(sound){
   talaTickSound = sound;
@@ -21011,11 +21009,11 @@ function talaUpdateTypeVisibility(){
 }
 $('#talaType').addEventListener('change',()=>{
   talaType = $('#talaType').value;
-  talaStop();
+  talaEdit();
   talaUpdateTypeVisibility();
   renderTalaSequence();
 });
-$('#talaChapuPreset').addEventListener('change',()=>{ talaChapuPreset = $('#talaChapuPreset').value; talaStop(); renderTalaSequence(); });
+$('#talaChapuPreset').addEventListener('change',()=>{ talaChapuPreset = $('#talaChapuPreset').value; talaEdit(); renderTalaSequence(); });
 
 const TALA_SPEEDUP_MULTIPLIER = 3; // Khanda/Mishra Chapu (10/14 aksharas) pack noticeably more aksharas
 // into the same span than a typical Suladi tala, so the same BPM value would otherwise make them feel
@@ -21252,6 +21250,37 @@ function talaStopKeepalive(){
   if(talaKeepaliveEl){ talaKeepaliveEl.pause(); talaKeepaliveEl.src=''; talaKeepaliveEl=null; }
   if(talaKeepaliveUrl){ URL.revokeObjectURL(talaKeepaliveUrl); talaKeepaliveUrl=null; }
 }
+// Editing the pattern/tala settings while it plays no longer stops it: the beat timing (talaNextBeatTime,
+// the scheduler, the click and the palm animation) is left completely alone — the scheduler simply reads
+// the new beat list on its next check, and the cycle restarts from beat 1. Not playing: behaves as before.
+function talaEdit(){
+  if(!talaPlaying){ talaStop(); return; }
+  talaBeatIdx = 0;
+  talaUpdateBeatAnimDuration();
+}
+function talaUpdateExportEst(){
+  const el = $('#talaExportEst'); if(!el) return;
+  const beats = talaCurrentBeats();
+  if(!beats.length){ el.textContent = ''; return; }
+  const loopSec = beats.reduce((a,b)=>a+(b.durationFrac||1),0) * talaTempoMs()/1000;
+  const loops = Math.max(1, Math.min(50, parseInt($('#talaLoopCount').value,10) || 10));
+  const t = Math.round(loopSec*loops);
+  el.textContent = '\u2248 ' + (t>=60 ? Math.floor(t/60)+' min '+(t%60)+' s' : t+' s');
+}
+$('#talaLoopCount').addEventListener('input', talaUpdateExportEst);
+$('#talaTempo').addEventListener('input', talaUpdateExportEst);
+// The preset box only shows a tala's name while the pattern still IS that tala.
+function talaSyncPresetSelect(){
+  const sel = $('#talaSuladiPreset'); if(!sel || !sel.value) return;
+  const pr = SULADI_TALA_PRESETS[sel.value];
+  const same = pr && talaType==='suladi' && talaAngas.length===pr.angas.length && talaAngas.every((a,i)=>a.type===pr.angas[i]);
+  if(!same) sel.value = '';
+}
+function talaVideoExt(type){ return /mp4/i.test(type||'') ? 'mp4' : 'webm'; }
+function talaVideoFileName(title, type){
+  const base = String(title||'').replace(/[^\p{L}\p{N}\-]+/gu,'_').replace(/^_+|_+$/g,'') || 'Tala_video';
+  return base+'.'+talaVideoExt(type);
+}
 function talaStart(){
   if(talaPlaying) return;
   if(talaType==='suladi' && !talaAngas.length){ toast('Add at least one Laghu, Dhruta, or Anudhruta first'); return; }
@@ -21319,7 +21348,7 @@ function renderTalaSavedRow(){
     chip.innerHTML = '<span>'+esc(p.name)+'</span><button type="button" aria-label="Delete">&times;</button>';
     chip.addEventListener('click',(e)=>{
       if(e.target.tagName==='BUTTON') return;
-      talaStop();
+      talaEdit();
       talaJaati = p.jaati; talaKalai = p.kalai || 1; talaNadai = p.nadai || 'normal'; talaDwiNadai = p.dwiNadai || false; talaMukhi = p.mukhi || 'off';
       // backward compatibility: old saved patterns stored angas as plain strings (e.g. 'laghu'); convert
       // to the new per-anga object format using this pattern's own saved kalai/nadai as the defaults
@@ -21338,7 +21367,6 @@ function renderTalaSavedRow(){
     });
     chip.querySelector('button').addEventListener('click',(e)=>{
       e.stopPropagation();
-      if(!confirm('Delete "'+p.name+'"?')) return;
       // Soft-delete rather than splice out of the array: a hard delete disappears from Drive's
       // merge view entirely, so the next sync (pulling in an older snapshot that still has this
       // pattern, from before the delete or from another device) sees "record I don't have locally"
@@ -21348,6 +21376,7 @@ function renderTalaSavedRow(){
       p.deletedAt = Date.now();
       p.updatedAt = Date.now();
       renderAll();
+      undoToast('Deleted "'+p.name+'"', ()=>{ delete p.deletedAt; p.updatedAt = Date.now(); });
     });
     wrap.appendChild(chip);
   });
@@ -21414,7 +21443,7 @@ $('#talaVideoShareBtn').addEventListener('click', async ()=>{
   try{ rec = await mediaGetWithDriveFallback('tala-video:'+v.id, v.driveFileId); }
   catch(e){ toast('Could not read the video from storage ('+driveErrorDetail(e)+')'); return; }
   if(!rec){ toast('Video not found on this device or in Drive'); return; }
-  const file = new File([rec.blob], (v.title||'tala-video').replace(/[^\w\-]+/g,'_')+'.webm', {type: rec.blob.type||'video/webm'});
+  const file = new File([rec.blob], talaVideoFileName(v.title||'Tala video', rec.blob.type), {type: rec.blob.type||'video/webm'});
   let shared = false;
   if(navigator.share){
     const canCheck = navigator.canShare ? navigator.canShare({files:[file]}) : true;
@@ -21598,12 +21627,21 @@ async function talaExportVideo(){
   keepAliveOsc.connect(keepAliveGain); keepAliveGain.connect(audioDest);
   keepAliveOsc.start();
 
+  const releaseEarly = ()=>{ talaExporting=false; talaExportDest=null; try{ keepAliveOsc.stop(); }catch(e){} };
   const videoStream = canvas.captureStream(30);
   const combined = new MediaStream([...videoStream.getVideoTracks(), ...audioDest.stream.getAudioTracks()]);
-  const mimeCandidates = ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
-  const mime = mimeCandidates.find(m=>MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
-  const recOpts = mime ? {mimeType:mime, videoBitsPerSecond:quality.bitrate} : {videoBitsPerSecond:quality.bitrate};
-  const recorder = new MediaRecorder(combined, recOpts);
+  // MP4 first (H.264 + AAC — plays everywhere, incl. iPhone/WhatsApp) where this phone can record exactly that; WebM otherwise.
+  // Deliberately no loose 'video/mp4' fallback: some browsers would then record MP4 with Opus audio, which iPhone/WhatsApp can't play either.
+  const mimeCandidates = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  const supported = mimeCandidates.filter(m=>MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+  let mime = '', recorder = null;
+  for(const m of supported.concat([''])){
+    try{
+      recorder = new MediaRecorder(combined, m ? {mimeType:m, videoBitsPerSecond:quality.bitrate} : {videoBitsPerSecond:quality.bitrate});
+      mime = m; break;
+    }catch(e){ recorder = null; }
+  }
+  if(!recorder){ toast('Video export is not supported in this browser'); releaseEarly(); return; }
   const chunks = [];
   recorder.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
 
@@ -21663,17 +21701,18 @@ async function talaExportVideo(){
   }
   recorder.onstop = async ()=>{
     if(talaExportCancelled){ cleanup(); return; }
-    const blob = new Blob(chunks, {type: mime.split(';')[0] || 'video/webm'});
+    const vType = ((recorder.mimeType||mime||'video/webm').split(';')[0]) || 'video/webm';
+    const blob = new Blob(chunks, {type: vType});
+    const defaultTitle = 'Tala video \u2013 '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'tala-pattern.webm';
+    a.href = url; a.download = talaVideoFileName(defaultTitle, vType);
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 5000);
     releaseResources();
     talaExportBlob = blob;
 
     const expId = 'TALX'+pad(S.seq.talaExport).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.talaExport++;
-    const defaultTitle = 'Tala video – '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
     talaExportRecordId = expId;
     S.talaExports.push({id:expId, title:defaultTitle, durationSec:Math.round(totalDurSec), createdAt:Date.now(), updatedAt:Date.now(), driveFileId:null});
     try{ await mediaPut('tala-video:'+expId, blob, {size:blob.size}); }catch(e){}
@@ -21689,7 +21728,7 @@ async function talaExportVideo(){
       $('#talaExportUploadProgress').style.display = '';
       $('#talaExportUploadFill').style.width = '0%';
       try{
-        const driveFile = await driveUploadResumable(blob, defaultTitle.replace(/[^\w\-]+/g,'_')+'.webm', 'video/webm', 'Tala Videos', (frac)=>{
+        const driveFile = await driveUploadResumable(blob, talaVideoFileName(defaultTitle, vType), vType, 'Tala Videos', (frac)=>{
           $('#talaExportUploadFill').style.width = Math.round(frac*100)+'%';
         });
         const rec = S.talaExports.find(x=>x.id===expId);
@@ -21722,7 +21761,7 @@ $('#talaExportShareBtn').addEventListener('click', async ()=>{
   if(!talaExportBlob){ toast('That video is no longer available — export again to share'); return; }
   const rec = S.talaExports.find(x=>x.id===talaExportRecordId);
   const titleForShare = (rec && rec.title) || 'Tala pattern';
-  const file = new File([talaExportBlob], titleForShare.replace(/[^\w\-]+/g,'_')+'.webm', {type: talaExportBlob.type||'video/webm'});
+  const file = new File([talaExportBlob], talaVideoFileName(titleForShare, talaExportBlob.type), {type: talaExportBlob.type||'video/webm'});
   let shared = false;
   if(navigator.share){
     const canCheck = navigator.canShare ? navigator.canShare({files:[file]}) : true;
