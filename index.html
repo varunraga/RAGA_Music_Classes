@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04i -->
+<!-- Build: 2027-01-04j -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -17799,7 +17799,7 @@ $('#cRecs').addEventListener('click', e=>{
   const c = S.classes.find(x=>x.cid===editingClassId); if(!c) return;
   let b;
   if((b=e.target.closest('[data-crecopen]'))){ openRecordingView(b.dataset.crecopen); return; }
-  if((b=e.target.closest('[data-rgx]'))){ const r = S.recordings.find(x=>x.id===b.dataset.rgx); if(r){ recSetClass(r, c.cid, false); persist(); renderClsRecs(c); } return; }
+  if((b=e.target.closest('[data-rgx]'))){ const r = S.recordings.find(x=>x.id===b.dataset.rgx); if(r){ recSetClass(r, c.cid, false); r.classOff = [...new Set([...(r.classOff||[]), c.cid])]; persist(); renderClsRecs(c); try{ lnkBadge(); }catch(_){} undoToast('Recording unlinked from this class', ()=>{ recSetClass(r, c.cid, true); r.classOff = (r.classOff||[]).filter(x=>x!==c.cid); persist(); renderClsRecs(c); try{ lnkBadge(); }catch(_){} }); } return; }
   if(e.target.closest('#cSendMat')){ openSendMaterials(c); return; }
   if(e.target.closest('#cRecNow')){
     const n = (c.notationIds||[]).map(notById).filter(Boolean)[0];
@@ -20168,6 +20168,7 @@ $('#recLinkNotationBtn').addEventListener('click', ()=>{
 $('#recUnlinkNotationBtn').addEventListener('click', ()=>{
   const r = S.recordings.find(x=>x.id===viewingRecordingId); if(!r) return;
   if(!confirm('Unlink this recording from its notation? The notation itself is not affected.')) return;
+  const _was = r.linkedNotationId; if(_was) r.notationOff = [...new Set([...(r.notationOff||[]), _was])];
   r.linkedNotationId = null; r.updatedAt = Date.now();
   toast('Unlinked');
   renderAll();
