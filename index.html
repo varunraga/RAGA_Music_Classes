@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04p -->
+<!-- Build: 2027-01-04q -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -12985,6 +12985,9 @@ function normalizeData(d){
   stampFees(d);
   return d;
 }
+// Fields that are legitimately REMOVED to mean "no longer true" (un-delete, "no notation needed" switched off, ...).
+// Any other field missing from a newer copy is kept, so an older-format copy can never strip source, hasPdf, driveFileId etc.
+const MERGE_CLEARABLE = ['deletedAt','noNotation','classAuto','alarmAck','viaRec','notationId'];
 function mergeData(inc){
   const stats={added:0,updated:0,unchanged:0};
   // Union the two sides' delete tombstones first, so both halves of mergeArr below (skipping a
@@ -13008,7 +13011,7 @@ function mergeData(inc){
       if(delAt!==undefined) delete tomb[r[key]];
       const cur=map.get(r[key]);
       if(!cur){ local.push(r); stats.added++; }
-      else if((r.updatedAt||0) > (cur.updatedAt||0)){ Object.keys(cur).forEach(k=>{ if(!(k in r)) delete cur[k]; }); Object.assign(cur, r); stats.updated++; }   // newer copy wins whole — a field removed there (e.g. “deleted”, “no notation”) is removed here too
+      else if((r.updatedAt||0) > (cur.updatedAt||0)){ MERGE_CLEARABLE.forEach(k=>{ if(!(k in r)) delete cur[k]; }); Object.assign(cur, r); stats.updated++; }   // newer copy wins whole — a field removed there (e.g. “deleted”, “no notation”) is removed here too
       else stats.unchanged++;
     });
     // A record can be deleted on one device and still sit untouched in another device's local
@@ -13787,11 +13790,11 @@ async function pushToDrive(){
   try{
     const f=await driveFind();
     if(f && S.meta.driveModified && f.modifiedTime!==S.meta.driveModified){
-      // the other device saved meanwhile: merge its changes in (newest edit of each item wins, deletions kept), then save both
+      // the other device saved meanwhile: nothing is uploaded until you choose (Merge / Keep this device / Use Drive copy)
       const remote=await driveDownload(f.id);
-      const st=mergeData(normalizeData(remote));
-      S.meta.driveModified=f.modifiedTime;
-      if(st.added||st.updated){ renderAll(); try{ refreshHeadsUpIfOpen(); }catch(_){} }
+      driveBusy=false;
+      offerConflict(remote, f);
+      return;
     }
     const body=JSON.stringify(S);
     const res=await driveUpload(f && f.id, body);
@@ -13836,14 +13839,6 @@ async function initialSync(){
       return;
     }
     const remote=await driveDownload(f.id);
-    if(hasAnyData() && S.meta.driveModified){
-      // this device has synced before: merge quietly instead of asking every time
-      const st=mergeData(normalizeData(remote));
-      S.meta.driveModified=f.modifiedTime;
-      persist(); renderAll();
-      if(st.added||st.updated) toast('Updated with changes from your other device');
-      initialSyncBusy=false; await pushToDrive(); return;
-    }
     if(!hasAnyData()){
       S=normalizeData(remote);
       S.meta.driveModified=f.modifiedTime;
@@ -17207,29 +17202,6 @@ setInterval(()=>huAutoCheck(false), 3*60*1000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) huAutoSoon(1500); });
 $('#remQuiet').addEventListener('click', ()=>{ const o = huState(); o.last = Date.now(); huSave(o); S.meta.huQuiet = {day:TODAY, at:Date.now()}; S.meta.updatedAt = Date.now(); persist(); huReturn = false; huPill(false); closeModal('m-reminder'); toast('Heads Up stays quiet today — anything new will still show'); });
 
-/* ===== Build 2027-01-04b: live sync ===== */
-async function drivePull(){
-  if(!gToken || driveBusy || initialSyncBusy || pendingRemote || !driveInitialRan || document.hidden || navigator.onLine===false) return;
-  if($('#m-conflict').classList.contains('open') || (typeof modalDirty!=='undefined' && modalDirty.size)) return;   // not while you're typing in a form
-  driveBusy = true;
-  try{
-    const f = await driveFind();
-    if(!f || f.modifiedTime===S.meta.driveModified){ driveBusy = false; return; }
-    const remote = await driveDownload(f.id);
-    const hadLocal = JSON.stringify(S)!==lastPushedJSON;
-    const st = mergeData(normalizeData(remote));
-    S.meta.driveModified = f.modifiedTime;
-    persist();
-    driveBusy = false;
-    if(st.added || st.updated){ renderAll(); try{ refreshHeadsUpIfOpen(); }catch(_){} toast('Updated with changes from your other device'); }
-    if(hadLocal) pushToDrive();
-    else { lastPushedJSON = JSON.stringify(S); markSyncClean(); setDriveStatus('Synced just now'); }
-  }catch(e){ driveBusy = false; }
-}
-setInterval(drivePull, 20000);
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(drivePull, 800); });
-window.addEventListener('focus', ()=>setTimeout(drivePull, 800));
-window.addEventListener('online', ()=>setTimeout(drivePull, 1500));
 
 /* ===== Build 2027-01-04a ===== */
 /* ---- 8. turn a recording-only Repertoire item into a notation ---- */
