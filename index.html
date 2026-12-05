@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04m -->
+<!-- Build: 2027-01-04n -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2399,6 +2399,13 @@
   @keyframes vmPulse{0%{box-shadow:0 0 0 0 rgba(255,149,0,.55)}100%{box-shadow:0 0 0 14px rgba(255,149,0,0)}}
   @media (prefers-reduced-motion:reduce){ .vm-mic.vm-on,.vm-fab.vm-on{animation:none} }
   @media print{ .vm-fab,.vm-fabhelp,#vmBubble,.vm-mic{display:none!important} }
+
+  /* ---------- Heads Up: one message button per class (Remind / Send link) ---------- */
+  .hm-menu{position:fixed;z-index:90;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;min-width:200px;max-width:min(92vw,300px)}
+  .hm-h{font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--gold-ink);padding:8px 10px 3px}
+  .hm-it{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;font:inherit;font-weight:600;font-size:.9rem;background:none;border:0;border-radius:8px;padding:10px;cursor:pointer;color:var(--ink);text-align:left}
+  .hm-it:hover,.hm-it:focus-visible{background:var(--gold-bg-subtle);outline:none}
+  .hm-it .ok{color:var(--gold-ink);font-size:.78rem;font-weight:700}
 </style>
 </head>
 <body>
@@ -5954,6 +5961,7 @@ function topModalId(){
 document.addEventListener('keydown', e=>{
   if(e.key!=='Escape' || e.defaultPrevented) return;
   const stop=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
+  if(document.getElementById('hmMenu')){ hmClose(); stop(); return; }   // Heads Up's little Remind / Send link menu
   const menu = document.querySelector('.row-more .dd-menu.open');
   if(menu){ menu.classList.remove('open'); if(menu.previousElementSibling) menu.previousElementSibling.setAttribute('aria-expanded','false'); stop(); return; }
   const panel = [...document.querySelectorAll('.lib-filter-panel')].find(p=>!p.hidden);
@@ -12133,6 +12141,45 @@ function maybeShowReminder(manual){
   if(fillReminder(true)){ huMarkSeen(); openModal('m-reminder'); }
 }
 // Builds the pop-up body. Returns false when there is nothing to show (and it wasn't opened manually).
+
+// Heads Up: what can be sent for one class — a reminder (only while the class is still ahead) and the class link (Personal students, online classes)
+function hmItems(c){
+  const out = [], ok = remindEligible(c) ? remindSids(c) : [], link = c.mode==='Online' && (c.link||'').trim();
+  c.studentIds.forEach(sid=>{ const st = sById(sid); if(!st) return;
+    const it = [];
+    if(ok.includes(sid)) it.push({k:'rem', label:'Remind', done:!!(c.remind && c.remind[sid])});
+    if(link && st.cat==='Personal') it.push({k:'lnk', label:'Send class link'});
+    if(it.length) out.push({sid, name:firstName(sid), it});
+  });
+  return out;
+}
+function hmClose(){ const m = document.getElementById('hmMenu'); if(m) m.remove(); document.removeEventListener('pointerdown', hmOutside, true); }
+function hmOutside(e){
+  if(e.target.closest('#hmMenu') || e.target.closest('[data-hmenu]')) return;
+  hmClose();
+  const swallow = ev=>{ ev.stopPropagation(); ev.preventDefault(); };      // a tap outside only closes the menu — it doesn't also press whatever is underneath
+  document.addEventListener('click', swallow, {capture:true, once:true}); setTimeout(()=>document.removeEventListener('click', swallow, true), 500);
+}
+function hmOpen(btn){
+  const was = document.getElementById('hmMenu'); const same = was && was.dataset.cid===btn.dataset.hmenu; hmClose(); if(same) return;
+  const c = S.classes.find(x=>x.cid===btn.dataset.hmenu); if(!c) return;
+  const groups = hmItems(c); if(!groups.length) return;
+  const m = document.createElement('div'); m.id = 'hmMenu'; m.className = 'hm-menu'; m.setAttribute('role','menu'); m.dataset.cid = c.cid;
+  m.innerHTML = groups.map(g=>(groups.length>1 ? '<div class="hm-h">'+esc(g.name)+'</div>' : '')+g.it.map(x=>'<button type="button" role="menuitem" class="hm-it" data-hm="'+x.k+'|'+c.cid+'|'+g.sid+'"><span>'+x.label+'</span>'+(x.done?'<span class="ok">✓ Reminded</span>':'')+'</button>').join('')).join('');
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  let left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8), top = r.bottom + 6;
+  if(top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+  m.style.left = left+'px'; m.style.top = top+'px';
+  m.addEventListener('click', e=>{
+    const b = e.target.closest('[data-hm]'); if(!b) return; const [k,cid,sid] = b.dataset.hm.split('|'); hmClose();
+    const cc = S.classes.find(x=>x.cid===cid); if(!cc) return;
+    if(k==='rem') sendClassReminder(cid, sid); else sendClassLink(sid, cc.date, cc.time, (cc.link||'').trim());
+  });
+  document.addEventListener('pointerdown', hmOutside, true);
+  const f = m.querySelector('.hm-it'); if(f) f.focus();
+}
+{ const _cmHm = closeModal; closeModal = function(id){ if(id==='m-reminder') hmClose(); return _cmHm.apply(this, arguments); }; }
 function fillReminder(manual){
   try{ const q = $('#remQuiet'); if(q){ const pend = huKeys().some(k=>!k.startsWith('day:')); q.style.display = pend && huQuietDay()!==TODAY ? '' : 'none'; } }catch(e){}
   const {t,tm,un,bOver,needCount,needUrgent,matP,rsTodo,rsNo} = reminderState();
@@ -12142,7 +12189,7 @@ function fillReminder(manual){
   const item = c => '<div class="rem-item rem-cls"><span class="t">'+fmtTime12(c.time)+'</span>'+
     '<span class="nm"><b>'+esc(sessionNames(c))+'</b>'+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'</span>'+
     '<span class="acts"><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span>'+
-    (c.mode==='Online' && (c.link||'').trim() ? c.studentIds.map(sid=>sById(sid)).filter(st=>st && st.cat==='Personal').map(st=>'<button type="button" class="btn tiny" data-sendcls="'+c.cid+'|'+st.id+'" title="Send the class link on WhatsApp">&#128172; '+(c.studentIds.length>1?esc(firstName(st.id)):'Send link')+'</button>').join('') : '')+'</span></div>';
+    (hmItems(c).length ? '<button type="button" class="btn tiny" data-hmenu="'+c.cid+'" aria-haspopup="menu" title="Remind or send the class link on WhatsApp">&#128172; Message</button>' : '')+'</span></div>';
   let html='';
   if(driveCfg() && !driveSyncedThisSession && !startupHeadsUpPending)
     html += '<div class="rem-item" style="border-color:var(--gold)"><span class="t i">&#9888;</span><span><b>Not synced with Drive yet</b> \u2014 these entries may be out of date.</span><button type="button" class="btn tiny" id="remSyncNow" style="margin-left:auto">Sync now</button></div>';
@@ -12198,9 +12245,8 @@ function fillReminder(manual){
   }
   const rb=$('#remBody');
   const sn=$('#remSyncNow'); if(sn) sn.addEventListener('click',()=>{ sn.disabled=true; sn.textContent='Syncing\u2026'; connectDrive(true); });
-  rb.querySelectorAll('[data-sendcls]').forEach(b=>b.addEventListener('click',()=>{
-    const [cid,sid]=b.dataset.sendcls.split('|'), c=S.classes.find(x=>x.cid===cid); if(c) sendClassLink(sid,c.date,c.time,(c.link||'').trim());
-  }));
+  hmClose();
+  rb.querySelectorAll('[data-hmenu]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); hmOpen(b); }));
   rb.querySelectorAll('[data-remmat]').forEach(b=>b.addEventListener('click',()=>{
     const st=sById(b.dataset.remmat);
     huLeave(); closeModal('m-reminder'); openAllCompleted('pending');       // the pending-material list, narrowed to this student
