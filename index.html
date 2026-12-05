@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04j -->
+<!-- Build: 2027-01-04k -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -12704,11 +12704,11 @@ function renderRecentlyDeletedList(){
 }
 function restoreDeletedItem(kind, id){
   if(kind==='recording'){
-    const r = S.recordings.find(x=>x.id===id); if(r){ delete r.deletedAt; persist(); renderRecordingsFilters(); renderRecordingsList(); toast('Restored'); }
+    const r = S.recordings.find(x=>x.id===id); if(r){ delete r.deletedAt; r.updatedAt = Date.now(); persist(); renderRecordingsFilters(); renderRecordingsList(); toast('Restored'); }
   } else if(kind==='notation'){
-    const n = S.notations.find(x=>x.id===id); if(n){ delete n.deletedAt; persist(); renderNotationFilters(); renderNotationList(); toast('Restored'); }
+    const n = S.notations.find(x=>x.id===id); if(n){ delete n.deletedAt; n.updatedAt = Date.now(); persist(); renderNotationFilters(); renderNotationList(); toast('Restored'); }
   } else if(kind==='talaVideo'){
-    const v = S.talaExports.find(x=>x.id===id); if(v){ delete v.deletedAt; persist(); renderTalaVideoList(); toast('Restored'); }
+    const v = S.talaExports.find(x=>x.id===id); if(v){ delete v.deletedAt; v.updatedAt = Date.now(); persist(); renderTalaVideoList(); toast('Restored'); }
   } else if(kind==='talaPattern'){
     const p = S.talaPatterns.find(x=>x.id===id); if(p){ delete p.deletedAt; p.updatedAt = Date.now(); persist(); renderTalaSavedRow(); toast('Restored'); }
   }
@@ -12931,7 +12931,7 @@ function mergeData(inc){
       if(delAt!==undefined) delete tomb[r[key]];
       const cur=map.get(r[key]);
       if(!cur){ local.push(r); stats.added++; }
-      else if((r.updatedAt||0) > (cur.updatedAt||0)){ Object.assign(cur, r); stats.updated++; }
+      else if((r.updatedAt||0) > (cur.updatedAt||0)){ Object.keys(cur).forEach(k=>{ if(!(k in r)) delete cur[k]; }); Object.assign(cur, r); stats.updated++; }   // newer copy wins whole — a field removed there (e.g. “deleted”, “no notation”) is removed here too
       else stats.unchanged++;
     });
     // A record can be deleted on one device and still sit untouched in another device's local
@@ -18543,7 +18543,7 @@ $('#annotDownloadPdf').addEventListener('click', async ()=>{
 $('#notDeleteBtn').addEventListener('click', async ()=>{
   const n = S.notations.find(x=>x.id===viewingNotationId); if(!n) return;
   if(!confirm('Delete "'+n.title+'"? It moves to Recently Deleted and is permanently removed after 30 days — restorable any time before that.')) return;
-  n.deletedAt = Date.now();
+  n.deletedAt = Date.now(); n.updatedAt = n.deletedAt;
   persist();
   closeModal('m-notation-view');
   toast('Deleted — recoverable from Recently Deleted for 30 days');
@@ -20040,7 +20040,7 @@ document.addEventListener('click', e=>{
   else if(act==='delete'){
     if(!confirm('Delete "'+(r.title||'(untitled)')+'"? It moves to Recently Deleted and is permanently removed after 30 days — restorable any time before that.')) return;
     if(recPlayingId===r.id){ recSharedAudio.pause(); recPlayingId=null; }
-    r.deletedAt = Date.now(); persist();
+    r.deletedAt = Date.now(); r.updatedAt = r.deletedAt; persist();
     renderRecordingsFilters(); renderRecordingsList();
     toast('Deleted — recoverable from Recently Deleted for 30 days');
   }
@@ -20344,7 +20344,7 @@ $('#recFixFormatBtn').addEventListener('click', async ()=>{
 $('#recDeleteBtn').addEventListener('click', async ()=>{
   const r = S.recordings.find(x=>x.id===viewingRecordingId); if(!r) return;
   if(!confirm('Delete "'+r.title+'"? It moves to Recently Deleted and is permanently removed after 30 days — restorable any time before that.')) return;
-  r.deletedAt = Date.now();
+  r.deletedAt = Date.now(); r.updatedAt = r.deletedAt;
   persist();
   closeModal('m-recording-view');
   toast('Deleted — recoverable from Recently Deleted for 30 days');
@@ -21162,7 +21162,7 @@ $('#talaVideoShareBtn').addEventListener('click', async ()=>{
 $('#talaVideoDeleteBtn').addEventListener('click', async ()=>{
   const v = S.talaExports.find(x=>x.id===viewingTalaVideoId); if(!v) return;
   if(!confirm('Delete "'+v.title+'"? It moves to Recently Deleted and is permanently removed after 30 days — restorable any time before that.')) return;
-  v.deletedAt = Date.now();
+  v.deletedAt = Date.now(); v.updatedAt = v.deletedAt;
   persist();
   closeModal('m-tala-video-view');
   toast('Deleted — recoverable from Recently Deleted for 30 days');
