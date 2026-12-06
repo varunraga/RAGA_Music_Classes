@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04s -->
+<!-- Build: 2027-01-04t -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1165,12 +1165,31 @@
 
   .tala-builder{padding:14px 20px 4px}
   .tala-builder .field{margin-bottom:14px}
-  .tala-fields-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:6px 20px}
+  .tala-fields-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:6px 20px}
   @media (max-width:760px){ .tala-fields-grid{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none} }
   .tala-half-pair{display:flex;gap:10px}
   .tala-half{flex:1 1 50%;min-width:0}
   .tala-half label{display:block}
   .tala-half select{width:100%}
+  .tala-more-bar{display:flex;flex-direction:column;gap:5px;align-items:flex-start;justify-content:flex-end}
+  .tala-more-bar .btn{width:auto}
+  .tala-more-bar .btn.on{border-color:var(--gold);color:var(--gold-ink)}
+  .tala-more-bar .tiny{color:var(--muted);line-height:1.35}
+  .tala-more-body{display:none;margin:2px 0 10px;padding:12px 14px 2px;border:1px dashed var(--line);border-radius:12px}
+  .tala-more-body.open{display:block}
+  .tala-more-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+  .tala-more-grid .tala-half-pair{grid-column:1/-1}
+  @media (max-width:760px){ .tala-more-grid{grid-template-columns:1fr} }
+  #talaBpmInput{width:58px;padding:2px 4px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;text-align:center;-moz-appearance:textfield}
+  #talaBpmInput::-webkit-outer-spin-button,#talaBpmInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .tala-tempo-row #talaTap{width:auto;padding:0 11px;font-size:.78rem}
+  #talaDock{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:69;display:none;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:7px 10px}
+  #talaDock .btn.tiny{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:700}
+  #talaDock #talaDockPlay{height:36px;padding:0 18px;font-weight:800;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  #talaDock b{font-size:.82rem;min-width:62px;text-align:center}
+  .tala-saved-tip{font-size:.8rem;color:var(--muted);line-height:1.4}
+  #talaLoadedLine{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:0 20px 14px;font-size:.82rem;color:var(--muted)}
+  #talaLoadedLine .btn.tiny{width:auto;height:30px;padding:0 12px;font-size:.76rem}
   .tala-builder select,.tala-builder .btn{height:40px;box-sizing:border-box;padding:0 12px;font-size:.86rem}
   .tala-add-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .tala-sequence{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;min-height:20px}
@@ -3086,7 +3105,7 @@
                   <option value="matya">Matya Tala (| O |)</option>
                   <option value="rupaka">Rupaka Tala (O |)</option>
                   <option value="jhampa">Jhampa Tala (| U O)</option>
-                  <option value="triputa">Triputa Tala (| O O)</option>
+                  <option value="triputa">Triputa / Adi Tala (| O O)</option>
                   <option value="ata">Ata Tala (| | O O)</option>
                   <option value="eka">Eka Tala (|)</option>
                 </select>
@@ -3101,6 +3120,20 @@
                   <option value="sankeerna">Sankeerna (9 counts)</option>
                 </select>
               </div>
+              <div class="field tala-suladi-field tala-more-bar">
+                <button type="button" class="btn" id="talaMoreBtn" aria-expanded="false">More options &#9662;</button>
+                <span class="tiny" id="talaMoreSummary"></span>
+              </div>
+              <div class="field tala-chapu-field" style="display:none">
+                <label for="talaChapuPreset">Chapu tala</label>
+                <select id="talaChapuPreset">
+                  <option value="khanda" selected>Khanda Chapu</option>
+                  <option value="mishra">Mishra Chapu</option>
+                  <option value="viloma">Viloma Chapu</option>
+                </select>
+              </div>
+            </div>
+            <div class="tala-more-body" id="talaMoreBody"><div class="tala-more-grid">
               <div class="field tala-suladi-field tala-dwi-hideable">
                 <label for="talaKalai">Kalai (repeats every beat)</label>
                 <select id="talaKalai">
@@ -3135,15 +3168,7 @@
                   </select>
                 </div>
               </div>
-              <div class="field tala-chapu-field" style="display:none">
-                <label for="talaChapuPreset">Chapu tala</label>
-                <select id="talaChapuPreset">
-                  <option value="khanda" selected>Khanda Chapu</option>
-                  <option value="mishra">Mishra Chapu</option>
-                  <option value="viloma">Viloma Chapu</option>
-                </select>
-              </div>
-            </div>
+            </div></div>
             <div id="talaSuladiExtras">
               <div class="tala-add-row">
                 <button type="button" class="btn" id="talaAddLaghu">+ Laghu (|)</button>
@@ -3179,11 +3204,12 @@
           </div>
 
           <div class="tp-controls cols-3">
-            <div class="field"><div class="tp-sl"><label for="talaTempo">Tempo</label><b id="talaBpmLabel">80 BPM</b></div>
+            <div class="field"><div class="tp-sl"><label for="talaTempo">Tempo</label><b id="talaBpmLabel"><input type="number" id="talaBpmInput" inputmode="numeric" min="20" max="250" value="80" aria-label="Tempo in BPM"> BPM</b></div>
               <div class="tala-tempo-row">
                 <button type="button" class="btn tiny" id="talaBpmMinus" aria-label="Decrease BPM">&minus;</button>
                 <input type="range" id="talaTempo" min="20" max="250" value="80" step="1">
                 <button type="button" class="btn tiny" id="talaBpmPlus" aria-label="Increase BPM">+</button>
+                <button type="button" class="btn tiny" id="talaTap" title="Tap this to the beat to set the tempo">Tap</button>
               </div>
             </div>
             <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div><input type="range" id="talaVol" min="0" max="100" value="60" step="1"></div>
@@ -3227,6 +3253,7 @@
           </div>
 
           <div class="tala-saved-row" id="talaSavedRow"></div>
+          <div id="talaLoadedLine"></div>
 
           <div class="panel-head" style="margin-top:22px"><h3>Exported videos</h3><span class="hint">every video you've exported, searchable and shareable anytime</span></div>
           <div class="not-toolbar">
@@ -3248,6 +3275,12 @@
   <button type="button" class="btn tiny gold" id="tpFloatStop">Stop</button>
 </div>
 
+<div id="talaDock">
+  <button type="button" class="btn gold" id="talaDockPlay">&#9658; Play</button>
+  <button type="button" class="btn tiny" id="talaDockMinus" aria-label="Slower">&minus;</button>
+  <b id="talaDockBpm">80 BPM</b>
+  <button type="button" class="btn tiny" id="talaDockPlus" aria-label="Faster">+</button>
+</div>
 <div id="talaFloatBar" style="display:none">
   <span class="tp-float-label">&#129345; Tala playing</span>
   <button type="button" class="btn tiny gold" id="talaFloatStop">Stop</button>
@@ -4107,15 +4140,15 @@
       <div class="modal-foot"><div class="right"><button class="btn" id="talaExportCancelBtn">Cancel export</button></div></div>
     </div>
     <div id="talaExportComplete" style="display:none">
-      <div class="sub">Your video is ready — already saved to your downloads and to your video library.</div>
+      <div class="sub">Your video is ready and saved in Exported videos. Share it now, or just keep it there for later.</div>
       <div class="field"><label for="talaExportTitleInput">Title</label><input id="talaExportTitleInput"></div>
       <div id="talaExportUploadProgress" style="display:none;margin:6px 0">
         <div class="tala-export-progress-track"><div class="tala-export-progress-fill" id="talaExportUploadFill"></div></div>
         <div class="tiny" style="color:var(--muted)">Uploading to Drive…</div>
       </div>
       <div class="modal-foot"><div class="right">
-        <button class="btn" id="talaExportCloseBtn">Close</button>
-        <button class="btn gold" id="talaExportShareBtn">Share video</button>
+        <button class="btn" id="talaExportCloseBtn">Keep only</button>
+        <button class="btn gold" id="talaExportShareBtn">Share now</button>
       </div></div>
     </div>
   </div>
@@ -20917,9 +20950,28 @@ function talaSetTimelineActive(idx){
     el.classList.toggle('active', parseInt(el.dataset.index,10)===idx);
   });
 }
+let talaMoreOpen = false, talaMoreWasNon = false;
+try{ talaMoreOpen = localStorage.getItem('raga_tala_more')==='1'; }catch(e){}
+function talaMoreIsDefault(){ return talaKalai===1 && talaNadai==='normal' && !talaDwiNadai && talaMukhi==='off' && talaAngas.every(a=>(a.kalai||1)===1 && (a.nadai||'normal')==='normal'); }
+function talaMoreSummary(){
+  const nn = {normal:'Chatushra', tishra:'Tishra', khanda:'Khanda', mishra:'Mishra'}, cap = x=>x.charAt(0).toUpperCase()+x.slice(1);
+  return [talaDwiNadai ? 'Kalai per anga' : 'Kalai '+talaKalai,
+          talaMukhi!=='off' ? 'Nadai by Mukhi' : (talaDwiNadai ? 'Nadai per anga' : (nn[talaNadai]||'Chatushra')+' Nadai'),
+          'Dwi Nadai '+(talaDwiNadai?'on':'off'), 'Mukhi '+(talaMukhi==='off'?'off':cap(talaMukhi))].join(' \u00b7 ');
+}
+function talaMoreSync(){
+  const body = $('#talaMoreBody'), btn = $('#talaMoreBtn'); if(!body || !btn) return;
+  const non = !talaMoreIsDefault();
+  if(non && !talaMoreWasNon) talaMoreOpen = true;       // the moment any of them leaves its usual setting (or a saved pattern uses them) the box opens by itself
+  talaMoreWasNon = non;
+  body.classList.toggle('open', talaMoreOpen && talaType!=='chapu');
+  btn.innerHTML = 'More options '+(talaMoreOpen ? '&#9652;' : '&#9662;'); btn.classList.toggle('on', non); btn.setAttribute('aria-expanded', talaMoreOpen);
+  $('#talaMoreSummary').textContent = talaMoreSummary();
+}
+$('#talaMoreBtn').addEventListener('click', ()=>{ talaMoreOpen = !talaMoreOpen; try{ localStorage.setItem('raga_tala_more', talaMoreOpen?'1':'0'); }catch(e){} talaMoreSync(); });
 function renderTalaSequence(){
   const wrap = $('#talaSequence'); if(!wrap) return;
-  talaSyncPresetSelect(); talaUpdateExportEst();
+  talaSyncPresetSelect(); talaUpdateExportEst(); talaMoreSync();
   if(talaType==='chapu'){
     wrap.innerHTML = '';
     const beats = talaCurrentBeats();
@@ -20979,7 +21031,7 @@ $('#talaAddLaghu').addEventListener('click',()=>{ talaAngas.push({type:'laghu', 
 $('#talaAddDhruta').addEventListener('click',()=>{ talaAngas.push({type:'dhruta', kalai:talaKalai, nadai:talaNadai}); renderTalaSequence(); });
 $('#talaAddAnudhruta').addEventListener('click',()=>{ talaAngas.push({type:'anudhruta', kalai:talaKalai, nadai:talaNadai}); renderTalaSequence(); });
 $('#talaClearAll').addEventListener('click',()=>{ talaStop(); talaAngas=[]; $('#talaSuladiPreset').value=''; renderTalaSequence(); });
-$('#talaJaati').addEventListener('change',()=>{ talaJaati = $('#talaJaati').value; renderTalaSequence(); });
+$('#talaJaati').addEventListener('change',()=>{ talaJaati = $('#talaJaati').value; talaEdit(); renderTalaSequence(); });
 $('#talaKalai').addEventListener('change',()=>{
   talaKalai = parseInt($('#talaKalai').value,10);
   if(!talaDwiNadai) talaAngas.forEach(a=>{ a.kalai = talaKalai; });
@@ -21062,8 +21114,34 @@ function talaTempoMs(){
   return needsSpeedup ? base/TALA_SPEEDUP_MULTIPLIER : base;
 }
 function talaUpdateBpmLabel(){
-  if($('#talaBpmLabel')) $('#talaBpmLabel').textContent = $('#talaTempo').value+' BPM';
+  const v = $('#talaTempo').value, inp = $('#talaBpmInput');
+  if(inp && document.activeElement!==inp) inp.value = v;
+  if($('#talaDockBpm')) $('#talaDockBpm').textContent = v+' BPM';
 }
+function talaSetBpm(v){
+  v = Math.round(+v); const s = $('#talaTempo'); if(!isFinite(v)) return;
+  s.value = Math.max(+s.min, Math.min(+s.max, v)); s.dispatchEvent(new Event('input', {bubbles:true}));
+}
+{ const inp = $('#talaBpmInput');
+  inp.addEventListener('change', ()=>{ if(inp.value!=='') talaSetBpm(inp.value); inp.value = $('#talaTempo').value; });
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
+  inp.addEventListener('blur', ()=>{ inp.value = $('#talaTempo').value; }); }
+let talaTaps = [];
+$('#talaTap').addEventListener('click', ()=>{
+  const now = performance.now();
+  if(talaTaps.length && now-talaTaps[talaTaps.length-1] > 2000) talaTaps = [];   // a pause of 2 s starts a fresh count
+  talaTaps.push(now); if(talaTaps.length>4) talaTaps.shift();                    // the last four taps are averaged
+  if(talaTaps.length>=2) talaSetBpm(60000 / ((talaTaps[talaTaps.length-1]-talaTaps[0])/(talaTaps.length-1)));
+});
+// laptop keys on the Tala tab: Space = play/stop, Up/Down = tempo (Shift = 5 at a time)
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented) return;
+  const pb = $('#talaPlay'); if(!pb || pb.offsetParent===null || document.querySelector('.modal-backdrop.open')) return;
+  const a = document.activeElement, tag = a && a.tagName;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (a && a.isContentEditable)) return;
+  if(e.key===' ' || e.code==='Space'){ if(tag==='BUTTON' || tag==='A') return; e.preventDefault(); pb.click(); }
+  else if(e.key==='ArrowUp' || e.key==='ArrowDown'){ e.preventDefault(); talaNudgeBpm((e.key==='ArrowUp'?1:-1)*(e.shiftKey?5:1)); }
+});
 function talaUpdateBeatAnimDuration(durationFrac){
   // keep the strike + highlight animations comfortably inside each beat's time slot,
   // however fast or slow the BPM is set — never longer than the beat itself.
@@ -21311,6 +21389,31 @@ function talaSyncPresetSelect(){
   const same = pr && talaType==='suladi' && talaAngas.length===pr.angas.length && talaAngas.every((a,i)=>a.type===pr.angas[i]);
   if(!same) sel.value = '';
 }
+function talaPatternFp(o){
+  return JSON.stringify([o.type||'suladi', o.chapuPreset||'', o.jaati, o.kalai||1, o.nadai||'normal', !!o.dwiNadai, o.mukhi||'off',
+    (o.angas||[]).map(a=>typeof a==='string' ? [a, o.kalai||1, o.nadai||'normal'] : [a.type, a.kalai||1, a.nadai||'normal'])]);
+}
+// "Adi", "Rupaka", "Tishra Jaati Rupaka", "Khanda Chapu", or the name you saved the pattern under
+function talaPatternName(){
+  const cap = x=>x.charAt(0).toUpperCase()+x.slice(1);
+  const cur = {type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas};
+  const fp = talaPatternFp(cur);
+  const saved = (S.talaPatterns||[]).filter(p=>!p.deletedAt && talaPatternFp(p)===fp).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
+  if(saved) return saved.name;
+  if(talaType==='chapu') return ({khanda:'Khanda Chapu', mishra:'Mishra Chapu', viloma:'Viloma Chapu'})[talaChapuPreset] || 'Chapu';
+  const types = talaAngas.map(a=>a.type);
+  const key = Object.keys(SULADI_TALA_PRESETS).find(k=>SULADI_TALA_PRESETS[k].angas.join()===types.join());
+  let name;
+  if(key){
+    name = SULADI_TALA_PRESETS[key].name.replace(/ Tala$/,'');
+    if(key==='triputa' && talaJaati==='chatushra') name = 'Adi';
+    else if(types.includes('laghu') && talaJaati!=='chatushra') name = cap(talaJaati)+' Jaati '+name;
+  } else name = talaAngaSymbolString(types);
+  if(talaMukhi!=='off') name += ' ('+cap(talaMukhi)+')';
+  else if(talaDwiNadai) name += ' (Dwi Nadai)';
+  else { if(talaKalai===2) name += ' (Eradu Kalai)'; if(talaNadai!=='normal') name += ' ('+cap(talaNadai)+' Nadai)'; }
+  return name;
+}
 function talaVideoExt(type){ return /mp4/i.test(type||'') ? 'mp4' : 'webm'; }
 function talaVideoFileName(title, type){
   const base = String(title||'').replace(/[^\p{L}\p{N}\-]+/gu,'_').replace(/^_+|_+$/g,'') || 'Tala_video';
@@ -21346,19 +21449,44 @@ function talaStop(){
   updateTalaFloatBar();
   flushDeferredRenderIfIdle();
 }
+const talaDockMQ = window.matchMedia('(max-width:760px)');
+function talaPaneVisible(){ const b = $('#talaPlay'); return !!(b && b.offsetParent!==null); }
+function talaPlayInView(){ const r = $('#talaPlay').getBoundingClientRect(); return r.bottom>0 && r.top < window.innerHeight-90; }
+// phone: while you're on the Tala tab and the Play button has scrolled away, a small Play/Stop + tempo bar stays at the bottom
+function talaDockUpdate(){
+  const dock = $('#talaDock'); if(!dock) return false;
+  const show = talaDockMQ.matches && talaPaneVisible() && !talaPlayInView();
+  dock.style.display = show ? 'flex' : 'none';
+  if(show){ $('#talaDockPlay').innerHTML = talaPlaying ? '&#9632; Stop' : '&#9658; Play'; talaUpdateBpmLabel(); }
+  return show;
+}
 function updateTalaFloatBar(){
   const bar = $('#talaFloatBar'); if(!bar) return;
-  bar.style.display = talaPlaying ? 'flex' : 'none';
+  const onPhonePane = talaDockMQ.matches && talaPaneVisible();     // on the phone's Tala tab the dock does this job
+  const floatOn = talaPlaying && !onPhonePane;
+  bar.style.display = floatOn ? 'flex' : 'none';
+  const dockOn = talaDockUpdate();
   const tpBar = $('#tpFloatBar');
-  if(tpBar) tpBar.classList.toggle('has-tala-too', talaPlaying);
+  if(tpBar) tpBar.classList.toggle('has-tala-too', floatOn || dockOn);
 }
+{ let _raf = 0; const kick = ()=>{ if(_raf) return; _raf = requestAnimationFrame(()=>{ _raf = 0; updateTalaFloatBar(); }); };
+  document.addEventListener('scroll', kick, true); window.addEventListener('resize', kick);
+  if('IntersectionObserver' in window && $('#talaPlay')) new IntersectionObserver(kick).observe($('#talaPlay')); }
+// switching tabs / screens changes whether the Tala tab is on screen, so the bars are re-checked then too
+{ const wrap = fn=>function(){ const r = fn.apply(this, arguments); try{ updateTalaFloatBar(); }catch(e){} setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 380); return r; };
+  showStudioPane = wrap(showStudioPane); go = wrap(go); }
+$('#talaDockPlay').addEventListener('click', ()=>$('#talaPlay').click());
+$('#talaDockMinus').addEventListener('click', ()=>talaNudgeBpm(-1));
+$('#talaDockPlus').addEventListener('click', ()=>talaNudgeBpm(1));
 $('#talaPlay').addEventListener('click',()=>{ talaPlaying ? talaStop() : talaStart(); });
 if($('#talaFloatStop')) $('#talaFloatStop').addEventListener('click', talaStop);
 $('#talaTempo').addEventListener('input',()=>{ talaUpdateBpmLabel(); talaUpdateBeatAnimDuration(); });
 talaUpdateBpmLabel();
 
+let talaRenameId = null, talaLoadedId = null;
 $('#talaSaveBtn').addEventListener('click',()=>{
   if(talaType==='suladi' && !talaAngas.length){ toast('Build a pattern first'); return; }
+  talaRenameId = null; $('#talaSaveTitle').textContent = 'Save this tala';
   $('#talaSaveName').value = '';
   openModal('m-tala-save');
   $('#talaSaveName').focus();
@@ -21366,8 +21494,14 @@ $('#talaSaveBtn').addEventListener('click',()=>{
 $('#talaSaveConfirm').addEventListener('click',()=>{
   const name = $('#talaSaveName').value.trim();
   if(!name){ toast('Name is required'); $('#talaSaveName').focus(); return; }
+  if(talaRenameId){
+    const rp = S.talaPatterns.find(x=>x.id===talaRenameId); talaRenameId = null;
+    if(rp){ rp.name = name; rp.updatedAt = Date.now(); }
+    closeModal('m-tala-save'); toast('Renamed — '+name); renderAll(); return;
+  }
   const id = 'TAL'+pad(S.seq.tala).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.tala++;
-  S.talaPatterns.push({id, name, type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas.map(a=>({...a})), createdAt:Date.now(), updatedAt:Date.now()});
+  S.talaPatterns.push({id, name, type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas.map(a=>({...a})), bpm:+$('#talaTempo').value, tick:talaTickSound, createdAt:Date.now(), updatedAt:Date.now()});
+  talaLoadedId = id;
   closeModal('m-tala-save');
   toast('Saved — '+name);
   renderAll();
@@ -21376,7 +21510,8 @@ function renderTalaSavedRow(){
   const wrap = $('#talaSavedRow'); if(!wrap) return;
   wrap.innerHTML = '';
   const patterns = (S.talaPatterns||[]).filter(p=>!p.deletedAt).slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  wrap.style.display = patterns.length ? '' : 'none';
+  wrap.style.display = '';
+  if(!patterns.length){ wrap.innerHTML = '<div class="tala-saved-tip">Tip: use \u201cSave this pattern\u201d to keep a tala here for next time \u2014 its tempo and tick sound are saved with it.</div>'; talaRenderLoadedLine(); return; }
   patterns.forEach(p=>{
     const chip = document.createElement('div');
     chip.className = 'tala-saved-chip';
@@ -21398,6 +21533,9 @@ function renderTalaSavedRow(){
       $('#talaMukhi').value = talaMukhi;
       talaUpdateTypeVisibility();
       renderTalaSequence();
+      if(p.bpm) talaSetBpm(p.bpm);
+      if(p.tick && p.tick!==talaTickSound) talaSetTickSound(p.tick);
+      talaLoadedId = p.id; talaRenderLoadedLine();
       toast('Loaded — '+p.name);
     });
     chip.querySelector('button').addEventListener('click',(e)=>{
@@ -21415,7 +21553,28 @@ function renderTalaSavedRow(){
     });
     wrap.appendChild(chip);
   });
+  talaRenderLoadedLine();
 }
+function talaRenderLoadedLine(){
+  const el = $('#talaLoadedLine'); if(!el) return;
+  const p = (S.talaPatterns||[]).find(x=>x.id===talaLoadedId && !x.deletedAt);
+  if(!p){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = 'flex';
+  el.innerHTML = '<span>Loaded: <b style="color:var(--ink)">'+esc(p.name)+'</b></span><button type="button" class="btn tiny" data-tupd>Update this pattern</button><button type="button" class="btn tiny" data-tren>Rename</button>';
+}
+$('#talaLoadedLine').addEventListener('click', e=>{
+  const p = (S.talaPatterns||[]).find(x=>x.id===talaLoadedId && !x.deletedAt); if(!p) return;
+  if(e.target.closest('[data-tren]')){ talaRenameId = p.id; $('#talaSaveTitle').textContent = 'Rename this tala'; $('#talaSaveName').value = p.name; openModal('m-tala-save'); $('#talaSaveName').focus(); return; }
+  if(e.target.closest('[data-tupd]')){
+    if(talaType==='suladi' && !talaAngas.length){ toast('Build a pattern first'); return; }
+    const old = JSON.parse(JSON.stringify(p));
+    Object.assign(p, {type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas.map(a=>({...a})), bpm:+$('#talaTempo').value, tick:talaTickSound, updatedAt:Date.now()});
+    renderAll();
+    undoToast('Updated \u201c'+p.name+'\u201d', ()=>{ Object.keys(p).forEach(k=>delete p[k]); Object.assign(p, old); p.updatedAt = Date.now(); });
+  }
+});
+// A fresh Tala tab opens with Adi (Triputa, Chatushra: | O O) already built, so the first tap on Play works.
+{ talaAngas = SULADI_TALA_PRESETS.triputa.angas.map(t=>({type:t, kalai:1, nadai:'normal'})); const sel = $('#talaSuladiPreset'); if(sel) sel.value = 'triputa'; }
 renderTalaSequence();
 
 /* =====================================================
@@ -21439,7 +21598,7 @@ function renderTalaVideoList(){
     row.innerHTML =
       '<button type="button" class="rec-play-btn" aria-label="Open">&#9658;</button>'+
       '<div class="rec-row-body"><div class="rec-row-title">'+esc(v.title||'(untitled)')+'</div>'+
-      '<div class="rec-row-sub">'+fmtDuration(v.durationSec)+' · '+fmtRecDate(v.createdAt)+(v.driveFileId?'':' · <span style="color:var(--gold-ink)">not yet on Drive</span>')+'</div>'+
+      '<div class="rec-row-sub">'+(v.talaName ? esc(v.talaName)+' · '+v.bpm+' BPM · '+v.loops+' loop'+(v.loops===1?'':'s')+' · ' : '')+fmtDuration(v.durationSec)+' · '+fmtRecDate(v.createdAt)+(v.driveFileId?'':' · <span style="color:var(--gold-ink)">not yet on Drive</span>')+'</div>'+
       '</div>';
     row.addEventListener('click', ()=>openTalaVideoView(v.id));
     listEl.appendChild(row);
@@ -21637,6 +21796,7 @@ async function talaExportVideo(){
   const loopDurSec = beatDurations.reduce((a,b)=>a+b, 0);
   const totalLoops = Math.max(1, Math.min(50, parseInt($('#talaLoopCount').value, 10) || 10));
   const totalDurSec = loopDurSec*totalLoops;
+  const exportName = talaPatternName(), exportBpm = +$('#talaTempo').value;
 
   let imgBack, imgPalm;
   try{
@@ -21738,25 +21898,27 @@ async function talaExportVideo(){
     if(talaExportCancelled){ cleanup(); return; }
     const vType = ((recorder.mimeType||mime||'video/webm').split(';')[0]) || 'video/webm';
     const blob = new Blob(chunks, {type: vType});
-    const defaultTitle = 'Tala video \u2013 '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = talaVideoFileName(defaultTitle, vType);
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+    const defaultTitle = exportName+' \u00b7 '+exportBpm+' BPM \u00b7 '+totalLoops+' loop'+(totalLoops===1?'':'s');
     releaseResources();
     talaExportBlob = blob;
 
     const expId = 'TALX'+pad(S.seq.talaExport).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.talaExport++;
     talaExportRecordId = expId;
-    S.talaExports.push({id:expId, title:defaultTitle, durationSec:Math.round(totalDurSec), createdAt:Date.now(), updatedAt:Date.now(), driveFileId:null});
-    try{ await mediaPut('tala-video:'+expId, blob, {size:blob.size}); }catch(e){}
+    S.talaExports.push({id:expId, title:defaultTitle, talaName:exportName, bpm:exportBpm, loops:totalLoops, durationSec:Math.round(totalDurSec), createdAt:Date.now(), updatedAt:Date.now(), driveFileId:null});
+    let stored = true;
+    try{ await mediaPut('tala-video:'+expId, blob, {size:blob.size}); }catch(e){ stored = false; }
     persist();
+    if(!stored){   // it could not be kept inside the app: download it so it is never lost
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = talaVideoFileName(defaultTitle, vType); document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 5000);
+    }
 
     $('#talaExportInProgress').style.display = 'none';
     $('#talaExportComplete').style.display = '';
     $('#talaExportTitleInput').value = defaultTitle;
-    toast('Video exported — check your downloads');
+    $('#talaExportShareBtn').textContent = navigator.share ? 'Share now' : 'Download now';
+    toast(stored ? 'Video saved — find it under Exported videos' : 'Could not keep it inside the app — downloaded instead');
     renderTalaVideoList();
 
     if(gToken){
