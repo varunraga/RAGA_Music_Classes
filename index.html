@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04v -->
+<!-- Build: 2027-01-04w -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1199,7 +1199,7 @@
   #talaDock{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:69;display:none;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:7px 10px}
   #talaDock .btn.tiny{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:700}
   @media (min-width:761px){ #talaDock{bottom:24px} }
-  #talaDock #talaDockPlay{height:36px;padding:0 18px;font-weight:800;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  #talaDock #talaDockPlay{height:36px;padding:0 18px;font-weight:800;flex-direction:row;gap:6px;white-space:nowrap}
   #talaDock b{font-size:.82rem;min-width:62px;text-align:center}
   .tala-saved-tip{font-size:.8rem;color:var(--muted);line-height:1.4}
   #talaLoadedLine{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:0 20px 14px;font-size:.82rem;color:var(--muted)}
@@ -1222,6 +1222,39 @@
   .tala-timeline-beat.active{background:var(--gold);color:#fff;transform:scale(1.18);box-shadow:0 0 12px 2px var(--gold)}
   .tala-timeline.dense .tala-timeline-beat{width:22px;height:22px;font-size:.62rem;border-radius:5px}
   .tala-timeline.dense .tala-timeline-boxes{gap:3px;padding:4px}
+  .tala-timeline-beat small{display:none}
+  .tala-viewsw{display:none;justify-content:center}
+  .tala-viewsw button{font:inherit;font-size:.8rem;font-weight:600;padding:6px 20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .tala-viewsw button:first-child{border-radius:9px 0 0 9px}
+  .tala-viewsw button:last-child{border-radius:0 9px 9px 0;border-left:0}
+  .tala-viewsw button.on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold-ink)}
+  @media (max-width:760px){
+    .tala-viewsw{display:flex}
+    .tala-timeline-wrap{max-width:100%}
+    .tala-stage.boxes-view #talaHandPhoto{display:none}
+    .tala-stage.boxes-view .tala-timeline{gap:12px 10px}
+    .tala-stage.boxes-view .tala-timeline-boxes{gap:5px;padding:6px}
+    .tala-stage.boxes-view .tala-timeline-beat{width:52px;height:60px;flex-direction:column;gap:2px;font-size:1.3rem;border-radius:10px;border-width:2px}
+    .tala-stage.boxes-view .tala-timeline-beat small{display:block;font-size:.64rem;font-weight:700;line-height:1}
+    .tala-stage.boxes-view .tala-timeline.dense .tala-timeline-beat{width:38px;height:44px;font-size:1rem}
+    .tala-stage.boxes-view .tala-timeline.dense .tala-timeline-beat small{display:none}
+    .tala-stage.boxes-view .tala-timeline-sym{font-size:1.25rem}
+    .tala-stage.boxes-view .tala-beat-label{font-size:1.05rem}
+  }
+  @media (min-width:1200px){
+    .tala-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:20px;align-items:start}
+    .tala-layout>.tala-builder{grid-column:1;grid-row:1}
+    .tala-layout>.tp-controls{grid-column:1;grid-row:2;padding:6px 20px}
+    .tala-layout>.tala-actions{grid-column:1;grid-row:3;justify-content:flex-start}
+    .tala-layout>.tala-stage{grid-column:2;grid-row:1/span 3;align-self:start;padding-top:16px}
+    .tala-layout .tp-controls.cols-3{grid-template-columns:1fr 1fr}
+    .tala-layout .tp-controls.cols-3>.field:first-child{grid-column:1/-1}
+    .tala-layout .tala-timeline-wrap{max-width:100%}
+  }
+  .tala-ic{width:1.2em;height:1.2em;flex:none}
+  .tala-actions #talaPlay,#talaDock #talaDockPlay{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .tala-actions #talaPlay .tala-ic{width:22px;height:22px}
+  .tsc-btns .tala-ic{width:.95em;height:.95em;margin-right:4px;vertical-align:-1px}
   .tala-timeline-empty{font-size:.78rem;color:var(--muted);text-align:center}
   .tala-stage{display:flex;flex-direction:column;align-items:center;padding:20px 10px 10px;gap:12px}
   .tala-hand-photo{position:relative;width:210px;aspect-ratio:2/3;perspective:1200px;filter:drop-shadow(0 8px 14px rgba(40,20,5,.22));--tala-beat-dur:.3s}
@@ -3118,6 +3151,7 @@
             <img id="talaBannerImg" class="banner studio-banner" alt="Tala">
           </div>
 
+          <div class="tala-layout">
           <div class="tala-builder">
             <div class="tala-fields-grid">
               <div class="field">
@@ -3212,6 +3246,7 @@
           </div>
 
           <div class="tala-stage">
+            <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on">Hand</button><button type="button" data-v="boxes">Boxes</button></div>
             <div class="tala-timeline-wrap"><div class="tala-timeline" id="talaTimeline"></div></div>
             <div id="talaHandPhoto" class="tala-hand-photo">
               <div class="tala-flip-inner" id="talaFlipInner">
@@ -3269,9 +3304,14 @@
             </div>
           </div>
           <div class="tala-actions">
-            <button type="button" class="btn gold" id="talaPlay">&#9658; Play</button>
+            <button type="button" class="btn gold" id="talaPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
             <button type="button" class="btn" id="talaSaveBtn">Save this pattern</button>
           </div>
+          </div>
+
+          <div class="tala-saved-row" id="talaSavedRow"></div>
+          <div id="talaLoadedLine"></div>
+
           <div class="tala-video-box">
             <div class="tala-video-head">Make a video of this pattern</div>
             <div class="tala-video-grid">
@@ -3287,8 +3327,6 @@
             </div>
           </div>
 
-          <div class="tala-saved-row" id="talaSavedRow"></div>
-          <div id="talaLoadedLine"></div>
 
           <div class="panel-head" style="margin-top:22px"><h3>Exported videos</h3><span class="hint">every video you've exported, searchable and shareable anytime</span></div>
           <div class="not-toolbar">
@@ -3311,7 +3349,7 @@
 </div>
 
 <div id="talaDock">
-  <button type="button" class="btn gold" id="talaDockPlay">&#9658; Play</button>
+  <button type="button" class="btn gold" id="talaDockPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
   <button type="button" class="btn tiny" id="talaDockMinus" aria-label="Slower">&minus;</button>
   <b id="talaDockBpm">80 BPM</b>
   <button type="button" class="btn tiny" id="talaDockPlus" aria-label="Faster">+</button>
@@ -20953,6 +20991,9 @@ function talaAngaCount(angaObj){
   return base * (kalai===2?2:1) * nadaiMult;
 }
 // "Beat 3 of 8 · Laghu · ring finger" — what the hand is doing on this beat, in words
+const TALA_IC_PLAY = '<svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg>';
+const TALA_IC_STOP = '<svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="currentColor"/></svg>';
+function talaPlayHTML(playing){ return (playing ? TALA_IC_STOP : TALA_IC_PLAY)+'<span>'+(playing ? 'Stop' : 'Play')+'</span>'; }
 function talaBeatText(beat, count, total){
   const name = beat.anga.charAt(0).toUpperCase()+beat.anga.slice(1);
   const g = beat.gesture;
@@ -20986,7 +21027,7 @@ function renderTalaTimeline(){
     const box = document.createElement('div');
     box.className = 'tala-timeline-beat'+(i===0?' sam':'');
     box.dataset.index = i;
-    box.textContent = i+1;
+    box.innerHTML = '<span>'+(i+1)+'</span><small>'+esc(b.gesture||'')+'</small>';
     box.title = talaBeatText(b, i+1, beats.length);
     curGroupEl.appendChild(box);
   });
@@ -21478,7 +21519,7 @@ function talaStart(){
   talaPlaying = true;
   talaBeatIdx = 0;
   talaUpdateBeatAnimDuration();
-  $('#talaPlay').innerHTML = '&#9632; Stop';
+  $('#talaPlay').innerHTML = talaPlayHTML(true);
   talaNextBeatTime = talaCtx.currentTime + 0.05;
   talaScheduler();
   talaSchedTimer = setInterval(talaScheduler, TALA_SCHED_CHECK_MS);
@@ -21491,7 +21532,7 @@ function talaStop(){
   if(wasPlaying) releaseWakeLock();
   if(talaSchedTimer){ clearInterval(talaSchedTimer); talaSchedTimer=null; }
   talaStopKeepalive();
-  if($('#talaPlay')) $('#talaPlay').innerHTML = '&#9658; Play';
+  if($('#talaPlay')) $('#talaPlay').innerHTML = talaPlayHTML(false);
   if($('#talaBeatLabel')) $('#talaBeatLabel').textContent = 'Tap Play to begin';
   $$('.tala-highlight').forEach(f=>f.classList.remove('active'));
   talaSetTimelineActive(-1);
@@ -21507,7 +21548,7 @@ function talaDockUpdate(){
   const dock = $('#talaDock'); if(!dock) return false;
   const show = talaPaneVisible() && !talaPlayInView();
   dock.style.display = show ? 'flex' : 'none';
-  if(show){ $('#talaDockPlay').innerHTML = talaPlaying ? '&#9632; Stop' : '&#9658; Play'; talaUpdateBpmLabel(); }
+  if(show){ $('#talaDockPlay').innerHTML = talaPlayHTML(talaPlaying); talaUpdateBpmLabel(); }
   return show;
 }
 function updateTalaFloatBar(){
@@ -21524,6 +21565,10 @@ function updateTalaFloatBar(){
 // switching tabs / screens changes whether the Tala tab is on screen, so the bars are re-checked then too
 { const wrap = fn=>function(){ const r = fn.apply(this, arguments); try{ updateTalaFloatBar(); }catch(e){} setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 380); return r; };
   showStudioPane = wrap(showStudioPane); go = wrap(go); }
+let talaView = 'hand'; try{ if(localStorage.getItem('raga_tala_view')==='boxes') talaView = 'boxes'; }catch(e){}
+function talaViewApply(){ const st = $('.tala-stage'); if(st) st.classList.toggle('boxes-view', talaView==='boxes'); $$('#talaViewSw button').forEach(b=>b.classList.toggle('on', b.dataset.v===talaView)); setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 60); }
+$('#talaViewSw').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; talaView = b.dataset.v; try{ localStorage.setItem('raga_tala_view', talaView); }catch(err){} talaViewApply(); });
+talaViewApply();
 $('#talaDockPlay').addEventListener('click', ()=>$('#talaPlay').click());
 $('#talaDockMinus').addEventListener('click', ()=>talaNudgeBpm(-1));
 $('#talaDockPlus').addEventListener('click', ()=>talaNudgeBpm(1));
@@ -21608,7 +21653,7 @@ function renderTalaSavedRow(){
     chip.innerHTML = '<div class="tsc-top"><span class="tsc-name">'+esc(p.name)+'</span>'+(p.id===talaLoadedId ? '<span class="tsc-badge">Loaded</span>' : '')+'</div>'
       + '<div class="tsc-sym">'+esc(sym||'')+'</div>'
       + '<div class="tsc-meta">'+esc(meta.join(' \u00b7 '))+'</div>'
-      + '<div class="tsc-btns"><button type="button" class="btn tiny" data-tsc="play">&#9658; Play</button><button type="button" class="btn tiny" data-tsc="load">Load</button><button type="button" class="btn tiny" data-tsc="ren">Rename</button><button type="button" class="btn tiny tsc-del" data-tsc="del">Delete</button></div>';
+      + '<div class="tsc-btns"><button type="button" class="btn tiny" data-tsc="play">'+TALA_IC_PLAY+'Play</button><button type="button" class="btn tiny" data-tsc="load">Load</button><button type="button" class="btn tiny" data-tsc="ren">Rename</button><button type="button" class="btn tiny tsc-del" data-tsc="del">Delete</button></div>';
     chip.addEventListener('click',(e)=>{
       const btn = e.target.closest('button[data-tsc]');
       const act = btn ? btn.dataset.tsc : 'load';
