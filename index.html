@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04t -->
+<!-- Build: 2027-01-04u -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1171,10 +1171,12 @@
   .tala-half{flex:1 1 50%;min-width:0}
   .tala-half label{display:block}
   .tala-half select{width:100%}
-  .tala-more-bar{display:flex;flex-direction:column;gap:5px;align-items:flex-start;justify-content:flex-end}
-  .tala-more-bar .btn{width:auto}
-  .tala-more-bar .btn.on{border-color:var(--gold);color:var(--gold-ink)}
-  .tala-more-bar .tiny{color:var(--muted);line-height:1.35}
+  .tala-more-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:100%;min-width:0;font:inherit;font-size:.9rem;text-align:left;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+  .tala-more-btn #talaMoreSummary{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tala-more-btn #talaMoreArrow{flex:none;color:var(--muted)}
+  .tala-more-btn.on{border-color:var(--gold)}
+  .tala-fields-grid>*{min-width:0}
+  @media (max-width:760px){ .tala-more-btn #talaMoreSummary{white-space:normal;overflow:visible;line-height:1.35} }
   .tala-more-body{display:none;margin:2px 0 10px;padding:12px 14px 2px;border:1px dashed var(--line);border-radius:12px}
   .tala-more-body.open{display:block}
   .tala-more-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
@@ -3121,8 +3123,8 @@
                 </select>
               </div>
               <div class="field tala-suladi-field tala-more-bar">
-                <button type="button" class="btn" id="talaMoreBtn" aria-expanded="false">More options &#9662;</button>
-                <span class="tiny" id="talaMoreSummary"></span>
+                <label for="talaMoreBtn">More options (Kalai, Nadai, Mukhi)</label>
+                <button type="button" class="tala-more-btn" id="talaMoreBtn" aria-expanded="false"><span id="talaMoreSummary"></span><span id="talaMoreArrow">&#9662;</span></button>
               </div>
               <div class="field tala-chapu-field" style="display:none">
                 <label for="talaChapuPreset">Chapu tala</label>
@@ -20965,7 +20967,7 @@ function talaMoreSync(){
   if(non && !talaMoreWasNon) talaMoreOpen = true;       // the moment any of them leaves its usual setting (or a saved pattern uses them) the box opens by itself
   talaMoreWasNon = non;
   body.classList.toggle('open', talaMoreOpen && talaType!=='chapu');
-  btn.innerHTML = 'More options '+(talaMoreOpen ? '&#9652;' : '&#9662;'); btn.classList.toggle('on', non); btn.setAttribute('aria-expanded', talaMoreOpen);
+  $('#talaMoreArrow').innerHTML = (talaMoreOpen ? '&#9652;' : '&#9662;'); btn.classList.toggle('on', non); btn.setAttribute('aria-expanded', talaMoreOpen);
   $('#talaMoreSummary').textContent = talaMoreSummary();
 }
 $('#talaMoreBtn').addEventListener('click', ()=>{ talaMoreOpen = !talaMoreOpen; try{ localStorage.setItem('raga_tala_more', talaMoreOpen?'1':'0'); }catch(e){} talaMoreSync(); });
