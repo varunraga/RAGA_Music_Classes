@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04u -->
+<!-- Build: 2027-01-04v -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1077,6 +1077,17 @@
   .tp-controls select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
   .tp-controls input[type=range]{width:100%}
   .tp-playrow{padding:14px 4px 20px;text-align:center}
+  .tala-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px 20px 6px}
+  .tala-actions .btn{height:44px;padding:0 22px;font-size:.95rem}
+  .tala-actions #talaPlay{min-width:150px;font-weight:800}
+  .tala-video-box{margin:10px 20px 14px;padding:12px 14px 14px;border:1px dashed var(--line);border-radius:12px}
+  .tala-video-head{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .tala-video-grid{display:grid;grid-template-columns:130px 230px auto;justify-content:start;gap:10px 14px;align-items:start}
+  .tala-video-grid .field{margin-bottom:0}
+  .tala-video-grid .field input,.tala-video-grid .field select{height:40px;box-sizing:border-box}
+  .tala-video-grid .tala-loop-est{display:block;margin-top:4px}
+  .tala-video-grid>.btn{height:40px;margin-top:25px}
+  @media (max-width:760px){ .tala-video-grid{grid-template-columns:1fr 1fr} .tala-video-grid>.btn{grid-column:1/-1;margin-top:2px} }
 
   /* ---------- Tanpura (Studio) ---------- */
   .tp-main{display:grid;grid-template-columns:1fr;padding:2px 6px 4px}
@@ -1187,6 +1198,7 @@
   .tala-tempo-row #talaTap{width:auto;padding:0 11px;font-size:.78rem}
   #talaDock{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:69;display:none;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:7px 10px}
   #talaDock .btn.tiny{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:700}
+  @media (min-width:761px){ #talaDock{bottom:24px} }
   #talaDock #talaDockPlay{height:36px;padding:0 18px;font-weight:800;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
   #talaDock b{font-size:.82rem;min-width:62px;text-align:center}
   .tala-saved-tip{font-size:.8rem;color:var(--muted);line-height:1.4}
@@ -1200,11 +1212,16 @@
   .tala-anga-chip select{font-size:.76rem;padding:3px 5px;border-radius:6px;border:1px solid var(--gold);background:var(--card);color:var(--gold-ink);font:inherit}
   .tala-anga-chip button{border:0;background:rgba(0,0,0,.08);color:inherit;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:.85rem;line-height:1;display:flex;align-items:center;justify-content:center}
   .tala-total{margin-top:10px;font-size:.8rem;color:var(--muted);font-weight:600}
-  .tala-timeline-wrap{width:100%;max-width:380px;overflow-x:auto;padding:2px 2px 6px}
-  .tala-timeline{display:flex;align-items:center;justify-content:center;gap:14px;min-width:min-content}
-  .tala-timeline-group{display:flex;gap:5px;align-items:center;padding:5px 6px;border-radius:9px;background:var(--paper);border:1px solid var(--line-soft)}
-  .tala-timeline-beat{width:13px;height:13px;border-radius:4px;background:var(--card);border:1.5px solid var(--line);flex-shrink:0;transition:background .1s ease,transform .1s ease,border-color .1s ease}
-  .tala-timeline-beat.active{background:var(--gold);border-color:var(--gold);transform:scale(1.3)}
+  .tala-timeline-wrap{width:100%;max-width:560px;padding:2px 2px 6px}
+  .tala-timeline{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:10px 12px}
+  .tala-timeline-group{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .tala-timeline-sym{font-weight:800;font-size:1.1rem;line-height:1;color:var(--gold-ink);min-height:1em}
+  .tala-timeline-boxes{display:flex;gap:4px;padding:5px 6px;border-radius:10px;background:var(--gold-bg-subtle);border:1px solid var(--gold)}
+  .tala-timeline-beat{width:30px;height:30px;border-radius:7px;background:var(--card);border:1.5px solid var(--gold);color:var(--gold-ink);font-size:.74rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .1s ease,transform .1s ease,box-shadow .1s ease,color .1s ease}
+  .tala-timeline-beat.sam{outline:2px solid var(--gold-ink);outline-offset:1px}
+  .tala-timeline-beat.active{background:var(--gold);color:#fff;transform:scale(1.18);box-shadow:0 0 12px 2px var(--gold)}
+  .tala-timeline.dense .tala-timeline-beat{width:22px;height:22px;font-size:.62rem;border-radius:5px}
+  .tala-timeline.dense .tala-timeline-boxes{gap:3px;padding:4px}
   .tala-timeline-empty{font-size:.78rem;color:var(--muted);text-align:center}
   .tala-stage{display:flex;flex-direction:column;align-items:center;padding:20px 10px 10px;gap:12px}
   .tala-hand-photo{position:relative;width:210px;aspect-ratio:2/3;perspective:1200px;filter:drop-shadow(0 8px 14px rgba(40,20,5,.22));--tala-beat-dur:.3s}
@@ -1232,10 +1249,21 @@
   .tala-tempo-row{display:flex;align-items:center;gap:8px}
   .tala-tempo-row input[type=range]{flex:1}
   .tala-tempo-row .btn.tiny{width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;flex-shrink:0}
-  .tala-saved-row{display:flex;flex-wrap:wrap;gap:8px;padding:18px 20px 20px;margin-top:6px;border-top:1px solid var(--line-soft)}
-  .tala-saved-chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;font-size:.8rem;cursor:pointer}
+  .tala-saved-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:10px;padding:18px 20px 20px;margin-top:6px;border-top:1px solid var(--line-soft)}
+  .tala-saved-head{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .tala-saved-head input{flex:1 1 180px;min-width:0;font:inherit;font-size:.85rem;letter-spacing:0;text-transform:none;font-weight:400;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+  .tala-saved-row .tala-saved-tip{grid-column:1/-1}
+  .tala-saved-chip{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-width:0}
   .tala-saved-chip:hover{border-color:var(--gold)}
-  .tala-saved-chip button{border:0;background:rgba(0,0,0,.06);color:var(--muted);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:.78rem;line-height:1;display:flex;align-items:center;justify-content:center}
+  .tala-saved-chip.loaded{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .tsc-top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .tsc-name{font-weight:800;font-size:.95rem;min-width:0;overflow-wrap:anywhere}
+  .tsc-badge{flex:none;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:1px 8px}
+  .tsc-sym{font-weight:800;font-size:1.1rem;color:var(--gold-ink);letter-spacing:.2em}
+  .tsc-meta{font-size:.76rem;color:var(--muted);line-height:1.4}
+  .tsc-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .tsc-btns .btn{height:30px;padding:0 8px;font-size:.76rem}
+  .tsc-btns .tsc-del{color:var(--red);margin-left:auto}
   .tala-export-progress-track{width:100%;height:10px;border-radius:6px;background:var(--paper);border:1px solid var(--line);overflow:hidden;margin:14px 0 8px}
   .tala-export-progress-fill{height:100%;width:0%;background:var(--gold);transition:width .15s linear}
   .tala-export-status{font-size:.85rem;color:var(--muted);text-align:center;font-weight:600}
@@ -3240,18 +3268,23 @@
               </button>
             </div>
           </div>
-          <div class="tp-playrow">
+          <div class="tala-actions">
             <button type="button" class="btn gold" id="talaPlay">&#9658; Play</button>
             <button type="button" class="btn" id="talaSaveBtn">Save this pattern</button>
-            <span class="tala-loop-field"><label for="talaLoopCount">Loops</label><input type="number" id="talaLoopCount" min="1" max="50" value="10"><span class="tala-loop-est" id="talaExportEst" title="Exporting runs in real time, so keep the screen on for about this long"></span></span>
-            <span class="tala-loop-field"><label for="talaExportQuality">Quality</label>
-              <select id="talaExportQuality">
-                <option value="high">High</option>
-                <option value="standard" selected>Standard</option>
-                <option value="small">Small — best for sharing</option>
-              </select>
-            </span>
-            <button type="button" class="btn" id="talaExportBtn" title="Exports the chosen number of loops of the current pattern as a video">Export video</button>
+          </div>
+          <div class="tala-video-box">
+            <div class="tala-video-head">Make a video of this pattern</div>
+            <div class="tala-video-grid">
+              <div class="field"><label for="talaLoopCount">Loops</label><input type="number" id="talaLoopCount" min="1" max="50" value="10"><span class="tala-loop-est" id="talaExportEst" title="Exporting runs in real time, so keep the screen on for about this long"></span></div>
+              <div class="field"><label for="talaExportQuality">Quality</label>
+                <select id="talaExportQuality">
+                  <option value="high">High</option>
+                  <option value="standard" selected>Standard</option>
+                  <option value="small">Small — best for sharing</option>
+                </select>
+              </div>
+              <button type="button" class="btn" id="talaExportBtn" title="Exports the chosen number of loops of the current pattern as a video">Export video</button>
+            </div>
           </div>
 
           <div class="tala-saved-row" id="talaSavedRow"></div>
@@ -20919,10 +20952,18 @@ function talaAngaCount(angaObj){
   const nadaiMult = nadai==='normal' ? 2 : (TALA_NADAI_AKSHARA_COUNT[nadai]||1);
   return base * (kalai===2?2:1) * nadaiMult;
 }
+// "Beat 3 of 8 · Laghu · ring finger" — what the hand is doing on this beat, in words
+function talaBeatText(beat, count, total){
+  const name = beat.anga.charAt(0).toUpperCase()+beat.anga.slice(1);
+  const g = beat.gesture;
+  const what = (g==='clap' || g==='wave') ? g : g+' finger';
+  return 'Beat '+count+' of '+total+' \u00b7 '+name+' \u00b7 '+what;
+}
 function renderTalaTimeline(){
   const wrap = $('#talaTimeline'); if(!wrap) return;
   const beats = talaCurrentBeats();
   wrap.innerHTML = '';
+  wrap.classList.toggle('dense', beats.length>24);
   if(!beats.length){
     wrap.innerHTML = '<div class="tala-timeline-empty">Build a pattern to see the cycle</div>';
     return;
@@ -20934,16 +20975,19 @@ function renderTalaTimeline(){
   beats.forEach((b,i)=>{
     const key = (b.angaIdx!==undefined) ? b.angaIdx : 'chapu';
     if(key !== curKey){
-      curGroupEl = document.createElement('div');
-      curGroupEl.className = 'tala-timeline-group';
-      curGroupEl.dataset.anga = b.anga;
-      wrap.appendChild(curGroupEl);
+      const grp = document.createElement('div');
+      grp.className = 'tala-timeline-group';
+      grp.dataset.anga = b.anga;
+      grp.innerHTML = '<div class="tala-timeline-sym">'+(TALA_ANGA_SYMBOL[b.anga]||'')+'</div><div class="tala-timeline-boxes"></div>';
+      wrap.appendChild(grp);
+      curGroupEl = grp.querySelector('.tala-timeline-boxes');
       curKey = key;
     }
     const box = document.createElement('div');
-    box.className = 'tala-timeline-beat';
+    box.className = 'tala-timeline-beat'+(i===0?' sam':'');
     box.dataset.index = i;
-    box.title = 'Beat '+(i+1)+' of '+beats.length+' — '+b.anga.charAt(0).toUpperCase()+b.anga.slice(1);
+    box.textContent = i+1;
+    box.title = talaBeatText(b, i+1, beats.length);
     curGroupEl.appendChild(box);
   });
 }
@@ -21293,7 +21337,7 @@ function talaTick(){
   const count = talaBeatIdx + 1;
   talaClickSound(beat.gesture);
   talaApplyGesture(beat, count);
-  $('#talaBeatLabel').textContent = 'Beat '+count+' of '+beats.length+' — '+beat.anga.charAt(0).toUpperCase()+beat.anga.slice(1);
+  $('#talaBeatLabel').textContent = talaBeatText(beat, count, beats.length);
   talaSetTimelineActive(talaBeatIdx);
   talaBeatIdx = (talaBeatIdx+1)%beats.length;
 }
@@ -21322,7 +21366,7 @@ function talaScheduler(){
       if(!talaPlaying) return; // guard: playback may have stopped while this was pending
       talaClickSound(beat.gesture);
       talaApplyGesture(beat, count);
-      $('#talaBeatLabel').textContent = 'Beat '+count+' of '+total+' — '+beat.anga.charAt(0).toUpperCase()+beat.anga.slice(1);
+      $('#talaBeatLabel').textContent = talaBeatText(beat, count, total);
       talaSetTimelineActive(beatIdxForTimeline);
     }, delayMs);
     talaBeatIdx = (talaBeatIdx+1)%beats.length;
@@ -21396,25 +21440,29 @@ function talaPatternFp(o){
     (o.angas||[]).map(a=>typeof a==='string' ? [a, o.kalai||1, o.nadai||'normal'] : [a.type, a.kalai||1, a.nadai||'normal'])]);
 }
 // "Adi", "Rupaka", "Tishra Jaati Rupaka", "Khanda Chapu", or the name you saved the pattern under
-function talaPatternName(){
+function talaNameForState(cur){
   const cap = x=>x.charAt(0).toUpperCase()+x.slice(1);
-  const cur = {type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas};
-  const fp = talaPatternFp(cur);
-  const saved = (S.talaPatterns||[]).filter(p=>!p.deletedAt && talaPatternFp(p)===fp).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
-  if(saved) return saved.name;
-  if(talaType==='chapu') return ({khanda:'Khanda Chapu', mishra:'Mishra Chapu', viloma:'Viloma Chapu'})[talaChapuPreset] || 'Chapu';
-  const types = talaAngas.map(a=>a.type);
+  if(cur.type==='chapu') return ({khanda:'Khanda Chapu', mishra:'Mishra Chapu', viloma:'Viloma Chapu'})[cur.chapuPreset] || 'Chapu';
+  const types = (cur.angas||[]).map(a=>typeof a==='string' ? a : a.type);
+  const jaati = cur.jaati || 'chatushra', kalai = cur.kalai||1, nadai = cur.nadai||'normal';
   const key = Object.keys(SULADI_TALA_PRESETS).find(k=>SULADI_TALA_PRESETS[k].angas.join()===types.join());
   let name;
   if(key){
     name = SULADI_TALA_PRESETS[key].name.replace(/ Tala$/,'');
-    if(key==='triputa' && talaJaati==='chatushra') name = 'Adi';
-    else if(types.includes('laghu') && talaJaati!=='chatushra') name = cap(talaJaati)+' Jaati '+name;
+    if(key==='triputa' && jaati==='chatushra') name = 'Adi';
+    else if(types.includes('laghu') && jaati!=='chatushra') name = cap(jaati)+' Jaati '+name;
   } else name = talaAngaSymbolString(types);
-  if(talaMukhi!=='off') name += ' ('+cap(talaMukhi)+')';
-  else if(talaDwiNadai) name += ' (Dwi Nadai)';
-  else { if(talaKalai===2) name += ' (Eradu Kalai)'; if(talaNadai!=='normal') name += ' ('+cap(talaNadai)+' Nadai)'; }
+  if(cur.mukhi && cur.mukhi!=='off') name += ' ('+cap(cur.mukhi)+')';
+  else if(cur.dwiNadai) name += ' (Dwi Nadai)';
+  else { if(kalai===2) name += ' (Eradu Kalai)'; if(nadai!=='normal') name += ' ('+cap(nadai)+' Nadai)'; }
   return name;
+}
+function talaPatternName(){
+  const cur = {type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas};
+  const fp = talaPatternFp(cur);
+  const saved = (S.talaPatterns||[]).filter(p=>!p.deletedAt && talaPatternFp(p)===fp).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
+  if(saved) return saved.name;
+  return talaNameForState(cur);
 }
 function talaVideoExt(type){ return /mp4/i.test(type||'') ? 'mp4' : 'webm'; }
 function talaVideoFileName(title, type){
@@ -21454,18 +21502,17 @@ function talaStop(){
 const talaDockMQ = window.matchMedia('(max-width:760px)');
 function talaPaneVisible(){ const b = $('#talaPlay'); return !!(b && b.offsetParent!==null); }
 function talaPlayInView(){ const r = $('#talaPlay').getBoundingClientRect(); return r.bottom>0 && r.top < window.innerHeight-90; }
-// phone: while you're on the Tala tab and the Play button has scrolled away, a small Play/Stop + tempo bar stays at the bottom
+// while you're on the Tala tab and the Play button has scrolled away, a small Play/Stop + tempo bar stays at the bottom
 function talaDockUpdate(){
   const dock = $('#talaDock'); if(!dock) return false;
-  const show = talaDockMQ.matches && talaPaneVisible() && !talaPlayInView();
+  const show = talaPaneVisible() && !talaPlayInView();
   dock.style.display = show ? 'flex' : 'none';
   if(show){ $('#talaDockPlay').innerHTML = talaPlaying ? '&#9632; Stop' : '&#9658; Play'; talaUpdateBpmLabel(); }
   return show;
 }
 function updateTalaFloatBar(){
   const bar = $('#talaFloatBar'); if(!bar) return;
-  const onPhonePane = talaDockMQ.matches && talaPaneVisible();     // on the phone's Tala tab the dock does this job
-  const floatOn = talaPlaying && !onPhonePane;
+  const floatOn = talaPlaying && !talaPaneVisible();     // the "Tala playing" bar is only for when you are somewhere else; on the Tala tab the Play bar does this job
   bar.style.display = floatOn ? 'flex' : 'none';
   const dockOn = talaDockUpdate();
   const tpBar = $('#tpFloatBar');
@@ -21508,40 +21555,67 @@ $('#talaSaveConfirm').addEventListener('click',()=>{
   toast('Saved — '+name);
   renderAll();
 });
+let talaSavedFilter = '';
+function talaLoadPattern(p){
+  talaEdit();
+  talaJaati = p.jaati; talaKalai = p.kalai || 1; talaNadai = p.nadai || 'normal'; talaDwiNadai = p.dwiNadai || false; talaMukhi = p.mukhi || 'off';
+  // backward compatibility: old saved patterns stored angas as plain strings (e.g. 'laghu'); convert
+  // to the new per-anga object format using this pattern's own saved kalai/nadai as the defaults
+  talaAngas = (p.angas||[]).map(a => typeof a==='string' ? {type:a, kalai:talaKalai, nadai:talaNadai} : {...a});
+  talaType = p.type || 'suladi'; talaChapuPreset = p.chapuPreset || 'khanda';
+  $('#talaJaati').value = talaJaati;
+  $('#talaKalai').value = talaKalai;
+  $('#talaNadai').value = talaNadai;
+  $('#talaType').value = talaType;
+  $('#talaChapuPreset').value = talaChapuPreset;
+  $('#talaDwiNadaiBtn').value = talaDwiNadai ? 'yes' : 'no';
+  $('#talaMukhi').value = talaMukhi;
+  talaUpdateTypeVisibility();
+  renderTalaSequence();
+  if(p.bpm) talaSetBpm(p.bpm);
+  if(p.tick && p.tick!==talaTickSound) talaSetTickSound(p.tick);
+  talaLoadedId = p.id; talaRenderLoadedLine(); renderTalaSavedRow();
+  toast('Loaded \u2014 '+p.name);
+}
+function talaOpenRename(p){ talaRenameId = p.id; $('#talaSaveTitle').textContent = 'Rename this tala'; $('#talaSaveName').value = p.name; openModal('m-tala-save'); $('#talaSaveName').focus(); }
 function renderTalaSavedRow(){
   const wrap = $('#talaSavedRow'); if(!wrap) return;
+  const hadFocus = document.activeElement && document.activeElement.id==='talaSavedSearch';
   wrap.innerHTML = '';
-  const patterns = (S.talaPatterns||[]).filter(p=>!p.deletedAt).slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const all = (S.talaPatterns||[]).filter(p=>!p.deletedAt).slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   wrap.style.display = '';
-  if(!patterns.length){ wrap.innerHTML = '<div class="tala-saved-tip">Tip: use \u201cSave this pattern\u201d to keep a tala here for next time \u2014 its tempo and tick sound are saved with it.</div>'; talaRenderLoadedLine(); return; }
+  if(!all.length){ wrap.innerHTML = '<div class="tala-saved-tip">Tip: use \u201cSave this pattern\u201d to keep a tala here for next time \u2014 its tempo and tick sound are saved with it.</div>'; talaRenderLoadedLine(); return; }
+  const q = talaSavedFilter.trim().toLowerCase();
+  const patterns = q ? all.filter(p=>(p.name||'').toLowerCase().includes(q)) : all;
+  const head = document.createElement('div');
+  head.className = 'tala-saved-head';
+  head.innerHTML = '<span>Saved patterns \u00b7 '+all.length+'</span>'+(all.length>6 ? '<input type="search" id="talaSavedSearch" placeholder="Search saved patterns\u2026" value="'+esc(talaSavedFilter)+'">' : '');
+  wrap.appendChild(head);
+  const se = head.querySelector('input');
+  if(se){ se.addEventListener('input', ()=>{ talaSavedFilter = se.value; renderTalaSavedRow(); }); if(hadFocus){ se.focus(); try{ se.setSelectionRange(se.value.length, se.value.length); }catch(e){} } }
+  if(!patterns.length){ const n = document.createElement('div'); n.className = 'tala-saved-tip'; n.textContent = 'No saved pattern matches this search.'; wrap.appendChild(n); }
   patterns.forEach(p=>{
     const chip = document.createElement('div');
-    chip.className = 'tala-saved-chip';
-    chip.innerHTML = '<span>'+esc(p.name)+'</span><button type="button" aria-label="Delete">&times;</button>';
+    chip.className = 'tala-saved-chip'+(p.id===talaLoadedId ? ' loaded' : '');
+    const isChapu = p.type==='chapu';
+    const types = (p.angas||[]).map(a=>typeof a==='string' ? a : a.type);
+    const sym = isChapu ? talaNameForState(p) : talaAngaSymbolString(types);
+    const std = talaNameForState(p);
+    const meta = [];
+    if(!isChapu && std && std.toLowerCase()!==String(p.name||'').trim().toLowerCase()) meta.push(std);
+    if(p.bpm) meta.push(p.bpm+' BPM');
+    if(p.tick) meta.push(p.tick==='manjira' ? 'Manjira' : 'Classic');
+    chip.innerHTML = '<div class="tsc-top"><span class="tsc-name">'+esc(p.name)+'</span>'+(p.id===talaLoadedId ? '<span class="tsc-badge">Loaded</span>' : '')+'</div>'
+      + '<div class="tsc-sym">'+esc(sym||'')+'</div>'
+      + '<div class="tsc-meta">'+esc(meta.join(' \u00b7 '))+'</div>'
+      + '<div class="tsc-btns"><button type="button" class="btn tiny" data-tsc="play">&#9658; Play</button><button type="button" class="btn tiny" data-tsc="load">Load</button><button type="button" class="btn tiny" data-tsc="ren">Rename</button><button type="button" class="btn tiny tsc-del" data-tsc="del">Delete</button></div>';
     chip.addEventListener('click',(e)=>{
-      if(e.target.tagName==='BUTTON') return;
-      talaEdit();
-      talaJaati = p.jaati; talaKalai = p.kalai || 1; talaNadai = p.nadai || 'normal'; talaDwiNadai = p.dwiNadai || false; talaMukhi = p.mukhi || 'off';
-      // backward compatibility: old saved patterns stored angas as plain strings (e.g. 'laghu'); convert
-      // to the new per-anga object format using this pattern's own saved kalai/nadai as the defaults
-      talaAngas = (p.angas||[]).map(a => typeof a==='string' ? {type:a, kalai:talaKalai, nadai:talaNadai} : {...a});
-      talaType = p.type || 'suladi'; talaChapuPreset = p.chapuPreset || 'khanda';
-      $('#talaJaati').value = talaJaati;
-      $('#talaKalai').value = talaKalai;
-      $('#talaNadai').value = talaNadai;
-      $('#talaType').value = talaType;
-      $('#talaChapuPreset').value = talaChapuPreset;
-      $('#talaDwiNadaiBtn').value = talaDwiNadai ? 'yes' : 'no';
-      $('#talaMukhi').value = talaMukhi;
-      talaUpdateTypeVisibility();
-      renderTalaSequence();
-      if(p.bpm) talaSetBpm(p.bpm);
-      if(p.tick && p.tick!==talaTickSound) talaSetTickSound(p.tick);
-      talaLoadedId = p.id; talaRenderLoadedLine();
-      toast('Loaded — '+p.name);
-    });
-    chip.querySelector('button').addEventListener('click',(e)=>{
+      const btn = e.target.closest('button[data-tsc]');
+      const act = btn ? btn.dataset.tsc : 'load';
       e.stopPropagation();
+      if(act==='load'){ talaLoadPattern(p); return; }
+      if(act==='play'){ talaLoadPattern(p); if(!talaPlaying) talaStart(); return; }
+      if(act==='ren'){ talaOpenRename(p); return; }
       // Soft-delete rather than splice out of the array: a hard delete disappears from Drive's
       // merge view entirely, so the next sync (pulling in an older snapshot that still has this
       // pattern, from before the delete or from another device) sees "record I don't have locally"
@@ -21566,7 +21640,7 @@ function talaRenderLoadedLine(){
 }
 $('#talaLoadedLine').addEventListener('click', e=>{
   const p = (S.talaPatterns||[]).find(x=>x.id===talaLoadedId && !x.deletedAt); if(!p) return;
-  if(e.target.closest('[data-tren]')){ talaRenameId = p.id; $('#talaSaveTitle').textContent = 'Rename this tala'; $('#talaSaveName').value = p.name; openModal('m-tala-save'); $('#talaSaveName').focus(); return; }
+  if(e.target.closest('[data-tren]')){ talaOpenRename(p); return; }
   if(e.target.closest('[data-tupd]')){
     if(talaType==='suladi' && !talaAngas.length){ toast('Build a pattern first'); return; }
     const old = JSON.parse(JSON.stringify(p));
