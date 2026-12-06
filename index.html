@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04q -->
+<!-- Build: 2027-01-04r -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2036,6 +2036,7 @@
   .lk-badge.on{display:inline-block}
   .nv-btn.primary .lk-badge{background:#fff;color:var(--gold-ink)}
   .cls-notchip.auto{border-style:dashed}
+  .cls-notnote{font-size:.7rem;font-weight:700;color:var(--muted);margin-left:2px}
   .cls-notchip.auto i{font-style:normal;font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-left:4px}
   .lk-modal{max-width:820px}
   .lk-acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -2238,15 +2239,17 @@
   [data-theme="dark"] .hu-pill{color:#14181B}
   @media (max-width:900px){ .hu-pill{bottom:calc(78px + env(safe-area-inset-bottom,0px))} }
   .rg-list{display:flex;flex-direction:column;gap:4px}
-  .rg-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line-soft);border-radius:10px;background:var(--card)}
+  .rg-seek{flex:1 0 100%;display:flex;align-items:center;gap:8px;font-size:.7rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .rg-seek input{flex:1;min-width:0;height:24px;accent-color:var(--gold);margin:0}
+  .rg-row{flex-wrap:wrap;display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line-soft);border-radius:10px;background:var(--card)}
   label.rg-row{cursor:pointer}
   label.rg-row:has(input:checked){border-color:var(--gold);background:var(--gold-bg-subtle)}
   .rg-row input{width:18px;height:18px;accent-color:var(--gold);flex:0 0 auto}
   .rg-play{width:30px;height:30px;border-radius:50%;border:none;background:var(--gold);color:#fff;font-size:.72rem;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;letter-spacing:-2px}
   .rg-play.on{background:var(--ink)}
   [data-theme="dark"] .rg-play{color:#14181B}
-  .rg-open{flex:1 1 auto;min-width:0;font:inherit;text-align:left;border:none;background:none;padding:0;color:var(--ink);cursor:pointer}
-  .rg-main{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .rg-open{flex:1 1 0%;min-width:0;font:inherit;text-align:left;border:none;background:none;padding:0;color:var(--ink);cursor:pointer}
+  .rg-main{display:flex;flex-direction:column;min-width:0;flex:1 1 0%}
   .rg-main b{font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rg-main small{font-size:.74rem;color:var(--muted)}
   .rg-main .rg-desc{color:var(--ink);opacity:.85;font-weight:600}
@@ -4769,9 +4772,18 @@ function loadState(){
   try{ const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }
   catch(e){ storageOK = false; return null; }
 }
+var _persistQuiet = false, _noticeT = 0;
 function persist(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ storageOK = false; }
+  if(!_persistQuiet) syncNoticeSoon();
+}
+/* Instant notice: a real save tells sync straight away (a short pause lets quick changes travel as one upload).
+   It only asks scheduleSync() to look — the upload and the Merge pop-up work exactly as before. Background
+   housekeeping saves (persistLazy) stay quiet, and nothing is sent while Tala / Tanpura plays. */
+function syncNoticeSoon(){
+  clearTimeout(_noticeT);
+  _noticeT = setTimeout(()=>{ try{ if(!gToken || pendingRemote || tpPlaying || talaPlaying) return; scheduleSync(); }catch(e){} }, 250);
 }
 let _persistLazyTimer = null;
 // A debounced version of persist() for low-priority state changes (last-viewed pane, filter
@@ -4780,7 +4792,7 @@ let _persistLazyTimer = null;
 // on large datasets, which can cause brief UI freezes on mobile.
 function persistLazy(){
   if(_persistLazyTimer) clearTimeout(_persistLazyTimer);
-  _persistLazyTimer = setTimeout(persist, 500);
+  _persistLazyTimer = setTimeout(()=>{ _persistQuiet = true; try{ persist(); }finally{ _persistQuiet = false; } }, 500);
 }
 let S = loadState() || { students:[], classes:[], payments:[], seq:{stu:1, cls:1, pay:1} };
 // ── Schema versioning ──
@@ -13335,10 +13347,13 @@ let interactiveConnectInFlight = false;
 var startupHeadsUpPending=false, startupHeadsUpTimer=null;
 function startupSyncGate(){
   startupHeadsUpPending=true;
-  startupHeadsUpTimer=setTimeout(()=>{
+  const check=(again)=>{
     const conflictOpen=$('#m-conflict') && $('#m-conflict').classList.contains('open');
-    if(!conflictOpen) finishStartupSync();       // while you're deciding a conflict, keep waiting for the decision
-  }, 12000);
+    if(conflictOpen) return;                      // while you're deciding a conflict, keep waiting for the decision
+    if(again && (initialSyncBusy || silentRefreshInFlight)){ startupHeadsUpTimer=setTimeout(()=>check(false), 18000); return; }   // Drive is still answering: wait a bit more (30 s at most)
+    finishStartupSync();
+  };
+  startupHeadsUpTimer=setTimeout(()=>check(true), 12000);
 }
 var driveStartupDone=false;   // Drive's first sign-in + sync attempt of this session has finished (either way)
 function finishStartupSync(){
@@ -13784,15 +13799,18 @@ async function driveUpload(id, body, name){
     {method:'POST', headers:{'Content-Type':'multipart/related; boundary='+boundary}, body:mp});
   return r.json();
 }
+var syncAgain=false, syncPending=false;
 async function pushToDrive(){
-  if(!gToken || driveBusy) return;
-  driveBusy=true; setDriveStatus('Syncing…');
+  if(!gToken) return;
+  if(driveBusy){ syncAgain=true; return; }       // an upload is already running: look again when it ends
+  driveBusy=true; syncPending=false; setDriveStatus('Syncing…');
+  let failed=false;
   try{
     const f=await driveFind();
     if(f && S.meta.driveModified && f.modifiedTime!==S.meta.driveModified){
       // the other device saved meanwhile: nothing is uploaded until you choose (Merge / Keep this device / Use Drive copy)
       const remote=await driveDownload(f.id);
-      driveBusy=false;
+      driveBusy=false; syncAgain=false;
       offerConflict(remote, f);
       return;
     }
@@ -13815,9 +13833,11 @@ async function pushToDrive(){
       }catch(e){}
     }
   }catch(e){
+    failed=true;
     if(e.message!=='auth') setDriveStatus(navigator.onLine===false?'Offline — will sync when back online':'Sync error — will retry automatically', 'var(--gold-ink)');
   }
   driveBusy=false;
+  if(syncAgain){ syncAgain=false; if(!failed) scheduleSync(); }
 }
 var driveInitialRan=false, initialSyncBusy=false;
 async function initialSync(){
@@ -13879,6 +13899,7 @@ $('#conflictKeepLocal').addEventListener('click',()=>{
   closeModal('m-conflict');
   renderAll();
   pushToDrive();
+  refreshHeadsUpIfOpen();
   finishStartupSync();
 });
 $('#conflictUseRemote').addEventListener('click',()=>{
@@ -13945,7 +13966,7 @@ function scheduleSync(){
     renderPendingSyncBadge();
   }
   setDriveStatus('Syncing…');
-  clearTimeout(syncTimer);
+  clearTimeout(syncTimer); syncPending=true;
   syncTimer=setTimeout(pushToDrive, 4000);
 }
 $('#btnDrive').addEventListener('click',()=>{
@@ -14135,6 +14156,7 @@ function checkDayRollover(){
   if(dayRollDismissed) return;
   if(dstr(new Date())!==TODAY){ $('#dayRollBar').style.display='flex'; updateDaybarStacking(); }
 }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ try{ if(gToken && !pendingRemote && !tpPlaying && !talaPlaying && navigator.onLine!==false){ clearTimeout(_noticeT); scheduleSync(); if(syncPending){ clearTimeout(syncTimer); pushToDrive(); } } }catch(e){} } });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkDayRollover(); if(gToken && navigator.onLine!==false && typeof scheduleSync==='function') scheduleSync(); if(tpPlaying && tpCtx && tpCtx.state==='suspended') tpCtx.resume(); if(talaPlaying && talaCtx && talaCtx.state==='suspended') talaCtx.resume(); } });
 setInterval(checkDayRollover, 5*60*1000);
 $('#dayRollRefresh').addEventListener('click',()=>location.reload());
@@ -15959,6 +15981,11 @@ function notSetLearnt(sid, nid, on){
 }
 // a class's links = notations picked + titles found in its topic − ones removed by hand
 function clsSrc(){ return clsKind==='own-lesson' ? 'own-practice' : 'teaching'; }
+/* the links this class has RIGHT NOW: while its pop-up is open that includes what you typed but haven't saved yet */
+function clsEffIds(c){
+  try{ if(c && editingClassId===c.cid && $('#m-class').classList.contains('open') && $('#cTopic') && c.kind!=='own-lesson') return clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff, clsNotOk).filter(id=>notById(id)); }catch(e){}
+  return ((c && c.notationIds)||[]).filter(id=>notById(id));
+}
 function clsNotationIds(topic, picked, off, ok, src){
   const found = notDetectInTopic(topic, src || clsSrc());
   const ids = [...new Set([...(picked||[]), ...found])];
@@ -15990,7 +16017,7 @@ function notLinkPastOnce(){
 }
 function notButtonsForClass(c){
   if(!c || c.kind==='own-lesson') return '';
-  let ids = (c.notationIds||[]).filter(id=>notById(id)), fromLast = false;
+  let ids = clsEffIds(c), fromLast = false;
   if(!ids.length){
     // nothing linked yet (class just started): what this student was on in their previous class
     const prev = S.classes.filter(x=>x.cid!==c.cid && x.kind!=='own-lesson' && x.studentIds.some(s=>c.studentIds.includes(s)) && (x.notationIds||[]).length &&
@@ -16112,8 +16139,18 @@ function clsRenderNotLinks(){
   const box = $('#cNotLinks'); if(!box) return;
   const ids = clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff, clsNotOk);
   const tw = notWords(($('#cTopic')||{}).value||'');
-  box.innerHTML = ids.map(id=>{ const n = notById(id), auto = !clsNotOk.includes(id) && !(n && notTitleInWords(tw, n)); return '<span class="cls-notchip'+(auto?' auto':'')+'"><button type="button" data-opennot="'+id+'" title="'+(auto?'Linked automatically from the topic — not checked yet':'Open the notation')+'">&#128196; '+esc(n.title)+(auto?' <i>auto</i>':'')+'</button><button type="button" data-clsnotx="'+id+'" aria-label="Unlink '+esc(n.title)+'">&#10005;</button></span>'; }).join('');
+  const ec = S.classes.find(x=>x.cid===editingClassId), savedIds = (ec && ec.notationIds) || [];
+  /* "tap to confirm": a link the app made from the topic that you haven't confirmed yet (new, or an older automatic one) */
+  box.innerHTML = ids.map(id=>{ const n = notById(id), auto = !clsNotOk.includes(id) && (!savedIds.includes(id) || !(n && notTitleInWords(tw, n))); return auto
+      ? '<span class="cls-notchip auto"><button type="button" data-clsnotok="'+id+'" title="Linked from the topic — tap to confirm it">&#10003; '+esc(n.title)+' <i>tap to confirm</i></button><button type="button" data-opennot="'+id+'" aria-label="Open the notation" title="Open the notation">&#128196;</button><button type="button" data-clsnotx="'+id+'" aria-label="Unlink '+esc(n.title)+'">&#10005;</button></span>'
+      : '<span class="cls-notchip"><button type="button" data-opennot="'+id+'" title="Open the notation">&#128196; '+esc(n.title)+'</button><button type="button" data-clsnotx="'+id+'" aria-label="Unlink '+esc(n.title)+'">&#10005;</button></span>'; }).join('');
   if(ids.length) box.insertAdjacentHTML('afterbegin','<span class="cls-notlbl">Linked:</span>');
+  if(ids.length && clsLinksUnsaved()) box.insertAdjacentHTML('beforeend','<span class="cls-notnote">Saves with the class</span>');
+}
+function clsLinksUnsaved(c){
+  c = c || S.classes.find(x=>x.cid===editingClassId); if(!c || c.kind==='own-lesson') return false;
+  const live = clsEffIds(c), saved = (c.notationIds||[]).filter(id=>notById(id));
+  return live.length!==saved.length || live.some(id=>!saved.includes(id));
 }
 function clsRenderTopicSug(){
   const box = $('#cTopicSug'); if(!box) return;
@@ -16129,6 +16166,8 @@ document.addEventListener('click', e=>{
     inp.value = v.slice(0, v.length-seg.length) + (v.length>seg.length && !/\s$/.test(v.slice(0, v.length-seg.length)) ? ' ' : '') + n.title;
     if(!clsNotPicked.includes(id)) clsNotPicked.push(id); clsNotOff = clsNotOff.filter(x=>x!==id); if(!clsNotOk.includes(id)) clsNotOk.push(id);
     $('#cTopicSug').innerHTML=''; clsRenderNotLinks(); inp.focus(); return; }
+  const ok = e.target.closest('[data-clsnotok]');
+  if(ok){ const id = ok.dataset.clsnotok; if(!clsNotOk.includes(id)) clsNotOk.push(id); if(!clsNotPicked.includes(id)) clsNotPicked.push(id); clsNotOff = clsNotOff.filter(v=>v!==id); clsRenderNotLinks(); toast('Linked — saves with the class'); return; }
   const x = e.target.closest('[data-clsnotx]');
   if(x){ const id = x.dataset.clsnotx; clsNotPicked = clsNotPicked.filter(v=>v!==id); if(!clsNotOff.includes(id)) clsNotOff.push(id); clsRenderNotLinks(); }
 });
@@ -17309,8 +17348,10 @@ function clsLearntState(id){
   return {c, sids, all: sids.every(sid=>notLearnt(sById(sid), id))};
 }
 { const _r = clsRenderNotLinks; clsRenderNotLinks = function(){ _r.apply(this, arguments);
-    $$('#cNotLinks .cls-notchip').forEach(ch=>{ const x = ch.querySelector('[data-clsnotx]'); if(!x) return; const id = x.dataset.clsnotx, st = clsLearntState(id); if(!st) return;
+    $$('#cNotLinks .cls-notchip:not(.auto)').forEach(ch=>{ const x = ch.querySelector('[data-clsnotx]'); if(!x) return; const id = x.dataset.clsnotx, st = clsLearntState(id); if(!st) return;
       x.insertAdjacentHTML('beforebegin', '<button type="button" class="cls-learnt'+(st.all?' on':'')+'" data-clslearnt="'+id+'" title="'+(st.all?'Learnt \u2014 tap to set back to Learning':'Mark this notation learnt for '+st.sids.map(firstName).join(' & '))+'">'+(st.all?'&#10003; Learnt':'Mark learnt')+'</button>'); }); }; }
+{ const _r2 = clsRenderNotLinks; let _t = 0; clsRenderNotLinks = function(){ _r2.apply(this, arguments);
+    clearTimeout(_t); _t = setTimeout(()=>{ try{ const c = S.classes.find(x=>x.cid===editingClassId); if(c && c.kind!=='own-lesson' && $('#m-class').classList.contains('open')){ _r2.apply(this, arguments); renderClsRemind(); renderClsRecs(c); } }catch(e){} }, 180); }; }
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-clslearnt]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   const id = b.dataset.clslearnt, st = clsLearntState(id); if(!st) return;
@@ -17632,9 +17673,11 @@ function recGroupHTML(recs, o){
     const cls = o.cls ? recClassesOf(r).find(x=>x.studentIds.includes(o.cls)) : null;
     const meta = [fmtDuration(r.durationSec), fmtRecDate(r.createdAt), cls ? 'class '+fmtD(cls.date) : ''].filter(Boolean).join(' · ');
     const main = '<span class="rg-main"><b>'+esc(r.title||'(untitled)')+'</b><small>'+(r.notes ? '<span class="rg-desc">'+esc(r.notes)+'</span> \u00b7 ' : '')+esc(meta)+'</small></span>';
-    const play = '<button type="button" class="rg-play" data-rgplay="'+r.id+'" title="Play">&#9654;</button>';
-    if(o.check) return '<label class="rg-row sm-item'+(o.check(r)?' on':'')+'"><input type="checkbox" data-smk="r:'+r.id+'"'+(o.check(r)?' checked':'')+'>'+play+main+'</label>';
-    return '<div class="rg-row">'+play+'<button type="button" class="rg-open" data-rgopen="'+r.id+'" title="Open this recording">'+main+'</button>'+(o.unlink ? '<button type="button" class="lk-x" data-rgx="'+r.id+'" title="Unlink from this class">&#10005;</button>' : '')+'</div>';
+    const live = rgPlaying===r.id && rgAudio && !rgAudio.paused;
+    const play = '<button type="button" class="rg-play'+(live?' on':'')+'" data-rgplay="'+r.id+'" title="Play">'+(live?'&#10074;&#10074;':'&#9654;')+'</button>';
+    const seek = live ? rgSeekHTML() : '';
+    if(o.check) return '<label class="rg-row sm-item'+(o.check(r)?' on':'')+'"><input type="checkbox" data-smk="r:'+r.id+'"'+(o.check(r)?' checked':'')+'>'+play+main+seek+'</label>';
+    return '<div class="rg-row">'+play+'<button type="button" class="rg-open" data-rgopen="'+r.id+'" title="Open this recording">'+main+'</button>'+(o.unlink ? '<button type="button" class="lk-x" data-rgx="'+r.id+'" title="Unlink from this class">&#10005;</button>' : '')+seek+'</div>';
   };
   const sorted = recs.slice().sort((a,b)=>(a.title||'').localeCompare(b.title||'', undefined, {numeric:true}) || (a.createdAt||0)-(b.createdAt||0));
   if(o.flat || (!o.check && !sorted.some(r=>r.albumId && (S.recordingAlbums||[]).some(a=>a.id===r.albumId)))) return '<div class="rg-list">'+sorted.map(row).join('')+'</div>';
@@ -17647,25 +17690,48 @@ function recGroupHTML(recs, o){
       '<div class="rg-list">'+g.recs.map(row).join('')+'</div></div>'; }).join('');
 }
 let rgAudio = null, rgPlaying = '';
+function rgClock(t){ t = Math.max(0, Math.floor(t||0)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
+function rgSeekHTML(){ return '<div class="rg-seek"><span class="rg-t0">0:00</span><input type="range" min="0" max="1000" step="1" value="0" aria-label="Playback position"><span class="rg-t1">0:00</span></div>'; }
+function rgDur(){ const d = rgAudio && rgAudio.duration; if(isFinite(d) && d>0) return d; const r = S.recordings.find(x=>x.id===rgPlaying); return (r && r.durationSec) || 0; }
+function rgSeekUpdate(){
+  if(!rgAudio) return; const d = rgDur(), t = rgAudio.currentTime;
+  document.querySelectorAll('.rg-seek').forEach(w=>{ const inp = w.querySelector('input');
+    if(!w._drag && d>0) inp.value = Math.min(1000, Math.round(t/d*1000));
+    w.querySelector('.rg-t0').textContent = rgClock(w._drag && d>0 ? inp.value/1000*d : t); w.querySelector('.rg-t1').textContent = d>0 ? rgClock(d) : '--:--'; });
+}
+function rgSeekAdd(id){
+  document.querySelectorAll('.rg-seek').forEach(x=>x.remove());
+  $$('[data-rgplay="'+id+'"]').forEach(b=>{ const row = b.closest('.rg-row'); if(row) row.insertAdjacentHTML('beforeend', rgSeekHTML()); });
+  rgSeekUpdate();
+}
+function rgStopUI(){ rgPlaying = ''; document.querySelectorAll('.rg-seek').forEach(x=>x.remove()); $$('[data-rgplay].on').forEach(x=>{ x.classList.remove('on'); x.innerHTML = '&#9654;'; }); }
+document.addEventListener('pointerdown', e=>{ const w = e.target.closest && e.target.closest('.rg-seek'); if(w) w._drag = true; }, true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev, ()=>{ document.querySelectorAll('.rg-seek').forEach(w=>{ w._drag = false; }); rgSeekUpdate(); }, true));
+document.addEventListener('input', e=>{
+  const inp = e.target.closest && e.target.closest('.rg-seek input'); if(!inp || !rgAudio) return;
+  const d = rgDur(); if(d>0){ try{ rgAudio.currentTime = inp.value/1000*d; }catch(_){} } rgSeekUpdate();
+});
+document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('.rg-seek')){ e.stopPropagation(); } }, true);
 document.addEventListener('click', async e=>{
   const o = e.target.closest('[data-rgopen]'); if(o){ openRecordingView(o.dataset.rgopen); return; }
   const b = e.target.closest('[data-rgplay]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
-  const id = b.dataset.rgplay;
-  $$('[data-rgplay]').forEach(x=>{ x.classList.remove('on'); x.innerHTML = '&#9654;'; });
+  const id = b.dataset.rgplay, was = rgPlaying;
+  rgStopUI();
   if(rgAudio){ rgAudio.pause(); }
-  if(rgPlaying===id){ rgPlaying = ''; return; }
+  if(was===id) return;
   const r = S.recordings.find(x=>x.id===id); if(!r) return;
   rgPlaying = id; b.classList.add('on'); b.innerHTML = '&#8230;';
   try{
     const x = await recMenuFetch(r); if(!x || !x.blob || rgPlaying!==id) throw 0;
-    if(!rgAudio){ rgAudio = new Audio(); rgAudio.addEventListener('ended', ()=>{ rgPlaying=''; $$('[data-rgplay].on').forEach(x=>{ x.classList.remove('on'); x.innerHTML='&#9654;'; }); }); }
+    if(!rgAudio){ rgAudio = new Audio(); rgAudio.addEventListener('ended', rgStopUI); rgAudio.addEventListener('timeupdate', rgSeekUpdate); rgAudio.addEventListener('loadedmetadata', rgSeekUpdate); }
     if(rgAudio.src) URL.revokeObjectURL(rgAudio.src);
     rgAudio.src = URL.createObjectURL(x.blob); await rgAudio.play();
     $$('[data-rgplay="'+id+'"]').forEach(x=>{ x.classList.add('on'); x.innerHTML = '&#10074;&#10074;'; });
+    rgSeekAdd(id);
   }catch(err){ if(rgPlaying===id){ rgPlaying=''; b.classList.remove('on'); b.innerHTML='&#9654;'; toast('Could not play this recording'); } }
 }, true);
-document.addEventListener('click', e=>{ if(e.target.closest('.modal-backdrop') && !e.target.closest('.modal')) { if(rgAudio) rgAudio.pause(); } });
+document.addEventListener('click', e=>{ if(e.target.closest('.modal-backdrop') && !e.target.closest('.modal')) { if(rgAudio) rgAudio.pause(); rgStopUI(); } });
 // pick a recording to attach to a class (class pop-up and Links)
 function clsAttachRecording(cls, after){
   const list = Array.isArray(cls) ? cls : [cls]; if(!list.length) return;
@@ -17754,7 +17820,7 @@ $('#asNo').addEventListener('click', ()=>{ asTodo = null; closeModal('m-asksent'
 
 /* ---- Send class materials: pick notation + recordings, share as separate files or download each ---- */
 let smClass = null, smItems = [], smBlobs = new Map(), smShowAll = false, smBatch = 0;
-function smPieces(c){ return (c.notationIds||[]).map(notById).filter(Boolean); }
+function smPieces(c){ return clsEffIds(c).map(notById).filter(Boolean); }
 function smDirect(c){ return recActive().filter(r=>(r.classIds||[]).includes(c.cid)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); }
 function smViaPiece(c){ const ids = smPieces(c).map(n=>n.id), d = new Set(smDirect(c).map(r=>r.id)); return recActive().filter(r=>!d.has(r.id) && r.linkedNotationId && ids.includes(r.linkedNotationId)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); }
 function smHasMaterial(c){ return !!(c && c.kind!=='own-lesson' && (smPieces(c).some(n=>n.hasPdf) || smDirect(c).length || smViaPiece(c).length)); }
@@ -17770,7 +17836,7 @@ function openSendMaterials(c){
   smPieces(c).forEach(n=>smItems.push({key:'n:'+n.id, kind:'not', obj:n, on:false, off:!n.hasPdf}));
   smDirect(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'class', obj:r, on:true}));
   smViaPiece(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'piece', obj:r, on:false}));
-  $('#smSub').textContent = recClassLabel(c)+((c.topic||'').trim() ? ' — '+c.topic : '');
+  $('#smSub').textContent = recClassLabel(c)+((c.topic||'').trim() ? ' — '+c.topic : '')+(clsLinksUnsaved(c) ? ' · includes links not saved yet' : '');
   const canShare = !!(navigator.share && navigator.canShare);
   $('#smShare').style.display = canShare ? '' : 'none';
   $('#smShare').classList.toggle('gold', canShare); $('#smDownload').classList.toggle('gold', !canShare);
@@ -18027,7 +18093,7 @@ function renderClsRecs(c){
   if(!c || c.kind==='own-lesson'){ box.innerHTML = ''; box.style.display = 'none'; return; }
   box.style.display = '';
   const direct = recActive().filter(r=>(r.classIds||[]).includes(c.cid));
-  const nids = (c.notationIds||[]).filter(id=>notById(id));
+  const nids = clsEffIds(c);
   const viaPiece = recActive().filter(r=>!direct.includes(r) && r.linkedNotationId && nids.includes(r.linkedNotationId));
   const pids = [...new Set(viaPiece.map(r=>r.linkedNotationId))];
   box.innerHTML = '<div class="cls-recs-h">Recordings</div>'+
