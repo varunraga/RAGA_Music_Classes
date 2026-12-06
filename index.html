@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04r -->
+<!-- Build: 2027-01-04s -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -17498,7 +17498,8 @@ function renderClsTaught(){
   if(!t || (!t.sug.length && !t.recs.length)){ box.innerHTML = ''; box.style.display = 'none'; return; }
   box.style.display = '';
   box.innerHTML = '<div class="cls-recs-h">Also link when you save</div>'+
-    t.sug.map(x=>{ const n = notById(x.id), k = 'n:'+x.id, on = clsTaughtOnKey(k, x.score>=85);
+    t.sug.map(x=>{ const n = notById(x.id), k = 'n:'+x.id, on = clsTaughtOnKey(k, false);   // near matches start unticked: a link is always your own tap
+
       return '<label class="ct-item'+(on?' on':'')+'"><input type="checkbox" data-ct="'+k+'"'+(on?' checked':'')+'><span class="ct-main"><b>'+esc(n.title)+'</b><small>'+esc(x.why)+'</small></span></label>'; }).join('')+
     t.recs.map(r=>{ const k = 'r:'+r.id, on = clsTaughtOnKey(k, true);
       return '<label class="ct-item'+(on?' on':'')+'"><input type="checkbox" data-ct="'+k+'"'+(on?' checked':'')+'><span class="ct-main"><b>&#9835; '+esc(r.title||'(untitled)')+'</b><small>Recorded during this class \u00b7 '+fmtDuration(r.durationSec)+'</small></span></label>'; }).join('')+
@@ -17507,7 +17508,7 @@ function renderClsTaught(){
 $('#cTaught').addEventListener('change', e=>{ const k = e.target.dataset.ct; if(!k) return; if(e.target.checked){ clsTaughtOn.add(k); clsTaughtOff.delete(k); } else { clsTaughtOff.add(k); clsTaughtOn.delete(k); } e.target.closest('.ct-item').classList.toggle('on', e.target.checked); });
 function clsTaughtApply(c){
   const t = clsTaughtSugs(); if(!t || t.c.cid!==c.cid) return;
-  t.sug.forEach(x=>{ if(clsTaughtOnKey('n:'+x.id, x.score>=85)){ if(!clsNotPicked.includes(x.id)) clsNotPicked.push(x.id); if(!clsNotOk.includes(x.id)) clsNotOk.push(x.id); clsNotOff = clsNotOff.filter(v=>v!==x.id); } });
+  t.sug.forEach(x=>{ if(clsTaughtOnKey('n:'+x.id, false)){ if(!clsNotPicked.includes(x.id)) clsNotPicked.push(x.id); if(!clsNotOk.includes(x.id)) clsNotOk.push(x.id); clsNotOff = clsNotOff.filter(v=>v!==x.id); } });
   t.recs.forEach(r=>{ if(clsTaughtOnKey('r:'+r.id, true)) recSetClass(r, c.cid, true); });
 }
 // entry points: the class pop-up and the student's Repertoire
