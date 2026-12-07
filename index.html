@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04y -->
+<!-- Build: 2027-01-04z -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5217,6 +5217,9 @@ const now = new Date();
 const TODAY = dstr(now);
 const addDaysS = (s,n)=>{ const d=parseD(s); d.setDate(d.getDate()+n); return dstr(d); };
 const TOMORROW = addDaysS(TODAY,1);
+/* Relative-day word for WhatsApp messages: 'today' / 'tomorrow' / 'yesterday', or '' for any other day (callers then use the weekday + date).
+   Worked out from the clock at the moment the message is made, so a message never says 'today' for a day that has passed. */
+function relDayWord(date){ const t=dstr(new Date()); return date===t ? 'today' : (date===addDaysS(t,1) ? 'tomorrow' : (date===addDaysS(t,-1) ? 'yesterday' : '')); }
 const CURM = TODAY.slice(0,7);
 const monthKey = s => s.slice(0,7);
 const monthLabel = m => { const [y,mo]=m.split('-'); return new Date(+y,mo-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'}); };
@@ -5299,9 +5302,15 @@ function setMatStatus(cid, sid, val){
 /* ---------- After marking material sent: WhatsApp the RAGA student/parent that it's on the website ----------
    Personal students get their material on WhatsApp directly, so this is only offered for RAGA Shiksha students. */
 function matWaText(classes){
-  const d=classes.map(c=>c.date).sort().map(x=>{ const t=parseD(x); return t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); });
-  const many=d.length>1, list=many ? d.slice(0,-1).join(', ')+' and '+d[d.length-1] : d[0];
-  return 'Hello! The material'+(many?'s':'')+' for the class'+(many?'es':'')+' on '+list+' '+(many?'have':'has')+' been uploaded on the RAGA Shiksha website. Please check '+(many?'them':'it')+'.';
+  const items=[]; classes.map(c=>c.date).sort().forEach(x=>{
+    const it=relDayWord(x)||parseD(x).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    if(!items.includes(it)) items.push(it);
+  });
+  const many=classes.length>1, isWord=items.length===1 && /^(today|tomorrow|yesterday)$/.test(items[0]);
+  let what;
+  if(items.length===1) what = isWord ? items[0]+'\u2019s '+(many?'classes':'class') : 'the '+(many?'classes':'class')+' on '+items[0];
+  else what = 'the classes of '+items.slice(0,-1).join(', ')+' and '+items[items.length-1];
+  return 'Hello! The material'+(many?'s':'')+' for '+what+' '+(many?'have':'has')+' been uploaded on the RAGA Shiksha website. Please check '+(many?'them':'it')+'.';
 }
 
 
@@ -5440,7 +5449,7 @@ function rsCreditMessage(sid){
   const c0=S.classes.filter(c=>c.kind!=='own-lesson' && c.date>=TODAY && c.att[sid]==='Scheduled' && rsStatus(c,sid)==='nocredit').sort(byDateTime)[0];
   const L=['Hello '+firstName(sid)+' \u{1F64F}',''];
   L.push(c0
-    ? 'Your class on '+fmtD(c0.date)+' at '+fmtTime12(c0.time)+' can\u2019t be scheduled yet as you have no credits left on Raga Shiksha. Please buy at least 1 credit.'
+    ? 'Your class '+(relDayWord(c0.date)||('on '+fmtD(c0.date)))+' at '+fmtTime12(c0.time)+' can\u2019t be scheduled yet as you have no credits left on Raga Shiksha. Please buy at least 1 credit.'
     : 'Your upcoming class can\u2019t be scheduled yet as you have no credits left on Raga Shiksha. Please buy at least 1 credit.');
   L.push('','Let me know once it\u2019s done so that I can schedule the class accordingly.','','Thank you!');
   return L.join('\n');
@@ -7287,7 +7296,7 @@ function prefillClassLink(ev){
   hint.textContent = link ? 'Filled in from '+firstName(from.id)+'\u2019s earlier class \u2014 change it if the link has expired.' : '';
   refreshLinkSend();
 }
-const classLinkMessage = (st,date,time,link) => 'Hello '+firstName(st.id)+',\n\nHere is the link for your class on '+fmtD(date)+' at '+fmtTime12(time)+':\n'+link;
+const classLinkMessage = (st,date,time,link) => 'Hello '+firstName(st.id)+',\n\nHere is the link for your class '+(relDayWord(date)||('on '+fmtD(date)))+' at '+fmtTime12(time)+':\n'+link;
 function refreshLinkSend(){
   const box=$('#cLinkSend'); if(!box) return;
   const link=$('#cLink').value.trim(), ppl=classLinkPeople();
