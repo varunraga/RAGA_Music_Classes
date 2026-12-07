@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04z -->
+<!-- Build: 2027-01-05a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2362,6 +2362,7 @@
   .pc-hn{font-size:.7rem;font-weight:800;color:var(--gold-ink);background:var(--gold-bg-subtle);border-radius:999px;padding:1px 8px;margin-left:4px;letter-spacing:0}
   .pc-fold{font:inherit;font-size:.84rem;font-weight:700;color:var(--gold-ink);background:var(--gold-bg-subtle);border:1px dashed var(--gold);border-radius:12px;padding:9px 12px;width:100%;text-align:left;cursor:pointer}
   #profClasses tr.pc-mrow{padding:0}
+  #profClasses tr.pc-sub .pc-month{margin-left:16px;width:calc(100% - 16px)}
   .pc-month{display:flex;align-items:center;gap:10px;width:100%;font:inherit;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;cursor:pointer;color:var(--ink)}
   .pc-month[aria-expanded="true"]{border-color:transparent;background:none;padding:6px 4px 0}
   .pc-mt{font-weight:800;font-size:.9rem;flex:0 0 auto}
@@ -5222,6 +5223,16 @@ const TOMORROW = addDaysS(TODAY,1);
 function relDayWord(date){ const t=dstr(new Date()); return date===t ? 'today' : (date===addDaysS(t,1) ? 'tomorrow' : (date===addDaysS(t,-1) ? 'yesterday' : '')); }
 const CURM = TODAY.slice(0,7);
 const monthKey = s => s.slice(0,7);
+/* Financial year (India: April to March). fyStartOf('2026-04-10') -> 2026, fyStartOf('2027-02') -> 2026; fyLabel(2026) = 'FY 2026-27'. */
+const fyStartOf = s => { const y=+s.slice(0,4), m=+s.slice(5,7); return m>=4 ? y : y-1; };
+const CURFY = fyStartOf(CURM);
+/* <option>s for a list of 'YYYY-MM' months, grouped under their financial year when the list reaches into more than one */
+function monthOptsHTML(months){
+  const opt=m=>'<option value="'+m+'">'+monthLabel(m)+'</option>';
+  const fys=[...new Set(months.map(fyStartOf))];
+  if(fys.length<2) return months.map(opt).join('');
+  return fys.map(fy=>'<optgroup label="'+fyLabel(fy)+'">'+months.filter(m=>fyStartOf(m)===fy).map(opt).join('')+'</optgroup>').join('');
+}
 const monthLabel = m => { const [y,mo]=m.split('-'); return new Date(+y,mo-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'}); };
 const fmtD = s => parseD(s).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
 const fmtDFull = s => parseD(s).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
@@ -6593,7 +6604,7 @@ $('#placeFilter').addEventListener('change',renderStudents);
    ===================================================== */
 let profileId=null;
 let profOlderFor=null;
-let profHistFor=null, profUpOpen=false, profHistF='', profMonthOpen=new Set();   // class history: which student, upcoming unfolded, filter, open months   // the profile whose older classes (before the last 4 months) are opened
+let profHistFor=null, profUpOpen=false, profHistF='', profMonthOpen=new Set(), profFYOpen=new Set();   // class history: which student, upcoming unfolded, filter, open months   // the profile whose older classes (before the last 4 months) are opened
 function openProfile(id){ profileId=id; renderProfile(); go('student'); }
 /* ---------- student profile: tick classes / payments to total them ---------- */
 let profSelFor=null, profSelClasses=new Set(), profSelPays=new Set(), profShownClasses=[], profShownPays=[], profStudent=null;
@@ -6708,7 +6719,7 @@ function renderProfile(){
   $('#profClasses').style.display = hist.length?'':'none';
   $('#profOlder').style.display = 'none';
   const prevM = (()=>{ const d = new Date(+CURM.slice(0,4), +CURM.slice(5,7)-2, 1); return d.getFullYear()+'-'+pad(d.getMonth()+1); })();
-  if(profHistFor!==st.id){ profHistFor = st.id; profUpOpen = false; profHistF = ''; profMonthOpen = new Set([CURM, prevM]); }
+  if(profHistFor!==st.id){ profHistFor = st.id; profUpOpen = false; profHistF = ''; profMonthOpen = new Set([CURM, prevM]); profFYOpen = new Set(); }
   const isUp = c=>{ const v = c.att[st.id]; return c.date>=TODAY && v!=='Completed' && v!=='Absent' && !CANC.includes(v); };
   const upcoming = hist.filter(isUp).sort((a,b)=> a.date===b.date ? toMin(a.time)-toMin(b.time) : (a.date<b.date?-1:1));
   const past = hist.filter(c=>!isUp(c));
@@ -6759,14 +6770,28 @@ function renderProfile(){
   if(pastF.length){
     html.push(hrow('<b>'+(profHistF ? HF.find(x=>x[0]===profHistF)[1] : 'History')+'</b> <span class="pc-hn">'+pastF.length+'</span>', '', 'pc-sec'));
     const months = new Map(); pastF.forEach(c=>{ const m = c.date.slice(0,7); if(!months.has(m)) months.set(m, []); months.get(m).push(c); });
-    [...months.entries()].forEach(([m, cs])=>{
-      const all = past.filter(c=>c.date.slice(0,7)===m);
+    const winMin = addMonthsKey(CURM,-2);   // this month and the 2 before always show as months
+    const sumOf = all=>{
       const done = all.filter(c=>c.att[st.id]==='Completed'), canc = all.filter(c=>CANC.includes(c.att[st.id])).length, abs = all.filter(c=>c.att[st.id]==='Absent').length;
       const matN = done.filter(c=>matStatus(c,st.id)!=='na'), matS = matN.filter(c=>matStatus(c,st.id)==='sent').length;
+      return [done.length+' completed', canc ? canc+' cancelled' : '', abs ? abs+' absent' : '', matN.length ? 'material '+matS+'/'+matN.length+' sent' : ''].filter(Boolean).join(' · ');
+    };
+    const monthLine = (m, cs, sub)=>{
       const open = profMonthOpen.has(m) || !!profHistF;
-      const sum = [done.length+' completed', canc ? canc+' cancelled' : '', abs ? abs+' absent' : '', matN.length ? 'material '+matS+'/'+matN.length+' sent' : ''].filter(Boolean).join(' · ');
-      html.push(hrow('<button type="button" class="pc-month" data-pcmonth="'+m+'" aria-expanded="'+open+'"><span class="pc-mt">'+monthLabel(m)+'</span><span class="pc-ms">'+sum+'</span><span class="pc-chev">'+(open?'▴':'▾')+'</span></button>', '', 'pc-mrow'));
+      html.push(hrow('<button type="button" class="pc-month" data-pcmonth="'+m+'" aria-expanded="'+open+'"><span class="pc-mt">'+monthLabel(m)+'</span><span class="pc-ms">'+sumOf(past.filter(c=>c.date.slice(0,7)===m))+'</span><span class="pc-chev">'+(open?'▴':'▾')+'</span></button>', '', 'pc-mrow'+(sub?' pc-sub':'')));
       if(open) cs.forEach(c=>html.push(rowHTML(c)));
+    };
+    const fyDone = new Set();
+    [...months.entries()].forEach(([m, cs])=>{
+      const fy = fyStartOf(m);
+      if(m>=winMin || fy>=CURFY){ monthLine(m, cs, false); return; }
+      // a financial year that has finished folds into one line; tap it to see its months
+      const fo = profFYOpen.has(fy) || !!profHistF;
+      if(!fyDone.has(fy)){
+        fyDone.add(fy);
+        html.push(hrow('<button type="button" class="pc-month pc-fy" data-pcfy="'+fy+'" aria-expanded="'+fo+'"><span class="pc-mt">'+fyLabel(fy)+'</span><span class="pc-ms">'+sumOf(past.filter(c=>c.date.slice(0,7)<winMin && fyStartOf(c.date)===fy))+'</span><span class="pc-chev">'+(fo?'▴':'▾')+'</span></button>', '', 'pc-mrow'));
+      }
+      if(fo) monthLine(m, cs, true);
     });
   } else if(profHistF){ html.push(hrow('<span class="muted">No classes match.</span>', '', 'pc-sec')); }
   tb.innerHTML = html.join('');
@@ -6869,6 +6894,7 @@ $('#profHistChips').addEventListener('click', e=>{ const b = e.target.closest('[
 $('#profClasses tbody').addEventListener('click', e=>{
   let b;
   if((b = e.target.closest('[data-pcup]'))){ profUpOpen = b.dataset.pcup==='1'; renderProfile(); return; }
+  if((b = e.target.closest('[data-pcfy]'))){ const fy = +b.dataset.pcfy; if(profFYOpen.has(fy)) profFYOpen.delete(fy); else profFYOpen.add(fy); renderProfile(); return; }
   if((b = e.target.closest('[data-pcmonth]'))){ const m = b.dataset.pcmonth; if(profMonthOpen.has(m)) profMonthOpen.delete(m); else profMonthOpen.add(m); renderProfile(); return; }
   // tapping a class row opens it (not when using the tick box, a button or a link inside it)
   const tr = e.target.closest('tr[data-pcrow]'); if(!tr || e.target.closest('input,button,a,label,.mat-quick,select')) return;
@@ -9270,7 +9296,7 @@ $('#calSched').addEventListener('click',()=>openClassModal());
 function refreshMonthSelect(sel, includeAll){
   const cur = sel.value;
   sel.innerHTML = includeAll ? '<option value="all">All months</option>' : '';
-  monthsWithData().forEach(m=>sel.insertAdjacentHTML('beforeend','<option value="'+m+'">'+monthLabel(m)+'</option>'));
+  sel.insertAdjacentHTML('beforeend', monthOptsHTML(monthsWithData()));
   sel.value = [...sel.options].some(o=>o.value===cur) ? cur : CURM;
 }
 let billPicked = new Set(), billStats = {}, billShown = [], billShowSettled = false;
@@ -9617,7 +9643,7 @@ function cancelPayEdit(){
 }
 $('#payCancelEdit').addEventListener('click',()=>{ cancelPayEdit(); closeModal('m-pay'); });
 $('#payFilterStu').addEventListener('change',renderPayments);
-let payShowOlder=false;
+let payShowOlder=false, payFYOpen=new Set();   // register: older months unfolded; which finished financial years are open
 function deletePayment(pid){
   const p=S.payments.find(x=>x.pid===pid); if(!p) return;
   const st=sById(p.studentId);
@@ -9647,13 +9673,14 @@ function renderPayments(){
   $('#paymentsEmpty').style.display = list.length?'none':'';
   $('#paymentsTable').style.display = list.length?'':'none';
   const sorted=[...list].sort((a,b)=> a.date<b.date?1:(a.date>b.date?-1:0));
-  const recent=new Set([CURM, addMonthsKey(CURM,-1), addMonthsKey(CURM,-2)]);
+  const winMin=addMonthsKey(CURM,-2);   // this month and the 2 before always show as months
   const groups={}; sorted.forEach(p=>{ const k=monthKey(p.date); (groups[k] ||= []).push(p); });
   const keys=Object.keys(groups).sort().reverse();
-  const shownKeys = payShowOlder ? keys : keys.filter(k=>k>=addMonthsKey(CURM,-2));
-  const olderN = keys.length-shownKeys.length;
+  const winKeys=keys.filter(k=>k>=winMin);
+  const curOlder=keys.filter(k=>k<winMin && fyStartOf(k)>=CURFY);       // older months of the financial year we are in
+  const fyKeys={}; keys.filter(k=>k<winMin && fyStartOf(k)<CURFY).forEach(k=>{ (fyKeys[fyStartOf(k)] ||= []).push(k); });   // finished financial years
   const forM = m => { const y=m.slice(0,4); return y===CURM.slice(0,4) ? parseD(m+'-01').toLocaleDateString('en-IN',{month:'long'}) : monthLabel(m); };
-  shownKeys.forEach(k=>{
+  const monthBlock = k=>{
     const g=groups[k], tot=g.reduce((t,p)=>t+p.amount,0);
     tb.insertAdjacentHTML('beforeend','<tr class="mon-row"><td colspan="6"><span>'+monthLabel(k)+'</span><span>'+RUPEE.format(tot)+' · '+g.length+' payment'+(g.length===1?'':'s')+'</span></td></tr>');
     g.forEach(p=>{
@@ -9667,10 +9694,20 @@ function renderPayments(){
           (p.receiptName?'<button type="button" data-preceipt="'+p.pid+'">&#128206; View receipt</button>':'')+
           '<button type="button" data-pdel="'+p.pid+'" style="color:var(--red)">&#128465; Delete</button></span></span></td></tr>');
     });
+  };
+  winKeys.forEach(monthBlock);
+  if(payShowOlder) curOlder.forEach(monthBlock);
+  if(list.length && !winKeys.length) tb.insertAdjacentHTML('beforeend','<tr class="mon-row"><td colspan="6"><span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">No payments in the last 3 months</span><span></span></td></tr>');
+  if(curOlder.length) tb.insertAdjacentHTML('beforeend','<tr class="mon-row more-row"><td colspan="6"><button type="button" class="link-btn" id="payOlderBtn">'+(payShowOlder?'▾ Hide older months':'▸ Older months ('+curOlder.length+')')+'</button><span></span></td></tr>');
+  // a financial year that has finished folds into one line; tap it to see its months
+  Object.keys(fyKeys).map(Number).sort((x,y)=>y-x).forEach(fy=>{
+    const ks=fyKeys[fy], g=ks.reduce((a,k)=>a.concat(groups[k]),[]), tot=g.reduce((t,p)=>t+p.amount,0), open=payFYOpen.has(fy);
+    const part=winKeys.some(k=>fyStartOf(k)===fy);   // the last months of that year are still showing above
+    tb.insertAdjacentHTML('beforeend','<tr class="mon-row fy-row"><td colspan="6"><button type="button" class="link-btn fy-btn" data-payfy="'+fy+'" aria-expanded="'+open+'">'+(open?'▾ ':'▸ ')+fyLabel(fy)+(part?' <span class="muted fy-part">· up to '+monthLabel(ks[0])+'</span>':'')+'</button><span>'+RUPEE.format(tot)+' · '+g.length+' payment'+(g.length===1?'':'s')+'</span></td></tr>');
+    if(open) ks.forEach(monthBlock);
   });
-  if(list.length && !shownKeys.length) tb.insertAdjacentHTML('beforeend','<tr class="mon-row"><td colspan="6"><span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">No payments in the last 3 months</span><span></span></td></tr>');
-  if(olderN || payShowOlder) tb.insertAdjacentHTML('beforeend','<tr class="mon-row more-row"><td colspan="6"><button type="button" class="link-btn" id="payOlderBtn">'+(payShowOlder?'▾ Show only the last 3 months':'▸ Older months ('+olderN+')')+'</button><span></span></td></tr>');
   const ob=$('#payOlderBtn'); if(ob) ob.addEventListener('click',()=>{ payShowOlder=!payShowOlder; renderPayments(); });
+  tb.querySelectorAll('[data-payfy]').forEach(bt=>bt.addEventListener('click',()=>{ const fy=+bt.dataset.payfy; if(payFYOpen.has(fy)) payFYOpen.delete(fy); else payFYOpen.add(fy); renderPayments(); }));
   $('#payTotalHint').textContent=(fs ? 'Total from '+firstName(fs)+': ' : 'Total received: ')+RUPEE.format(list.reduce((t,p)=>t+p.amount,0));
   tb.querySelectorAll('[data-pedit]').forEach(b=>b.addEventListener('click',()=>startPayEdit(b.dataset.pedit)));
   tb.querySelectorAll('[data-pdel]').forEach(b=>b.addEventListener('click',()=>deletePayment(b.dataset.pdel)));
@@ -10060,7 +10097,7 @@ function fillMonthOpts(sel, firstDefault){
   const cur=sel.value;
   if(!sel.dataset.mw){ sel.dataset.mw='1'; sel.addEventListener('change',()=>{ sel.dataset.user='1'; }); }
   sel.innerHTML='<option value="all">All months</option>';
-  monthsWithData().forEach(m=>sel.insertAdjacentHTML('beforeend','<option value="'+m+'">'+monthLabel(m)+'</option>'));
+  sel.insertAdjacentHTML('beforeend', monthOptsHTML(monthsWithData()));
   if(sel.dataset.user && [...sel.options].some(o=>o.value===cur)){ sel.value=cur; return; }   // keep what you picked
   // first time: the month just finished (or whatever the report asks for)
   const want = firstDefault || addMonthsKey(CURM,-1);
@@ -10662,7 +10699,7 @@ function repMonthlyReview(months){
 function fillMirRange(){
   const f=$('#rMirFrom'), t=$('#rMirTo'); if(!f||!t) return;
   const ms=[...new Set(monthsWithData().concat([mirAddMonths(CURM,-1)]))].filter(m=>m<=CURM).sort().reverse();
-  const opts=ms.map(m=>'<option value="'+m+'">'+monthLabel(m)+'</option>').join('');
+  const opts=monthOptsHTML(ms);
   [[f,'from'],[t,'to']].forEach(([el,k])=>{ const cur=el.value; el.innerHTML=opts; el.value = ms.includes(cur) ? cur : mirAddMonths(CURM,-1); if(!el.value) el.value=ms[0]; });
 }
 function repMirRange(){
@@ -11055,7 +11092,7 @@ function openStmtPick(sid){
   $('#stmtTitle').textContent='Statement \u2014 '+st.name;
   $('#stmtSub').textContent='Pick a month, or All months for the full history.';
   const ms=[...new Set(S.classes.filter(c=>c.studentIds.includes(sid)).map(c=>monthKey(c.date)).concat(S.payments.filter(p=>p.studentId===sid).map(p=>p.month)))].sort().reverse();
-  $('#stmtMonth').innerHTML='<option value="all">All months</option>'+ms.map(m=>'<option value="'+m+'">'+monthLabel(m)+'</option>').join('');
+  $('#stmtMonth').innerHTML='<option value="all">All months</option>'+monthOptsHTML(ms);
   const pm=addMonthsKey(CURM,-1); $('#stmtMonth').value = ms.includes(pm) ? pm : 'all';
   openModal('m-stmt');
 }
