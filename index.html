@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05b -->
+<!-- Build: 2027-01-05c -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1603,10 +1603,24 @@
   .cal-band-shrink{color:var(--gold-ink)}
   .cal-band-shrink::before,.cal-band-shrink::after{border-top-color:var(--gold)}
   .cal-band:hover::before,.cal-band:hover::after{border-top-color:var(--gold)}
-  .cal-now{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--red);opacity:.55;z-index:4;pointer-events:none}
-  .cal-now.today{border-top-width:3px;opacity:1;margin-top:-1px}
+  .cal-now{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--red);opacity:.5;z-index:1;pointer-events:none}   /* other days: a faint guide, behind the class boxes */
+  .cal-now.today{border-top:3px solid var(--red);opacity:1;margin-top:-1px}   /* today: the real line, also behind the class boxes so their text stays readable */
+  .cal-ev.now-in{border-color:var(--red)!important;box-shadow:0 0 0 1px var(--red)}
+  .cal-ev.now-in::after{content:'NOW';position:absolute;right:4px;bottom:3px;background:var(--red);color:#fff;font-size:.6rem;font-weight:800;line-height:1;padding:2px 4px;border-radius:4px;pointer-events:none}
+  .cal-notch{position:absolute;z-index:3;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;pointer-events:none}
+  .cal-notch.l{left:0;border-left:7px solid var(--red)}
+  .cal-notch.r{right:0;border-right:7px solid var(--red)}
   .cal-now.today::before{content:'';position:absolute;left:-6px;top:-6px;width:11px;height:11px;border-radius:50%;background:var(--red)}
   .hour-label{position:relative}
+  .rs-lab{font-size:.78rem;color:var(--muted);font-weight:600}
+  .rs-sort{font:inherit;font-size:.8rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:3px 6px}
+  .rs-seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+  .rs-seg button{flex:1 1 auto;background:transparent;border:0;border-left:1px solid var(--line);padding:8px 10px;font:inherit;font-size:.8rem;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .rs-seg button:first-child{border-left:0}
+  .rs-seg button.on{background:var(--paper);font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
+  .rs-seg .rs-n{color:var(--muted);font-weight:500;margin-left:5px}
+  .rs-seg.scroll{overflow-x:auto;scrollbar-width:none}
+  .rs-seg.scroll::-webkit-scrollbar{display:none}
   .cal-now-tag{position:absolute;right:5px;transform:translateY(-50%);z-index:6;background:var(--red);color:#fff;font-size:.64rem;font-weight:800;line-height:1;padding:3px 5px;border-radius:5px;white-space:nowrap;pointer-events:none}
   /* classes whose time has passed but still have no status */
   .cal-ev.needs-status,.mcal .chip.needs-status{border:1.5px dashed #D97706!important}
@@ -4652,23 +4666,22 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rsPanelTitle" style="max-width:640px">
     <h3 id="rsPanelTitle">Raga Shiksha tracker</h3>
     <div class="sub">Every upcoming Raga Shiksha class by student. A class must be scheduled on the website too, or the student isn&#39;t notified and can&#39;t attend.</div>
-    <input id="rsPanelSearch" class="search-input" placeholder="Search student…" style="width:100%;margin-top:10px" aria-label="Search students in the Raga Shiksha tracker" autocomplete="off">
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0">
-      <button type="button" class="btn tiny" data-rsrange="7">Next 7 days</button>
-      <button type="button" class="btn tiny" data-rsrange="nextweek">Next week</button>
-      <button type="button" class="btn tiny" data-rsrange="30">Next 30 days</button>
-      <button type="button" class="btn tiny" data-rsrange="all">All upcoming</button>
-      <span style="flex:1"></span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <input id="rsPanelSearch" class="search-input" placeholder="Search student…" style="flex:1 1 180px;min-width:0;margin:0" aria-label="Search students in the Raga Shiksha tracker" autocomplete="off">
       <a class="btn tiny gold" href="https://ragashiksha.com/dashboard" target="_blank" rel="noopener" style="text-decoration:none">Open Raga Shiksha &#8599;</a>
     </div>
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px"><span class="tiny" style="color:var(--muted);min-width:42px">Sort</span>
-      <button type="button" class="btn tiny" data-rssort="student">Student A&ndash;Z</button>
-      <button type="button" class="btn tiny" data-rssort="date">Earliest first</button></div>
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px"><span class="tiny" style="color:var(--muted);min-width:42px">Show</span>
-      <button type="button" class="btn tiny" data-rsstatus="all">All</button>
-      <button type="button" class="btn tiny" data-rsstatus="yet">Yet to schedule</button>
-      <button type="button" class="btn tiny" data-rsstatus="nocredit">No credits</button>
-      <button type="button" class="btn tiny" data-rsstatus="done">&#10003; Scheduled</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 5px">
+      <span class="rs-lab">When</span>
+      <label class="rs-lab" style="display:flex;align-items:center;gap:6px;font-weight:500">Sort <select id="rsSortSel" class="rs-sort"><option value="student">Student A&ndash;Z</option><option value="date">Earliest first</option></select></label>
+    </div>
+    <div class="rs-seg" role="group" aria-label="When">
+      <button type="button" data-rsrange="7">7 days</button><button type="button" data-rsrange="nextweek">Next week</button><button type="button" data-rsrange="30">30 days</button><button type="button" data-rsrange="all">All</button>
+    </div>
+    <div class="tiny" id="rsRangeHint" style="color:var(--muted);margin-top:4px"></div>
+    <div class="rs-lab" style="margin:10px 0 5px">Show</div>
+    <div class="rs-seg scroll" role="group" aria-label="Show" style="margin-bottom:14px">
+      <button type="button" data-rsstatus="all">All<span class="rs-n" data-rsn="all"></span></button><button type="button" data-rsstatus="yet">Yet to schedule<span class="rs-n" data-rsn="yet"></span></button><button type="button" data-rsstatus="nocredit">No credits<span class="rs-n" data-rsn="nocredit"></span></button><button type="button" data-rsstatus="done">&#10003; Scheduled<span class="rs-n" data-rsn="done"></span></button>
+    </div>
     <div id="rsPanelBody"></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-raga-site">Close</button></div></div>
   </div>
@@ -9157,12 +9170,27 @@ function classNeedsStatus(c){
 }
 // The red "now" line across today's column (Week view); moved every minute
 function placeCalNow(){
-  $$('#calGrid .cal-now, #calGrid .cal-now-tag').forEach(x=>x.remove());
+  $$('#calGrid .cal-now, #calGrid .cal-now-tag, #calGrid .cal-notch').forEach(x=>x.remove());
+  $$('#calGrid .cal-ev.now-in').forEach(x=>x.classList.remove('now-in'));
   if(calMode!=='week') return;
   const n=new Date(), cells=[...document.querySelectorAll('#calGrid .cal-cell[data-hour="'+n.getHours()+'"]')];
   if(!cells.some(c=>c.dataset.date===TODAY)) return;   // only in the week that contains today
   const top=(n.getMinutes()/60*52)+'px';   // same 52px-per-hour scale the classes use, so the line sits exactly where the time is
   cells.forEach(cell=>{ const ln=document.createElement('div'); ln.className='cal-now'+(cell.dataset.date===TODAY?' today':''); ln.style.top=top; cell.appendChild(ln); });
+  // The line passes behind the class boxes. Where it meets today's class that is happening now, mark that box (red outline, NOW) and put a small notch on each edge at the exact time
+  const tcell=cells.find(c=>c.dataset.date===TODAY), tline=tcell.querySelector('.cal-now.today');
+  if(tline){
+    const y=tline.getBoundingClientRect().top+1.5, col=tcell.getBoundingClientRect();
+    $$('#calGrid .cal-ev.status-scheduled').forEach(ev=>{
+      const r=ev.getBoundingClientRect();
+      if(r.left<col.left-1 || r.right>col.right+1) return;   // today's column only
+      if(y>r.top+2 && y<r.bottom-2){
+        ev.classList.add('now-in');
+        const t=Math.round(y-r.top-1-5)+'px';
+        ev.insertAdjacentHTML('beforeend','<i class="cal-notch l" style="top:'+t+'"></i><i class="cal-notch r" style="top:'+t+'"></i>');
+      }
+    });
+  }
   const lab=cells[0].previousElementSibling;   // the hour label in the left gutter: carry the exact time on the line
   if(lab && lab.classList.contains('hour-label')){ const tg=document.createElement('div'); tg.className='cal-now-tag'; tg.style.top=top; tg.textContent=fmtMin(n.getHours()*60+n.getMinutes()); lab.appendChild(tg); }
 }
@@ -12236,9 +12264,10 @@ function rsRowHTML(e, showName){
 }
 function renderRsPanel(){
   const body=$('#rsPanelBody'); if(!body) return;
-  $$('#m-raga-site [data-rsrange]').forEach(b=>b.classList.toggle('gold', b.dataset.rsrange===rsPanelRange));
-  $$('#m-raga-site [data-rssort]').forEach(b=>b.classList.toggle('gold', b.dataset.rssort===rsPanelSort));
-  $$('#m-raga-site [data-rsstatus]').forEach(b=>b.classList.toggle('gold', b.dataset.rsstatus==='all' ? rsPanelStatus.size===0 : rsPanelStatus.has(b.dataset.rsstatus)));
+  const setOn=(b,on)=>{ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); };
+  $$('#m-raga-site [data-rsrange]').forEach(b=>setOn(b, b.dataset.rsrange===rsPanelRange));
+  $('#rsSortSel').value=rsPanelSort;
+  $$('#m-raga-site [data-rsstatus]').forEach(b=>setOn(b, b.dataset.rsstatus==='all' ? rsPanelStatus.size===0 : rsPanelStatus.has(b.dataset.rsstatus)));
   const qRaw=$('#rsPanelSearch').value.trim(), q=qRaw.toLowerCase();
   const nameOk=e=>!q || rsNm(e).toLowerCase().includes(q);
   const statOk=e=>rsPanelStatus.size===0 || rsPanelStatus.has(rsKey(e));
@@ -12248,14 +12277,11 @@ function renderRsPanel(){
   // 1) Needs attention: exactly the classes counted in the badge (next 3 days: yet to schedule + no credits), earliest first
   const attn=ragaSiteTodo().concat(ragaSiteNoCredit()).filter(e=>nameOk(e)&&statOk(e)).sort(byDate);
   let html='';
-  // Summary for whichever range is selected (use "Next week" to plan the week ahead in one sitting)
+  // Counts sit on the Show buttons (for the chosen range and search); "Next week" also shows its dates
   const sumBase=rsPanelEntries().filter(nameOk);
-  if(sumBase.length){
-    const cy=sumBase.filter(e=>!e.v).length, cn=sumBase.filter(e=>e.v==='nocredit').length, cd=sumBase.filter(e=>e.v==='done').length;
-    const lbl = rsPanelRange==='nextweek' ? 'Next week ('+fmtD(mondayOf(1))+' \u2013 '+fmtD(addDaysS(mondayOf(1),6))+')' : ({'7':'Next 7 days','30':'Next 30 days',all:'All upcoming'}[rsPanelRange]||'');
-    html+='<div style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.88rem"><b>'+lbl+'</b> \u2014 <b>'+sumBase.length+'</b> class'+(sumBase.length===1?'':'es')+': '+
-      '<span style="color:var(--red);font-weight:700">'+cy+' not yet scheduled</span>'+(cn?' \u00b7 '+cn+' waiting on credits':'')+' \u00b7 <span style="color:var(--green);font-weight:700">'+cd+' scheduled</span></div>';
-  }
+  const rsCnt={all:sumBase.length, yet:sumBase.filter(e=>!e.v).length, nocredit:sumBase.filter(e=>e.v==='nocredit').length, done:sumBase.filter(e=>e.v==='done').length};
+  $$('#m-raga-site [data-rsn]').forEach(x=>{ x.textContent=rsCnt[x.dataset.rsn]; });
+  $('#rsRangeHint').textContent = rsPanelRange==='nextweek' ? fmtD(mondayOf(1))+' \u2013 '+fmtD(addDaysS(mondayOf(1),6)) : '';
   // Select all / bulk status for everything currently shown (respects the range, search and Show filters)
   const vis=new Set(attn.map(e=>e.c.cid)); rsPanelEntries().filter(nameOk).filter(statOk).forEach(e=>vis.add(e.c.cid));
   rsTrkVisible=Array.from(vis); rsTrkPick.forEach(k=>{ if(!vis.has(k)) rsTrkPick.delete(k); });
@@ -12310,6 +12336,7 @@ $('#btnRagaTracker').addEventListener('click',()=>{ $('#rsPanelSearch').value=''
 $('#rsPanelSearch').addEventListener('input', renderRsPanel);
 $('#m-raga-site').addEventListener('change',e=>{
   const keep=fn=>{ const m=$('#m-raga-site .modal'), y=m?m.scrollTop:0; fn(); if(m) m.scrollTop=y; };
+  if(e.target.id==='rsSortSel'){ rsPanelSort=e.target.value; renderRsPanel(); return; }
   const pick=e.target.closest('[data-trkpick]');
   if(pick){ if(pick.checked) rsTrkPick.add(pick.dataset.trkpick); else rsTrkPick.delete(pick.dataset.trkpick); keep(renderRsPanel); return; }
   const all=e.target.closest('[data-trkall]');
@@ -12319,8 +12346,6 @@ $('#m-raga-site').addEventListener('click',e=>{
   const keep=fn=>{ const m=$('#m-raga-site .modal'), y=m?m.scrollTop:0; fn(); if(m) m.scrollTop=y; };
   const chip=e.target.closest('[data-rsrange]');
   if(chip){ rsPanelRange=chip.dataset.rsrange; renderRsPanel(); return; }
-  const so=e.target.closest('[data-rssort]');
-  if(so){ rsPanelSort=so.dataset.rssort; renderRsPanel(); return; }
   const sf=e.target.closest('[data-rsstatus]');
   if(sf){
     const k=sf.dataset.rsstatus;
