@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05h -->
+<!-- Build: 2027-01-05i -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1247,6 +1247,10 @@
   .tala-timeline.dense .tala-timeline-beat{width:22px;height:22px;font-size:.62rem;border-radius:5px}
   .tala-timeline.dense .tala-timeline-boxes{gap:3px;padding:4px}
   .tala-timeline-beat small{display:none}
+  .tala-quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0}
+  .tala-quick button{font:inherit;font-size:.82rem;font-weight:600;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+  .tala-quick button:hover{background:var(--gold-bg);border-color:var(--gold)}
+  .tala-planlive{text-align:center;font-size:.82rem;font-weight:600;color:var(--muted);margin:6px 0 0}
   .tala-tpstrip{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);width:fit-content;max-width:100%}
   .tala-tpstrip .lab{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .tala-tpstrip b{font-size:1.15rem;min-width:2.2ch;text-align:center}
@@ -1262,11 +1266,32 @@
   .tala-chips{display:flex;gap:8px;flex-wrap:wrap}
   .tala-chip{font:inherit;font-size:.8rem;font-weight:600;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
   .tala-chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  .tala-train{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px 10px;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
-  .tala-train .field{margin:0}
-  .tala-train label{font-size:.72rem}
-  .tala-train input[type=number],.tala-train select{height:36px;box-sizing:border-box;width:100%}
-  .tala-train .tt-wide{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:.8rem}
+  .tala-train{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .tala-train .tp-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .tala-train .lab{font-size:.74rem;color:var(--muted)}
+  .tala-train .tp-bars{display:flex;align-items:flex-end;height:70px;gap:2px;margin:8px 0 10px}
+  .tala-train .tp-bars div{box-sizing:border-box;min-width:0;overflow:hidden;border-radius:4px 4px 0 0;background:var(--paper);border:1px solid var(--line);display:flex;justify-content:center;padding-top:2px;font-size:.66rem;font-weight:600;color:var(--muted)}
+  .tala-train .tp-bars div.now{background:var(--gold-bg);border-color:var(--gold);color:var(--gold-ink)}
+  .tala-train .tp-row{display:flex;align-items:center;gap:5px;padding:7px 0;border-top:1px solid var(--line)}
+  .tala-train .tp-row .lab{white-space:nowrap}
+  .tala-train .tp-n{width:14px;font-size:.78rem;color:var(--muted);flex:none}
+  .tala-train .tp-st{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+  .tala-train .tp-st button{border:0;background:var(--paper);color:var(--ink);width:28px;height:36px;font-size:1rem;cursor:pointer;padding:0}
+  .tala-train .tp-st input{border:0;border-radius:0;width:40px;height:36px;text-align:center;font-weight:700;font-size:.92rem;padding:0;background:var(--card);box-sizing:border-box;-moz-appearance:textfield}
+  .tala-train .tp-st input::-webkit-outer-spin-button,.tala-train .tp-st input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .tala-train .tp-x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer;width:26px;height:30px;padding:0}
+  .tala-train .tp-acts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .tala-train .tp-ready{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+  .tala-train .tp-ready .tp-pl{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .tala-train .tp-ready .tp-pl button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;font-size:.86rem;font-weight:700;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer}
+  .tala-train .tp-ready .tp-pl button span{font-weight:600;font-size:.74rem;color:var(--muted)}
+  .tala-train .tp-build{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+  .tala-train .tp-build .field{margin:0}
+  .tala-train .tp-build label{font-size:.72rem}
+  .tala-train .tp-build input{height:36px;box-sizing:border-box;width:100%}
+  .tala-train .tp-seg{display:flex;gap:6px;margin-top:4px}
+  .tala-train .tp-seg button{flex:1;font:inherit;font-size:.8rem;font-weight:600;padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+  .tala-train .tp-seg button.on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold-ink)}
   .tala-train-status{font-size:.78rem;color:var(--muted);margin-top:6px;min-height:1em}
   .tala-mixtp{display:flex;align-items:center;gap:8px;font-size:.82rem;margin-top:10px;cursor:pointer}
   .tala-circle-wrap{display:none;width:100%;max-width:360px;margin:0 auto}
@@ -3373,7 +3398,11 @@
                 </div>
               </div>
             </div>
+            <div class="tala-quick" id="talaQuick" style="display:none" role="group" aria-label="Quick start">
+              <button type="button" data-q="adi1">Adi</button><button type="button" data-q="rupakam">Rupakam</button><button type="button" data-q="khandaChapu">Khanda Chapu</button><button type="button" data-q="mishraChapu">Mishra Chapu</button>
+            </div>
             <div class="tala-beat-label" id="talaBeatLabel">Tap Play to begin</div>
+            <div class="tala-planlive" id="talaPlanLive" style="display:none"></div>
             <div class="tala-tpstrip" id="talaTpStrip" style="display:none" role="group" aria-label="Tanpura scale">
               <span class="lab">Tanpura scale</span>
               <button type="button" id="talaTpDown" aria-label="Lower the Tanpura scale">&#9660;</button>
@@ -3420,16 +3449,34 @@
           <div class="tala-practice" id="talaPractice">
             <div class="tala-chips" role="group" aria-label="Practice helpers">
               <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="Play one full cycle with a lighter click before the loop starts">Count-in</button>
-              <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself every few cycles">Tempo trainer</button>
+              <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Tempo plan</button>
               <button type="button" class="tala-chip" id="talaWithTpBtn" aria-pressed="false" title="Start the Tanpura together with the tala">With Tanpura</button>
             </div>
             <div class="tala-train" id="talaTrainBox" style="display:none">
-              <div class="field"><label for="talaTrainMode">Direction</label><select id="talaTrainMode"><option value="up">Up</option><option value="down">Down</option><option value="bounce">Up and down</option></select></div>
-              <div class="field"><label for="talaTrainLow">Low (BPM)</label><input type="number" id="talaTrainLow" min="20" max="250" value="60" inputmode="numeric"></div>
-              <div class="field"><label for="talaTrainHigh">High (BPM)</label><input type="number" id="talaTrainHigh" min="20" max="250" value="80" inputmode="numeric"></div>
-              <div class="field"><label for="talaTrainStep">Change by</label><input type="number" id="talaTrainStep" min="1" max="60" value="4" inputmode="numeric"></div>
-              <div class="field"><label for="talaTrainEvery">Every (cycles)</label><input type="number" id="talaTrainEvery" min="1" max="20" value="2" inputmode="numeric"></div>
-              <label class="tt-wide" id="talaTrainStopRow"><input type="checkbox" id="talaTrainStop"> Stop when it reaches the end</label>
+              <div class="tp-head"><b>Tempo plan</b><span class="lab" id="talaPlanTot"></span></div>
+              <div class="lab">One round is one full cycle of the tala. Each step plays some rounds at one tempo.</div>
+              <div class="tp-bars" id="talaPlanBars" aria-hidden="true"></div>
+              <div id="talaPlanRows"></div>
+              <div class="tp-acts"><button type="button" class="btn small" id="talaPlanAdd">+ Add step</button><button type="button" class="btn small" id="talaPlanReadyBtn" aria-expanded="false">Ready-made plans &#9662;</button></div>
+              <div class="tp-ready" id="talaPlanReady" style="display:none">
+                <div class="tp-pl">
+                  <button type="button" data-plan="warm">Warm-up ramp<span>2 rounds each at 60 to 100</span></button>
+                  <button type="button" data-plan="updown">Up and down<span>60 &rarr; 100 &rarr; 60</span></button>
+                  <button type="button" data-plan="mixed">Mixed tempos<span>4 at 60 &middot; 2 at 80 &middot; 1 at 40 &middot; 4 at 100</span></button>
+                </div>
+                <div class="lab" style="margin-bottom:6px"><b>Build a ramp</b></div>
+                <div class="tp-build">
+                  <div class="field"><label for="talaRampLo">Lowest (BPM)</label><input type="number" id="talaRampLo" min="20" max="250" value="60" inputmode="numeric"></div>
+                  <div class="field"><label for="talaRampHi">Highest (BPM)</label><input type="number" id="talaRampHi" min="20" max="250" value="100" inputmode="numeric"></div>
+                  <div class="field"><label for="talaRampRounds">Rounds at each tempo</label><input type="number" id="talaRampRounds" min="1" max="50" value="2" inputmode="numeric"></div>
+                  <div class="field"><label for="talaRampBy">Change by (BPM)</label><input type="number" id="talaRampBy" min="1" max="100" value="10" inputmode="numeric"></div>
+                </div>
+                <div class="tp-seg" id="talaRampShape"><button type="button" data-shape="up" class="on">Up</button><button type="button" data-shape="down">Down</button><button type="button" data-shape="updown">Up and down</button></div>
+                <button type="button" class="btn gold" id="talaRampGo" style="margin-top:10px;width:100%">Fill the steps</button>
+              </div>
+              <div class="lab">When the plan finishes</div>
+              <div class="tp-seg" id="talaPlanFin"><button type="button" data-f="stop" class="on">Stop</button><button type="button" data-f="repeat">Repeat plan</button><button type="button" data-f="hold">Hold last tempo</button></div>
+              <button type="button" class="btn" id="talaTrainResume" style="display:none;margin-top:10px;width:100%">Resume plan</button>
             </div>
             <div class="tala-train-status" id="talaTrainStatus"></div>
           </div>
@@ -21865,6 +21912,7 @@ function updateTalaFloatBar(){
   showStudioPane = wrap(showStudioPane); go = wrap(go); }
 let talaView = 'hand'; try{ const v = localStorage.getItem('raga_tala_view'); if(v==='circle' || v==='boxes') talaView = 'circle'; }catch(e){}   // the old Boxes view is now the Circle
 function talaViewApply(){ const st = $('.tala-stage'); if(st) st.classList.toggle('circle-view', talaView==='circle'); $$('#talaViewSw button').forEach(b=>b.classList.toggle('on', b.dataset.v===talaView)); if(talaView==='circle') talaCircleKick(); setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 60); }
+$('#talaQuick').addEventListener('click', e=>{ const b = e.target.closest('[data-q]'); if(!b) return; const sel = $('#talaPresetSel'); sel.value = b.dataset.q; sel.dispatchEvent(new Event('change', {bubbles:true})); });
 $('#talaViewSw').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; talaView = b.dataset.v; try{ localStorage.setItem('raga_tala_view', talaView); }catch(err){} talaViewApply(); });
 talaViewApply();   // show the remembered view on load, not just after a tap
 $('#talaDockPlay').addEventListener('click', ()=>$('#talaPlay').click());
@@ -22062,7 +22110,13 @@ function talaCircleIdleText(){ talaCircleCenter(talaPatternName(), (+$('#talaTem
 function renderTalaCircle(){
   const svg = $('#talaCircle'); if(!svg) return;
   const beats = talaCurrentBeats();
-  if(!beats.length){ svg.innerHTML = '<text class="tc-lab" x="200" y="205">Build a pattern to see the cycle</text>'; talaCircleGeo = null; return; }
+  { const q = $('#talaQuick'); if(q) q.style.display = beats.length ? 'none' : ''; }
+  if(!beats.length){
+    svg.innerHTML = '<circle cx="200" cy="200" r="122" fill="none" stroke="var(--line)" stroke-width="30" stroke-dasharray="84 14" opacity=".9" transform="rotate(-96 200 200)"/>'
+      + '<text x="200" y="198" text-anchor="middle" style="font-size:24px;font-weight:700;fill:var(--ink)">Pick a tala</text>'
+      + '<text x="200" y="226" text-anchor="middle" style="font-size:14px;fill:var(--muted)">to see its cycle here</text>';
+    talaCircleGeo = null; return;
+  }
   const n = beats.length, total = beats.reduce((a,b)=>a+(b.durationFrac||1),0), cx=200, cy=200, R=122, W=30;
   const pt=(a,r)=>{ const t=a*Math.PI/180; return [cx+r*Math.sin(t), cy-r*Math.cos(t)]; };
   const arc=(a0,a1,r)=>{ const s0=pt(a0,r), e=pt(a1,r); return 'M'+s0[0].toFixed(1)+' '+s0[1].toFixed(1)+' A'+r+' '+r+' 0 '+((a1-a0)>180?1:0)+' 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1); };
@@ -22116,7 +22170,7 @@ $('#talaTempo').addEventListener('input', ()=>{ if(!talaPlaying) talaCircleIdleT
 /* ---------- Count-in, tempo trainer, Tanpura together ---------- */
 let talaCountIn = false, talaWithTp = false, talaTpStarted = false, talaSchedCycle = 0, talaSchedCycleSeen = -1, talaTrainEnding = false;
 try{ talaCountIn = localStorage.getItem('raga_tala_countin')==='1'; talaWithTp = localStorage.getItem('raga_tala_withtp')==='1'; }catch(e){}
-const talaTrain = {on:false, running:false, paused:false, orig:0, cur:0, dir:1, atCur:0, setting:false};
+const talaTrain = {on:false, running:false, paused:false, orig:0, idx:0, done:0, holding:false, setting:false};
 function talaTpStripSync(){
   const el = $('#talaTpStrip'); if(!el) return;
   el.style.display = talaWithTp ? 'flex' : 'none';
@@ -22139,7 +22193,6 @@ function talaChipSync(){
   $('#talaWithTpBtn').setAttribute('aria-pressed', talaWithTp?'true':'false');
   $('#talaTrainBtn').setAttribute('aria-pressed', talaTrain.on?'true':'false');
   $('#talaTrainBox').style.display = talaTrain.on ? '' : 'none';
-  $('#talaTrainStopRow').style.display = $('#talaTrainMode').value==='bounce' ? 'none' : '';
 }
 $('#talaCountInBtn').addEventListener('click', ()=>{ talaCountIn = !talaCountIn; try{ localStorage.setItem('raga_tala_countin', talaCountIn?'1':'0'); }catch(e){} talaChipSync(); });
 $('#talaWithTpBtn').addEventListener('click', ()=>{
@@ -22150,57 +22203,104 @@ $('#talaWithTpBtn').addEventListener('click', ()=>{
   }
   talaChipSync();
 });
+/* ---------- Tempo plan: steps of "N rounds at X BPM" (a round = one full cycle of the tala) ---------- */
+const TALA_PLAN_TEMPLATES = {warm:[[2,60],[2,70],[2,80],[2,90],[2,100]], updown:[[2,60],[2,80],[2,100],[2,80],[2,60]], mixed:[[4,60],[2,80],[1,40],[4,100]]};
+let talaPlan = {steps:[[2,60],[2,70],[2,80]], finish:'stop', saved:false}, talaRampShape = 'up';
+try{ const j = JSON.parse(localStorage.getItem('raga_tala_plan')||'null'); if(j && Array.isArray(j.steps) && j.steps.length){ talaPlan.steps = j.steps.slice(0,40).map(x=>[+x[0]||1, +x[1]||80]); talaPlan.finish = ['stop','repeat','hold'].includes(j.finish) ? j.finish : 'stop'; talaPlan.saved = true; } }catch(e){}
+function talaPlanClamp(){ talaPlan.steps.forEach(x=>{ x[0] = Math.max(1, Math.min(50, Math.round(+x[0]||1))); x[1] = Math.max(20, Math.min(250, Math.round(+x[1]||80))); }); }
+talaPlanClamp();
+function talaPlanSave(){ try{ localStorage.setItem('raga_tala_plan', JSON.stringify({steps:talaPlan.steps, finish:talaPlan.finish})); }catch(e){} talaPlan.saved = true; }
+function talaPlanRenderBars(now){
+  const el = $('#talaPlanBars'); if(!el) return;
+  const mx = Math.max.apply(null, talaPlan.steps.map(x=>x[1]));
+  el.innerHTML = talaPlan.steps.map((x,i)=>'<div class="'+(i===now?'now':'')+'" style="flex:'+x[0]+';height:'+Math.round(22+48*x[1]/mx)+'px">'+x[1]+'</div>').join('');
+  let rounds = 0, secs = 0, f = 8; try{ f = talaCurrentBeats().reduce((a,b)=>a+(b.durationFrac||1),0) || 8; }catch(e){}
+  talaPlan.steps.forEach(x=>{ rounds += x[0]; secs += x[0]*f*60/x[1]; });
+  $('#talaPlanTot').textContent = rounds+' round'+(rounds===1?'':'s')+' · about '+(secs<90 ? Math.round(secs)+' s' : Math.max(1,Math.round(secs/60))+' min');
+}
+function talaPlanRenderRows(){
+  const stp = (i,k,v,d1,d2,lab)=>'<div class="tp-st"><button type="button" data-i="'+i+'" data-k="'+k+'" data-d="-'+d1+'" aria-label="'+lab+' less">−</button><input type="number" inputmode="numeric" data-i="'+i+'" data-k="'+k+'" value="'+v+'" aria-label="'+lab+'"><button type="button" data-i="'+i+'" data-k="'+k+'" data-d="'+d1+'" aria-label="'+lab+' more">+</button></div>';
+  $('#talaPlanRows').innerHTML = talaPlan.steps.map((x,i)=>'<div class="tp-row"><span class="tp-n">'+(i+1)+'</span>'+stp(i,0,x[0],1,0,'Rounds')+'<span class="lab">rounds at</span>'+stp(i,1,x[1],5,0,'BPM')+'<button type="button" class="tp-x" data-del="'+i+'" aria-label="Remove step '+(i+1)+'">✕</button></div>').join('');
+  talaPlanRenderBars(talaTrain.running ? talaTrain.idx : -1);
+}
+function talaPlanFinSync(){ $$('#talaPlanFin button').forEach(b=>b.classList.toggle('on', b.dataset.f===talaPlan.finish)); }
+$('#talaPlanRows').addEventListener('click', e=>{
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.dataset.del!==undefined){ if(talaPlan.steps.length>1){ talaPlan.steps.splice(+t.dataset.del,1); talaPlanSave(); talaPlanRenderRows(); } else toast('A plan needs at least one step'); return; }
+  if(t.dataset.i!==undefined && t.dataset.d){ const x = talaPlan.steps[+t.dataset.i], k = +t.dataset.k; x[k] += +t.dataset.d; talaPlanClamp(); talaPlanSave(); talaPlanRenderRows(); }
+});
+$('#talaPlanRows').addEventListener('change', e=>{ const t = e.target.closest('input'); if(!t || t.dataset.i===undefined) return; talaPlan.steps[+t.dataset.i][+t.dataset.k] = +t.value; talaPlanClamp(); talaPlanSave(); talaPlanRenderRows(); });
+$('#talaPlanAdd').addEventListener('click', ()=>{ if(talaPlan.steps.length>=40){ toast('That is the most steps a plan can have'); return; } const l = talaPlan.steps[talaPlan.steps.length-1]; talaPlan.steps.push([l[0], l[1]]); talaPlanSave(); talaPlanRenderRows(); });
+$('#talaPlanReadyBtn').addEventListener('click', ()=>{ const r = $('#talaPlanReady'), open = r.style.display==='none'; r.style.display = open ? '' : 'none'; $('#talaPlanReadyBtn').setAttribute('aria-expanded', open); $('#talaPlanReadyBtn').innerHTML = 'Ready-made plans '+(open?'&#9652;':'&#9662;'); });
+function talaPlanUse(steps, msg){ talaPlan.steps = steps; talaPlanClamp(); talaPlanSave(); talaPlanRenderRows(); $('#talaPlanReady').style.display = 'none'; $('#talaPlanReadyBtn').setAttribute('aria-expanded','false'); $('#talaPlanReadyBtn').innerHTML = 'Ready-made plans &#9662;'; toast(msg || 'Plan filled — change any step'); }
+$('#talaPlanReady').addEventListener('click', e=>{ const b = e.target.closest('[data-plan]'); if(!b) return; talaPlanUse(TALA_PLAN_TEMPLATES[b.dataset.plan].map(x=>x.slice())); });
+$('#talaRampShape').addEventListener('click', e=>{ const b = e.target.closest('[data-shape]'); if(!b) return; talaRampShape = b.dataset.shape; $$('#talaRampShape button').forEach(x=>x.classList.toggle('on', x===b)); });
+function talaRampSteps(lo, hi, rounds, by, shape){
+  const up = []; for(let v=lo; v<hi; v+=by) up.push(v); up.push(hi);
+  const seq = shape==='down' ? up.slice().reverse() : shape==='updown' ? up.concat(up.slice(0,-1).reverse()) : up;
+  return seq.map(v=>[rounds, v]);
+}
+$('#talaRampGo').addEventListener('click', ()=>{
+  const n = id=>parseInt($(id).value,10);
+  const lo = n('#talaRampLo'), hi = n('#talaRampHi'), rounds = n('#talaRampRounds'), by = n('#talaRampBy');
+  if(![lo,hi,rounds,by].every(isFinite)){ toast('Fill in all four numbers'); return; }
+  if(lo<20 || hi>250){ toast('Tempos go from 20 to 250 BPM'); return; }
+  if(lo>=hi){ toast('Lowest must be below highest'); return; }
+  if(rounds<1 || by<1){ toast('Rounds and Change by must be at least 1'); return; }
+  const st = talaRampSteps(lo, hi, rounds, by, talaRampShape);
+  if(st.length>40){ toast('That makes '+st.length+' steps — try a bigger Change by'); return; }
+  talaPlanUse(st, 'Ramp ready: '+st.length+' steps — change any of them');
+});
+$('#talaPlanFin').addEventListener('click', e=>{ const b = e.target.closest('[data-f]'); if(!b) return; talaPlan.finish = b.dataset.f; talaPlanSave(); talaPlanFinSync(); });
 $('#talaTrainBtn').addEventListener('click', ()=>{
   talaTrain.on = !talaTrain.on;
-  if(talaTrain.on && !talaPlaying){ const b = +$('#talaTempo').value; $('#talaTrainLow').value = b; $('#talaTrainHigh').value = Math.min(250, b+20); }   // starts from the tempo you have now
+  if(talaTrain.on && !talaPlan.saved && !talaPlaying){ const b = +$('#talaTempo').value; talaPlan.steps = [[2,b],[2,Math.min(250,b+10)],[2,Math.min(250,b+20)]]; }   // first time: starts from the tempo you have now
+  if(talaTrain.on){ talaPlanRenderRows(); talaPlanFinSync(); }
   if(!talaTrain.on) talaTrainEnd();
   talaChipSync();
 });
-$('#talaTrainMode').addEventListener('change', talaChipSync);
-function talaTrainNum(id, lo, hi, def){ const v = parseInt($(id).value,10); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def; }
 function talaTrainSetBpm(v){ talaTrain.setting = true; try{ talaSetBpm(v); }finally{ talaTrain.setting = false; } }
-function talaTrainStatus(txt){ const el=$('#talaTrainStatus'); if(el) el.textContent = txt||''; }
+function talaTrainStatus(txt){ const a = $('#talaTrainStatus'), b = $('#talaPlanLive'); if(a) a.textContent = txt||''; if(b){ b.textContent = txt||''; b.style.display = txt ? '' : 'none'; } }
 function talaTrainBegin(){
-  talaTrain.running = false; talaTrain.paused = false;
+  talaTrain.running = false; talaTrain.paused = false; talaTrain.idx = 0; talaTrain.done = 0; talaTrain.holding = false; $('#talaTrainResume').style.display = 'none';
   if(!talaTrain.on){ talaTrainStatus(''); return; }
-  const lo = talaTrainNum('#talaTrainLow',20,250,60), hi = talaTrainNum('#talaTrainHigh',20,250,80);
-  if(lo>=hi){ toast('Tempo trainer: Low must be below High'); talaTrainStatus('Set Low below High'); return; }
-  const mode = $('#talaTrainMode').value;
-  talaTrain.orig = +$('#talaTempo').value;
-  talaTrain.dir = mode==='down' ? -1 : 1;
-  talaTrain.cur = mode==='down' ? hi : lo; talaTrain.atCur = 0; talaTrain.running = true;
-  talaTrainSetBpm(talaTrain.cur);
+  talaPlanClamp(); talaTrain.orig = +$('#talaTempo').value; talaTrain.running = true;
+  talaTrainSetBpm(talaPlan.steps[0][1]); talaPlanRenderBars(0);
 }
 function talaTrainEnd(){
   if(talaTrain.running && !talaTrain.paused && talaTrain.orig) talaTrainSetBpm(talaTrain.orig);   // your own tempo comes back
-  talaTrain.running = false; talaTrain.paused = false; talaTrainStatus('');
+  talaTrain.running = false; talaTrain.paused = false; talaTrainStatus(''); $('#talaTrainResume').style.display = 'none'; talaPlanRenderBars(-1);
 }
-// called when a new cycle is about to be scheduled; returns true if the trainer wants playback to end here
+// called when a new cycle is about to be scheduled; returns true if the plan wants playback to end here
 function talaTrainCycleStart(){
   if(!talaTrain.running) return false;
   const k = talaSchedCycle + (talaCountIn ? 0 : 1);   // 0 = the count-in cycle, 1 = the first real cycle
-  if(talaTrain.paused){ talaTrainStatus('Trainer paused — you changed the tempo'); return false; }
+  if(talaTrain.paused){ talaTrainStatus('Plan paused — you changed the tempo'); $('#talaTrainResume').style.display = ''; return false; }
   if(k<=0){ talaTrainStatus('Count-in…'); return false; }
-  const lo = talaTrainNum('#talaTrainLow',20,250,60), hi = talaTrainNum('#talaTrainHigh',20,250,80), step = talaTrainNum('#talaTrainStep',1,60,4), every = talaTrainNum('#talaTrainEvery',1,20,2);
-  const mode = $('#talaTrainMode').value, stopEnd = $('#talaTrainStop').checked;
-  if(k>=2){
-    talaTrain.atCur++;
-    if(talaTrain.atCur>=every){
-      talaTrain.atCur = 0;
-      const atLimit = (talaTrain.dir>0 && talaTrain.cur>=hi) || (talaTrain.dir<0 && talaTrain.cur<=lo);
-      if(atLimit){
-        if(mode==='bounce'){ talaTrain.dir = -talaTrain.dir; talaTrain.cur = Math.max(lo, Math.min(hi, talaTrain.cur + talaTrain.dir*step)); }
-        else if(stopEnd){ talaTrainStatus('Reached '+talaTrain.cur+' BPM — stopped'); return true; }
-      } else {
-        talaTrain.cur = Math.max(lo, Math.min(hi, talaTrain.cur + talaTrain.dir*step));
+  const P = talaPlan.steps;
+  if(k>=2 && !talaTrain.holding){
+    talaTrain.done++;
+    const cur = P[Math.min(talaTrain.idx, P.length-1)];
+    if(talaTrain.done>=cur[0]){
+      talaTrain.done = 0; talaTrain.idx++;
+      if(talaTrain.idx>=P.length){
+        if(talaPlan.finish==='stop'){ talaTrain.idx = P.length-1; talaPlanRenderBars(talaTrain.idx); toast('Tempo plan finished'); return true; }
+        if(talaPlan.finish==='repeat') talaTrain.idx = 0;
+        else { talaTrain.idx = P.length-1; talaTrain.holding = true; }
       }
-      talaTrainSetBpm(talaTrain.cur);
     }
   }
-  talaTrainStatus('Trainer · cycle '+k+' · '+talaTrain.cur+' BPM');
+  if(talaTrain.idx>=P.length) talaTrain.idx = P.length-1;
+  const st = P[talaTrain.idx];
+  if((+$('#talaTempo').value)!==st[1]) talaTrainSetBpm(st[1]);
+  talaPlanRenderBars(talaTrain.idx);
+  const nx = P[talaTrain.idx+1], left = st[0]-talaTrain.done;
+  talaTrainStatus(talaTrain.holding ? 'Holding at '+st[1]+' BPM' : 'Step '+(talaTrain.idx+1)+' of '+P.length+' · '+st[1]+' BPM · round '+(talaTrain.done+1)+' of '+st[0]+(nx ? ' · next: '+nx[1]+' BPM' : (talaPlan.finish==='repeat' ? ' · then it repeats' : ' · last step')));
   return false;
 }
-$('#talaTempo').addEventListener('input', ()=>{ if(talaPlaying && talaTrain.running && !talaTrain.setting && !talaTrain.paused){ talaTrain.paused = true; talaTrainStatus('Trainer paused — you changed the tempo'); } });
+$('#talaTrainResume').addEventListener('click', ()=>{ talaTrain.paused = false; $('#talaTrainResume').style.display = 'none'; talaTrainStatus('Plan resumes at the next round'); });
+$('#talaTempo').addEventListener('input', ()=>{ if(talaPlaying && talaTrain.running && !talaTrain.setting && !talaTrain.paused){ talaTrain.paused = true; talaTrainStatus('Plan paused — you changed the tempo'); $('#talaTrainResume').style.display = ''; } });
+talaPlanRenderRows(); talaPlanFinSync();
 talaChipSync();
 
 // A fresh Tala tab opens with Adi (Triputa, Chatushra: | O O) already built, so the first tap on Play works.
