@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05c -->
+<!-- Build: 2027-01-05d -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1617,8 +1617,10 @@
   .rs-seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
   .rs-seg button{flex:1 1 auto;background:transparent;border:0;border-left:1px solid var(--line);padding:8px 10px;font:inherit;font-size:.8rem;color:var(--ink);cursor:pointer;white-space:nowrap}
   .rs-seg button:first-child{border-left:0}
-  .rs-seg button.on{background:var(--paper);font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
+  .rs-seg button.on{background:var(--ink);color:var(--paper);font-weight:700}
   .rs-seg .rs-n{color:var(--muted);font-weight:500;margin-left:5px}
+  .rs-seg button.on .rs-n{color:inherit;opacity:.75}
+  .rs-open{font-size:.88rem;padding:8px 16px;border-radius:9px;text-decoration:none;white-space:nowrap}
   .rs-seg.scroll{overflow-x:auto;scrollbar-width:none}
   .rs-seg.scroll::-webkit-scrollbar{display:none}
   .cal-now-tag{position:absolute;right:5px;transform:translateY(-50%);z-index:6;background:var(--red);color:#fff;font-size:.64rem;font-weight:800;line-height:1;padding:3px 5px;border-radius:5px;white-space:nowrap;pointer-events:none}
@@ -4667,13 +4669,10 @@
     <h3 id="rsPanelTitle">Raga Shiksha tracker</h3>
     <div class="sub">Every upcoming Raga Shiksha class by student. A class must be scheduled on the website too, or the student isn&#39;t notified and can&#39;t attend.</div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <input id="rsPanelSearch" class="search-input" placeholder="Search student…" style="flex:1 1 180px;min-width:0;margin:0" aria-label="Search students in the Raga Shiksha tracker" autocomplete="off">
-      <a class="btn tiny gold" href="https://ragashiksha.com/dashboard" target="_blank" rel="noopener" style="text-decoration:none">Open Raga Shiksha &#8599;</a>
+      <input id="rsPanelSearch" class="search-input" placeholder="Search student…" style="flex:1 1 170px;min-width:0;margin:0" aria-label="Search students in the Raga Shiksha tracker" autocomplete="off">
+      <div class="rs-seg" role="group" aria-label="Sort by" style="flex:0 0 auto"><button type="button" data-rssort="student">Student A&ndash;Z</button><button type="button" data-rssort="date">Earliest first</button></div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 5px">
-      <span class="rs-lab">When</span>
-      <label class="rs-lab" style="display:flex;align-items:center;gap:6px;font-weight:500">Sort <select id="rsSortSel" class="rs-sort"><option value="student">Student A&ndash;Z</option><option value="date">Earliest first</option></select></label>
-    </div>
+    <div class="rs-lab" style="margin:14px 0 5px">When</div>
     <div class="rs-seg" role="group" aria-label="When">
       <button type="button" data-rsrange="7">7 days</button><button type="button" data-rsrange="nextweek">Next week</button><button type="button" data-rsrange="30">30 days</button><button type="button" data-rsrange="all">All</button>
     </div>
@@ -12266,7 +12265,7 @@ function renderRsPanel(){
   const body=$('#rsPanelBody'); if(!body) return;
   const setOn=(b,on)=>{ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); };
   $$('#m-raga-site [data-rsrange]').forEach(b=>setOn(b, b.dataset.rsrange===rsPanelRange));
-  $('#rsSortSel').value=rsPanelSort;
+  $$('#m-raga-site [data-rssort]').forEach(b=>setOn(b, b.dataset.rssort===rsPanelSort));
   $$('#m-raga-site [data-rsstatus]').forEach(b=>setOn(b, b.dataset.rsstatus==='all' ? rsPanelStatus.size===0 : rsPanelStatus.has(b.dataset.rsstatus)));
   const qRaw=$('#rsPanelSearch').value.trim(), q=qRaw.toLowerCase();
   const nameOk=e=>!q || rsNm(e).toLowerCase().includes(q);
@@ -12326,8 +12325,12 @@ function renderRsPanel(){
       if(pairs.length) html+=remHead('Paired / batch classes','#0E7490')+'<div class="tiny" style="color:var(--muted);margin-bottom:8px">Booked on the website once, with both students together &mdash; if either has no credits the class can&#39;t be scheduled.</div>'+pairs.map(cardFor).join('');
     }
   }
+  // "Open Raga Shiksha" sits at the right end of the first heading shown (or on its own line when there is nothing to list)
+  const openBtn='<a class="btn gold rs-open" href="https://ragashiksha.com/dashboard" target="_blank" rel="noopener">Open Raga Shiksha &#8599;</a>';
+  const hi=html.indexOf('class="rem-head"');
+  if(hi>=0){ const ci=html.indexOf('</span></div>',hi); html=html.slice(0,ci)+'</span>'+openBtn+'</div>'+html.slice(ci+'</span></div>'.length); }
   if(!html){
-    html='<div class="empty" style="padding:20px 0">'+(q ? 'No student matches \u201c'+esc(qRaw)+'\u201d with these filters.' : 'No Raga Shiksha classes match these filters in this range.')+'</div>';
+    html='<div style="text-align:right;margin-bottom:6px">'+openBtn+'</div><div class="empty" style="padding:20px 0">'+(q ? 'No student matches \u201c'+esc(qRaw)+'\u201d with these filters.' : 'No Raga Shiksha classes match these filters in this range.')+'</div>';
   }
   body.innerHTML=html;
   const ta=body.querySelector('[data-trkall]'); if(ta) ta.indeterminate = rsTrkPick.size>0 && rsTrkPick.size<vis.size;
@@ -12336,7 +12339,6 @@ $('#btnRagaTracker').addEventListener('click',()=>{ $('#rsPanelSearch').value=''
 $('#rsPanelSearch').addEventListener('input', renderRsPanel);
 $('#m-raga-site').addEventListener('change',e=>{
   const keep=fn=>{ const m=$('#m-raga-site .modal'), y=m?m.scrollTop:0; fn(); if(m) m.scrollTop=y; };
-  if(e.target.id==='rsSortSel'){ rsPanelSort=e.target.value; renderRsPanel(); return; }
   const pick=e.target.closest('[data-trkpick]');
   if(pick){ if(pick.checked) rsTrkPick.add(pick.dataset.trkpick); else rsTrkPick.delete(pick.dataset.trkpick); keep(renderRsPanel); return; }
   const all=e.target.closest('[data-trkall]');
@@ -12346,6 +12348,8 @@ $('#m-raga-site').addEventListener('click',e=>{
   const keep=fn=>{ const m=$('#m-raga-site .modal'), y=m?m.scrollTop:0; fn(); if(m) m.scrollTop=y; };
   const chip=e.target.closest('[data-rsrange]');
   if(chip){ rsPanelRange=chip.dataset.rsrange; renderRsPanel(); return; }
+  const so=e.target.closest('[data-rssort]');
+  if(so){ rsPanelSort=so.dataset.rssort; renderRsPanel(); return; }
   const sf=e.target.closest('[data-rsstatus]');
   if(sf){
     const k=sf.dataset.rsstatus;
