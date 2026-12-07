@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05k -->
+<!-- Build: 2027-01-05l -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -662,6 +662,15 @@
   .nt-tag.taught{color:var(--green-ink);border-color:var(--green-bg);background:rgba(0,200,83,.08)}
   /* notation view */
   #m-notation-view{z-index:75} #m-file-viewer,#m-notation-annotate,#m-notation-versions{z-index:80}
+  @media (max-width:600px){
+    /* the PDF/image viewer fills the whole phone screen — more room for the notation */
+    #m-file-viewer{padding:0}
+    #m-file-viewer .modal{max-width:none!important;width:100vw;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0;padding:12px 12px 10px;display:flex;flex-direction:column;overflow:hidden;animation:none}
+    #m-file-viewer .modal::before{display:none}
+    #m-file-viewer #fileViewerBody{flex:1 1 auto;min-height:0;height:auto!important;max-height:none!important;border-radius:6px}
+    #m-file-viewer .modal-foot{flex:none;margin-top:8px}
+    #m-file-viewer .modal-foot .sub{display:none}
+  }
   .nv-modal{max-width:720px}
   .nv-head{display:flex;align-items:flex-start;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
   .nv-head-main{flex:1 1 auto;min-width:0}
@@ -3776,11 +3785,11 @@
 <div class="modal-backdrop" id="m-file-viewer">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fileViewerTitle" style="max-width:820px">
     <h3 id="fileViewerTitle" style="margin-bottom:0"></h3>
-    <div id="fileViewerZoomBar" style="display:none;align-items:center;gap:10px;margin-top:8px">
+    <div id="fileViewerZoomBar" style="display:none;align-items:center;gap:10px;margin-top:8px;position:sticky;top:0;z-index:5;background:var(--card);padding:4px 0">
       <button type="button" class="btn tiny" id="fileViewerZoomOutBtn" title="Zoom out" style="font-size:1.1rem;line-height:1;padding:4px 12px">−</button>
       <span class="tiny" id="fileViewerZoomLabel" style="min-width:44px;text-align:center;color:var(--muted)">100%</span>
       <button type="button" class="btn tiny" id="fileViewerZoomInBtn" title="Zoom in" style="font-size:1.1rem;line-height:1;padding:4px 12px">+</button>
-      <span class="tiny" style="color:var(--muted)">re-renders sharp at every zoom level — not stretched</span>
+      <span class="tiny" id="fileViewerPageCount" style="margin-left:auto;color:var(--muted)"></span>
     </div>
     <div id="fileViewerBody" style="height:70vh;max-height:70vh;background:#2b2b2b;border-radius:8px;overflow:auto;margin-top:10px;-webkit-overflow-scrolling:touch">
       <div id="fileViewerLoading" class="tiny" style="display:none;color:#ccc;text-align:center;padding:40px 12px"></div>
@@ -6125,15 +6134,17 @@ try{ history.replaceState({t:'view', view:'dashboard'}, ''); }catch(e){}
 // Rendering it ourselves means every platform behaves identically.
 let fileViewerRenderToken = 0;
 let fileViewerPdfDoc = null; // cached loaded PDF, reused across zoom in/out so re-zooming doesn't re-fetch/re-parse
-let fileViewerZoom = 1; // multiplier on top of the fit-to-width base scale — 1 = fit width
-const FILE_VIEWER_ZOOM_MIN = 0.5, FILE_VIEWER_ZOOM_MAX = 2.5, FILE_VIEWER_ZOOM_STEP = 0.25;
+const FILE_VIEWER_ZOOM_DEFAULT = 1.5; // opens at 150%, same as the Kriti viewer — notation text is small at fit-to-width
+let fileViewerZoom = FILE_VIEWER_ZOOM_DEFAULT; // multiplier on top of the fit-to-width base scale — 1 = fit width
+const FILE_VIEWER_ZOOM_MIN = 0.5, FILE_VIEWER_ZOOM_MAX = 3, FILE_VIEWER_ZOOM_STEP = 0.25;
 function openFileViewer(opts){
   const {title, url, mime, filename} = opts;
   $('#fileViewerTitle').textContent = title || filename || 'Preview';
   const img = $('#fileViewerImg'), pages = $('#fileViewerPdfPages'), loading = $('#fileViewerLoading');
   fileViewerRenderToken++; // invalidates any still-in-flight render from a previous open
   fileViewerPdfDoc = null;
-  fileViewerZoom = 1;
+  fileViewerZoom = FILE_VIEWER_ZOOM_DEFAULT;
+  $('#fileViewerPageCount').textContent = '';
   img.style.display = 'none'; img.src = '';
   pages.style.display = 'none'; pages.innerHTML = '';
   loading.style.display = 'none';
@@ -6168,6 +6179,7 @@ async function fileViewerRenderPdf(url){
   const doc = await pdfjsLib.getDocument({data: arrayBuf}).promise;
   if(myToken !== fileViewerRenderToken) return;
   fileViewerPdfDoc = doc;
+  $('#fileViewerPageCount').textContent = doc.numPages+(doc.numPages===1?' page':' pages');
   $('#fileViewerZoomBar').style.display = 'flex';
   fileViewerUpdateZoomLabel();
   await fileViewerRenderPagesAtZoom(myToken);
