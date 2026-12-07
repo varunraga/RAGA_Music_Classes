@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05f -->
+<!-- Build: 2027-01-05g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1085,8 +1085,20 @@
   .tala-acc-head .chev{flex:none;color:var(--muted);transition:transform .15s;display:inline-block}
   .tala-acc.open > .tala-acc-head .chev{transform:rotate(90deg)}
   .tala-acc-head .accsub{margin-left:auto;font-size:.78rem;color:var(--muted);font-weight:600;white-space:nowrap}
-  #talaVidsAccBtn{padding:16px 20px;border-bottom:1px solid var(--line-soft);justify-content:flex-start}
-  #talaVidsAcc .tala-acc-body > .hint{padding:0 20px;font-size:.8rem;color:var(--muted)}
+  .tala-vmain{margin:10px 20px 14px}
+  .tala-vmain-btn{display:flex;align-items:center;gap:10px;width:100%;font:inherit;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+  .tala-vmain-btn .t{font-weight:700;font-size:.95rem}
+  .tala-vmain-btn .s{margin-left:auto;font-size:.8rem;color:var(--muted);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tala-vmain-btn .a{flex:none;color:var(--muted)}
+  .tala-vmain.open > .tala-vmain-btn{background:var(--gold-bg);border-color:var(--gold)}
+  .tala-vmain-body{display:none;margin-top:10px}
+  .tala-vmain.open > .tala-vmain-body{display:block}
+  @media (max-width:760px){ .tala-vmain-btn{flex-wrap:wrap} .tala-vmain-btn .t{flex:1 1 auto} .tala-vmain-btn .s{order:3;flex-basis:100%;margin-left:0;white-space:normal} }
+  .tala-vmain-body .tala-video-box{margin:0 0 10px}
+  #talaVidsAccBtn{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);justify-content:flex-start;margin-top:0!important}
+  #talaVidsAcc.open > #talaVidsAccBtn{border-bottom-left-radius:0;border-bottom-right-radius:0}
+  #talaVidsAcc .tala-acc-body{padding-top:10px}
+  #talaVidsAcc .tala-acc-body > .hint{font-size:.8rem;color:var(--muted);padding:0 2px;margin:0 0 8px!important}
   .tala-acc-body{display:none}
   .tala-acc.open > .tala-acc-body{display:block}
   .tala-video-box.tala-acc.open .tala-video-head{margin-bottom:10px}
@@ -3427,8 +3439,11 @@
           <div class="tala-saved-row" id="talaSavedRow"></div>
           <div id="talaLoadedLine"></div>
 
+          <div class="tala-vmain" id="talaVMain">
+            <button type="button" class="tala-vmain-btn" id="talaVMainBtn" aria-expanded="false"><span class="t">Export Tala Video &amp; My Exports</span><span class="s" id="talaVMainSub">Export this pattern</span><span class="a" id="talaVMainArrow">&#9662;</span></button>
+            <div class="tala-vmain-body">
           <div class="tala-video-box tala-acc" id="talaExportAcc">
-            <button type="button" class="tala-acc-head tala-video-head" id="talaExportAccBtn" aria-expanded="false" style="margin-bottom:0"><span class="chev">&#9656;</span><span>Make a video of this pattern</span><span class="accsub" id="talaExportAccSub"></span></button>
+            <button type="button" class="tala-acc-head tala-video-head" id="talaExportAccBtn" aria-expanded="false" style="margin-bottom:0"><span class="chev">&#9656;</span><span>Make a video of this pattern</span></button>
             <div class="tala-acc-body" style="margin-top:10px">
             <div class="tala-video-grid">
               <div class="field"><label for="talaLoopCount">Loops</label><input type="number" id="talaLoopCount" min="1" max="50" value="10"><span class="tala-loop-est" id="talaExportEst" title="Exporting runs in real time, so keep the screen on for about this long"></span></div>
@@ -3447,7 +3462,7 @@
 
 
           <div class="tala-acc" id="talaVidsAcc">
-          <button type="button" class="panel-head tala-acc-head" id="talaVidsAccBtn" aria-expanded="false" style="margin-top:22px"><span class="chev">&#9656;</span><h3 style="margin:0">Exported videos <span id="talaVidsCount" style="color:var(--muted);font-weight:600"></span></h3></button>
+          <button type="button" class="panel-head tala-acc-head" id="talaVidsAccBtn" aria-expanded="false"><span class="chev">&#9656;</span><h3 style="margin:0">Exported videos <span id="talaVidsCount" style="color:var(--muted);font-weight:600"></span></h3></button>
           <div class="tala-acc-body">
           <div class="hint" style="margin:2px 0 8px">every video you've exported, searchable and shareable anytime</div>
           <div class="not-toolbar">
@@ -3456,9 +3471,11 @@
           <div class="rec-list" id="talaVideoList"></div>
           <div class="empty" id="talaVideoEmpty" style="display:none">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:34px;height:34px;margin-bottom:8px"><path d="M4 6h16v12H4z"/><path d="m10 9 5 3-5 3z"/></svg>
-            <div id="talaVideoEmptyMsg">No exported videos yet — use Export video above to make your first one.</div>
+            <div id="talaVideoEmptyMsg">No exported videos yet — use Make a video above to make your first one.</div>
           </div>
           </div>
+          </div>
+            </div>
           </div>
         </div>
       </div>
@@ -22192,12 +22209,24 @@ renderTalaSequence();
    anytime, not just in the moment right after exporting.
    ===================================================== */
 let talaVideoSearchQuery = '', viewingTalaVideoId = null, viewingTalaVideoBlob = null;
-function talaAccToggle(accId, btnId){ const a = $(accId), open = !a.classList.contains('open'); a.classList.toggle('open', open); $(btnId).setAttribute('aria-expanded', open); }
-$('#talaExportAccBtn').addEventListener('click', ()=>talaAccToggle('#talaExportAcc','#talaExportAccBtn'));
-$('#talaVidsAccBtn').addEventListener('click', ()=>talaAccToggle('#talaVidsAcc','#talaVidsAccBtn'));   // both start closed every time and open only when tapped
+// One button holds both sections. Everything starts closed on every visit; a tap opens it, and opening one of the two closes the other.
+function talaAccToggle(accId, btnId, otherAccId, otherBtnId){
+  const a = $(accId), open = !a.classList.contains('open'); a.classList.toggle('open', open); $(btnId).setAttribute('aria-expanded', open);
+  if(open && otherAccId){ $(otherAccId).classList.remove('open'); $(otherBtnId).setAttribute('aria-expanded', 'false'); }
+}
+$('#talaExportAccBtn').addEventListener('click', ()=>talaAccToggle('#talaExportAcc','#talaExportAccBtn','#talaVidsAcc','#talaVidsAccBtn'));
+$('#talaVidsAccBtn').addEventListener('click', ()=>talaAccToggle('#talaVidsAcc','#talaVidsAccBtn','#talaExportAcc','#talaExportAccBtn'));
+let talaExportNote = '';
+function talaVMainSync(){
+  const n = (S.talaExports||[]).filter(v=>!v.deletedAt).length, sb = $('#talaVMainSub'); if(!sb) return;
+  sb.textContent = talaExportNote || ('Export this pattern · '+n+' saved');
+}
+function talaExportNoteSet(t){ talaExportNote = t || ''; talaVMainSync(); }
+$('#talaVMainBtn').addEventListener('click', ()=>{ const m = $('#talaVMain'), open = !m.classList.contains('open'); m.classList.toggle('open', open); $('#talaVMainBtn').setAttribute('aria-expanded', open); $('#talaVMainArrow').innerHTML = open ? '&#9652;' : '&#9662;'; });
+talaVMainSync();
 function renderTalaVideoList(){
   const listEl = $('#talaVideoList'); if(!listEl) return;
-  { const n = (S.talaExports||[]).filter(v=>!v.deletedAt).length; const c = $('#talaVidsCount'); if(c) c.textContent = '('+n+')'; }
+  { const n = (S.talaExports||[]).filter(v=>!v.deletedAt).length; const c = $('#talaVidsCount'); if(c) c.textContent = '('+n+')'; try{ talaVMainSync(); }catch(e){} }
   const q = talaVideoSearchQuery.toLowerCase();
   const list = (S.talaExports||[]).filter(v => !v.deletedAt && (!q || (v.title||'').toLowerCase().includes(q))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   listEl.innerHTML = '';
@@ -22457,7 +22486,7 @@ async function talaExportVideo(){
     if(tpStartedForExport){ tpStartedForExport = false; try{ tpStop(); }catch(e){} }
   };
 
-  const releaseEarly = ()=>{ talaExporting=false; { const sb = $('#talaExportAccSub'); if(sb) sb.textContent = ''; } talaExportDest=null; try{ keepAliveOsc.stop(); }catch(e){} tpMixCleanup(); };
+  const releaseEarly = ()=>{ talaExporting=false; talaExportNoteSet(''); talaExportDest=null; try{ keepAliveOsc.stop(); }catch(e){} tpMixCleanup(); };
   const videoStream = canvas.captureStream(30);
   const combined = new MediaStream([...videoStream.getVideoTracks(), ...audioDest.stream.getAudioTracks()]);
   // MP4 first (H.264 + AAC — plays everywhere, incl. iPhone/WhatsApp) where this phone can record exactly that; WebM otherwise.
@@ -22511,14 +22540,14 @@ async function talaExportVideo(){
     if(beatGlobalIdx !== lastBeatGlobalIdx){
       lastBeatGlobalIdx = beatGlobalIdx;
       talaClickSound(beat.gesture);
-      $('#talaExportStatus').textContent = 'Loop '+loopNum+' of '+totalLoops; { const sb = $('#talaExportAccSub'); if(sb) sb.textContent = 'Exporting · loop '+loopNum+' of '+totalLoops; }
+      $('#talaExportStatus').textContent = 'Loop '+loopNum+' of '+totalLoops; talaExportNoteSet('Exporting · loop '+loopNum+' of '+totalLoops);
     }
     $('#talaExportProgressFill').style.width = Math.min(100,(elapsed/totalDurSec*100))+'%';
     talaRenderExportFrame(ctx, canvas.width, canvas.height, beat, beatProgress, count, imgBack, imgPalm);
     rafId = requestAnimationFrame(frame);
   }
   function releaseResources(){
-    talaExporting = false; { const sb = $('#talaExportAccSub'); if(sb) sb.textContent = ''; }
+    talaExporting = false; talaExportNoteSet('');
     talaExportDest = null;
     talaExportRecorder = null;
     if(rafId) cancelAnimationFrame(rafId);
