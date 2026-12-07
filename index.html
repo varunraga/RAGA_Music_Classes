@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04w -->
+<!-- Build: 2027-01-04x -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -4389,7 +4389,7 @@
       <div class="nv-card-h"><span class="nv-card-t">Payment</span></div>
       <div class="nf-grid">
         <div class="field nf-full"><label for="payStudent">Student</label><select id="payStudent"></select></div>
-        <div class="field"><label for="payMonth">Billing month</label><select id="payMonth"></select></div>
+        <div class="field"><label for="payMonth">Billing month</label><select id="payMonth"></select><div class="tiny" id="payMonthHint" style="margin-top:4px;color:var(--muted)"></div></div>
         <div class="field"><label for="payDate">Date</label><input id="payDate" type="date"></div>
         <div class="field"><label for="payAmount">Amount (₹)</label><input id="payAmount" type="number" min="1" placeholder="e.g. 3200"></div>
         <div class="field"><label for="payMode">Mode</label><select id="payMode"><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select></div>
@@ -5787,6 +5787,7 @@ $('#qaPay').addEventListener('click',e=>{
 },true);
 function openPayNew(){
   cancelPayEdit(); refreshPayStudents(); refreshMonthSelect($('#payMonth')); $('#payDate').value=TODAY;
+  payUpTo = CURM; payAmountDirty=false; payApplyDefaults();
   openModal('m-pay');
 }
 function openWdNew(){
@@ -6792,16 +6793,36 @@ function renderProfile(){
   profUpdateTotals();
 }
 $('#showArchived').addEventListener('change',renderStudents);
-// "₹ Record" in Monthly billing: opens the payment form with the student, that month and what's still due for it filled in.
+// Default month and amount for a new payment: the OLDEST month that still has something unpaid (up to the month being
+// looked at) — i.e. the month the due was raised in — and just what's still due for that one month, not the running total.
+let payAmountDirty=false, payUpTo=null;
+function payMonthDue(st,m){ return Math.max(0, sumCompleted(st,m)-paidMonth(st.id,m)); }
+function payUnpaidMonths(st,upTo){ return monthsWithData().filter(x=>x<=upTo).sort().filter(x=>payMonthDue(st,x)>0); }
+function payRenderHint(st,m){
+  const el=$('#payMonthHint'); if(!el) return;
+  if(!st || editingPaymentId){ el.textContent=''; return; }
+  const others=payUnpaidMonths(st,payUpTo||CURM).filter(x=>x!==m);
+  el.textContent = others.length ? 'Also unpaid: '+others.map(x=>monthLabel(x)+' '+RUPEE.format(payMonthDue(st,x))).join(' \u00b7 ') : '';
+}
+function payAmountFor(st,m){ if(payAmountDirty) return; const d=payMonthDue(st,m); $('#payAmount').value = d>0 ? d : ''; }
+function payApplyDefaults(){
+  const st=sById($('#payStudent').value);
+  if(!st){ payRenderHint(null); return; }
+  const up=payUpTo||CURM, un=payUnpaidMonths(st,up), m=un[0]||up;
+  if(![...$('#payMonth').options].some(o=>o.value===m)) $('#payMonth').insertAdjacentHTML('beforeend','<option value="'+m+'">'+monthLabel(m)+'</option>');
+  $('#payMonth').value=m;
+  payAmountFor(st,m); payRenderHint(st,m);
+}
+$('#payAmount').addEventListener('input',()=>{ payAmountDirty=true; });
+$('#payStudent').addEventListener('change',()=>{ if(editingPaymentId) return; payAmountDirty=false; payApplyDefaults(); });
+$('#payMonth').addEventListener('change',()=>{ if(editingPaymentId) return; const st=sById($('#payStudent').value); if(!st) return; payAmountFor(st,$('#payMonth').value); payRenderHint(st,$('#payMonth').value); });
+// "₹ Record" in Monthly billing: opens the payment form with the student filled in, the month that student's oldest unpaid due belongs to, and what's still due for that month.
 function recordPaymentFor(sid, m){
   const st=sById(sid); if(!st) return;
   editingPaymentId=null; $('#payCancelEdit').style.display='none'; $('#payFormTitle').textContent='Record a payment';
   refreshPayStudents(); refreshMonthSelect($('#payMonth'));
   $('#payStudent').value=st.id;
-  if(![...$('#payMonth').options].some(o=>o.value===m)) $('#payMonth').insertAdjacentHTML('beforeend','<option value="'+m+'">'+monthLabel(m)+'</option>');
-  $('#payMonth').value=m;
-  const due=sumCompleted(st,m)+carriedForward(st,m)-paidMonth(st.id,m);   // the month's balance, incl. dues carried forward
-  $('#payAmount').value = due>0 ? due : '';
+  payUpTo = m; payAmountDirty=false; payApplyDefaults();
   $('#payDate').value=TODAY; $('#payRef').value='';
   pendingPayReceiptFile=null; payReceiptRemoved=false; $('#payReceiptFile').value=''; $('#payReceiptChip').style.display='none';
   openModal('m-pay'); setTimeout(()=>$('#payAmount').focus({preventScroll:true}),120);
@@ -9540,7 +9561,7 @@ $('#payAdd').addEventListener('click', async ()=>{
 });
 function startPayEdit(pid){
   const p=S.payments.find(x=>x.pid===pid); if(!p) return;
-  editingPaymentId=pid;
+  editingPaymentId=pid; payRenderHint(null);
   goEarnings('personal');
   refreshPayStudents(); refreshMonthSelect($('#payMonth'));
   $('#payStudent').value=p.studentId; $('#payMonth').value=p.month;
