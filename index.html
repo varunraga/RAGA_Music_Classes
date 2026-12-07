@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05j -->
+<!-- Build: 2027-01-05k -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3468,7 +3468,7 @@
               <div class="lab">One round is one full cycle of the tala. Pick a plan type, then set it up.</div>
               <div class="tp-tiles" id="talaPlanTiles" role="radiogroup" aria-label="Plan type">
                 <button type="button" class="tp-tile" role="radio" data-kind="ramp"><b>Gradual ramp</b><span>gradually faster or slower</span></button>
-                <button type="button" class="tp-tile" role="radio" data-kind="updown"><b>Up and down</b><span>faster, then back slower</span></button>
+                <button type="button" class="tp-tile" role="radio" data-kind="updown"><b>Up and down</b><span>low → high → low, or high → low → high</span></button>
                 <button type="button" class="tp-tile" role="radio" data-kind="mixed"><b>Mixed tempos</b><span>your own steps</span></button>
               </div>
               <div class="tp-bars" id="talaPlanBars" aria-hidden="true"></div>
@@ -3479,6 +3479,7 @@
                   <div class="field"><label for="talaRampRounds">Rounds at each tempo</label><input type="number" id="talaRampRounds" min="1" max="50" value="2" inputmode="numeric"></div>
                   <div class="field"><label for="talaRampBy">Change by (BPM)</label><input type="number" id="talaRampBy" min="1" max="100" value="10" inputmode="numeric"></div>
                 </div>
+                <div id="talaRampStartBox" style="display:none;margin-top:10px"><div class="lab">Start from</div><div class="tp-seg" id="talaRampStart"><button type="button" data-s="low" class="on">Low → high → low</button><button type="button" data-s="high">High → low → high</button></div></div>
                 <div class="tp-prev" id="talaPlanPrev"></div>
                 <div class="tp-note" id="talaPlanNote"></div>
                 <div class="tp-chips" id="talaPlanChips"></div>
@@ -22238,14 +22239,13 @@ $('#talaWithTpBtn').addEventListener('click', ()=>{
   talaChipSync();
 });
 /* ---------- Tempo plan: steps of "N rounds at X BPM" (a round = one full cycle of the tala) ---------- */
-const TALA_PLAN_EXAMPLE = [[4,60],[2,80],[1,40],[4,100]];
-let talaPlan = {kind:'ramp', steps:[], custom:null, ramp:{from:60,to:100,rounds:2,by:10}, finish:'stop', saved:false};
+let talaPlan = {kind:'ramp', steps:[], custom:null, ramp:{from:60,to:100,rounds:2,by:10,start:'low'}, finish:'stop', saved:false};
 try{ const j = JSON.parse(localStorage.getItem('raga_tala_plan')||'null');
   if(j && Array.isArray(j.steps) && j.steps.length){
     talaPlan.kind = ['ramp','updown','mixed'].includes(j.kind) ? j.kind : 'mixed';
     talaPlan.steps = j.steps.slice(0,40).map(x=>[+x[0]||1, +x[1]||80]);
     if(Array.isArray(j.custom) && j.custom.length) talaPlan.custom = j.custom.slice(0,40).map(x=>[+x[0]||1, +x[1]||80]);
-    if(j.ramp) talaPlan.ramp = {from:+j.ramp.from||60, to:+j.ramp.to||100, rounds:+j.ramp.rounds||2, by:+j.ramp.by||10};
+    if(j.ramp) talaPlan.ramp = {from:+j.ramp.from||60, to:+j.ramp.to||100, rounds:+j.ramp.rounds||2, by:+j.ramp.by||10, start:j.ramp.start==='high'?'high':'low'};
     talaPlan.finish = ['stop','repeat','hold'].includes(j.finish) ? j.finish : 'stop'; talaPlan.saved = true;
     if(talaPlan.kind==='mixed') talaPlan.custom = talaPlan.steps;
   } }catch(e){}
@@ -22253,7 +22253,7 @@ function talaPlanClamp(){ talaPlan.steps.forEach(x=>{ x[0] = Math.max(1, Math.mi
 function talaPlanSave(){ if(talaPlan.kind==='mixed') talaPlan.custom = talaPlan.steps; try{ localStorage.setItem('raga_tala_plan', JSON.stringify({kind:talaPlan.kind, steps:talaPlan.steps, custom:talaPlan.custom, ramp:talaPlan.ramp, finish:talaPlan.finish})); }catch(e){} talaPlan.saved = true; }
 // Builds a ramp. If the range doesn't divide evenly the last step is rounded to the next whole step (60 to 100 by 30 gives 60, 90, 120),
 // unless that would leave 20-250 BPM, in which case it is rounded the other way. Returns {tempos, note} or {err}.
-function talaRampBuild(kind, from, to, by){
+function talaRampBuild(kind, from, to, by, startHigh){
   if(![from,to,by].every(isFinite)) return {err:'Fill in the tempos and Change by'};
   let lo = from, hi = to;
   if(kind==='updown'){ lo = Math.min(from,to); hi = Math.max(from,to); }
@@ -22268,10 +22268,11 @@ function talaRampBuild(kind, from, to, by){
     if(dir<0 && !note.includes('limit')) note = note.replace('rounded up','rounded down');
   }
   const t = []; for(let i=0;i<=n;i++) t.push(lo + dir*i*by);
-  return {tempos: kind==='updown' ? t.concat(t.slice(0,-1).reverse()) : t, note};
+  const udSeq = startHigh ? t.slice().reverse().concat(t.slice(1)) : t.concat(t.slice(0,-1).reverse());
+  return {tempos: kind==='updown' ? udSeq : t, note};
 }
 function talaPlanFromRamp(){
-  const r = talaPlan.ramp, res = talaRampBuild(talaPlan.kind, r.from, r.to, r.by);
+  const r = talaPlan.ramp, res = talaRampBuild(talaPlan.kind, r.from, r.to, r.by, r.start==='high');
   if(res.err) return res;
   if(!(r.rounds>=1)) return {err:'Rounds must be at least 1'};
   if(res.tempos.length>40) return {err:'That makes '+res.tempos.length+' steps. Try a bigger Change by.'};
@@ -22300,6 +22301,8 @@ function talaPlanSync(noSave){
   if(mixed){ talaPlanRenderRows(); return; }
   $('#talaRampLoL').textContent = k==='updown' ? 'Lowest (BPM)' : 'Start at (BPM)';
   $('#talaRampHiL').textContent = k==='updown' ? 'Highest (BPM)' : 'End at (BPM)';
+  $('#talaRampStartBox').style.display = k==='updown' ? '' : 'none';
+  $$('#talaRampStart button').forEach(b=>b.classList.toggle('on', b.dataset.s===(talaPlan.ramp.start==='high'?'high':'low')));
   const r = talaPlan.ramp;
   [['#talaRampLo',r.from],['#talaRampHi',r.to],['#talaRampRounds',r.rounds],['#talaRampBy',r.by]].forEach(x=>{ if(document.activeElement!==$(x[0])) $(x[0]).value = x[1]; });
   const res = talaPlanFromRamp();
@@ -22316,7 +22319,7 @@ function talaPlanFinSync(){ $$('#talaPlanFin button').forEach(b=>b.classList.tog
 $('#talaPlanTiles').addEventListener('click', e=>{
   const b = e.target.closest('[data-kind]'); if(!b || b.dataset.kind===talaPlan.kind) return;
   const k = b.dataset.kind;
-  if(k==='mixed'){ talaPlan.steps = talaPlan.custom && talaPlan.custom.length ? talaPlan.custom : TALA_PLAN_EXAMPLE.map(x=>x.slice()); talaPlan.kind = 'mixed'; talaPlanSave(); }
+  if(k==='mixed'){ talaPlan.steps = talaPlan.custom && talaPlan.custom.length ? talaPlan.custom : [[2, Math.max(20,Math.min(250,Math.round(+$('#talaTempo').value||80)))]]; talaPlan.kind = 'mixed'; talaPlanSave(); }
   else { talaPlan.kind = k; if(k==='updown' && talaPlan.ramp.from>talaPlan.ramp.to){ const f = talaPlan.ramp.from; talaPlan.ramp.from = talaPlan.ramp.to; talaPlan.ramp.to = f; } }
   talaPlanSync();
 });
@@ -22324,6 +22327,7 @@ $('#talaPlanBuild').addEventListener('input', e=>{
   const m = {talaRampLo:'from', talaRampHi:'to', talaRampRounds:'rounds', talaRampBy:'by'}[e.target.id]; if(!m) return;
   talaPlan.ramp[m] = parseFloat(e.target.value); talaPlanSync();
 });
+$('#talaRampStart').addEventListener('click', e=>{ const b = e.target.closest('[data-s]'); if(!b) return; talaPlan.ramp.start = b.dataset.s; talaPlanSync(); });
 $('#talaPlanEdit').addEventListener('click', ()=>{ talaPlan.custom = talaPlan.steps.map(x=>x.slice()); talaPlan.steps = talaPlan.custom; talaPlan.kind = 'mixed'; talaPlanSave(); talaPlanSync(); toast('Now in Mixed tempos — change any step'); });
 $('#talaPlanRows').addEventListener('click', e=>{
   const t = e.target.closest('button'); if(!t) return;
