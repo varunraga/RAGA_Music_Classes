@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05d -->
+<!-- Build: 2027-01-05e -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1212,7 +1212,7 @@
   .tala-anga-chip select{font-size:.76rem;padding:3px 5px;border-radius:6px;border:1px solid var(--gold);background:var(--card);color:var(--gold-ink);font:inherit}
   .tala-anga-chip button{border:0;background:rgba(0,0,0,.08);color:inherit;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:.85rem;line-height:1;display:flex;align-items:center;justify-content:center}
   .tala-total{margin-top:10px;font-size:.8rem;color:var(--muted);font-weight:600}
-  .tala-timeline-wrap{width:100%;max-width:560px;padding:2px 2px 6px}
+  .tala-timeline-wrap{width:100%;max-width:560px;padding:2px 2px 6px;display:none}   /* the old box strip is replaced by the circle */
   .tala-timeline{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:10px 12px}
   .tala-timeline-group{display:flex;flex-direction:column;align-items:center;gap:4px}
   .tala-timeline-sym{font-weight:800;font-size:1.1rem;line-height:1;color:var(--gold-ink);min-height:1em}
@@ -1223,10 +1223,35 @@
   .tala-timeline.dense .tala-timeline-beat{width:22px;height:22px;font-size:.62rem;border-radius:5px}
   .tala-timeline.dense .tala-timeline-boxes{gap:3px;padding:4px}
   .tala-timeline-beat small{display:none}
-  .tala-viewsw{display:none;justify-content:center}
+  .tala-viewsw{display:flex;justify-content:center}
   .tala-viewsw button{font:inherit;font-size:.8rem;font-weight:600;padding:6px 20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
   .tala-viewsw button:first-child{border-radius:9px 0 0 9px}
   .tala-viewsw button:last-child{border-radius:0 9px 9px 0;border-left:0}
+  .tala-legacy{display:none!important}
+  .tala-practice{padding:2px 20px 0}
+  .tala-chips{display:flex;gap:8px;flex-wrap:wrap}
+  .tala-chip{font:inherit;font-size:.8rem;font-weight:600;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+  .tala-chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .tala-train{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px 10px;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+  .tala-train .field{margin:0}
+  .tala-train label{font-size:.72rem}
+  .tala-train input[type=number],.tala-train select{height:36px;box-sizing:border-box;width:100%}
+  .tala-train .tt-wide{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:.8rem}
+  .tala-train-status{font-size:.78rem;color:var(--muted);margin-top:6px;min-height:1em}
+  .tala-mixtp{display:flex;align-items:center;gap:8px;font-size:.82rem;margin-top:10px;cursor:pointer}
+  .tala-circle-wrap{display:none;width:100%;max-width:360px;margin:0 auto}
+  .tala-stage.circle-view .tala-circle-wrap{display:block}
+  .tala-stage.circle-view #talaHandPhoto{display:none}
+  #talaCircle{width:100%;height:auto;display:block}
+  #talaCircle .tc-seg{fill:none;stroke:color-mix(in srgb,var(--gold) 20%,var(--card));stroke-width:30}
+  #talaCircle .tc-seg.sam{stroke:color-mix(in srgb,var(--gold) 38%,var(--card))}
+  #talaCircle .tc-seg.active{stroke:var(--gold);filter:drop-shadow(0 0 6px var(--gold))}
+  #talaCircle .tc-num{fill:var(--ink);font-size:12px;font-weight:800;text-anchor:middle}
+  #talaCircle .tc-lab{fill:var(--muted);font-size:11.5px;text-anchor:middle}
+  #talaCircle .tc-sym{fill:var(--gold-ink);font-size:16px;font-weight:800;text-anchor:middle}
+  #talaCircle .tc-main{fill:var(--ink);font-size:24px;font-weight:800;text-anchor:middle}
+  #talaCircle .tc-sub{fill:var(--muted);font-size:13px;text-anchor:middle}
+  #talaCircle .tc-needle{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
   .tala-viewsw button.on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold-ink)}
   @media (max-width:760px){
     .tala-viewsw{display:flex}
@@ -1245,8 +1270,9 @@
     .tala-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:20px;align-items:start}
     .tala-layout>.tala-builder{grid-column:1;grid-row:1}
     .tala-layout>.tp-controls{grid-column:1;grid-row:2;padding:6px 20px}
-    .tala-layout>.tala-actions{grid-column:1;grid-row:3;justify-content:flex-start}
-    .tala-layout>.tala-stage{grid-column:2;grid-row:1/span 3;align-self:start;padding-top:16px}
+    .tala-layout>.tala-practice{grid-column:1;grid-row:3;padding:2px 20px 0}
+    .tala-layout>.tala-actions{grid-column:1;grid-row:4;justify-content:flex-start}
+    .tala-layout>.tala-stage{grid-column:2;grid-row:1/span 4;align-self:start;padding-top:16px}
     .tala-layout .tp-controls.cols-3{grid-template-columns:1fr 1fr}
     .tala-layout .tp-controls.cols-3>.field:first-child{grid-column:1/-1}
     .tala-layout .tala-timeline-wrap{max-width:100%}
@@ -3179,14 +3205,37 @@
           <div class="tala-layout">
           <div class="tala-builder">
             <div class="tala-fields-grid">
-              <div class="field">
+              <div class="field tala-preset-field">
+                <label for="talaPresetSel">Preset</label>
+                <select id="talaPresetSel">
+                  <option value="">Custom &mdash; your own pattern</option>
+                  <optgroup label="Your talas">
+                    <option value="adi1">Adi &mdash; 1 kalai</option>
+                    <option value="adi2">Adi &mdash; 2 kalai</option>
+                    <option value="rupakam">Rupakam</option>
+                    <option value="adiTishra">Adi &mdash; Tishra nadai</option>
+                    <option value="khandaChapu">Khanda Chapu</option>
+                    <option value="mishraChapu">Mishra Chapu</option>
+                    <option value="vilomaChapu">Viloma Chapu</option>
+                    <option value="ataKhanda">Ata &mdash; Khanda jaati, Chatushra nadai</option>
+                  </optgroup>
+                  <optgroup label="Other talas">
+                    <option value="o:dhruva">Dhruva (| O | |)</option>
+                    <option value="o:matya">Matya (| O |)</option>
+                    <option value="o:jhampa">Jhampa (| U O)</option>
+                    <option value="o:ata">Ata (| | O O)</option>
+                    <option value="o:eka">Eka (|)</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="field tala-legacy">
                 <label for="talaType">Tala type</label>
                 <select id="talaType">
                   <option value="suladi" selected>Suladi Sapta Tala</option>
                   <option value="chapu">Chapu Tala (preset)</option>
                 </select>
               </div>
-              <div class="field tala-suladi-field">
+              <div class="field tala-suladi-field tala-legacy">
                 <label for="talaSuladiPreset">Suladi Sapta Tala preset</label>
                 <select id="talaSuladiPreset">
                   <option value="" selected>— build your own below —</option>
@@ -3213,7 +3262,7 @@
                 <label for="talaMoreBtn">More options (Kalai, Nadai, Mukhi)</label>
                 <button type="button" class="tala-more-btn" id="talaMoreBtn" aria-expanded="false"><span id="talaMoreSummary"></span><span id="talaMoreArrow">&#9662;</span></button>
               </div>
-              <div class="field tala-chapu-field" style="display:none">
+              <div class="field tala-chapu-field tala-legacy" style="display:none">
                 <label for="talaChapuPreset">Chapu tala</label>
                 <select id="talaChapuPreset">
                   <option value="khanda" selected>Khanda Chapu</option>
@@ -3271,8 +3320,9 @@
           </div>
 
           <div class="tala-stage">
-            <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on">Hand</button><button type="button" data-v="boxes">Boxes</button></div>
+            <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on">Hand</button><button type="button" data-v="circle">Circle</button></div>
             <div class="tala-timeline-wrap"><div class="tala-timeline" id="talaTimeline"></div></div>
+            <div class="tala-circle-wrap" id="talaCircleWrap"><svg id="talaCircle" viewBox="0 0 400 400" role="img" aria-label="The tala cycle as a circle"></svg></div>
             <div id="talaHandPhoto" class="tala-hand-photo">
               <div class="tala-flip-inner" id="talaFlipInner">
                 <div class="tala-flip-face tala-front">
@@ -3328,6 +3378,22 @@
               </button>
             </div>
           </div>
+          <div class="tala-practice" id="talaPractice">
+            <div class="tala-chips" role="group" aria-label="Practice helpers">
+              <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="Play one full cycle with a lighter click before the loop starts">Count-in</button>
+              <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself every few cycles">Tempo trainer</button>
+              <button type="button" class="tala-chip" id="talaWithTpBtn" aria-pressed="false" title="Start the Tanpura together with the tala">With Tanpura</button>
+            </div>
+            <div class="tala-train" id="talaTrainBox" style="display:none">
+              <div class="field"><label for="talaTrainMode">Direction</label><select id="talaTrainMode"><option value="up">Up</option><option value="down">Down</option><option value="bounce">Up and down</option></select></div>
+              <div class="field"><label for="talaTrainLow">Low (BPM)</label><input type="number" id="talaTrainLow" min="20" max="250" value="60" inputmode="numeric"></div>
+              <div class="field"><label for="talaTrainHigh">High (BPM)</label><input type="number" id="talaTrainHigh" min="20" max="250" value="80" inputmode="numeric"></div>
+              <div class="field"><label for="talaTrainStep">Change by</label><input type="number" id="talaTrainStep" min="1" max="60" value="4" inputmode="numeric"></div>
+              <div class="field"><label for="talaTrainEvery">Every (cycles)</label><input type="number" id="talaTrainEvery" min="1" max="20" value="2" inputmode="numeric"></div>
+              <label class="tt-wide" id="talaTrainStopRow"><input type="checkbox" id="talaTrainStop"> Stop when it reaches the end</label>
+            </div>
+            <div class="tala-train-status" id="talaTrainStatus"></div>
+          </div>
           <div class="tala-actions">
             <button type="button" class="btn gold" id="talaPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
             <button type="button" class="btn" id="talaSaveBtn">Save this pattern</button>
@@ -3350,6 +3416,7 @@
               </div>
               <button type="button" class="btn" id="talaExportBtn" title="Exports the chosen number of loops of the current pattern as a video">Export video</button>
             </div>
+            <label class="tala-mixtp"><input type="checkbox" id="talaExportTp"> Mix the Tanpura into the video <span class="tiny" style="color:var(--muted)">(quietly, in the background)</span></label>
           </div>
 
 
@@ -4301,6 +4368,7 @@
     </div>
   </div>
 </div>
+
 
 <div class="modal-backdrop" id="m-class">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clsModalTitle">
@@ -21163,6 +21231,7 @@ function talaBeatText(beat, count, total){
   return 'Beat '+count+' of '+total+' \u00b7 '+name+' \u00b7 '+what;
 }
 function renderTalaTimeline(){
+  try{ renderTalaCircle(); }catch(e){}   // the circle redraws whenever the cycle does (Suladi, Chapu or empty)
   const wrap = $('#talaTimeline'); if(!wrap) return;
   const beats = talaCurrentBeats();
   wrap.innerHTML = '';
@@ -21198,6 +21267,7 @@ function talaSetTimelineActive(idx){
   $$('.tala-timeline-beat').forEach(el=>{
     el.classList.toggle('active', parseInt(el.dataset.index,10)===idx);
   });
+  try{ talaCircleActive(idx); }catch(e){}
 }
 let talaMoreOpen = false, talaMoreWasNon = false;
 try{ talaMoreOpen = localStorage.getItem('raga_tala_more')==='1'; }catch(e){}
@@ -21469,8 +21539,8 @@ async function talaEnsureManjiraLoaded(){
   }
   talaManjiraLoading = false;
 }
-function talaClickSound(gesture){
-  const vol = (+$('#talaVol').value)/100;
+function talaClickSound(gesture, soft){
+  const vol = (+$('#talaVol').value)/100 * (soft ? 0.4 : 1);   // the count-in cycle is lighter, so the loop's first beat stands out
   if(vol<=0) return;
   if(!talaCtx) talaCtx = getSharedAudioCtx();
   if(talaCtx.state==='suspended') talaCtx.resume();
@@ -21556,23 +21626,35 @@ let talaSchedTimer = null;
 function talaScheduler(){
   const beats = talaCurrentBeats();
   if(!beats.length){ talaStop(); return; }
-  const beatSec = talaTempoMs()/1000;
+  if(talaTrainEnding) return;
+  let beatSec = talaTempoMs()/1000;
   while(talaNextBeatTime < talaCtx.currentTime + TALA_LOOKAHEAD){
     if(talaBeatIdx>=beats.length) talaBeatIdx=0;
+    let stopHere = false;
+    if(talaBeatIdx===0 && talaSchedCycleSeen!==talaSchedCycle){            // a new cycle begins: the tempo trainer may change the tempo here
+      talaSchedCycleSeen = talaSchedCycle;
+      stopHere = talaTrainCycleStart();
+      beatSec = talaTempoMs()/1000;
+    }
     const beat = beats[talaBeatIdx];
     const count = talaBeatIdx + 1;
     const total = beats.length;
     const when = talaNextBeatTime;
     const delayMs = Math.max(0, (when - talaCtx.currentTime)*1000);
     const beatIdxForTimeline = talaBeatIdx;
+    const countIn = talaCountIn && talaSchedCycle===0;
     setTimeout(()=>{
       if(!talaPlaying) return; // guard: playback may have stopped while this was pending
-      talaClickSound(beat.gesture);
+      if(stopHere){ talaStop(); return; }
+      talaCountingNow = countIn;
+      talaClickSound(beat.gesture, countIn);
       talaApplyGesture(beat, count);
-      $('#talaBeatLabel').textContent = talaBeatText(beat, count, total);
+      $('#talaBeatLabel').textContent = (countIn ? 'Count-in \u00b7 ' : '')+talaBeatText(beat, count, total);
       talaSetTimelineActive(beatIdxForTimeline);
     }, delayMs);
+    if(stopHere){ talaTrainEnding = true; return; }
     talaBeatIdx = (talaBeatIdx+1)%beats.length;
+    if(talaBeatIdx===0) talaSchedCycle++;
     talaNextBeatTime += beatSec * (beat.durationFrac||1);
   }
 }
@@ -21633,6 +21715,7 @@ $('#talaLoopCount').addEventListener('input', talaUpdateExportEst);
 $('#talaTempo').addEventListener('input', talaUpdateExportEst);
 // The preset box only shows a tala's name while the pattern still IS that tala.
 function talaSyncPresetSelect(){
+  const ps = $('#talaPresetSel'); if(ps) ps.value = talaPresetKey();
   const sel = $('#talaSuladiPreset'); if(!sel || !sel.value) return;
   const pr = SULADI_TALA_PRESETS[sel.value];
   const same = pr && talaType==='suladi' && talaAngas.length===pr.angas.length && talaAngas.every((a,i)=>a.type===pr.angas[i]);
@@ -21680,6 +21763,9 @@ function talaStart(){
   if(talaCtx.state==='suspended') talaCtx.resume();
   talaPlaying = true;
   talaBeatIdx = 0;
+  talaSchedCycle = 0; talaSchedCycleSeen = -1; talaTrainEnding = false; talaCountingNow = false;
+  talaTrainBegin();
+  if(talaWithTp && typeof tpPlaying!=='undefined' && !tpPlaying){ try{ tpStart(); talaTpStarted = true; }catch(e){} }
   talaUpdateBeatAnimDuration();
   $('#talaPlay').innerHTML = talaPlayHTML(true);
   talaNextBeatTime = talaCtx.currentTime + 0.05;
@@ -21693,6 +21779,8 @@ function talaStop(){
   talaPlaying = false;
   if(wasPlaying) releaseWakeLock();
   if(talaSchedTimer){ clearInterval(talaSchedTimer); talaSchedTimer=null; }
+  if(talaTpStarted){ talaTpStarted = false; try{ tpStop(); }catch(e){} }
+  talaCountingNow = false; talaTrainEnd();
   talaStopKeepalive();
   if($('#talaPlay')) $('#talaPlay').innerHTML = talaPlayHTML(false);
   if($('#talaBeatLabel')) $('#talaBeatLabel').textContent = 'Tap Play to begin';
@@ -21727,10 +21815,10 @@ function updateTalaFloatBar(){
 // switching tabs / screens changes whether the Tala tab is on screen, so the bars are re-checked then too
 { const wrap = fn=>function(){ const r = fn.apply(this, arguments); try{ updateTalaFloatBar(); }catch(e){} setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 380); return r; };
   showStudioPane = wrap(showStudioPane); go = wrap(go); }
-let talaView = 'hand'; try{ if(localStorage.getItem('raga_tala_view')==='boxes') talaView = 'boxes'; }catch(e){}
-function talaViewApply(){ const st = $('.tala-stage'); if(st) st.classList.toggle('boxes-view', talaView==='boxes'); $$('#talaViewSw button').forEach(b=>b.classList.toggle('on', b.dataset.v===talaView)); setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 60); }
+let talaView = 'hand'; try{ const v = localStorage.getItem('raga_tala_view'); if(v==='circle' || v==='boxes') talaView = 'circle'; }catch(e){}   // the old Boxes view is now the Circle
+function talaViewApply(){ const st = $('.tala-stage'); if(st) st.classList.toggle('circle-view', talaView==='circle'); $$('#talaViewSw button').forEach(b=>b.classList.toggle('on', b.dataset.v===talaView)); if(talaView==='circle') talaCircleKick(); setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 60); }
 $('#talaViewSw').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; talaView = b.dataset.v; try{ localStorage.setItem('raga_tala_view', talaView); }catch(err){} talaViewApply(); });
-talaViewApply();
+talaViewApply();   // show the remembered view on load, not just after a tap
 $('#talaDockPlay').addEventListener('click', ()=>$('#talaPlay').click());
 $('#talaDockMinus').addEventListener('click', ()=>talaNudgeBpm(-1));
 $('#talaDockPlus').addEventListener('click', ()=>talaNudgeBpm(1));
@@ -21856,6 +21944,196 @@ $('#talaLoadedLine').addEventListener('click', e=>{
     undoToast('Updated \u201c'+p.name+'\u201d', ()=>{ Object.keys(p).forEach(k=>delete p[k]); Object.assign(p, old); p.updatedAt = Date.now(); });
   }
 });
+/* =====================================================
+   TALA — presets, circle view, count-in, tempo trainer, Tanpura together, send to a student
+   ===================================================== */
+const TALA_PRESETS = (function(){
+  const mk=(label,over)=>{ const p=Object.assign({type:'suladi',chapuPreset:'',jaati:'chatushra',kalai:1,nadai:'normal',dwiNadai:false,mukhi:'off',angas:[]},over); p.angas=(over.angas||[]).map(t=>({type:t,kalai:p.kalai,nadai:p.nadai})); return {label,p}; };
+  const ADI=['laghu','dhruta','dhruta'];
+  return {
+    adi1: mk('Adi — 1 kalai',{angas:ADI}),
+    adi2: mk('Adi — 2 kalai',{angas:ADI,kalai:2}),
+    rupakam: mk('Rupakam',{angas:['dhruta','laghu']}),
+    adiTishra: mk('Adi — Tishra nadai',{angas:ADI,nadai:'tishra'}),
+    khandaChapu: mk('Khanda Chapu',{type:'chapu',chapuPreset:'khanda'}),
+    mishraChapu: mk('Mishra Chapu',{type:'chapu',chapuPreset:'mishra'}),
+    vilomaChapu: mk('Viloma Chapu',{type:'chapu',chapuPreset:'viloma'}),
+    ataKhanda: mk('Ata — Khanda jaati, Chatushra nadai',{angas:['laghu','laghu','dhruta','dhruta'],jaati:'khanda'})
+  };
+})();
+function talaPresetKey(){
+  const cur = {type:talaType, chapuPreset:'', jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas};
+  const fp = talaPatternFp(cur);
+  for(const k of Object.keys(TALA_PRESETS)){
+    const p = TALA_PRESETS[k].p;
+    if(p.type==='chapu'){ if(talaType==='chapu' && talaChapuPreset===p.chapuPreset) return k; }
+    else if(talaType==='suladi' && talaPatternFp(p)===fp) return k;
+  }
+  if(talaType==='suladi'){
+    const key = Object.keys(SULADI_TALA_PRESETS).find(k=>k!=='triputa' && k!=='rupaka' && SULADI_TALA_PRESETS[k].angas.length===talaAngas.length && talaAngas.every((a,i)=>a.type===SULADI_TALA_PRESETS[k].angas[i]));
+    if(key) return 'o:'+key;
+  }
+  return '';
+}
+function talaApplyPresetState(p){
+  talaEdit();
+  talaJaati = p.jaati; talaKalai = p.kalai||1; talaNadai = p.nadai||'normal'; talaDwiNadai = !!p.dwiNadai; talaMukhi = p.mukhi||'off';
+  talaAngas = (p.angas||[]).map(a=>({...a}));
+  talaType = p.type||'suladi'; talaChapuPreset = p.chapuPreset||'khanda';
+  $('#talaJaati').value = talaJaati; $('#talaKalai').value = talaKalai; $('#talaNadai').value = talaNadai;
+  $('#talaType').value = talaType; $('#talaChapuPreset').value = talaChapuPreset;
+  $('#talaDwiNadaiBtn').value = talaDwiNadai ? 'yes' : 'no'; $('#talaMukhi').value = talaMukhi;
+  talaLoadedId = null; try{ talaRenderLoadedLine(); renderTalaSavedRow(); }catch(e){}
+  talaUpdateTypeVisibility();
+  renderTalaSequence();
+}
+$('#talaPresetSel').addEventListener('change', ()=>{
+  const v = $('#talaPresetSel').value;
+  if(!v) return;
+  if(v.indexOf('o:')===0){
+    const pr = SULADI_TALA_PRESETS[v.slice(2)]; if(!pr) return;
+    talaEdit(); talaType = 'suladi'; $('#talaType').value = 'suladi';
+    talaAngas = pr.angas.map(t=>({type:t, kalai:talaKalai, nadai:talaNadai}));
+    talaLoadedId = null; try{ talaRenderLoadedLine(); renderTalaSavedRow(); }catch(e){}
+    talaUpdateTypeVisibility(); renderTalaSequence(); return;
+  }
+  const d = TALA_PRESETS[v]; if(d) talaApplyPresetState(d.p);
+});
+
+/* ---------- Circle view ---------- */
+let talaCircleGeo = null, talaCircleBeat = {idx:-1, t0:0, dur:1000}, talaCircleRaf = null, talaCountingNow = false;
+function talaGestureWords(g){ return g==='clap' ? 'Clap' : g==='wave' ? 'Wave' : (g? g.charAt(0).toUpperCase()+g.slice(1)+' finger' : ''); }
+function talaCircleCenter(main, sub){
+  const m = $('#tcMain'), t = $('#tcSub'); if(m) m.textContent = main; if(t) t.textContent = sub;
+}
+function talaCircleIdleText(){ talaCircleCenter(talaPatternName(), (+$('#talaTempo').value)+' BPM'); }
+function renderTalaCircle(){
+  const svg = $('#talaCircle'); if(!svg) return;
+  const beats = talaCurrentBeats();
+  if(!beats.length){ svg.innerHTML = '<text class="tc-lab" x="200" y="205">Build a pattern to see the cycle</text>'; talaCircleGeo = null; return; }
+  const n = beats.length, total = beats.reduce((a,b)=>a+(b.durationFrac||1),0), cx=200, cy=200, R=122, W=30;
+  const pt=(a,r)=>{ const t=a*Math.PI/180; return [cx+r*Math.sin(t), cy-r*Math.cos(t)]; };
+  const arc=(a0,a1,r)=>{ const s0=pt(a0,r), e=pt(a1,r); return 'M'+s0[0].toFixed(1)+' '+s0[1].toFixed(1)+' A'+r+' '+r+' 0 '+((a1-a0)>180?1:0)+' 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1); };
+  const keyOf=b=>(b.angaIdx!==undefined)?b.angaIdx:'c';
+  let acc=0; const segs=[];
+  beats.forEach(b=>{ const f=(b.durationFrac||1); segs.push([acc/total*360,(acc+f)/total*360]); acc+=f; });
+  let h='';
+  beats.forEach((b,i)=>{
+    const sg=segs[i], span=sg[1]-sg[0], firstA=(i===0||keyOf(beats[i-1])!==keyOf(b)), lastA=(i===n-1||keyOf(beats[i+1])!==keyOf(b));
+    const g0=Math.min(firstA?3:1.1, span*0.3), g1=Math.min(lastA?3:1.1, span*0.3);
+    h+='<path class="tc-seg'+(i===0?' sam':'')+'" id="tcs'+i+'" d="'+arc(sg[0]+g0, sg[1]-g1, R)+'"/>';
+    const mid=(sg[0]+sg[1])/2, arcLen=span*Math.PI/180*R;
+    if(n<=32 && arcLen>=17){ const q=pt(mid,R); h+='<text class="tc-num" x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'">'+(i+1)+'</text>'; }
+    if(n<=16){ const q=pt(mid,R+W/2+22); h+='<text class="tc-lab" x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'">'+esc(talaGestureWords(b.gesture).replace(' finger',''))+'</text>'; }
+  });
+  if(beats[0].angaIdx!==undefined){
+    let st=0; for(let i=0;i<=n;i++){ if(i===n || (i>0 && keyOf(beats[i])!==keyOf(beats[i-1]))){ const mid=(segs[st][0]+segs[i-1][1])/2, q=pt(mid,R-W/2-17); h+='<text class="tc-sym" x="'+q[0].toFixed(1)+'" y="'+(q[1]+6).toFixed(1)+'">'+esc(TALA_ANGA_SYMBOL[beats[st].anga]||'')+'</text>'; st=i; } }
+  }
+  const tp=pt(0,R+W/2+8);
+  h+='<path d="M'+(tp[0]-6)+' '+(tp[1]-8)+' L'+(tp[0]+6)+' '+(tp[1]-8)+' L'+tp[0]+' '+(tp[1]+1)+' Z" fill="var(--ink)"/>';
+  h+='<line class="tc-needle" id="tcNeedle" x1="200" y1="'+(cy-60)+'" x2="200" y2="'+(cy-R+W/2-3)+'"/>';
+  h+='<text class="tc-main" id="tcMain" x="200" y="'+(cy+4)+'"></text><text class="tc-sub" id="tcSub" x="200" y="'+(cy+26)+'"></text>';
+  svg.innerHTML = h;
+  talaCircleGeo = {segs, beats};
+  talaCircleBeat = {idx:-1, t0:0, dur:1000};
+  talaCircleIdleText();
+}
+function talaCircleNeedle(){
+  const g=talaCircleGeo, b=talaCircleBeat, nd=$('#tcNeedle'); if(!g||!nd) return;
+  if(b.idx<0 || !g.segs[b.idx]){ nd.setAttribute('transform','rotate(0 200 200)'); return; }
+  const sg=g.segs[b.idx], pr=Math.max(0,Math.min(1,(performance.now()-b.t0)/b.dur));
+  nd.setAttribute('transform','rotate('+(sg[0]+(sg[1]-sg[0])*pr).toFixed(2)+' 200 200)');
+}
+function talaCircleLoop(){
+  talaCircleRaf = null;
+  if(!talaPlaying || talaView!=='circle' || !talaCircleGeo) return;
+  talaCircleNeedle(); talaCircleRaf = requestAnimationFrame(talaCircleLoop);
+}
+function talaCircleKick(){ if(talaPlaying && talaView==='circle' && !talaCircleRaf) talaCircleRaf = requestAnimationFrame(talaCircleLoop); }
+function talaCircleActive(idx){
+  const g = talaCircleGeo; if(!g) return;
+  g.beats.forEach((b,i)=>{ const el=$('#tcs'+i); if(el) el.classList.toggle('active', i===idx); });
+  if(idx<0 || !g.beats[idx]){ talaCircleBeat = {idx:-1,t0:0,dur:1000}; talaCircleNeedle(); talaCircleIdleText(); return; }
+  const b = g.beats[idx];
+  talaCircleBeat = {idx, t0:performance.now(), dur:Math.max(60, talaTempoMs()*(b.durationFrac||1))};
+  if(talaCountingNow) talaCircleCenter('Count-in', 'Beat '+(idx+1)); else talaCircleCenter(String(idx+1), talaGestureWords(b.gesture));
+  talaCircleKick();
+}
+$('#talaTempo').addEventListener('input', ()=>{ if(!talaPlaying) talaCircleIdleText(); });
+
+/* ---------- Count-in, tempo trainer, Tanpura together ---------- */
+let talaCountIn = false, talaWithTp = false, talaTpStarted = false, talaSchedCycle = 0, talaSchedCycleSeen = -1, talaTrainEnding = false;
+try{ talaCountIn = localStorage.getItem('raga_tala_countin')==='1'; talaWithTp = localStorage.getItem('raga_tala_withtp')==='1'; }catch(e){}
+const talaTrain = {on:false, running:false, paused:false, orig:0, cur:0, dir:1, atCur:0, setting:false};
+function talaChipSync(){
+  $('#talaCountInBtn').setAttribute('aria-pressed', talaCountIn?'true':'false');
+  $('#talaWithTpBtn').setAttribute('aria-pressed', talaWithTp?'true':'false');
+  $('#talaTrainBtn').setAttribute('aria-pressed', talaTrain.on?'true':'false');
+  $('#talaTrainBox').style.display = talaTrain.on ? '' : 'none';
+  $('#talaTrainStopRow').style.display = $('#talaTrainMode').value==='bounce' ? 'none' : '';
+}
+$('#talaCountInBtn').addEventListener('click', ()=>{ talaCountIn = !talaCountIn; try{ localStorage.setItem('raga_tala_countin', talaCountIn?'1':'0'); }catch(e){} talaChipSync(); });
+$('#talaWithTpBtn').addEventListener('click', ()=>{
+  talaWithTp = !talaWithTp; try{ localStorage.setItem('raga_tala_withtp', talaWithTp?'1':'0'); }catch(e){}
+  if(talaPlaying){   // switching it while the tala plays starts or stops the Tanpura at once
+    if(talaWithTp && typeof tpPlaying!=='undefined' && !tpPlaying){ try{ tpStart(); talaTpStarted = true; }catch(e){} }
+    else if(!talaWithTp && talaTpStarted){ talaTpStarted = false; try{ tpStop(); }catch(e){} }
+  }
+  talaChipSync();
+});
+$('#talaTrainBtn').addEventListener('click', ()=>{
+  talaTrain.on = !talaTrain.on;
+  if(talaTrain.on && !talaPlaying){ const b = +$('#talaTempo').value; $('#talaTrainLow').value = b; $('#talaTrainHigh').value = Math.min(250, b+20); }   // starts from the tempo you have now
+  if(!talaTrain.on) talaTrainEnd();
+  talaChipSync();
+});
+$('#talaTrainMode').addEventListener('change', talaChipSync);
+function talaTrainNum(id, lo, hi, def){ const v = parseInt($(id).value,10); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def; }
+function talaTrainSetBpm(v){ talaTrain.setting = true; try{ talaSetBpm(v); }finally{ talaTrain.setting = false; } }
+function talaTrainStatus(txt){ const el=$('#talaTrainStatus'); if(el) el.textContent = txt||''; }
+function talaTrainBegin(){
+  talaTrain.running = false; talaTrain.paused = false;
+  if(!talaTrain.on){ talaTrainStatus(''); return; }
+  const lo = talaTrainNum('#talaTrainLow',20,250,60), hi = talaTrainNum('#talaTrainHigh',20,250,80);
+  if(lo>=hi){ toast('Tempo trainer: Low must be below High'); talaTrainStatus('Set Low below High'); return; }
+  const mode = $('#talaTrainMode').value;
+  talaTrain.orig = +$('#talaTempo').value;
+  talaTrain.dir = mode==='down' ? -1 : 1;
+  talaTrain.cur = mode==='down' ? hi : lo; talaTrain.atCur = 0; talaTrain.running = true;
+  talaTrainSetBpm(talaTrain.cur);
+}
+function talaTrainEnd(){
+  if(talaTrain.running && !talaTrain.paused && talaTrain.orig) talaTrainSetBpm(talaTrain.orig);   // your own tempo comes back
+  talaTrain.running = false; talaTrain.paused = false; talaTrainStatus('');
+}
+// called when a new cycle is about to be scheduled; returns true if the trainer wants playback to end here
+function talaTrainCycleStart(){
+  if(!talaTrain.running) return false;
+  const k = talaSchedCycle + (talaCountIn ? 0 : 1);   // 0 = the count-in cycle, 1 = the first real cycle
+  if(talaTrain.paused){ talaTrainStatus('Trainer paused — you changed the tempo'); return false; }
+  if(k<=0){ talaTrainStatus('Count-in…'); return false; }
+  const lo = talaTrainNum('#talaTrainLow',20,250,60), hi = talaTrainNum('#talaTrainHigh',20,250,80), step = talaTrainNum('#talaTrainStep',1,60,4), every = talaTrainNum('#talaTrainEvery',1,20,2);
+  const mode = $('#talaTrainMode').value, stopEnd = $('#talaTrainStop').checked;
+  if(k>=2){
+    talaTrain.atCur++;
+    if(talaTrain.atCur>=every){
+      talaTrain.atCur = 0;
+      const atLimit = (talaTrain.dir>0 && talaTrain.cur>=hi) || (talaTrain.dir<0 && talaTrain.cur<=lo);
+      if(atLimit){
+        if(mode==='bounce'){ talaTrain.dir = -talaTrain.dir; talaTrain.cur = Math.max(lo, Math.min(hi, talaTrain.cur + talaTrain.dir*step)); }
+        else if(stopEnd){ talaTrainStatus('Reached '+talaTrain.cur+' BPM — stopped'); return true; }
+      } else {
+        talaTrain.cur = Math.max(lo, Math.min(hi, talaTrain.cur + talaTrain.dir*step));
+      }
+      talaTrainSetBpm(talaTrain.cur);
+    }
+  }
+  talaTrainStatus('Trainer · cycle '+k+' · '+talaTrain.cur+' BPM');
+  return false;
+}
+$('#talaTempo').addEventListener('input', ()=>{ if(talaPlaying && talaTrain.running && !talaTrain.setting && !talaTrain.paused){ talaTrain.paused = true; talaTrainStatus('Trainer paused — you changed the tempo'); } });
+talaChipSync();
+
 // A fresh Tala tab opens with Adi (Triputa, Chatushra: | O O) already built, so the first tap on Play works.
 { talaAngas = SULADI_TALA_PRESETS.triputa.angas.map(t=>({type:t, kalai:1, nadai:'normal'})); const sel = $('#talaSuladiPreset'); if(sel) sel.value = 'triputa'; }
 renderTalaSequence();
@@ -21864,7 +22142,7 @@ renderTalaSequence();
    TALA VIDEO LIBRARY — every export, searchable and shareable
    anytime, not just in the moment right after exporting.
    ===================================================== */
-let talaVideoSearchQuery = '', viewingTalaVideoId = null;
+let talaVideoSearchQuery = '', viewingTalaVideoId = null, viewingTalaVideoBlob = null;
 function renderTalaVideoList(){
   const listEl = $('#talaVideoList'); if(!listEl) return;
   const q = talaVideoSearchQuery.toLowerCase();
@@ -21894,11 +22172,22 @@ async function openTalaVideoView(id){
   $('#talaVideoTitleInput').value = v.title || '';
   $('#talaVideoViewSub').textContent = fmtDuration(v.durationSec)+' · recorded '+fmtRecDate(v.createdAt);
   $('#talaVideoPlayer').src = '';
+  // The video is fetched as soon as this opens (from Drive if it isn't on the phone) and kept in memory, so Share can open the
+  // share sheet at once — a download started only after you tap Share can outlast Android's tap window and silently turn into a file download.
+  viewingTalaVideoBlob = null;
+  const shareBtn = $('#talaVideoShareBtn'); shareBtn.disabled = true; shareBtn.textContent = 'Preparing…';
   openModal('m-tala-video-view');
   let rec, err;
   try{ rec = await mediaGetWithDriveFallback('tala-video:'+v.id, v.driveFileId); }catch(e){ rec = null; err = e; }
-  if(rec) $('#talaVideoPlayer').src = trackBlobUrl('talaVideoPlayer', URL.createObjectURL(rec.blob));
-  else toast('Video not found on this device or in Drive'+(err ? ' ('+driveErrorDetail(err)+')' : ''));
+  if(viewingTalaVideoId !== id) return;   // closed or switched to another video while loading
+  if(rec){
+    viewingTalaVideoBlob = rec.blob;
+    $('#talaVideoPlayer').src = trackBlobUrl('talaVideoPlayer', URL.createObjectURL(rec.blob));
+    shareBtn.disabled = false; shareBtn.textContent = 'Share video';
+  } else {
+    shareBtn.textContent = 'Share video';
+    toast('Video not found on this device or in Drive'+(err ? ' ('+driveErrorDetail(err)+')' : ''));
+  }
 }
 $('#talaVideoTitleInput').addEventListener('input', ()=>{
   const v = S.talaExports.find(x=>x.id===viewingTalaVideoId); if(!v) return;
@@ -21916,10 +22205,8 @@ $('#talaVideoTitleInput').addEventListener('change', ()=>{
 });
 $('#talaVideoShareBtn').addEventListener('click', async ()=>{
   const v = S.talaExports.find(x=>x.id===viewingTalaVideoId); if(!v) return;
-  let rec;
-  try{ rec = await mediaGetWithDriveFallback('tala-video:'+v.id, v.driveFileId); }
-  catch(e){ toast('Could not read the video from storage ('+driveErrorDetail(e)+')'); return; }
-  if(!rec){ toast('Video not found on this device or in Drive'); return; }
+  const rec = viewingTalaVideoBlob ? {blob: viewingTalaVideoBlob} : null;   // fetched when the viewer opened
+  if(!rec){ toast('The video is still loading — try again in a moment'); return; }
   const file = new File([rec.blob], talaVideoFileName(v.title||'Tala video', rec.blob.type), {type: rec.blob.type||'video/webm'});
   let shared = false;
   if(navigator.share){
@@ -22104,8 +22391,20 @@ async function talaExportVideo(){
   keepAliveGain.gain.value = 0.0001;
   keepAliveOsc.connect(keepAliveGain); keepAliveGain.connect(audioDest);
   keepAliveOsc.start();
+  let tpMixGain = null, tpStartedForExport = false;   // optional: the Tanpura, quietly behind the clicks
+  if($('#talaExportTp') && $('#talaExportTp').checked){
+    try{
+      if(typeof tpPlaying!=='undefined' && !tpPlaying){ tpStart(); tpStartedForExport = true; }
+      tpMixGain = talaCtx.createGain(); tpMixGain.gain.value = 0.8;
+      tpMasterGain.connect(tpMixGain); tpMixGain.connect(audioDest);
+    }catch(e){ toast('Could not add the Tanpura \u2014 exporting without it'); tpMixGain = null; }
+  }
+  const tpMixCleanup = ()=>{
+    if(tpMixGain){ try{ tpMasterGain.disconnect(tpMixGain); }catch(e){} try{ tpMixGain.disconnect(); }catch(e){} tpMixGain = null; }
+    if(tpStartedForExport){ tpStartedForExport = false; try{ tpStop(); }catch(e){} }
+  };
 
-  const releaseEarly = ()=>{ talaExporting=false; talaExportDest=null; try{ keepAliveOsc.stop(); }catch(e){} };
+  const releaseEarly = ()=>{ talaExporting=false; talaExportDest=null; try{ keepAliveOsc.stop(); }catch(e){} tpMixCleanup(); };
   const videoStream = canvas.captureStream(30);
   const combined = new MediaStream([...videoStream.getVideoTracks(), ...audioDest.stream.getAudioTracks()]);
   // MP4 first (H.264 + AAC — plays everywhere, incl. iPhone/WhatsApp) where this phone can record exactly that; WebM otherwise.
@@ -22171,6 +22470,7 @@ async function talaExportVideo(){
     talaExportRecorder = null;
     if(rafId) cancelAnimationFrame(rafId);
     try{ keepAliveOsc.stop(); }catch(e){}
+    tpMixCleanup();
     videoStream.getTracks().forEach(t=>t.stop());
   }
   function cleanup(){
