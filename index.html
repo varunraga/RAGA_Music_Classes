@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-04x -->
+<!-- Build: 2027-01-04y -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1603,8 +1603,11 @@
   .cal-band-shrink{color:var(--gold-ink)}
   .cal-band-shrink::before,.cal-band-shrink::after{border-top-color:var(--gold)}
   .cal-band:hover::before,.cal-band:hover::after{border-top-color:var(--gold)}
-  .cal-now{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--red);z-index:4;pointer-events:none}
-  .cal-now.today::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+  .cal-now{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--red);opacity:.55;z-index:4;pointer-events:none}
+  .cal-now.today{border-top-width:3px;opacity:1;margin-top:-1px}
+  .cal-now.today::before{content:'';position:absolute;left:-6px;top:-6px;width:11px;height:11px;border-radius:50%;background:var(--red)}
+  .hour-label{position:relative}
+  .cal-now-tag{position:absolute;right:5px;transform:translateY(-50%);z-index:6;background:var(--red);color:#fff;font-size:.64rem;font-weight:800;line-height:1;padding:3px 5px;border-radius:5px;white-space:nowrap;pointer-events:none}
   /* classes whose time has passed but still have no status */
   .cal-ev.needs-status,.mcal .chip.needs-status{border:1.5px dashed #D97706!important}
   .ns-badge{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#D97706;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3}
@@ -9113,14 +9116,29 @@ function classNeedsStatus(c){
 }
 // The red "now" line across today's column (Week view); moved every minute
 function placeCalNow(){
-  $$('#calGrid .cal-now').forEach(x=>x.remove());
+  $$('#calGrid .cal-now, #calGrid .cal-now-tag').forEach(x=>x.remove());
   if(calMode!=='week') return;
   const n=new Date(), cells=[...document.querySelectorAll('#calGrid .cal-cell[data-hour="'+n.getHours()+'"]')];
   if(!cells.some(c=>c.dataset.date===TODAY)) return;   // only in the week that contains today
-  const top=(n.getMinutes()/60*52)+'px';
+  const top=(n.getMinutes()/60*52)+'px';   // same 52px-per-hour scale the classes use, so the line sits exactly where the time is
   cells.forEach(cell=>{ const ln=document.createElement('div'); ln.className='cal-now'+(cell.dataset.date===TODAY?' today':''); ln.style.top=top; cell.appendChild(ln); });
+  const lab=cells[0].previousElementSibling;   // the hour label in the left gutter: carry the exact time on the line
+  if(lab && lab.classList.contains('hour-label')){ const tg=document.createElement('div'); tg.className='cal-now-tag'; tg.style.top=top; tg.textContent=fmtMin(n.getHours()*60+n.getMinutes()); lab.appendChild(tg); }
 }
-setInterval(()=>{ const v=$('#view-calendar'); if(v && v.classList.contains('active') && !document.hidden){ if(calMode==='day') renderDayView(); else placeCalNow(); } },60000);
+// Moves on the minute, not "a minute after the page loaded": the next tick is timed to land just after the clock turns over
+let calNowTimer=null;
+function calNowTick(){
+  const v=$('#view-calendar');
+  if(v && v.classList.contains('active') && !document.hidden){ if(calMode==='day') renderDayView(); else placeCalNow(); }
+}
+function calNowSchedule(){
+  clearTimeout(calNowTimer);
+  const n=new Date();
+  calNowTimer=setTimeout(()=>{ calNowTick(); calNowSchedule(); }, (60-n.getSeconds())*1000-n.getMilliseconds()+250);
+}
+calNowSchedule();
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ calNowTick(); calNowSchedule(); } });
+window.addEventListener('focus',()=>{ calNowTick(); calNowSchedule(); });
 // Phone "Day" view: a strip of the week's days, then the chosen day's classes as cards
 var calDaySel=TODAY;
 function renderDayView(){
