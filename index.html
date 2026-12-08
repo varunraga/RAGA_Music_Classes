@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05n -->
+<!-- Build: 2027-01-05o -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1861,12 +1861,14 @@
   .num,td.num,.stat .value{font-variant-numeric:tabular-nums}
   .stat,.quick{transition:transform .14s ease, box-shadow .14s ease}
   .stat:hover,.quick:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(60,40,10,.10)}
-  /* Scrollbars: soft gold (no bright orange). Laptop keeps a slim native bar; touch screens hide it and use the draggable scroll handle (#sHandle) instead. */
-  *{scrollbar-width:thin;scrollbar-color:#C99A4A transparent}
+  /* Scrollbars: soft gold (no bright orange), slim, and hidden at rest. On a laptop the bar fades in only while you scroll or when the pointer is at the right edge of a scrolling area (class .sb-on, set by the script next to #sHandle); touch screens hide it and use the draggable scroll handle (#sHandle) instead. */
+  *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+  .sb-on{scrollbar-color:#C99A4A transparent}
   *::-webkit-scrollbar{width:6px;height:6px}
   *::-webkit-scrollbar-track{background:transparent}
-  *::-webkit-scrollbar-thumb{background:#C99A4A;border-radius:8px}
-  *::-webkit-scrollbar-thumb:hover{background:#A9792F}
+  *::-webkit-scrollbar-thumb{background:transparent;border-radius:8px}
+  .sb-on::-webkit-scrollbar-thumb{background:#C99A4A}
+  .sb-on::-webkit-scrollbar-thumb:hover{background:#A9792F}
   @media (pointer:coarse){ *{scrollbar-width:none} *::-webkit-scrollbar{display:none} }
   #personalCards .stat{border-top:3px solid var(--green);background:linear-gradient(180deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
   #ragaCards .stat{border-top:3px solid var(--purple);background:linear-gradient(180deg,rgba(124,58,237,.08),transparent 55%),var(--card)}
@@ -3492,11 +3494,11 @@
           <div class="tala-practice" id="talaPractice">
             <div class="tala-chips" role="group" aria-label="Practice helpers">
               <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="Play one full cycle with a lighter click before the loop starts">Count-in</button>
-              <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Tempo plan</button>
+              <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Laya Trainer</button>
               <button type="button" class="tala-chip" id="talaWithTpBtn" aria-pressed="false" title="Start the Tanpura together with the tala">With Tanpura</button>
             </div>
             <div class="tala-train" id="talaTrainBox" style="display:none">
-              <div class="tp-head"><b>Tempo plan</b><span class="lab" id="talaPlanTot"></span></div>
+              <div class="tp-head"><b>Laya Trainer</b><span class="lab" id="talaPlanTot"></span></div>
               <div class="lab">One round is one full cycle of the tala. Pick a plan type, then set it up.</div>
               <div class="tp-tiles" id="talaPlanTiles" role="radiogroup" aria-label="Plan type">
                 <button type="button" class="tp-tile" role="radio" data-kind="ramp"><b>Gradual ramp</b><span>gradually faster or slower</span></button>
@@ -17665,6 +17667,22 @@ $('#libActNewNot').addEventListener('click', ()=>{ if(libActiveKind()!=='recordi
     if(!drag) hideT = setTimeout(()=>{ h.classList.remove('on'); }, 1400);
   }
   document.addEventListener('scroll', e=>{ if(drag) return; const t = e.target; show(isDoc(t) ? document : t); }, true);
+  // Laptop: the slim native bar is hidden at rest. It shows while that area scrolls, or while the pointer sits on its right edge.
+  const sbT = new WeakMap();
+  function sbShow(el){
+    const n = isDoc(el) ? document.documentElement : el; if(!n || !n.classList) return;
+    n.classList.add('sb-on'); clearTimeout(sbT.get(n));
+    sbT.set(n, setTimeout(()=>n.classList.remove('sb-on'), 1000));
+  }
+  document.addEventListener('scroll', e=>{ const t = e.target; sbShow(isDoc(t) ? document : t); }, true);
+  let sbLast = 0;
+  document.addEventListener('mousemove', e=>{
+    const now = e.timeStamp; if(now - sbLast < 80) return; sbLast = now;
+    const el = findScroller(e.target), n = isDoc(el) ? document.documentElement : el;
+    if(!n || (isDoc(el) ? n.scrollHeight-n.clientHeight : el.scrollHeight-el.clientHeight) <= 4) return;
+    const right = isDoc(el) ? window.innerWidth : el.getBoundingClientRect().right;
+    if(e.clientX >= right-16) sbShow(el);
+  }, true);
   // touching the right-hand edge brings the handle up straight away
   document.addEventListener('pointerdown', e=>{
     if(e.pointerType==='mouse' || !touchy() || e.target.closest('#sHandle')) return;
@@ -22280,7 +22298,7 @@ $('#talaWithTpBtn').addEventListener('click', ()=>{
   }
   talaChipSync();
 });
-/* ---------- Tempo plan: steps of "N rounds at X BPM" (a round = one full cycle of the tala) ---------- */
+/* ---------- Laya Trainer (tempo plan): steps of "N rounds at X BPM" (a round = one full cycle of the tala) ---------- */
 let talaPlan = {kind:'ramp', steps:[], custom:null, ramp:{from:60,to:100,rounds:2,by:10,start:'low'}, finish:'stop', saved:false};
 try{ const j = JSON.parse(localStorage.getItem('raga_tala_plan')||'null');
   if(j && Array.isArray(j.steps) && j.steps.length){
@@ -22402,7 +22420,7 @@ function talaTrainEnd(){
 function talaTrainCycleStart(){
   if(!talaTrain.running) return false;
   const k = talaSchedCycle + (talaCountIn ? 0 : 1);   // 0 = the count-in cycle, 1 = the first real cycle
-  if(talaTrain.paused){ talaTrainStatus('Plan paused — you changed the tempo'); $('#talaTrainResume').style.display = ''; return false; }
+  if(talaTrain.paused){ talaTrainStatus('Laya Trainer paused — you changed the tempo'); $('#talaTrainResume').style.display = ''; return false; }
   if(k<=0){ talaTrainStatus('Count-in…'); return false; }
   const P = talaPlan.steps;
   if(k>=2 && !talaTrain.holding){
@@ -22411,7 +22429,7 @@ function talaTrainCycleStart(){
     if(talaTrain.done>=cur[0]){
       talaTrain.done = 0; talaTrain.idx++;
       if(talaTrain.idx>=P.length){
-        if(talaPlan.finish==='stop'){ talaTrain.idx = P.length-1; talaPlanRenderBars(talaTrain.idx); toast('Tempo plan finished'); return true; }
+        if(talaPlan.finish==='stop'){ talaTrain.idx = P.length-1; talaPlanRenderBars(talaTrain.idx); toast('Laya Trainer finished'); return true; }
         if(talaPlan.finish==='repeat') talaTrain.idx = 0;
         else { talaTrain.idx = P.length-1; talaTrain.holding = true; }
       }
@@ -22425,8 +22443,8 @@ function talaTrainCycleStart(){
   talaTrainStatus(talaTrain.holding ? 'Holding at '+st[1]+' BPM' : 'Step '+(talaTrain.idx+1)+' of '+P.length+' · '+st[1]+' BPM · round '+(talaTrain.done+1)+' of '+st[0]+(nx ? ' · next: '+nx[1]+' BPM' : (talaPlan.finish==='repeat' ? ' · then it repeats' : ' · last step')));
   return false;
 }
-$('#talaTrainResume').addEventListener('click', ()=>{ talaTrain.paused = false; $('#talaTrainResume').style.display = 'none'; talaTrainStatus('Plan resumes at the next round'); });
-$('#talaTempo').addEventListener('input', ()=>{ if(talaPlaying && talaTrain.running && !talaTrain.setting && !talaTrain.paused){ talaTrain.paused = true; talaTrainStatus('Plan paused — you changed the tempo'); $('#talaTrainResume').style.display = ''; } });
+$('#talaTrainResume').addEventListener('click', ()=>{ talaTrain.paused = false; $('#talaTrainResume').style.display = 'none'; talaTrainStatus('Laya Trainer resumes at the next round'); });
+$('#talaTempo').addEventListener('input', ()=>{ if(talaPlaying && talaTrain.running && !talaTrain.setting && !talaTrain.paused){ talaTrain.paused = true; talaTrainStatus('Laya Trainer paused — you changed the tempo'); $('#talaTrainResume').style.display = ''; } });
 talaPlanSync(true); talaPlanFinSync();
 talaChipSync();
 
