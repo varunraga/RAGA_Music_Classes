@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05l -->
+<!-- Build: 2027-01-05m -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1841,11 +1841,14 @@
   .num,td.num,.stat .value{font-variant-numeric:tabular-nums}
   .stat,.quick{transition:transform .14s ease, box-shadow .14s ease}
   .stat:hover,.quick:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(60,40,10,.10)}
-  *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-  *::-webkit-scrollbar{width:9px;height:9px}
+  /* Scrollbars: soft gold (no bright orange). Laptop keeps a slim native bar; touch screens hide it and show a short gold pill while you scroll (see #scrollPill). */
+  *{scrollbar-width:thin;scrollbar-color:#C99A4A transparent}
+  *::-webkit-scrollbar{width:6px;height:6px}
   *::-webkit-scrollbar-track{background:transparent}
-  *::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
-  *::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+  *::-webkit-scrollbar-thumb{background:#C99A4A;border-radius:8px}
+  *::-webkit-scrollbar-thumb:hover{background:#A9792F}
+  @media (pointer:coarse){ *{scrollbar-width:none} *::-webkit-scrollbar{display:none} }
+  #scrollPill{position:fixed;z-index:9999;width:4px;height:56px;border-radius:3px;background:#C99A4A;opacity:0;transition:opacity .35s;pointer-events:none;display:none}
   #personalCards .stat{border-top:3px solid var(--green);background:linear-gradient(180deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
   #ragaCards .stat{border-top:3px solid var(--purple);background:linear-gradient(180deg,rgba(124,58,237,.08),transparent 55%),var(--card)}
   #myLessonsCards .stat{border-top:3px solid var(--yellow);background:linear-gradient(180deg,rgba(255,221,0,.13),transparent 55%),var(--card)}
@@ -6243,6 +6246,29 @@ async function fileViewerChangeZoom(delta){
 }
 $('#fileViewerZoomOutBtn').addEventListener('click', ()=>fileViewerChangeZoom(-FILE_VIEWER_ZOOM_STEP));
 $('#fileViewerZoomInBtn').addEventListener('click', ()=>fileViewerChangeZoom(FILE_VIEWER_ZOOM_STEP));
+// A short gold scroll pill for touch screens: the browser's own bar is as tall as the visible share of the page (about half the screen on a short page),
+// so it is hidden there and this fixed-size pill shows your position while you scroll, then fades.
+(function(){
+  if(!window.matchMedia) return;
+  const mq = matchMedia('(pointer:coarse)'); let pill = null, tm = 0; const last = new WeakMap();
+  function ensure(){ if(!pill){ pill = document.createElement('div'); pill.id = 'scrollPill'; pill.setAttribute('aria-hidden','true'); document.body.appendChild(pill); } return pill; }
+  document.addEventListener('scroll', e=>{
+    if(!mq.matches) return;
+    let el = e.target; if(el===document) el = document.scrollingElement || document.documentElement; if(!el || el.nodeType!==1) return;
+    const prev = last.has(el) ? last.get(el) : 0, top = el.scrollTop; last.set(el, top);
+    if(prev===top) return;                                           // sideways scrolling shows nothing
+    const max = el.scrollHeight - el.clientHeight; if(max<=2) return;
+    const isDoc = el===document.scrollingElement || el===document.documentElement || el===document.body;
+    const r = isDoc ? {top:0, bottom:innerHeight, right:innerWidth} : el.getBoundingClientRect();
+    const t0 = Math.max(0, r.top), t1 = Math.min(innerHeight, r.bottom), room = Math.max(0, t1 - t0 - 56 - 8);
+    const f = Math.max(0, Math.min(1, top/max)), pl = ensure();
+    pl.style.display = 'block';
+    pl.style.top = Math.round(t0 + 4 + f*room)+'px';
+    pl.style.left = Math.round(Math.min(innerWidth, r.right) - 7)+'px';
+    pl.style.opacity = '1'; clearTimeout(tm);
+    tm = setTimeout(()=>{ pl.style.opacity = '0'; }, 1000);
+  }, {capture:true, passive:true});
+})();
 $('#m-file-viewer').addEventListener('mousedown', (e)=>{
   // Base modal-backdrop click-to-close (wired below) already covers the backdrop; this just
   // clears state on any close path so a slow/in-flight PDF render doesn't keep working in the
