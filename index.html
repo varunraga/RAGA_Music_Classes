@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05u -->
+<!-- Build: 2027-01-05v -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2704,6 +2704,55 @@
     .sidebar .m-sync span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     .sidebar .m-sync{padding:8px 9px}
   }
+
+  /* ---- Tanpura and Tala tabs: normal-case labels and boxed choices (as in Svara Raga Laya); touch-size Tala controls on the phone ---- */
+  .studio-pane[data-pane="tanpura"] .tp-sl,
+  .studio-pane[data-pane="tala"] .tp-sl,
+  .studio-pane[data-pane="tala"] .field label,
+  .studio-pane[data-pane="tala"] .tp-controls .field label,
+  .studio-pane[data-pane="tala"] .tala-add-head,
+  .studio-pane[data-pane="tala"] .tala-seqlab,
+  .studio-pane[data-pane="tala"] .tala-tpstrip .lab,
+  .studio-pane[data-pane="tala"] .tala-saved-head,
+  .studio-pane[data-pane="tala"] .tala-video-head{font-size:.84rem;letter-spacing:0;text-transform:none;font-weight:600}
+  .studio-pane[data-pane="tanpura"] .tp-two{padding-top:0}
+  .studio-pane[data-pane="tala"] .tala-chip{border-radius:10px}
+  .studio-pane[data-pane="tala"] .tala-chip.tala-tick,.studio-pane[data-pane="tala"] .tala-chip.tala-tick[aria-pressed="true"]{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--card);color:var(--ink);border-color:var(--line)}
+  .studio-pane[data-pane="tala"] .tala-chip .tk-t{white-space:nowrap}
+  .studio-pane[data-pane="tala"] .tala-viewsw button:first-child{border-radius:10px 0 0 10px}
+  .studio-pane[data-pane="tala"] .tala-viewsw button:last-child{border-radius:0 10px 10px 0}
+  @media (max-width:760px){
+    .studio-pane[data-pane="tala"] select,.studio-pane[data-pane="tala"] .tala-more-btn{min-height:44px;border-radius:10px}
+    .studio-pane[data-pane="tala"] .tala-viewsw{display:flex;margin:0 0 8px}
+    .studio-pane[data-pane="tala"] .tala-viewsw button{flex:1;min-height:44px;font-size:.9rem;font-weight:600;padding:0 10px}
+    .studio-pane[data-pane="tala"] .tala-tempo-row{gap:6px}
+    .studio-pane[data-pane="tala"] #talaBpmMinus,.studio-pane[data-pane="tala"] #talaBpmPlus{width:44px;height:44px;font-size:1.15rem}
+    .studio-pane[data-pane="tala"] #talaTap{height:44px;min-width:56px;padding:0 12px;font-size:.9rem}
+    .studio-pane[data-pane="tala"] #talaBpmInput{height:44px;width:72px;border-radius:10px;font-size:1rem}
+    .studio-pane[data-pane="tala"] .tala-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .studio-pane[data-pane="tala"] .tala-chip{min-height:44px;font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+    .studio-pane[data-pane="tala"] .tala-tpstrip button{width:44px;height:44px}
+    .studio-pane[data-pane="tala"] .tala-clear{min-height:40px;padding:0 8px}
+    .studio-pane[data-pane="tala"] .tala-train .tp-seg button,.studio-pane[data-pane="tala"] .tala-train .tp-tile{min-height:44px}
+    .studio-pane[data-pane="tala"] .tala-train .tp-st button{width:36px;height:40px}
+    .studio-pane[data-pane="tala"] .tala-train .tp-st input{height:40px}
+    .studio-pane[data-pane="tala"] .tala-train .tp-x{width:40px;height:40px}
+    .studio-pane[data-pane="tala"] .tala-train .field input,.studio-pane[data-pane="tala"] .tala-train .tp-edit,.studio-pane[data-pane="tala"] .tala-train .tp-addrow{min-height:44px}
+    .studio-pane[data-pane="tala"] #talaLoadedLine .btn.tiny{height:40px;padding:0 14px;font-size:.8rem}
+    .studio-pane[data-pane="tala"] .tsc-btns .btn{height:40px}
+    #talaDock .btn.tiny{width:40px;height:40px;border-radius:10px;font-size:1.1rem}
+    #talaDock #talaDockPlay{height:44px}
+  }
+  @media (max-width:380px){
+    .studio-pane[data-pane="tala"] .tala-chip{font-size:.82rem;padding:0 6px;gap:6px}
+    .studio-pane[data-pane="tala"] .tala-chip.tala-tick svg{display:none!important}
+    .studio-pane[data-pane="tala"] .tala-tpstrip>.lab{flex:1 1 100%;text-align:center}
+  }
+  /* ---- floating bars: the Tanpura bar sits above the Tala Play bar, and both sit under pop-up windows ---- */
+  #tpFloatBar,#talaFloatBar{z-index:66}
+  #talaDock{z-index:65}
+  #tpFloatBar.has-dock{bottom:92px}
+  @media (max-width:760px){ #tpFloatBar.has-dock{bottom:168px} }
 </style>
 </head>
 <body>
@@ -3528,7 +3577,7 @@
             </div>
           </div>
 
-          <div class="tp-controls cols-3">
+          <div class="tp-controls">
             <div class="field"><div class="tp-sl"><label for="talaTempo">Tempo</label><b id="talaBpmLabel"><input type="number" id="talaBpmInput" inputmode="numeric" min="20" max="250" value="80" aria-label="Tempo in BPM"> BPM</b></div>
               <div class="tala-tempo-row">
                 <button type="button" class="btn tiny" id="talaBpmMinus" aria-label="Decrease BPM">&minus;</button>
@@ -3538,9 +3587,13 @@
               </div>
             </div>
             <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div><input type="range" id="talaVol" min="0" max="100" value="60" step="1"></div>
-            <div class="field">
-              <label for="talaTickToggleBtn">Tick sound</label>
-              <button type="button" class="btn" id="talaTickToggleBtn" style="width:auto;max-width:100%;height:38px;box-sizing:border-box;padding:0 14px;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center;gap:8px" aria-pressed="false">
+          </div>
+          <div class="tala-practice" id="talaPractice">
+            <div class="tala-chips" role="group" aria-label="Practice helpers">
+              <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="Play one full cycle with a lighter click before the loop starts">Count-in</button>
+              <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Laya Trainer</button>
+              <button type="button" class="tala-chip" id="talaWithTpBtn" aria-pressed="false" title="Start the Tanpura together with the tala">With Tanpura</button>
+              <button type="button" class="tala-chip tala-tick" id="talaTickToggleBtn" aria-pressed="false" title="Switch the click between the Classic tick and the Manjira sound">
                 <svg id="talaTickIconClassic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M6 21 L8.5 4.5 L15.5 4.5 L18 21 Z"/>
                   <line x1="5" y1="21" x2="19" y2="21"/>
@@ -3559,15 +3612,8 @@
                   <g transform="rotate(8 17 8.2)"><ellipse cx="17" cy="8.2" rx="4.9" ry="2.3"/><ellipse cx="17" cy="8.2" rx="1.5" ry="0.7" fill="currentColor" stroke="none" opacity="0.85"/><path d="M12.1 8.2 A4.9 2.3 0 0 0 17 10.3" stroke-width="0.5" opacity="0.5"/></g>
                   <path d="M9 16.5 C 5.5 13 9 10.5 12 11.5 C 15 12.5 13.5 9 15.8 9.4" fill="none"/>
                 </svg>
-                <span id="talaTickLabel">Classic</span>
+                <span class="tk-t"><span class="tk-l">Tick sound:</span> <span id="talaTickLabel">Classic</span></span>
               </button>
-            </div>
-          </div>
-          <div class="tala-practice" id="talaPractice">
-            <div class="tala-chips" role="group" aria-label="Practice helpers">
-              <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="Play one full cycle with a lighter click before the loop starts">Count-in</button>
-              <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Laya Trainer</button>
-              <button type="button" class="tala-chip" id="talaWithTpBtn" aria-pressed="false" title="Start the Tanpura together with the tala">With Tanpura</button>
             </div>
             <div class="tala-train" id="talaTrainBox" style="display:none">
               <div class="tp-head"><b>Laya Trainer</b><span class="lab" id="talaPlanTot"></span></div>
@@ -21949,7 +21995,7 @@ function updateTalaFloatBar(){
   bar.style.display = floatOn ? 'flex' : 'none';
   const dockOn = talaDockUpdate();
   const tpBar = $('#tpFloatBar');
-  if(tpBar) tpBar.classList.toggle('has-tala-too', floatOn || dockOn);
+  if(tpBar){ tpBar.classList.toggle('has-tala-too', floatOn || dockOn); tpBar.classList.toggle('has-dock', !!dockOn); }
 }
 { let _raf = 0; const kick = ()=>{ if(_raf) return; _raf = requestAnimationFrame(()=>{ _raf = 0; updateTalaFloatBar(); }); };
   document.addEventListener('scroll', kick, true); window.addEventListener('resize', kick);
@@ -21978,6 +22024,7 @@ $('#talaSaveBtn').addEventListener('click',()=>{
   openModal('m-tala-save');
   $('#talaSaveName').focus();
 });
+$('#talaSaveName').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#talaSaveConfirm').click(); } });   // Enter saves (or renames)
 $('#talaSaveConfirm').addEventListener('click',()=>{
   const name = $('#talaSaveName').value.trim();
   if(!name){ toast('Name is required'); $('#talaSaveName').focus(); return; }
