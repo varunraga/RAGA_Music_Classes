@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05t -->
+<!-- Build: 2027-01-05u -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1152,6 +1152,31 @@
   .tp-spin{width:12px;height:12px;border:2px solid var(--gold-bg);border-top-color:var(--gold);border-radius:50%;animation:tpSpin .8s linear infinite;flex:0 0 auto}
   @keyframes tpSpin{to{transform:rotate(360deg)}}
   .tp-sec{padding:7px 14px}
+  /* Metronome in the Tanpura tab */
+  .tp-metro{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+  .mt-row{display:flex;align-items:center;gap:10px}
+  .mt-play{width:40px;height:40px;border-radius:50%;border:none;background:var(--gold);color:var(--on-gold);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;position:relative;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .mt-play svg{width:20px;height:20px;fill:currentColor}
+  .mt-play .i-stop{display:none}.mt-play.on .i-play{display:none}.mt-play.on .i-stop{display:block}
+  .mt-play:focus-visible{outline:3px solid var(--gold-bg);outline-offset:3px}
+  .mt-play.beat::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--gold);opacity:0;animation:mtBeat .35s ease-out}
+  @keyframes mtBeat{0%{transform:scale(.95);opacity:.7}100%{transform:scale(1.25);opacity:0}}
+  @media (prefers-reduced-motion:reduce){ .mt-play.beat::after{animation:none} }
+  .mt-title{flex:1 1 auto;min-width:0;font-weight:800;font-size:.95rem}
+  .mt-title small{display:block;font-size:.7rem;font-weight:600;color:var(--muted)}
+  .mt-step{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:1.25rem;font-weight:800;line-height:1;cursor:pointer;padding:0;flex:0 0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .mt-step:hover{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .mt-step:disabled{opacity:.35;cursor:default}
+  .mt-bpm{display:flex;flex-direction:column;align-items:center;margin:0;flex:0 0 auto}
+  .mt-bpm input{width:56px;padding:3px 4px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:1rem;text-align:center;-moz-appearance:textfield;appearance:textfield}
+  .mt-bpm input::-webkit-outer-spin-button,.mt-bpm input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .mt-bpm span{font-size:.6rem;color:var(--muted);font-weight:800;letter-spacing:.08em;margin-top:1px}
+  .tp-metro .mt-vol{margin-top:16px}
+  /* Tanpura volume inside the Tala tab's Tanpura strip */
+  .tala-tpstrip{flex-wrap:wrap;border-radius:20px}
+  .tala-tpstrip .vol{display:flex;align-items:center;gap:8px}
+  .tala-tpstrip .vol input[type=range]{width:120px}
+  @media (max-width:520px){ .tala-tpstrip .vol{flex:1 1 100%} .tala-tpstrip .vol input[type=range]{flex:1;width:auto} }
   .tp-sl{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .tp-sl b{color:var(--ink);letter-spacing:0;text-transform:none;font-size:.8rem}
   .tp-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
@@ -3188,6 +3213,16 @@
               <div class="tp-sec" style="padding-top:0"><div class="tp-note" id="tpSrcNote"></div></div>
               <div class="tp-sec" id="tpTempoField"><div class="tp-sl"><label for="tpTempo">Tempo</label><b id="tpTempoVal">Medium</b></div><input type="range" id="tpTempo" min="1" max="10" value="5" step="1"></div>
               <div class="tp-sec"><div class="tp-sl"><label for="tpVol">Volume</label><b id="tpVolVal">70%</b></div><input type="range" id="tpVol" min="0" max="100" value="70" step="1"></div>
+              <div class="tp-sec tp-metro" id="mtSec" role="group" aria-label="Metronome">
+                <div class="mt-row">
+                  <button type="button" class="mt-play" id="mtPlay" aria-pressed="false" aria-label="Play metronome"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+                  <div class="mt-title">Metronome<small>even beat, no tala</small></div>
+                  <button type="button" class="mt-step" id="mtDown" aria-label="Decrease metronome BPM">&minus;</button>
+                  <label class="mt-bpm"><input type="number" id="mtBpm" min="20" max="250" value="80" inputmode="numeric" aria-label="Metronome tempo in BPM"><span>BPM</span></label>
+                  <button type="button" class="mt-step" id="mtUp" aria-label="Increase metronome BPM">+</button>
+                </div>
+                <div class="mt-vol"><div class="tp-sl"><label for="mtVol">Metronome volume</label><b id="mtVolVal">60%</b></div><input type="range" id="mtVol" min="0" max="100" value="60" step="1"></div>
+              </div>
             </div>
           </div>
           <details class="tp-more" id="tpMore">
@@ -3489,6 +3524,7 @@
               <button type="button" id="talaTpDown" aria-label="Lower the Tanpura scale">&#9660;</button>
               <b id="talaTpScale">C</b><span class="k" id="talaTpKattai"></span>
               <button type="button" id="talaTpUp" aria-label="Raise the Tanpura scale">&#9650;</button>
+              <label class="vol"><span class="lab">Volume</span><input type="range" id="talaTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"></label>
             </div>
           </div>
 
@@ -14635,7 +14671,7 @@ function getSharedAudioCtx(){
 // handler alone), silently resume it. This is what turns "close both and restart" into "it just
 // keeps playing" — the fix happens within a couple of seconds, with no user action needed.
 setInterval(()=>{
-  if((tpPlaying || talaPlaying || recIsActive()) && sharedAudioCtx && sharedAudioCtx.state==='suspended'){
+  if((tpPlaying || talaPlaying || (typeof mtPlaying!=='undefined' && mtPlaying) || recIsActive()) && sharedAudioCtx && sharedAudioCtx.state==='suspended'){
     if(recIsActive()) recInterrupted=true;
     sharedAudioCtx.resume().catch(()=>{});
   }
@@ -22188,6 +22224,7 @@ function talaTpStripSync(){
   const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C', i = TP_SCALE_ORDER.indexOf(pitch);
   $('#talaTpScale').textContent = pitch; $('#talaTpKattai').textContent = TP_KATTAI[pitch] ? TP_KATTAI[pitch]+' kattai' : '';
   $('#talaTpDown').disabled = i<=0; $('#talaTpUp').disabled = i<0 || i>=TP_SCALE_ORDER.length-1;
+  if($('#talaTpVol') && $('#tpVol')) $('#talaTpVol').value = $('#tpVol').value;   // same volume as the Tanpura tab
 }
 function talaTpStep(dir){
   const sel = $('#tpPitch'); if(!sel) return;
@@ -22198,6 +22235,102 @@ function talaTpStep(dir){
 $('#talaTpDown').addEventListener('click', ()=>talaTpStep(-1));
 $('#talaTpUp').addEventListener('click', ()=>talaTpStep(1));
 { const prevRC = tpRenderControls; tpRenderControls = function(){ const r = prevRC.apply(this, arguments); try{ talaTpStripSync(); }catch(e){} return r; }; }   // stays in step when the scale is changed in the Tanpura tab
+
+/* The Tala tab's Tanpura volume slider moves the very same volume as the Tanpura tab's slider. */
+$('#talaTpVol').addEventListener('input', ()=>{ const t=$('#tpVol'); t.value = $('#talaTpVol').value; t.dispatchEvent(new Event('input',{bubbles:true})); });
+$('#tpVol').addEventListener('input', ()=>{ $('#talaTpVol').value = $('#tpVol').value; });
+
+/* ---------- Metronome (Tanpura tab): an even beat with the Tala's downbeat click, no tala ----------
+   Same lookahead idea as the Tala and Tanpura engines: clicks are scheduled on the audio clock a little ahead,
+   so the beat stays even whatever the page is doing. When the page is hidden the window is much longer
+   (a locked phone slows timers down) and it is trimmed back as soon as the page is visible again. */
+let mtPlaying = false, mtTimer = null, mtCtx = null, mtNext = 0, mtLast = 0, mtVoices = [], mtBpmVal = 80;
+const MT_LOOK = 0.12, MT_LOOK_HIDDEN = 8, MT_CHECK = 25;
+try{ const b = +localStorage.getItem('raga_metro_bpm'); if(b>=20 && b<=250) mtBpmVal = Math.round(b); const v = localStorage.getItem('raga_metro_vol'); if(v!==null && +v>=0 && +v<=100) $('#mtVol').value = Math.round(+v); }catch(e){}
+function mtSync(){
+  const on = mtPlaying, b = $('#mtPlay');
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); b.setAttribute('aria-label', on?'Stop metronome':'Play metronome');
+  const inp = $('#mtBpm'); if(document.activeElement!==inp) inp.value = mtBpmVal;
+  $('#mtDown').disabled = mtBpmVal<=20; $('#mtUp').disabled = mtBpmVal>=250;
+  $('#mtVolVal').textContent = $('#mtVol').value+'%';
+}
+function mtCancelPending(all){
+  if(!mtCtx) return; const now = mtCtx.currentTime;
+  mtVoices = mtVoices.filter(v=>{
+    if(all || v.when>now+0.01){ try{ v.node.stop(0); }catch(e){} return false; }
+    mtLast = Math.max(mtLast, v.when); return v.when>now-0.3;
+  });
+}
+function mtResched(){   // after a tempo change or coming back to the page: the next click follows the last one at the new spacing
+  if(!mtPlaying) return; mtCancelPending(false);
+  const now = mtCtx.currentTime, iv = 60/mtBpmVal; let t = mtLast+iv; while(t<now+0.03) t += iv;
+  mtNext = t; mtSched();
+}
+function mtSetBpm(v){
+  v = Math.round(+v); if(!isFinite(v)) return; v = Math.max(20, Math.min(250, v));
+  if(v===mtBpmVal){ mtSync(); return; }
+  mtBpmVal = v; try{ localStorage.setItem('raga_metro_bpm', String(v)); }catch(e){}
+  mtSync(); mtResched();
+}
+function mtClick(when){
+  const vol = (+$('#mtVol').value)/100; if(vol<=0) return;
+  const ctx = mtCtx; let node;
+  if(talaTickSound==='manjira' && talaManjiraBackhandBuf && talaManjiraOtherBuf){   // the Tala tab's Manjira sound, when it is chosen there and loaded
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = talaManjiraBackhandBuf; g.gain.value = Math.max(vol, 0.0001);
+    src.connect(g); g.connect(ctx.destination); src.start(when); node = src;
+  }else{                                                                             // the Tala's low "clap" click
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'triangle'; osc.frequency.value = 950;
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol*0.5,0.0001), when+0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, when+0.05);
+    osc.connect(g); g.connect(ctx.destination); osc.start(when); osc.stop(when+0.06); node = osc;
+  }
+  mtVoices.push({when, node});
+  setTimeout(()=>{ const b = $('#mtPlay'); if(b && mtPlaying && !document.hidden){ b.classList.remove('beat'); void b.offsetWidth; b.classList.add('beat'); } }, Math.max(0,(when-ctx.currentTime)*1000));
+}
+function mtSched(){
+  if(!mtPlaying) return;
+  const look = document.hidden ? MT_LOOK_HIDDEN : MT_LOOK, iv = 60/mtBpmVal;
+  while(mtNext < mtCtx.currentTime + look){ mtClick(mtNext); mtLast = mtNext; mtNext += iv; }
+  if(mtVoices.length>400) mtVoices = mtVoices.slice(-200);
+}
+function mtStart(){
+  if(mtPlaying) return;
+  mtCtx = getSharedAudioCtx(); if(mtCtx.state==='suspended') mtCtx.resume().catch(()=>{});
+  mtPlaying = true; mtVoices = []; mtNext = mtCtx.currentTime+0.06; mtLast = mtNext-60/mtBpmVal;
+  mtSched(); mtTimer = setInterval(mtSched, MT_CHECK); mtSync();
+}
+function mtStop(){
+  if(!mtPlaying) return;
+  mtCancelPending(true); mtPlaying = false; clearInterval(mtTimer); mtTimer = null; mtSync();
+}
+$('#mtPlay').addEventListener('click', ()=>{ mtPlaying ? mtStop() : mtStart(); });
+document.addEventListener('visibilitychange', ()=>{ if(mtPlaying){ if(document.hidden) mtSched(); else mtResched(); } });
+[['#mtDown',-1],['#mtUp',1]].forEach(([sel,dir])=>{
+  const btn = $(sel); let t1 = null, t2 = null; const step = ()=>mtSetBpm(mtBpmVal+dir);
+  const end = ()=>{ clearTimeout(t1); clearInterval(t2); t1 = t2 = null; };
+  btn.addEventListener('pointerdown', e=>{ if(e.button>0) return; e.preventDefault(); step(); end(); t1 = setTimeout(()=>{ t2 = setInterval(step, 90); }, 450); try{ btn.setPointerCapture(e.pointerId); }catch(_){} });
+  ['pointerup','pointercancel'].forEach(n=>btn.addEventListener(n, end));
+  btn.addEventListener('contextmenu', e=>e.preventDefault());
+  btn.addEventListener('click', e=>{ if(e.detail===0) step(); });   // keyboard Enter / Space; mouse and touch are handled on pointerdown (so holding repeats)
+});
+{ const inp = $('#mtBpm');
+  inp.addEventListener('input', ()=>{ const v = Math.round(+inp.value); if(inp.value!=='' && v>=20 && v<=250 && v!==mtBpmVal) mtSetBpm(v); });
+  inp.addEventListener('change', ()=>{ if(inp.value!=='') mtSetBpm(inp.value); inp.value = mtBpmVal; });
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
+  inp.addEventListener('blur', ()=>{ inp.value = mtBpmVal; }); }
+$('#mtVol').addEventListener('input', ()=>{ try{ localStorage.setItem('raga_metro_vol', $('#mtVol').value); }catch(e){} $('#mtVolVal').textContent = $('#mtVol').value+'%'; });
+/* Laptop: the up and down arrow keys change the metronome tempo while the Tanpura tab is showing (Shift = 5 at a time) */
+document.addEventListener('keydown', e=>{
+  if((e.key!=='ArrowUp' && e.key!=='ArrowDown') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const pane = document.querySelector('#view-studio .studio-pane[data-pane="tanpura"]'); if(!pane || pane.offsetParent===null) return;
+  const a = document.activeElement; if(a && (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable)) return;
+  if(document.querySelector('.modal-backdrop.open')) return;
+  e.preventDefault(); mtSetBpm(mtBpmVal + (e.key==='ArrowUp'?1:-1)*(e.shiftKey?5:1));
+});
+mtSync();
 function talaChipSync(){
   try{ talaTpStripSync(); }catch(e){}
   $('#talaCountInBtn').setAttribute('aria-pressed', talaCountIn?'true':'false');
