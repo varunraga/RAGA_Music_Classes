@@ -38,7 +38,9 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
-      keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+      // Only RAGA's own old app copies. Other apps on varunraga.github.io (e.g. Svara Raga Laya)
+      // share this storage, and RAGA's prepared tanpura loops (raga-tanpura-loops-*) are kept too.
+      keys.filter(k => k !== CACHE_NAME && k.startsWith('raga-') && !k.startsWith('raga-tanpura-loops-')).map(k => caches.delete(k))
     )).then(() => self.clients.claim())
   );
 });
