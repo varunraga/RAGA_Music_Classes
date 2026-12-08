@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05m -->
+<!-- Build: 2027-01-05n -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1238,12 +1238,32 @@
   #talaLoadedLine{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:0 20px 14px;font-size:.82rem;color:var(--muted)}
   #talaLoadedLine .btn.tiny{width:auto;height:30px;padding:0 12px;font-size:.76rem}
   .tala-builder select,.tala-builder .btn{height:40px;box-sizing:border-box;padding:0 12px;font-size:.86rem}
-  .tala-add-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .tala-sequence{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;min-height:20px}
-  .tala-anga-chip{display:flex;align-items:center;gap:8px;background:var(--gold-bg);border:1px solid var(--gold);color:var(--gold-ink);border-radius:999px;padding:6px 8px 6px 14px;font-size:.82rem;font-weight:600}
-  .tala-anga-chip.has-dwi-controls{border-radius:12px;flex-wrap:wrap}
-  .tala-anga-chip select{font-size:.76rem;padding:3px 5px;border-radius:6px;border:1px solid var(--gold);background:var(--card);color:var(--gold-ink);font:inherit}
-  .tala-anga-chip button{border:0;background:rgba(0,0,0,.08);color:inherit;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:.85rem;line-height:1;display:flex;align-items:center;justify-content:center}
+  .tala-add-head{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .tala-clear{border:0;background:none;font:inherit;font-size:.78rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--red);cursor:pointer;padding:6px 4px}
+  .tala-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+  .tala-tile{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 4px 8px;border:1.5px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+  .tala-tile .sy{font-size:1.55rem;font-weight:700;line-height:1.1}
+  .tala-tile .nm{font-size:.8rem;font-weight:600}
+  .tala-tile .pl{font-size:.7rem;color:var(--muted)}
+  .tala-tile:hover,.tala-tile:active{border-style:solid}
+  .tala-tile.t-laghu:hover,.tala-tile.t-laghu:active{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .tala-tile.t-dhruta:hover,.tala-tile.t-dhruta:active{border-color:var(--teal);background:var(--teal-bg)}
+  .tala-tile.t-anudhruta:hover,.tala-tile.t-anudhruta:active{border-color:var(--purple);background:var(--purple-bg)}
+  .tala-sequence{margin-top:12px;min-height:20px}
+  .tala-seqlab{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .tala-strip{display:flex;flex-wrap:wrap;gap:4px}
+  .tala-anga-block{display:flex;flex-direction:column;align-items:center;justify-content:center;height:58px;min-width:0;padding:0 2px;border:1.5px solid;border-radius:10px;font:inherit;cursor:pointer;line-height:1.2;overflow:hidden}
+  .tala-anga-block b{font-size:1.15rem;font-weight:700}
+  .tala-anga-block span{font-size:.74rem;font-weight:600;white-space:nowrap}
+  .tala-anga-block.t-laghu{background:var(--gold-bg);border-color:var(--gold);color:var(--gold-ink)}
+  .tala-anga-block.t-dhruta{background:var(--teal-bg);border-color:var(--teal);color:var(--teal-ink)}
+  .tala-anga-block.t-anudhruta{background:var(--purple-bg);border-color:var(--purple);color:var(--purple-ink)}
+  .tala-anga-block.sel{outline:2.5px solid var(--ink);outline-offset:1px}
+  .tala-anga-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .tala-anga-bar .who{font-size:.8rem;font-weight:700;flex:1 1 100%}
+  .tala-anga-bar select{font-size:.78rem;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;height:36px;box-sizing:border-box}
+  .tala-anga-bar button{font:inherit;font-size:.82rem;font-weight:700;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer}
+  .tala-anga-bar button.rm{margin-left:auto;color:var(--red)}
   .tala-total{margin-top:10px;font-size:.8rem;color:var(--muted);font-weight:600}
   .tala-timeline-wrap{width:100%;max-width:560px;padding:2px 2px 6px;display:none}   /* the old box strip is replaced by the circle */
   .tala-timeline{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:10px 12px}
@@ -1841,14 +1861,13 @@
   .num,td.num,.stat .value{font-variant-numeric:tabular-nums}
   .stat,.quick{transition:transform .14s ease, box-shadow .14s ease}
   .stat:hover,.quick:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(60,40,10,.10)}
-  /* Scrollbars: soft gold (no bright orange). Laptop keeps a slim native bar; touch screens hide it and show a short gold pill while you scroll (see #scrollPill). */
+  /* Scrollbars: soft gold (no bright orange). Laptop keeps a slim native bar; touch screens hide it and use the draggable scroll handle (#sHandle) instead. */
   *{scrollbar-width:thin;scrollbar-color:#C99A4A transparent}
   *::-webkit-scrollbar{width:6px;height:6px}
   *::-webkit-scrollbar-track{background:transparent}
   *::-webkit-scrollbar-thumb{background:#C99A4A;border-radius:8px}
   *::-webkit-scrollbar-thumb:hover{background:#A9792F}
   @media (pointer:coarse){ *{scrollbar-width:none} *::-webkit-scrollbar{display:none} }
-  #scrollPill{position:fixed;z-index:9999;width:4px;height:56px;border-radius:3px;background:#C99A4A;opacity:0;transition:opacity .35s;pointer-events:none;display:none}
   #personalCards .stat{border-top:3px solid var(--green);background:linear-gradient(180deg,rgba(46,139,103,.09),transparent 55%),var(--card)}
   #ragaCards .stat{border-top:3px solid var(--purple);background:linear-gradient(180deg,rgba(124,58,237,.08),transparent 55%),var(--card)}
   #myLessonsCards .stat{border-top:3px solid var(--yellow);background:linear-gradient(180deg,rgba(255,221,0,.13),transparent 55%),var(--card)}
@@ -2586,7 +2605,8 @@
   /* scroll handle */
   #sHandle{position:fixed;z-index:200;width:30px;display:none;touch-action:none;opacity:0;transition:opacity .25s;pointer-events:none}
   #sHandle.on{display:block;opacity:1;pointer-events:auto}
-  #sHandle i{position:absolute;right:4px;width:12px;border-radius:8px;background:var(--gold);box-shadow:0 1px 6px rgba(0,0,0,.35);border:2px solid #fff;box-sizing:border-box}
+  #sHandle i{position:absolute;right:6px;width:5px;border-radius:3px;background:#C99A4A;box-shadow:none;border:0;box-sizing:border-box;transition:width .15s,right .15s,background .15s}
+  #sHandle.drag i{right:4px;width:9px;background:#A9792F}
 
   /* ---------- Voice: mic buttons, floating mic, "What can I say?" ---------- */
   .vm-wrap{position:relative;max-width:100%;vertical-align:middle;min-width:0}
@@ -3389,11 +3409,11 @@
               </div>
             </div></div>
             <div id="talaSuladiExtras">
-              <div class="tala-add-row">
-                <button type="button" class="btn" id="talaAddLaghu">+ Laghu (|)</button>
-                <button type="button" class="btn" id="talaAddDhruta">+ Dhruta (O)</button>
-                <button type="button" class="btn" id="talaAddAnudhruta">+ Anudhruta (U)</button>
-                <button type="button" class="btn" id="talaClearAll" style="margin-left:auto;color:var(--red)">Clear all</button>
+              <div class="tala-add-head"><span>Add an anga</span><button type="button" class="tala-clear" id="talaClearAll">Clear all</button></div>
+              <div class="tala-tiles">
+                <button type="button" class="tala-tile t-laghu" id="talaAddLaghu" aria-label="Add Laghu"><span class="sy">|</span><span class="nm">Laghu</span><span class="pl">+ add</span></button>
+                <button type="button" class="tala-tile t-dhruta" id="talaAddDhruta" aria-label="Add Dhruta"><span class="sy">O</span><span class="nm">Dhruta</span><span class="pl">+ add</span></button>
+                <button type="button" class="tala-tile t-anudhruta" id="talaAddAnudhruta" aria-label="Add Anudhruta"><span class="sy">U</span><span class="nm">Anudhruta</span><span class="pl">+ add</span></button>
               </div>
               <div class="tala-sequence" id="talaSequence"></div>
             </div>
@@ -6246,29 +6266,7 @@ async function fileViewerChangeZoom(delta){
 }
 $('#fileViewerZoomOutBtn').addEventListener('click', ()=>fileViewerChangeZoom(-FILE_VIEWER_ZOOM_STEP));
 $('#fileViewerZoomInBtn').addEventListener('click', ()=>fileViewerChangeZoom(FILE_VIEWER_ZOOM_STEP));
-// A short gold scroll pill for touch screens: the browser's own bar is as tall as the visible share of the page (about half the screen on a short page),
-// so it is hidden there and this fixed-size pill shows your position while you scroll, then fades.
-(function(){
-  if(!window.matchMedia) return;
-  const mq = matchMedia('(pointer:coarse)'); let pill = null, tm = 0; const last = new WeakMap();
-  function ensure(){ if(!pill){ pill = document.createElement('div'); pill.id = 'scrollPill'; pill.setAttribute('aria-hidden','true'); document.body.appendChild(pill); } return pill; }
-  document.addEventListener('scroll', e=>{
-    if(!mq.matches) return;
-    let el = e.target; if(el===document) el = document.scrollingElement || document.documentElement; if(!el || el.nodeType!==1) return;
-    const prev = last.has(el) ? last.get(el) : 0, top = el.scrollTop; last.set(el, top);
-    if(prev===top) return;                                           // sideways scrolling shows nothing
-    const max = el.scrollHeight - el.clientHeight; if(max<=2) return;
-    const isDoc = el===document.scrollingElement || el===document.documentElement || el===document.body;
-    const r = isDoc ? {top:0, bottom:innerHeight, right:innerWidth} : el.getBoundingClientRect();
-    const t0 = Math.max(0, r.top), t1 = Math.min(innerHeight, r.bottom), room = Math.max(0, t1 - t0 - 56 - 8);
-    const f = Math.max(0, Math.min(1, top/max)), pl = ensure();
-    pl.style.display = 'block';
-    pl.style.top = Math.round(t0 + 4 + f*room)+'px';
-    pl.style.left = Math.round(Math.min(innerWidth, r.right) - 7)+'px';
-    pl.style.opacity = '1'; clearTimeout(tm);
-    tm = setTimeout(()=>{ pl.style.opacity = '0'; }, 1000);
-  }, {capture:true, passive:true});
-})();
+
 $('#m-file-viewer').addEventListener('mousedown', (e)=>{
   // Base modal-backdrop click-to-close (wired below) already covers the backdrop; this just
   // clears state on any close path so a slow/in-flight PDF render doesn't keep working in the
@@ -17656,7 +17654,7 @@ $('#libActNewNot').addEventListener('click', ()=>{ if(libActiveKind()!=='recordi
   }
   function place(){
     if(!cur) return; const e = scroller(cur), b = box(cur), track = Math.max(60, b.bottom-b.top), range = e.scrollHeight - e.clientHeight; if(range<=0) return;
-    const th = Math.max(46, Math.min(track-20, track*e.clientHeight/e.scrollHeight)), top = b.top + (e.scrollTop/range)*(track-th);
+    const th = Math.max(40, Math.min(track-20, 60)), top = b.top + (e.scrollTop/range)*(track-th);
     h.style.top = b.top+'px'; h.style.height = track+'px'; h.style.left = (b.right-30)+'px';
     thumb.style.top = (top-b.top)+'px'; thumb.style.height = th+'px';
   }
@@ -17677,7 +17675,7 @@ $('#libActNewNot').addEventListener('click', ()=>{ if(libActiveKind()!=='recordi
     if(!cur) return; e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId);
     const el = scroller(cur), b = box(cur), track = b.bottom-b.top, th = thumb.offsetHeight;
     const y = e.clientY - b.top, ty = parseFloat(thumb.style.top)||0;
-    drag = {el, b, track, th, grab: (y>=ty && y<=ty+th) ? y-ty : th/2};
+    drag = {el, b, track, th, grab: (y>=ty && y<=ty+th) ? y-ty : th/2}; h.classList.add('drag');
     clearTimeout(hideT);
     mv(e);
   });
@@ -17687,7 +17685,7 @@ $('#libActNewNot').addEventListener('click', ()=>{ if(libActiveKind()!=='recordi
     el.scrollTop = f*range; place();
   }
   h.addEventListener('pointermove', mv);
-  const end = ()=>{ if(!drag) return; drag = null; hideT = setTimeout(()=>h.classList.remove('on'), 1400); };
+  const end = ()=>{ if(!drag) return; drag = null; h.classList.remove('drag'); hideT = setTimeout(()=>h.classList.remove('on'), 1400); };
   h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
   window.addEventListener('resize', ()=>{ if(h.classList.contains('on')) place(); });
 })();
@@ -21436,6 +21434,7 @@ function talaMoreSync(){
   $('#talaMoreSummary').textContent = talaMoreSummary();
 }
 $('#talaMoreBtn').addEventListener('click', ()=>{ talaMoreOpen = !talaMoreOpen; talaMoreSync(); });
+let talaSel = -1;   // which block of the cycle is selected for editing (-1 = none)
 function renderTalaSequence(){
   const wrap = $('#talaSequence'); if(!wrap) return;
   talaSyncPresetSelect(); talaUpdateExportEst(); talaMoreSync();
@@ -21448,35 +21447,40 @@ function renderTalaSequence(){
     return;
   }
   wrap.innerHTML = '';
+  if(talaSel>=talaAngas.length) talaSel = -1;
   if(!talaAngas.length){
     wrap.innerHTML = '<div class="tiny" style="color:var(--muted)">Nothing added yet — tap Laghu, Dhruta, or Anudhruta above to start building.</div>';
   } else {
+    const sumA = talaAngas.reduce((q,a)=>q+talaAngaCount(a),0) || 1;
+    const lab = document.createElement('div'); lab.className = 'tala-seqlab'; lab.textContent = 'Your cycle · '+sumA+' aksharas'; wrap.appendChild(lab);
+    const strip = document.createElement('div'); strip.className = 'tala-strip'; wrap.appendChild(strip);
     talaAngas.forEach((angaObj,i)=>{
-      const chip = document.createElement('div');
-      chip.className = 'tala-anga-chip'+(talaDwiNadai?' has-dwi-controls':'');
-      const label = angaObj.type.charAt(0).toUpperCase()+angaObj.type.slice(1);
-      let inner = '<span><b>'+TALA_ANGA_SYMBOL[angaObj.type]+'</b> '+label+' · '+talaAngaCount(angaObj)+'</span>';
-      if(talaDwiNadai){
-        inner += '<select class="anga-kalai-select" data-idx="'+i+'">'+
-          '<option value="1"'+(angaObj.kalai===1?' selected':'')+'>Ekakalai</option>'+
-          '<option value="2"'+(angaObj.kalai===2?' selected':'')+'>Eradu Kalai</option>'+
-          '</select>'+
-          '<select class="anga-nadai-select" data-idx="'+i+'">'+
-          '<option value="normal"'+(angaObj.nadai==='normal'?' selected':'')+'>Chatushra Nadai</option>'+
-          '<option value="tishra"'+(angaObj.nadai==='tishra'?' selected':'')+'>Tishra Nadai</option>'+
-          '<option value="khanda"'+(angaObj.nadai==='khanda'?' selected':'')+'>Khanda Nadai</option>'+
-          '<option value="mishra"'+(angaObj.nadai==='mishra'?' selected':'')+'>Mishra Nadai</option>'+
-          '</select>';
-      }
-      inner += '<button type="button" aria-label="Remove">&times;</button>';
-      chip.innerHTML = inner;
-      chip.querySelector('button').addEventListener('click',()=>{ talaAngas.splice(i,1); talaEdit(); renderTalaSequence(); });
-      const kalaiSel = chip.querySelector('.anga-kalai-select');
-      if(kalaiSel) kalaiSel.addEventListener('change', e=>{ talaAngas[i].kalai = parseInt(e.target.value,10); talaEdit(); renderTalaSequence(); });
-      const nadaiSel = chip.querySelector('.anga-nadai-select');
-      if(nadaiSel) nadaiSel.addEventListener('change', e=>{ talaAngas[i].nadai = e.target.value; talaEdit(); renderTalaSequence(); });
-      wrap.appendChild(chip);
+      const n = talaAngaCount(angaObj), name = angaObj.type.charAt(0).toUpperCase()+angaObj.type.slice(1);
+      const bl = document.createElement('button'); bl.type = 'button';
+      bl.className = 'tala-anga-block t-'+angaObj.type+(i===talaSel?' sel':'');
+      bl.style.flex = n+' 1 '+Math.max(40, Math.round(n*7))+'px';
+      bl.setAttribute('aria-pressed', i===talaSel); bl.setAttribute('aria-label', name+', '+n+' aksharas — tap to edit');
+      bl.innerHTML = '<b>'+TALA_ANGA_SYMBOL[angaObj.type]+'</b><span>'+((n/sumA>=0.25) ? name+' '+n : n)+'</span>';
+      bl.addEventListener('click', ()=>{ talaSel = (talaSel===i ? -1 : i); renderTalaSequence(); });
+      strip.appendChild(bl);
     });
+    if(talaSel>=0){
+      const a = talaAngas[talaSel], name = a.type.charAt(0).toUpperCase()+a.type.slice(1);
+      const bar = document.createElement('div'); bar.className = 'tala-anga-bar'; bar.id = 'talaAngaBar';
+      let inner = '<div class="who">'+TALA_ANGA_SYMBOL[a.type]+' '+name+' · '+talaAngaCount(a)+' aksharas (number '+(talaSel+1)+' of '+talaAngas.length+')</div>';
+      if(talaDwiNadai){
+        inner += '<select class="anga-kalai-select" aria-label="Kalai"><option value="1"'+(a.kalai===1?' selected':'')+'>Ekakalai</option><option value="2"'+(a.kalai===2?' selected':'')+'>Eradu Kalai</option></select>'+
+          '<select class="anga-nadai-select" aria-label="Nadai"><option value="normal"'+(a.nadai==='normal'?' selected':'')+'>Chatushra Nadai</option><option value="tishra"'+(a.nadai==='tishra'?' selected':'')+'>Tishra Nadai</option><option value="khanda"'+(a.nadai==='khanda'?' selected':'')+'>Khanda Nadai</option><option value="mishra"'+(a.nadai==='mishra'?' selected':'')+'>Mishra Nadai</option></select>';
+      }
+      inner += '<button type="button" id="talaAngaLeft" aria-label="Move left">&#8592; Left</button><button type="button" id="talaAngaRight" aria-label="Move right">Right &#8594;</button><button type="button" class="rm" id="talaAngaRemove">Remove</button>';
+      bar.innerHTML = inner; wrap.appendChild(bar);
+      const mv = d=>{ const j = talaSel+d; if(j<0 || j>=talaAngas.length) return; const t = talaAngas[talaSel]; talaAngas[talaSel] = talaAngas[j]; talaAngas[j] = t; talaSel = j; talaEdit(); renderTalaSequence(); };
+      $('#talaAngaLeft').addEventListener('click', ()=>mv(-1));
+      $('#talaAngaRight').addEventListener('click', ()=>mv(1));
+      $('#talaAngaRemove').addEventListener('click', ()=>{ talaAngas.splice(talaSel,1); talaSel = -1; talaEdit(); renderTalaSequence(); });
+      const ks = bar.querySelector('.anga-kalai-select'); if(ks) ks.addEventListener('change', e=>{ talaAngas[talaSel].kalai = parseInt(e.target.value,10); talaEdit(); renderTalaSequence(); });
+      const ns = bar.querySelector('.anga-nadai-select'); if(ns) ns.addEventListener('change', e=>{ talaAngas[talaSel].nadai = e.target.value; talaEdit(); renderTalaSequence(); });
+    }
   }
   const total = talaMukhi!=='off' ? talaCurrentBeats().length : talaAngas.reduce((sum,a)=>sum+talaAngaCount(a),0);
   $('#talaTotal').textContent = talaAngas.length ? ('Total: '+total+' aksharas per cycle · '+talaAngaSymbolString(talaAngas.map(a=>a.type))) : '';
@@ -21490,14 +21494,14 @@ $('#talaSuladiPreset').addEventListener('change', ()=>{
     $('#talaSuladiPreset').value = ''; // they declined — don't leave the dropdown showing a name that wasn't actually applied
     return;
   }
-  talaEdit();
+  talaEdit(); talaSel = -1;
   talaAngas = preset.angas.map(t=>({type:t, kalai:talaKalai, nadai:talaNadai}));
   renderTalaSequence();
 });
 $('#talaAddLaghu').addEventListener('click',()=>{ talaAngas.push({type:'laghu', kalai:talaKalai, nadai:talaNadai}); renderTalaSequence(); });
 $('#talaAddDhruta').addEventListener('click',()=>{ talaAngas.push({type:'dhruta', kalai:talaKalai, nadai:talaNadai}); renderTalaSequence(); });
 $('#talaAddAnudhruta').addEventListener('click',()=>{ talaAngas.push({type:'anudhruta', kalai:talaKalai, nadai:talaNadai}); renderTalaSequence(); });
-$('#talaClearAll').addEventListener('click',()=>{ talaStop(); talaAngas=[]; $('#talaSuladiPreset').value=''; renderTalaSequence(); });
+$('#talaClearAll').addEventListener('click',()=>{ talaStop(); talaAngas=[]; talaSel=-1; $('#talaSuladiPreset').value=''; renderTalaSequence(); });
 $('#talaJaati').addEventListener('change',()=>{ talaJaati = $('#talaJaati').value; talaEdit(); renderTalaSequence(); });
 $('#talaKalai').addEventListener('change',()=>{
   talaKalai = parseInt($('#talaKalai').value,10);
@@ -22025,7 +22029,7 @@ function talaLoadPattern(p){
   talaJaati = p.jaati; talaKalai = p.kalai || 1; talaNadai = p.nadai || 'normal'; talaDwiNadai = p.dwiNadai || false; talaMukhi = p.mukhi || 'off';
   // backward compatibility: old saved patterns stored angas as plain strings (e.g. 'laghu'); convert
   // to the new per-anga object format using this pattern's own saved kalai/nadai as the defaults
-  talaAngas = (p.angas||[]).map(a => typeof a==='string' ? {type:a, kalai:talaKalai, nadai:talaNadai} : {...a});
+  talaSel = -1; talaAngas = (p.angas||[]).map(a => typeof a==='string' ? {type:a, kalai:talaKalai, nadai:talaNadai} : {...a});
   talaType = p.type || 'suladi'; talaChapuPreset = p.chapuPreset || 'khanda';
   $('#talaJaati').value = talaJaati;
   $('#talaKalai').value = talaKalai;
@@ -22151,7 +22155,7 @@ function talaPickedFp(){ const cur = {type:talaType, chapuPreset:'', jaati:talaJ
 function talaApplyPresetState(p){
   talaEdit();
   talaJaati = p.jaati; talaKalai = p.kalai||1; talaNadai = p.nadai||'normal'; talaDwiNadai = !!p.dwiNadai; talaMukhi = p.mukhi||'off';
-  talaAngas = (p.angas||[]).map(a=>({...a}));
+  talaSel = -1; talaAngas = (p.angas||[]).map(a=>({...a}));
   talaType = p.type||'suladi'; talaChapuPreset = p.chapuPreset||'khanda';
   $('#talaJaati').value = talaJaati; $('#talaKalai').value = talaKalai; $('#talaNadai').value = talaNadai;
   $('#talaType').value = talaType; $('#talaChapuPreset').value = talaChapuPreset;
