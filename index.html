@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05s -->
+<!-- Build: 2027-01-05t -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -487,9 +487,10 @@
     #profileStats .fee-lines span{font-size:.68rem}
     /* Filter chips instead of the dropdowns (phone only) */
     #stuSort{display:block}
-    .stu-chips{display:flex;gap:7px;overflow-x:auto;flex:1 1 100%;padding:2px 0 4px;scrollbar-width:none}
+    .stu-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;flex:1 1 100%;padding:2px 0 4px}
     .stu-chips::-webkit-scrollbar{display:none}
-    .stu-chips button{flex:0 0 auto;font:inherit;font-size:.82rem;font-weight:700;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+    @media (max-width:380px){ .stu-chips{gap:5px} .stu-chips button{font-size:.72rem;padding:8px 2px} .stu-chips .chip-globe{display:none} }
+    .stu-chips button{min-width:0;font:inherit;font-size:.8rem;font-weight:700;padding:8px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .stu-chips button.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
     #view-students .panel-head #modeFilter,#view-students .panel-head #categoryFilter,#view-students .panel-head #levelFilter,#view-students .panel-head #placeFilter,#view-students .panel-head .check{display:none!important}
   }
@@ -2874,7 +2875,7 @@
               <button type="button" data-chip="mode:Online">Online</button>
               <button type="button" data-chip="mode:Offline">Offline</button>
               <button type="button" data-chip="place:India">India</button>
-              <button type="button" data-chip="place:Abroad">&#127757; Abroad</button>
+              <button type="button" data-chip="place:Abroad"><span class="chip-globe">&#127757; </span>Abroad</button>
               <button type="button" data-chip="arch">Archived</button>
             </div>
             <select id="stuSort" class="search-input" aria-label="Sort students"><option value="">Sort: as added</option><option value="name">Sort: Name</option><option value="cat">Sort: Category</option><option value="day">Sort: Usual day</option><option value="fee">Sort: Fee</option><option value="abroad">Sort: Abroad first</option></select>
