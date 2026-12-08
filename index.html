@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05o -->
+<!-- Build: 2027-01-05p -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1899,6 +1899,17 @@
   .data-backup-row{padding:9px 0;border-bottom:1px solid var(--line)}
   .data-backup-row a{display:inline-block;margin-bottom:2px}
   .foot-link:hover{text-decoration:underline}
+  .db-sec{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:16px 0 2px}
+  .db-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+  .db-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .db-t b{font-size:.9rem;color:var(--gold-ink)}
+  .db-t span{font-size:.76rem;color:var(--muted)}
+  .db-go i{font-style:normal;font-size:1.3rem;color:var(--gold);line-height:1}
+  .db-go:hover .db-t b{text-decoration:underline}
+  .db-links{display:flex;gap:14px;white-space:nowrap}
+  .db-more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .db-more>summary{cursor:pointer;font-weight:700;font-size:.85rem;color:var(--gold-ink);list-style:revert}
+  .db-more .db-row:last-child{border-bottom:none}
   .report-row{display:flex;gap:14px;align-items:center;padding:15px 20px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
   .report-row:last-child{border-bottom:0}
   .report-row .rinfo{flex:1;min-width:220px}
@@ -2708,7 +2719,7 @@
       <div class="tiny"><a href="#" class="foot-link" id="lnkDataBackup">Data &amp; Backup</a></div>
       <div class="tiny"><a href="#" class="foot-link" id="lnkGcal">&#128197; Calendar &amp; alarms</a> <span id="gcalSideStatus" style="color:var(--muted)"></span></div>
       <input type="file" id="importFile" accept="application/json" style="display:none">
-      <input type="file" id="fullRestoreFile" accept=".zip,application/zip" style="display:none">
+      <input type="file" id="fullRestoreFile" accept=".zip,.json,application/zip,application/json" style="display:none">
       <div class="tiny" id="backupStatus">Data is stored in this browser.</div>
     </div>
   </aside>
@@ -3850,38 +3861,28 @@
 <div class="modal-backdrop" id="m-data-backup">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dataBackupTitle" style="max-width:540px">
     <h3 id="dataBackupTitle">Data &amp; Backup</h3>
-    <div class="sub">Everything related to backing up, restoring, and recovering your data.</div>
+    <div class="sub">Back up, restore and recover your data.</div>
+
+    <div class="db-sec">Backup and restore</div>
+    <div class="db-row"><div class="db-t"><b>Back up everything</b><span>One ZIP: data, recordings, notation PDFs and tala videos.</span></div><button type="button" class="btn small gold" id="lnkFullBackup">Download ZIP</button></div>
+    <div class="db-row"><div class="db-t"><b>Restore from ZIP</b><span>Replaces all current data on this device.</span></div><button type="button" class="btn small" id="lnkFullRestore">Choose file</button></div>
+
+    <div class="db-sec">Recover</div>
+    <a href="#" class="db-row db-go" id="lnkRecentlyDeleted"><div class="db-t"><b>Recently deleted</b><span>Recordings, notations and tala videos from the last 30 days.</span></div><i>&rsaquo;</i></a>
+    <a href="#" class="db-row db-go" id="lnkSnapshots"><div class="db-t"><b>Snapshots</b><span>Daily save points on Google Drive. Roll back to an earlier day.</span></div><i>&rsaquo;</i></a>
 
     <div id="driveAccountRow" style="display:none">
-      <div class="tiny" style="font-weight:700;color:var(--muted);margin:16px 0 4px;letter-spacing:.03em">ACCOUNT</div>
-      <div class="data-backup-row"><a href="#" class="foot-link" id="lnkDriveSwitch">Switch account</a><div class="tiny" style="color:var(--muted)">Sign in with a different Google account for Drive sync.</div></div>
-      <div class="data-backup-row"><a href="#" class="foot-link" id="lnkDriveSignOut">Sign out</a><div class="tiny" style="color:var(--muted)">Disconnect Google Drive on this device.</div></div>
-      <div class="data-backup-row"><a href="#" class="foot-link" id="lnkDriveMigrate">Upload existing files</a><div class="tiny" style="color:var(--muted)">One-time upload of anything only ever saved locally, so it's backed up to Drive too.</div></div>
-      <div class="data-backup-row" style="border-bottom:none"><a href="#" class="foot-link" id="lnkDriveStorage">Storage usage</a><div class="tiny" style="color:var(--muted)">See how much space each folder is using in Drive, and your overall Drive account total.</div></div>
+      <div class="db-sec">Google Drive</div>
+      <div class="db-row"><div class="db-t"><b>Account</b><span>Signed in on this device.</span></div><span class="db-links"><a href="#" class="foot-link" id="lnkDriveSwitch">Switch</a><a href="#" class="foot-link" id="lnkDriveSignOut">Sign out</a></span></div>
+      <a href="#" class="db-row db-go" id="lnkDriveStorage"><div class="db-t"><b>Storage usage</b><span>Space used by each folder on Drive.</span></div><i>&rsaquo;</i></a>
     </div>
 
-    <div class="tiny" style="font-weight:700;color:var(--muted);margin:16px 0 4px;letter-spacing:.03em">BACKUP &amp; RESTORE</div>
-    <div class="data-backup-row"><a href="#" class="foot-link" id="lnkExport">Backup file</a><div class="tiny" style="color:var(--muted)">Saves your student, class, and earnings data as one small file.</div></div>
-    <div class="data-backup-row"><a href="#" class="foot-link" id="lnkImport">Restore file</a><div class="tiny" style="color:var(--muted)">Loads data back in from a previously saved backup file.</div></div>
-    <div class="data-backup-row"><a href="#" class="foot-link" id="lnkFullBackup">Download everything (ZIP)</a><div class="tiny" style="color:var(--muted)">A complete backup — data plus every recording, notation PDF, and tala video, in one file.</div></div>
-    <div class="data-backup-row"><a href="#" class="foot-link" id="lnkFullRestore">Restore from ZIP</a><div class="tiny" style="color:var(--muted)">Restores everything from a ZIP made with the option above. Replaces all current data on this device.</div></div>
-
-    <div class="tiny" style="font-weight:700;color:var(--muted);margin:16px 0 4px;letter-spacing:.03em">RECOVERY</div>
-    <div class="data-backup-row"><a href="#" class="foot-link" id="lnkRecentlyDeleted">Recently deleted</a><div class="tiny" style="color:var(--muted)">Restore a recording, notation, or tala video deleted in the last 30 days.</div></div>
-    <div class="data-backup-row"><a href="#" class="foot-link" id="lnkSnapshots">Snapshots</a><div class="tiny" style="color:var(--muted)">Automatic daily save points in Google Drive — roll back to an earlier day if needed.</div></div>
-
-    <div class="tiny" style="font-weight:700;color:var(--muted);margin:16px 0 4px;letter-spacing:.03em">WHATSAPP</div>
-    <div class="data-backup-row"><a href="#" class="foot-link" id="lnkWaTest">Test WhatsApp</a><div class="tiny" style="color:var(--muted)">Messages and reminders open in your regular WhatsApp (never WhatsApp Business) and go out from whichever account is signed in there — it should be <b>+91 94827 42848</b>. This opens a chat with that number so you can check. Audio and PDFs use your phone's share sheet: pick WhatsApp (green), not Business.</div></div>
-
-    <div class="tiny" style="font-weight:700;color:var(--muted);margin:16px 0 4px;letter-spacing:.03em">TOOLS</div>
-    <div class="data-backup-row"><a href="#" class="foot-link" id="lnkDetectSeries">Group recurring classes</a><div class="tiny" style="color:var(--muted)">One-time scan for weekly classes scheduled before series grouping existed, so they can be bulk-edited too.</div></div>
-
-    <div class="tiny" style="font-weight:700;color:var(--muted);margin:16px 0 4px;letter-spacing:.03em">CLEAN-UP LOG</div>
-    <div class="data-backup-row"><a href="#" class="foot-link" id="lnkCleanupLog">Show clean-up log</a><div class="tiny" style="color:var(--muted)">What the automatic clean-up on this device removed or skipped, and why.</div></div>
-    <div id="cleanupLogBox" style="display:none;margin:6px 0 4px;font-size:.82rem"></div>
-
-    <div class="tiny" style="font-weight:700;color:var(--muted);margin:16px 0 4px;letter-spacing:.03em">ADVANCED</div>
-    <div class="data-backup-row" style="border-bottom:none"><a href="#" class="foot-link" id="lnkChangeClientId">Change Client ID</a><div class="tiny" style="color:var(--muted)">Only needed if you're running your own copy of this app with your own Google Cloud project.</div></div>
+    <details class="db-more">
+      <summary>More</summary>
+      <div class="db-row"><div class="db-t"><b>Clean-up log</b><span>What the automatic clean-up on this device removed or skipped, and why.</span></div><a href="#" class="foot-link" id="lnkCleanupLog">Show</a></div>
+      <div id="cleanupLogBox" style="display:none;margin:6px 0 4px;font-size:.82rem"></div>
+      <div class="db-row"><div class="db-t"><b>Change Client ID</b><span>Only needed if you run your own copy of this app with your own Google Cloud project.</span></div><a href="#" class="foot-link" id="lnkChangeClientId">Change</a></div>
+    </details>
 
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-data-backup">Close</button></div></div>
   </div>
@@ -4462,22 +4463,6 @@
         <button class="btn" id="talaExportCloseBtn">Keep only</button>
         <button class="btn gold" id="talaExportShareBtn">Share now</button>
       </div></div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="m-drive-migrate">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="driveMigrateTitle">
-    <h3 id="driveMigrateTitle">Uploading existing files to Drive…</h3>
-    <div id="driveMigrateInProgress">
-      <div class="sub" id="driveMigrateSub">Your local copies stay exactly where they are the whole time — this only adds a Drive copy alongside them.</div>
-      <div class="tala-export-progress-track"><div class="tala-export-progress-fill" id="driveMigrateFill"></div></div>
-      <div class="tala-export-status" id="driveMigrateStatus">Preparing…</div>
-      <div class="modal-foot"><div class="right"><button class="btn" id="driveMigrateCancelBtn">Stop</button></div></div>
-    </div>
-    <div id="driveMigrateComplete" style="display:none">
-      <div class="sub" id="driveMigrateSummary"></div>
-      <div class="modal-foot"><div class="right"><button class="btn gold" id="driveMigrateCloseBtn">Close</button></div></div>
     </div>
   </div>
 </div>
@@ -5280,7 +5265,7 @@ function crc32(buf){
   for(let i=0;i<buf.length;i++) crc = (crc>>>8) ^ crc32.table[(crc^buf[i]) & 0xFF];
   return (crc ^ 0xFFFFFFFF) >>> 0;
 }
-function buildZipBlob(files){ // files: [{name, data: Uint8Array}]
+function buildZipBlobU8(files){ // files: [{name, data: Uint8Array}] (own name: a later library helper is also called buildZipBlob and takes {name, blob})
   const encoder = new TextEncoder();
   const now = new Date();
   const dosTime = ((now.getHours()&0x1F)<<11) | ((now.getMinutes()&0x3F)<<5) | ((now.getSeconds()>>1)&0x1F);
@@ -7228,8 +7213,7 @@ function detectClassSeries(){
   });
   return chains;
 }
-$('#lnkDetectSeries').addEventListener('click', e=>{
-  e.preventDefault();
+function runDetectSeries(){
   const chains = detectClassSeries();
   if(!chains.length){ toast('No recurring weekly classes found that need grouping'); return; }
   const totalClasses = chains.reduce((t,ch)=>t+ch.length,0);
@@ -7242,7 +7226,7 @@ $('#lnkDetectSeries').addEventListener('click', e=>{
   });
   renderAll();
   toast('Grouped '+totalClasses+' classes into '+chains.length+' series');
-});
+}
 function applyToFutureSeries(c, fields){
   if(!c.seriesId) return 0;
   const targets = S.classes.filter(x=>x.seriesId===c.seriesId && x.cid!==c.cid && x.date>=TODAY);
@@ -8130,7 +8114,7 @@ $$('#m-series [data-serext]').forEach(b=>b.addEventListener('click',()=>{
 $('#serList').addEventListener('click',e=>{ const b=e.target.closest('[data-seredit]'); if(b) serOpenEdit(b.dataset.seredit); });
 $('#serSearch').addEventListener('input',renderSeriesList);
 $('#serShowEnded').addEventListener('change',renderSeriesList);
-$('#serDetect').addEventListener('click',()=>{ $('#lnkDetectSeries').click(); renderSeriesList(); });
+$('#serDetect').addEventListener('click',()=>{ runDetectSeries(); renderSeriesList(); });
 $('#btnSeriesMgr').addEventListener('click',()=>{ $('#serSearch').value=''; serBackToList(); openModal('m-series'); });
 
 /* ---------- Schedule exports (Excel + PDF) ---------- */
@@ -12245,8 +12229,8 @@ function renderBackupStatus(){
   const d=backupDays();
   if(d===null){
     el.innerHTML = hasAnyData()
-      ? 'Data lives in this browser only. <b style="color:var(--red)">No backup yet</b> — use Export.'
-      : 'Data is stored in this browser. Export regularly to keep a backup.';
+      ? 'Data lives in this browser only. <b style="color:var(--red)">No backup yet</b> — use Data and Backup.'
+      : 'Data is stored in this browser. Back up regularly (Data and Backup).';
     return;
   }
   const label = d===0?'today':(d===1?'yesterday':d+' days ago');
@@ -12711,7 +12695,7 @@ function fillReminder(manual){
     const bd=backupDays();
     html += remHead('Data backup','var(--red)')+
       '<div class="rem-item" style="border-color:var(--red)"><span class="t i">!</span>'+
-      '<span><b>Backup overdue</b> \u2014 '+(bd===null?'never backed up':'last export '+bd+' days ago')+'</span>'+
+      '<span><b>Backup overdue</b> \u2014 '+(bd===null?'never backed up':'last backup '+bd+' days ago')+'</span>'+
       '<button class="btn tiny" style="margin-left:auto" id="remBackup">Back up now</button></div>';
   }
   if(needCount){
@@ -12722,7 +12706,7 @@ function fillReminder(manual){
   }
   $('#remBody').innerHTML=html;
   const gw=$('#remGoWeek'); if(gw) gw.addEventListener('click',()=>{ huLeave(); closeModal('m-reminder'); goAndHighlight('calendar','#weekCheckPanel'); });
-  const gb=$('#remBackup'); if(gb) gb.addEventListener('click',()=>{ doExport(); closeModal('m-reminder'); });
+  const gb=$('#remBackup'); if(gb) gb.addEventListener('click',()=>{ closeModal('m-reminder'); $('#lnkFullBackup').click(); });
   if(un.length){
     wireUnupdatedItems($('#remBody'));
     const ga=$('#remUnupdAll'); if(ga) ga.addEventListener('click',openUnupdatedList);
@@ -12752,21 +12736,6 @@ $('#remGotIt').addEventListener('click',()=>{
 /* =====================================================
    DATA SAFETY — export / import / reset
    ===================================================== */
-function doExport(){
-  const n=new Date();
-  S.meta.lastExport = Date.now();
-  persist();
-  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='raga-backup-'+TODAY+'_'+pad(n.getHours())+pad(n.getMinutes())+'.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast('Backup downloaded');
-  renderAll();
-}
-$('#lnkExport').addEventListener('click',e=>{e.preventDefault();doExport();});
-$('#lnkImport').addEventListener('click',e=>{e.preventDefault();$('#importFile').click();});
 // Picks a sensible file extension for a media key based on what KIND of key it is, not just
 // the blob's MIME type — audioExtFromType only understands audio, so a notation PDF or an
 // annotation PNG would otherwise get mislabeled (e.g. a PDF ending up named ".webm").
@@ -12781,7 +12750,7 @@ function mediaKeyExt(key, mimeType){
 $('#lnkFullBackup').addEventListener('click', async e=>{
   e.preventDefault();
   const link = $('#lnkFullBackup');
-  const originalText = link.textContent;
+  const originalText = link.innerHTML;
   link.textContent = 'Preparing…';
   try{
     const files = [{name:'data.json', data:new TextEncoder().encode(JSON.stringify(S))}];
@@ -12806,15 +12775,16 @@ $('#lnkFullBackup').addEventListener('click', async e=>{
       }catch(e){}
     }
     files.push({name:'media-meta.json', data:new TextEncoder().encode(JSON.stringify(mediaMeta))});
-    const zipBlob = buildZipBlob(files);
+    const zipBlob = buildZipBlobU8(files);
     const url = URL.createObjectURL(zipBlob);
     const a=document.createElement('a'); a.href=url; a.download='RAGA_backup_'+TODAY+'.zip';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 4000);
-    toast('Full backup downloaded ('+files.length+' files)');
+    S.meta.lastExport = Date.now(); persist(); renderAll();
+    toast('Backup downloaded ('+files.length+' files)');
   }catch(e){
     toast('Backup failed: '+(e&&e.message||'unknown error'));
-  } finally { link.textContent = originalText; }
+  } finally { link.innerHTML = originalText; }
 });
 $('#lnkFullRestore').addEventListener('click', e=>{ e.preventDefault(); $('#fullRestoreFile').click(); });
 $('#lnkDataBackup').addEventListener('click', e=>{ e.preventDefault(); openModal('m-data-backup'); });
@@ -13337,10 +13307,6 @@ trashWire('items','trashBar-items','recentlyDeletedList',{
   restore:async ks=>{ ks.forEach(k=>{ const [kind,...r]=k.split('|'); restoreDeletedItem(kind, r.join('|')); }); },
   purge:async ks=>{ for(const k of ks){ const [kind,...r]=k.split('|'); await purgeDeletedItem(kind, r.join('|')); } renderRecordingsFilters(); renderRecordingsList(); renderNotationFilters(); renderNotationList(); renderTalaVideoList(); renderTalaSavedRow(); }
 });
-$('#lnkWaTest').addEventListener('click', e=>{
-  e.preventDefault();
-  openWhatsApp(WA_MY_NUMBER, 'Test from the RAGA Music Classes app \u2705 \u2014 if you can read this in your regular WhatsApp (not WhatsApp Business), everything is set up correctly.');
-});
 $('#lnkRecentlyDeleted').addEventListener('click', e=>{ e.preventDefault(); trashSel.items.on=false; trashSel.items.set.clear(); closeModal('m-data-backup'); renderRecentlyDeletedList(); openModal('m-recently-deleted'); });
 
 /* ---------- Debug panel — long-press "Teacher Console" to open ---------- */
@@ -13429,6 +13395,7 @@ $('#debugCopyBtn').addEventListener('click', async ()=>{
 $('#fullRestoreFile').addEventListener('change', async ()=>{
   const file = $('#fullRestoreFile').files[0]; $('#fullRestoreFile').value = '';
   if(!file) return;
+  if(/\.json$/i.test(file.name)){ const dt = new DataTransfer(); dt.items.add(file); $('#importFile').files = dt.files; $('#importFile').dispatchEvent(new Event('change')); return; }
   if(!confirm('Restore from this ZIP? This will replace ALL current data and media on this device — recordings, notations, students, everything. This cannot be undone.')) return;
   try{
     toast('Reading backup…');
@@ -13695,6 +13662,7 @@ function updateDriveBtn(){
   b.innerHTML=main+(act?'<span class="ds-act">'+act+'</span>':'');
   b.title = gToken ? 'Google Drive: '+(t||'connected')+' \u2014 click to sync now' : 'Google Drive is not connected \u2014 click to connect';
   const row=$('#driveAccountRow'); if(row) row.style.display = gToken ? '' : 'none';
+  const ds=$('#driveStatus'); if(ds) ds.style.display = (gToken && /^Synced/.test(t)) ? 'none' : '';   // the pill and the line below already say it is synced
 }
 var driveSyncedThisSession=false;
 function refreshHeadsUpIfOpen(){ const m=$('#m-reminder'); if(m && m.classList.contains('open')) fillReminder(true); }
@@ -14214,54 +14182,6 @@ function receiptFieldNames(type){
     ? {name:'feeReceiptName', ext:'feeReceiptExt', mime:'feeReceiptMime', fileId:'feeReceiptFileId'}
     : {name:'receiptName', ext:'receiptExt', mime:'receiptMime', fileId:'receiptFileId'};
 }
-function driveFilesNeedingMigration(){
-  const tasks = [];
-  S.notations.forEach(n=>{ if(n.hasPdf && !n.driveFileId) tasks.push({type:'notation', rec:n, key:'notation-pdf:'+n.id, folder:notationDriveFolder(n)}); });
-  S.recordings.forEach(r=>{ if(!r.driveFileId) tasks.push({type:'recording', rec:r, key:'recording-audio:'+r.id, folder:recordingDriveFolder(r)}); });
-  S.payments.forEach(p=>{ if(p.receiptName && !p.receiptFileId) tasks.push({type:'payment-receipt', rec:p, key:'payment-receipt:'+p.pid, folder:'Payment Receipts'}); });
-  S.withdrawals.forEach(w=>{ if(w.receiptName && !w.receiptFileId) tasks.push({type:'withdrawal-receipt', rec:w, key:'withdrawal-receipt:'+w.wid, folder:'Payment Receipts'}); });
-  S.classes.forEach(c=>{ if(c.kind==='own-lesson' && c.feeReceiptName && !c.feeReceiptFileId) tasks.push({type:'own-lesson-receipt', rec:c, key:'own-lesson-receipt:'+c.cid, folder:'Payment made to RAGA classes'}); });
-  return tasks;
-}
-async function driveMigrateExistingFiles(onProgress, isCancelled){
-  const tasks = driveFilesNeedingMigration();
-  const result = { total: tasks.length, uploaded: 0, failed: 0, skippedNoLocalCopy: 0, cancelled: false };
-  for(let i=0;i<tasks.length;i++){
-    if(isCancelled && isCancelled()){ result.cancelled = true; break; }
-    const t = tasks[i];
-    if(onProgress) onProgress({index:i, total:tasks.length, label: t.rec.title || t.rec.pdfName || t.rec.receiptName || t.rec.feeReceiptName || t.key});
-    let media = null;
-    try{ media = await mediaGet(t.key); }catch(e){ media = null; }
-    if(!media){ result.skippedNoLocalCopy++; continue; } // nothing local to migrate — genuinely nothing to do here
-    const isNotation = t.type==='notation';
-    const isReceipt = t.type==='payment-receipt' || t.type==='withdrawal-receipt' || t.type==='own-lesson-receipt';
-    const rf = isReceipt ? receiptFieldNames(t.type) : null;
-    const ext = isNotation ? 'pdf' : isReceipt ? (t.rec[rf.ext] || 'dat') : ((media.blob.type||'').includes('mp4') ? 'm4a' : 'webm');
-    const filename = isNotation
-      ? (t.rec.pdfName || (t.rec.title||'notation')+'.pdf')
-      : isReceipt ? (t.rec[rf.name] || ('receipt.'+ext))
-      : (t.rec.title||'recording').replace(/[^\w\-]+/g,'_')+'.'+ext;
-    const mimeType = media.blob.type || (isNotation ? 'application/pdf' : isReceipt ? (t.rec[rf.mime]||'application/octet-stream') : 'audio/webm');
-    try{
-      const driveFile = await driveUploadResumable(media.blob, filename, mimeType, t.folder);
-      // Notations/recordings store their Drive id as .driveFileId directly on the record — but a
-      // receipt's canonical field is .receiptFileId (or .feeReceiptFileId for a lesson fee), which
-      // this used to write to .driveFileId instead: the upload would genuinely succeed, yet the
-      // record's real receipt-id field stayed null, so the app kept treating it as un-migrated and
-      // the receipt was still unreachable from the payment/lesson it belonged to.
-      if(isReceipt) t.rec[rf.fileId] = driveFile.id;
-      else t.rec.driveFileId = driveFile.id;
-      result.uploaded++;
-      persist(); // save progress after every single file, not just at the end — a later
-                 // interruption never loses track of files already successfully uploaded
-    }catch(e){
-      result.failed++;
-      if(!result.firstFailureDetail) result.firstFailureDetail = driveErrorDetail(e);
-    }
-  }
-  if(onProgress) onProgress({index:tasks.length, total:tasks.length, done:true});
-  return result;
-}
 async function driveFind(){
   const q=encodeURIComponent("name='"+DRIVE_FILE+"'");
   const r=await dFetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id,modifiedTime)');
@@ -14529,39 +14449,6 @@ $('#lnkDriveSwitch').addEventListener('click', e=>{
 });
 window.addEventListener('online',()=>{ if(gToken){ setDriveStatus('Back online — syncing…'); scheduleSync(); } });
 window.addEventListener('offline',()=>{ if(gToken) setDriveStatus('Offline — will sync when back online'); });
-let driveMigrateCancelled = false;
-$('#lnkDriveMigrate').addEventListener('click', async e=>{
-  e.preventDefault();
-  if(!gToken){ toast('Connect Google Drive first'); return; }
-  const pending = driveFilesNeedingMigration();
-  if(!pending.length){ toast('Everything is already on Drive — nothing to upload'); return; }
-  driveMigrateCancelled = false;
-  $('#driveMigrateInProgress').style.display = '';
-  $('#driveMigrateComplete').style.display = 'none';
-  $('#driveMigrateFill').style.width = '0%';
-  $('#driveMigrateStatus').textContent = 'Preparing…';
-  closeModal('m-data-backup');
-  openModal('m-drive-migrate');
-  const result = await driveMigrateExistingFiles(
-    (p)=>{
-      if(p.done) return;
-      $('#driveMigrateFill').style.width = Math.round((p.index/p.total)*100)+'%';
-      $('#driveMigrateStatus').textContent = 'File '+(p.index+1)+' of '+p.total+' — '+(p.label||'untitled');
-    },
-    ()=>driveMigrateCancelled
-  );
-  renderAll();
-  $('#driveMigrateInProgress').style.display = 'none';
-  $('#driveMigrateComplete').style.display = '';
-  const parts = [];
-  if(result.uploaded) parts.push(result.uploaded+' uploaded');
-  if(result.failed) parts.push(result.failed+' failed ('+result.firstFailureDetail+') — safe to run again later, nothing was lost');
-  if(result.skippedNoLocalCopy) parts.push(result.skippedNoLocalCopy+' had no local copy to upload');
-  if(result.cancelled) parts.push('stopped early — run again anytime to pick up where this left off');
-  $('#driveMigrateSummary').textContent = parts.length ? parts.join('; ')+'.' : 'Nothing needed uploading.';
-});
-$('#driveMigrateCancelBtn').addEventListener('click', ()=>{ driveMigrateCancelled = true; });
-$('#driveMigrateCloseBtn').addEventListener('click', ()=>{ closeModal('m-drive-migrate'); });
 
 // Every Drive folder this app writes to — the flat ones plus the two nested under "My Lessons
 // from RAGA" — each with a friendly label for the breakdown list.
@@ -17399,7 +17286,7 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
   add('Panels and pop-ups','Tanpura loops','“tanpura loops”',['tanpura loops','manage tanpura loops','tambura loops'],()=>{ goStudio('tanpura'); clickId('btnManageTanpuraLoops'); });
   add('Settings and data','Data & Backup','“data and backup”',['data and backup','backup','data backup','backups'],()=>clickId('lnkDataBackup'));
   add('Settings and data','Snapshots','“snapshots”',['snapshots','snapshot'],()=>{ if(!gToken) return {err:'Connect Google Drive first'}; clickId('lnkSnapshots'); });
-  add('Settings and data','Restore file','“restore file”',['restore file','restore backup','restore'],()=>{ clickId('lnkDataBackup'); return {msg:'Opened Data & Backup — tap “Restore file” there'}; });
+  add('Settings and data','Restore from ZIP','“restore from zip”',['restore from zip','restore file','restore backup','restore'],()=>{ clickId('lnkDataBackup'); return {msg:'Opened Data & Backup — tap “Restore from ZIP” there'}; });
   add('Settings and data','Drive storage','“drive storage”',['drive storage','storage usage','google drive storage','storage','google drive'],()=>{ if(!gToken) return {err:'Connect Google Drive first'}; clickId('lnkDriveStorage'); });
   add('Quick actions','Record withdrawal','“record withdrawal”',['record withdrawal','withdrawal','withdraw'],()=>clickId('qaWithdraw'));
   add('Other','Close this pop-up','“close”',['close','go back','cancel','dismiss'],()=>{ const t = openMods().pop(); if(!t) return {msg:'Nothing to close'}; if(modalMayClose(t)) closeModal(t); return {msg:'Closed'}; },true);
