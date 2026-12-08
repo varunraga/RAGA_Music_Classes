@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05r -->
+<!-- Build: 2027-01-05s -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2662,7 +2662,9 @@
     .sidebar .brand{padding:0 4px 0 2px;flex:0 0 auto}
     .sidebar .brand h1 .brand-raga{font-size:1.45rem;margin:0}
     .sidebar .brand::before,.sidebar .brand::after{display:none}
-    .sidebar .brand .swave,.sidebar .brand .brand-rule,.sidebar .brand .brand-sub,.sidebar .brand small{display:none}
+    .sidebar .brand .swave,.sidebar .brand small{display:none}
+    .sidebar .brand h1 .brand-sub{font-size:.54rem;letter-spacing:.13em;white-space:nowrap}
+    .sidebar .brand h1 .brand-rule{margin:0 0 2px}
     .sidebar .m-tools{flex-direction:row;align-items:center;gap:6px;margin-left:auto;align-self:center;padding-top:0;flex:0 1 auto}
     .sidebar .m-ic{width:36px;height:36px;border-radius:10px}
     .sidebar .m-sync{padding:6px 9px}
@@ -2671,6 +2673,10 @@
     .vm-fab svg{width:19px;height:19px}
     .main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
     .toast{bottom:calc(72px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px)}
+  }
+  @media (max-width:380px){
+    .sidebar .m-sync span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .sidebar .m-sync{padding:8px 9px}
   }
 </style>
 </head>
