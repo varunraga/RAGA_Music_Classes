@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-05q -->
+<!-- Build: 2027-01-05r -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2656,6 +2656,22 @@
   .hm-it:hover,.hm-it:focus-visible{background:var(--gold-bg-subtle);outline:none}
   .hm-it .ok{color:var(--gold-ink);font-size:.78rem;font-weight:700}
   .tala-loop-est{font-size:.75rem;color:var(--muted);font-weight:600;white-space:nowrap}
+  /* ---------- Phone layout (batch C): one-row header, Help inside it, only the mic floats, message above the tabs ---------- */
+  @media (max-width:760px){
+    .sidebar{padding:8px 12px;gap:6px;flex-wrap:wrap}
+    .sidebar .brand{padding:0 4px 0 2px;flex:0 0 auto}
+    .sidebar .brand h1 .brand-raga{font-size:1.45rem;margin:0}
+    .sidebar .brand::before,.sidebar .brand::after{display:none}
+    .sidebar .brand .swave,.sidebar .brand .brand-rule,.sidebar .brand .brand-sub,.sidebar .brand small{display:none}
+    .sidebar .m-tools{flex-direction:row;align-items:center;gap:6px;margin-left:auto;align-self:center;padding-top:0;flex:0 1 auto}
+    .sidebar .m-ic{width:36px;height:36px;border-radius:10px}
+    .sidebar .m-sync{padding:6px 9px}
+    .vm-fabhelp{display:none!important}
+    .vm-fab{width:42px;height:42px;right:10px}
+    .vm-fab svg{width:19px;height:19px}
+    .main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+    .toast{bottom:calc(72px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px)}
+  }
 </style>
 </head>
 <body>
@@ -6740,11 +6756,11 @@ function renderStudents(){
 
         (s.archived ? ' <span class="badge archived">Archived</span>' : '')+
         '<div class="muted" style="font-size:.75rem">'+esc(s.mobile||'—')+(s.notes ? ' · <span title="'+esc(s.notes)+'">✎ note</span>' : '')+'</div>'+
-        '<div class="lvl-mobile muted">'+usualSlot(s)+' \u00b7 '+esc(s.level)+' \u00b7 '+s.mode+'</div>'+
+        '<div class="lvl-mobile muted">'+esc([usualSlot(s), s.level, s.mode].filter(Boolean).join(' \u00b7 '))+'</div>'+
       '</div></div></td>'+
       '<td><span class="badge '+(s.cat==='RAGA'?'raga':'personal')+'">'+s.cat+'</span></td>'+
       '<td><span class="badge '+(s.mode==='Online'?'online':'offline')+'">'+s.mode+'</span></td>'+
-      '<td>'+s.level+'</td>'+
+      '<td>'+esc(s.level||'')+'</td>'+
       '<td class="muted">'+usualSlot(s)+'</td>'+
       '<td class="r">'+feeCell+'</td>'+
       '<td><div class="row-actions">'+
@@ -6894,7 +6910,7 @@ function renderProfile(){
       '<span class="badge '+(st.cat==='RAGA'?'raga':'personal')+'">'+st.cat+'</span>'+
       '<span class="badge '+(st.mode==='Online'?'online':'offline')+'">'+st.mode+'</span>'+
       ((st.country||'').trim() ? '<span class="badge archived" title="Lives abroad">&#127757; '+esc(st.country.trim())+'</span>' : '')+
-      '<span class="badge scheduled">'+st.level+'</span>'+
+      (st.level ? '<span class="badge scheduled">'+esc(st.level)+'</span>' : '')+
       (st.shruti && st.shruti.pitch ? '<span class="badge scheduled" title="Shruti for the tanpura">&#127925; Shruti '+esc(tpShrutiText(st.shruti.pitch, st.shruti.tuning||'pa'))+'</span>' : '')+
       (st.archived?'<span class="badge archived">Archived</span>':'')+
     '</div></div>'+
@@ -6924,7 +6940,7 @@ function renderProfile(){
   $('#profileStats').innerHTML =
     '<div class="stat"><div class="label">Classes completed</div><div class="value num">'+compl.length+'</div><div class="sub">'+(lastC ? 'last on <b>'+fmtD(lastC.date)+'</b>' : 'none yet')+'</div></div>'+
     midStat+
-    '<div class="stat"><div class="label">Fee per class</div><div class="value">'+feeLine+'</div><div class="sub">'+st.level+' · '+st.mode+'</div></div>';
+    '<div class="stat"><div class="label">Fee per class</div><div class="value">'+feeLine+'</div><div class="sub">'+esc([st.level, st.mode].filter(Boolean).join(' · '))+'</div></div>';
   const tb=$('#profClasses tbody'); tb.innerHTML='';
   const heat=$('#profHeat');
   heat.style.display = hist.length ? '' : 'none';
@@ -9417,7 +9433,7 @@ var calDaySel=TODAY;
 function renderDayView(){
   const box=$('#calDayView'), mon=mondayOf(weekOffset), sun=addDaysS(mon,6);
   if(calDaySel<mon || calDaySel>sun) calDaySel = (TODAY>=mon && TODAY<=sun) ? TODAY : mon;
-  $('#calTitle').textContent='Week of '+parseD(mon).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  $('#calTitle').textContent=parseD(calDaySel).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('#calEmpty').style.display = S.classes.length?'none':'';
   const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   let h='<div class="dv-chips">';
@@ -9660,7 +9676,7 @@ function invoiceHTML(st,m){
   return bannerDoc()+
     '<div class="stamp '+(bal<=0?'paid':'due')+'">'+(bal<=0?'PAID':'BALANCE DUE')+'</div>'+
     '<div style="color:#666;font-size:.85rem;margin-bottom:8px">Invoice · '+monthLabel(m)+' · generated '+fmtDFull(TODAY)+'</div>'+
-    '<p><b>'+esc(st.name)+'</b> · '+st.level+' · '+esc(st.mobile||'')+'</p>'+
+    '<p><b>'+esc(st.name)+'</b> · '+esc(st.level||'')+' · '+esc(st.mobile||'')+'</p>'+
     '<table><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Topic</th><th class="r">Fee</th></tr></thead>'+
     '<tbody>'+(rows||'<tr><td colspan="5">No completed classes this month.</td></tr>')+'</tbody></table>'+
     '<table style="margin-top:10px"><tbody>'+
@@ -17397,6 +17413,10 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
   document.body.appendChild(fab); document.body.appendChild(hb);
   fab.addEventListener('click', ()=>start('cmd', null, fab));
   hb.addEventListener('click', ()=>vhOpen());
+  { const mrow = document.querySelector('#mTools .m-row'), mth = document.getElementById('mTheme');
+    if(mrow){ const mh = document.createElement('button'); mh.type = 'button'; mh.className = 'm-ic'; mh.id = 'mVmHelp';
+      mh.setAttribute('aria-label','What can I say?'); mh.title = 'What can I say?'; mh.innerHTML = '<b style="font-size:1.05rem;line-height:1">?</b>';
+      mrow.insertBefore(mh, mth); mh.addEventListener('click', ()=>vhOpen()); } }
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && rec){ endListen(); bub.classList.remove('on'); } }, true);
 
   /* ---- "What can I say?" list ---- */
