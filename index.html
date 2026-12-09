@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-06d -->
+<!-- Build: 2027-01-06e -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2391,6 +2391,8 @@
     .la-sug{flex-wrap:wrap} .la-sug .nv-btn{flex:1 1 100%;justify-content:center}
   }
   .nb-last{font-weight:500;color:var(--muted);font-size:.85em}
+  .btn.nb-lastchip{border-style:dashed}
+  #cNotLast .btn.nb-lastchip{margin:0}
   /* Links manager suggestions (Build 2027-01-03p) */
   .lk-sug{display:inline-flex;align-items:center;border:1px dashed var(--gold);border-radius:999px;overflow:hidden;font-size:.8rem;background:var(--card)}
   .lk-sug button{font:inherit;background:none;border:none;cursor:pointer;padding:4px 8px}
@@ -4726,7 +4728,8 @@
     <div id="topicHwBlock" style="margin-top:14px;display:none">
       <div class="form-grid2">
         <div class="field span2"><label for="cTopic">Topic covered</label><input id="cTopic" placeholder="e.g. Sarali Varisai, speed 2">
-          <div class="tiny" id="cTopicLast" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted)"></div></div>
+          <div class="tiny" id="cTopicLast" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted)"></div>
+          <div class="tiny" id="cNotLast" style="margin-top:6px;display:none;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted)"></div></div>
         <div class="field span2"><label for="cHw" id="cHwLabel">Homework</label><input id="cHw" placeholder="e.g. Practice at both speeds daily">
           <div class="tiny" id="cHwLast" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted)"></div></div>
       </div>
@@ -7521,6 +7524,7 @@ function openClassModal(cid, presetDate, presetStu, presetTime){
   clsTaughtOff = new Set(); clsTaughtOn = new Set(); try{ renderClsTaught(); }catch(e){}
   $('#cHw').value = c ? (c.hw||'') : '';
   refreshLastLesson(c);
+  try{ clsRefreshLastNot(); }catch(e){}
   $('#cRepeat').value='none'; $('#cRepBy').value='n'; $('#cWeeks').value='4'; $('#cUntil').value='';
   // New classes always get the Repeat controls. An existing class gets them too as long as it isn't
   // already part of a series — that's how a one-off class is turned into a repeating one later.
@@ -8966,7 +8970,7 @@ function renderClsRemind(){
   const box=$('#clsRemind'); if(!box) return;
   const c=editingClassId ? S.classes.find(x=>x.cid===editingClassId) : null;
   // the student's tanpura (shruti) button sits on the same row as the reminder
-  let tpHTML=''; try{ tpHTML = c && c.kind!=='own-lesson' ? tpShrutiButtons(c.studentIds) + notButtonsForClass(c) : ''; }catch(e){}
+  let tpHTML=''; try{ tpHTML = c && c.kind!=='own-lesson' ? tpShrutiButtons(c.studentIds) + notButtonsForClass(c,'today') : ''; }catch(e){}
   if(!remindEligible(c)){ box.innerHTML=tpHTML; try{ tpSyncUI(); }catch(e){} return; }
   const ids=remindSids(c), done=c.remind||{};
   box.innerHTML=tpHTML+ids.map(id=>done[id]
@@ -16658,18 +16662,54 @@ function notLinkPastOnce(){
   if(r.nCls) renderAll();
   if(r.nCls) setTimeout(()=>undoToast('Linked '+r.nCls+' past class'+(r.nCls===1?'':'es')+' to '+r.nNot+' notation'+(r.nNot===1?'':'s')+' from their topics', ()=>{ r.undo(); renderAll(); }), 1500);
 }
-function notButtonsForClass(c){
-  if(!c || c.kind==='own-lesson') return '';
-  let ids = clsEffIds(c), fromLast = false;
-  if(!ids.length){
-    // nothing linked yet (class just started): what this student was on in their previous class
-    const prev = S.classes.filter(x=>x.cid!==c.cid && x.kind!=='own-lesson' && x.studentIds.some(s=>c.studentIds.includes(s)) && (x.notationIds||[]).length &&
-      (x.date<c.date || (x.date===c.date && toMin(x.time||'00:00')<toMin(c.time||'00:00')))).sort((a,b)=>a.date===b.date ? toMin(b.time||'00:00')-toMin(a.time||'00:00') : (a.date<b.date?1:-1))[0];
-    ids = prev ? prev.notationIds.filter(id=>notById(id)) : []; fromLast = !!ids.length;
-  }
-  const moreNb = ids.length>3 ? '<span class="nb-more">+'+(ids.length-3)+' more</span>' : '';
-  return ids.slice(0,3).map(id=>{ const n = notById(id); return '<button type="button" class="btn small" data-opennot="'+id+'" title="'+(fromLast?'From the last class — not linked to this class yet':'Open the notation')+'">&#128196; '+esc(n.title)+(fromLast?' <span class="nb-last">&middot; last class</span>':'')+'</button>'; }).join('') + moreNb;
+// The most recent EARLIER class (same batch if there is one, otherwise any class with the same student) that has a notation linked.
+// Cancelled and absent classes are skipped. Returns {cls, ids} or null.
+function prevNotClassOf(c){
+  if(!c || c.kind==='own-lesson') return null;
+  const key=x=>x.studentIds.slice().sort().join('+');
+  const before=x=>x.cid!==c.cid && x.kind!=='own-lesson' && (x.date<c.date || (x.date===c.date && toMin(x.time||'00:00')<toMin(c.time||'00:00'))) && sessionStatus(x)!=='cancelled' && !isAbsentClass(x) && (x.notationIds||[]).some(id=>notById(id));
+  const latest=arr=>arr.sort((a,b)=>a.date===b.date ? toMin(b.time||'00:00')-toMin(a.time||'00:00') : (a.date<b.date?1:-1))[0];
+  const exact=S.classes.filter(x=>before(x) && key(x)===key(c));
+  const p = latest(exact.length ? exact : S.classes.filter(x=>before(x) && x.studentIds.some(s=>c.studentIds.includes(s))));
+  return p ? {cls:p, ids:p.notationIds.filter(id=>notById(id))} : null;
 }
+// Notation buttons for a class. mode 'both' (the Now cards): today's linked notation, then the last class's notation, always.
+// mode 'today' (Manage class, which has its own "Last class notation" line): today's linked notation only.
+function notButtonsForClass(c, mode){
+  if(!c || c.kind==='own-lesson') return '';
+  const todayIds = clsEffIds(c);
+  const last = mode==='today' ? null : prevNotClassOf(c);
+  const lastDate = last ? fmtD(last.cls.date) : '';
+  const lastIds = last ? last.ids.filter(id=>!todayIds.includes(id)) : [];
+  const alsoLast = id => !!(last && last.ids.includes(id));
+  const chip = (id, isLast)=>{ const n=notById(id);
+    return '<button type="button" class="btn small'+(isLast?' nb-lastchip':'')+'" data-opennot="'+id+'" title="'+(isLast?'From the last class ('+esc(lastDate)+') — not linked to this class':(alsoLast(id)?'Linked to this class and used in the last class too':'Open the notation'))+'">&#128196; '+esc(n.title)+
+      (isLast ? ' <span class="nb-last">&middot; last class</span>' : (alsoLast(id)&&todayIds.length ? ' <span class="nb-last">&middot; also last class</span>' : ''))+'</button>'; };
+  const shownT = todayIds.slice(0,3), shownL = lastIds.slice(0,3);
+  const hidden = (todayIds.length-shownT.length) + (lastIds.length-shownL.length);
+  return shownT.map(id=>chip(id,false)).join('') + shownL.map(id=>chip(id,true)).join('') + (hidden>0 ? '<span class="nb-more">+'+hidden+' more</span>' : '');
+}
+// Manage class: the notation of the last class (shown even when this class already has its own), with one tap to link it here.
+function clsRefreshLastNot(){
+  const el=$('#cNotLast'); if(!el) return;
+  const c=editingClassId ? S.classes.find(x=>x.cid===editingClassId) : null;
+  const last = c ? prevNotClassOf(c) : null;
+  if(!last){ el.innerHTML=''; el.style.display='none'; return; }
+  const linked = clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff, clsNotOk);
+  const todo = last.ids.filter(id=>!linked.includes(id));
+  el.innerHTML = '<span>Last class notation <span style="opacity:.8">('+esc(fmtD(last.cls.date))+')</span>:</span>'+
+    last.ids.slice(0,4).map(id=>'<button type="button" class="btn small nb-lastchip" data-opennot="'+id+'" title="Open the notation">&#128196; '+esc(notById(id).title)+'</button>').join('')+
+    (last.ids.length>4 ? '<span class="nb-more">+'+(last.ids.length-4)+' more</span>' : '')+
+    (todo.length ? '<button type="button" class="btn tiny" data-linklastnot="1">Link to this class</button>' : '<span class="nb-more">linked to this class</span>');
+  el.style.display='flex';
+}
+document.addEventListener('click', e=>{
+  const b=e.target.closest('[data-linklastnot]'); if(!b) return; e.preventDefault();
+  const c=editingClassId ? S.classes.find(x=>x.cid===editingClassId) : null; const last=c?prevNotClassOf(c):null; if(!last) return;
+  last.ids.forEach(id=>{ if(!clsNotPicked.includes(id)) clsNotPicked.push(id); clsNotOff=clsNotOff.filter(v=>v!==id); if(!clsNotOk.includes(id)) clsNotOk.push(id); });
+  clsRenderNotLinks(); clsRefreshLastNot(); try{ renderClsRemind(); }catch(e2){}
+  toast('Linked — saves with the class');
+});
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-opennot]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
@@ -16790,6 +16830,7 @@ function clsRenderNotLinks(){
       : '<span class="cls-notchip"><button type="button" data-opennot="'+id+'" title="Open the notation">&#128196; '+esc(n.title)+'</button><button type="button" data-clsnotx="'+id+'" aria-label="Unlink '+esc(n.title)+'">&#10005;</button></span>'; }).join('');
   if(ids.length) box.insertAdjacentHTML('afterbegin','<span class="cls-notlbl">Linked:</span>');
   if(ids.length && clsLinksUnsaved()) box.insertAdjacentHTML('beforeend','<span class="cls-notnote">Saves with the class</span>');
+  try{ clsRefreshLastNot(); }catch(e){}
 }
 function clsLinksUnsaved(c){
   c = c || S.classes.find(x=>x.cid===editingClassId); if(!c || c.kind==='own-lesson') return false;
@@ -16817,9 +16858,9 @@ document.addEventListener('click', e=>{
 });
 if($('#cTopic')){
   $('#cTopic').insertAdjacentHTML('afterend','<div class="nf-suggest" id="cTopicSug"></div><div class="cls-notlinks" id="cNotLinks"></div>');
-  $('#cTopic').addEventListener('input', ()=>{ clsRenderTopicSug(); clsRenderNotLinks(); clearTimeout(clsTaughtT); clsTaughtT = setTimeout(()=>{ try{ renderClsTaught(); }catch(e){} }, 350); });
+  $('#cTopic').addEventListener('input', ()=>{ clsRenderTopicSug(); clsRenderNotLinks(); try{ clsRefreshLastNot(); }catch(e){} clearTimeout(clsTaughtT); clsTaughtT = setTimeout(()=>{ try{ renderClsTaught(); }catch(e){} }, 350); });
   $('#cTopic').addEventListener('blur', ()=>setTimeout(()=>{ const s=$('#cTopicSug'); if(s) s.innerHTML=''; }, 200));
-  $('#topicHwBlock').addEventListener('click', e=>{ if(e.target.closest('[data-samelast="topic"]')) setTimeout(clsRenderNotLinks, 0); });
+  $('#topicHwBlock').addEventListener('click', e=>{ if(e.target.closest('[data-samelast="topic"]')) setTimeout(()=>{ clsRenderNotLinks(); try{ clsRefreshLastNot(); }catch(e2){} }, 0); });
 }
 /* ---- student profile: Repertoire ---- */
 function renderRepertoire(st){
