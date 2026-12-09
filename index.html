@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-06b -->
+<!-- Build: 2027-01-06c -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -394,6 +394,8 @@
   @media (max-width:760px){ #m-class .modal-foot{bottom:-24px} .cls-top-more{top:22px;right:14px} }
   .modal-foot .right{display:flex;gap:10px;margin-left:auto}
   .att-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;background:var(--paper)}
+  .att-row .stu-remove{flex:1 0 100%;text-align:left;background:none;border:0;border-top:1px dashed var(--line);margin-top:2px;padding:9px 0 2px;font:inherit;font-size:.8rem;color:var(--red-txt);cursor:pointer;min-height:36px}
+  .att-row .stu-remove:hover{text-decoration:underline}
   .att-row .who b{display:block;font-size:.9rem}
   .att-row .who span{font-size:.74rem;color:var(--muted)}
   .att-row select{font:inherit;font-size:.82rem;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -7539,6 +7541,43 @@ function clsPlaceDetails(isEdit){
   $('#clsModalSub').style.display = 'none';
 }
 $('#clsDetailsToggle').addEventListener('click',()=>{ const b=$('#clsDetailsBody'), on=b.style.display==='none'; b.style.display=on?'':'none'; $('#clsDetailsToggle').setAttribute('aria-expanded',on?'true':'false'); });
+// One student of a batch class drops out of THIS class only: the class carries on for the other student,
+// and everything kept for the removed student on this class (status, ₹, material, Raga Shiksha) goes with them.
+function clsHeaderRefresh(c){
+  $('#clsBadges').innerHTML = clsBadgesHTML(c);
+  $('#clsDetailsSum').innerHTML = '<b>'+esc(sessionNames(c))+'</b>'+
+    '<span>'+esc(fmtD(c.date))+' · '+fmtTime12(c.time)+' – '+fmtTime12(hmOf((toMin(c.time)+(c.dur||60))%1440))+' · '+(c.dur||60)+' min · '+esc(c.mode||'')+(c.seriesId?' · weekly':'')+'</span>';
+}
+function clsRemoveStudent(sid){
+  const c = editingClassId ? S.classes.find(x=>x.cid===editingClassId) : null;
+  if(!c || c.kind==='own-lesson' || c.studentIds.length<2 || !c.studentIds.includes(sid)) return;
+  const other = c.studentIds.filter(x=>x!==sid);
+  const nm = (sById(sid)||{}).name || sid, onm = other.map(x=>(sById(x)||{}).name||x).join(' & ');
+  const billed = c.att[sid]==='Completed';
+  if(!confirm('Remove '+nm+' from this class?\n\nThe class on '+fmtD(c.date)+' stays for '+onm+'. '+nm+' is taken off this one class only — nothing is charged for '+nm+' and their status here is deleted. '+(c.seriesId?'Other weekly classes are not touched.':'')+(billed?'\n\nNote: '+nm+' is marked Completed on this class, so it will no longer count for them.':''))) return;
+  const snap = JSON.parse(JSON.stringify(c));
+  c.studentIds = other;
+  Object.keys(c).forEach(k=>{ const v=c[k]; if(v && typeof v==='object' && !Array.isArray(v) && sid in v) delete v[sid]; });
+  c.updatedAt = Date.now();
+  // the pop-up follows straight away: the removed student's rows disappear, the other student becomes the main student
+  const a=document.querySelector('#attRows select[data-att="'+sid+'"]'); if(a) a.closest('.att-row').remove();
+  const m=document.querySelector('#matRows [data-matgroup="'+sid+'"]'); if(m) m.closest('.att-row').remove();
+  document.querySelectorAll('#attRows [data-remove-stu]').forEach(b=>b.remove());
+  delete rsDraft[sid];
+  $('#cStu1').value = other[0]; $('#cStu2').value = ''; clsStu2Forced=false;
+  $('#cApplySeries').checked = false;
+  refreshRsBlock(); clsSyncStu2(); clsSyncMat(); clsSyncTopic(); toggleLinkField(); clsHeaderRefresh(c); try{ renderClsRemind(); }catch(e){}
+  renderAll();
+  undoToast(nm+' removed from this class', ()=>{
+    const i = S.classes.findIndex(x=>x.cid===snap.cid);
+    if(i>=0) S.classes[i] = snap; else S.classes.push(snap);
+    if(editingClassId===snap.cid && $('#m-class').classList.contains('open')){
+      studentOptions($('#cStu1'), false, snap.studentIds[0], ''); studentOptions($('#cStu2'), true, snap.studentIds[1]||'');
+      renderAttRows(snap); rsInit(snap); clsSyncStu2(); clsSyncMat(); clsSyncTopic(); toggleLinkField(); clsHeaderRefresh(snap); try{ renderClsRemind(); }catch(e){}
+    }
+  });
+}
+$('#attRows').addEventListener('click',e=>{ const b=e.target.closest('[data-remove-stu]'); if(b) clsRemoveStudent(b.dataset.removeStu); });
 function clsSyncStu2(){
   const show = clsKind==='teaching' && (clsStu2Forced || !!$('#cStu2').value);
   $('#cStu2Field').style.display = show ? '' : 'none';
@@ -7626,6 +7665,12 @@ function renderAttRows(c){
         '<button type="button" class="mat-btn" data-share="recording" title="Share a recording and mark sent">&#127908; Recording</button>'+
       '</div>'+
       '</div>';
+    if(c.studentIds.length>1){
+      const rm=document.createElement('button'); rm.type='button'; rm.className='stu-remove'; rm.setAttribute('data-remove-stu',sid);
+      rm.textContent='Remove '+(st?firstName(sid):'student')+' from this class';
+      rm.title='This student drops out of this one class only. The class carries on for the other student.';
+      row.appendChild(rm);
+    }
     box.appendChild(row);
     const sel=row.querySelector('select'), inp=row.querySelector('input[data-inr]'), matGroup=row.querySelector('.mat-group');
     // Attendance as tap buttons (the dropdown stays underneath, hidden, so saving works exactly as before)
@@ -8059,9 +8104,11 @@ $('#clsSave').addEventListener('click', async ()=>{
     });
     const matNewlySent=ids.filter(sid=>newMat[sid]==='sent' && (c.mat||{})[sid]!=='sent').map(sid=>({cid:c.cid,sid}));
     if(matNewlySent.length) setTimeout(()=>offerMatWhatsApp(matNewlySent),300);
+    Object.keys(newInr).forEach(k=>{ if(!ids.includes(k)) delete newInr[k]; });
+    Object.keys(newMat).forEach(k=>{ if(!ids.includes(k)) delete newMat[k]; });
     clsTaughtApply(c);
     const oldLink=(c.link||'').trim();
-    Object.assign(c,{kind:'teaching', studentIds:ids, att:newAtt, inr:newInr, mat:newMat, rs:rsCollect(ids,c.rs), date, time, dur, mode, link,
+    Object.assign(c,{kind:'teaching', studentIds:ids, att:newAtt, inr:newInr, mat:newMat, rs:(function(r){ Object.keys(r).forEach(k=>{ if(!ids.includes(k)) delete r[k]; }); return r; })(rsCollect(ids,c.rs)), date, time, dur, mode, link,
       topic:$('#cTopic').value.trim(), hw:$('#cHw').value.trim(), updatedAt:Date.now(),
       notationIds: clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff, clsNotOk), notationOff: clsNotOff.slice()});
     c.notationOk = clsNotOk.filter(id=>(c.notationIds||[]).includes(id));
