@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-06c -->
+<!-- Build: 2027-01-06d -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5262,9 +5262,27 @@ function loadState(){
   catch(e){ storageOK = false; return null; }
 }
 var _persistQuiet = false, _noticeT = 0;
+// A save that cannot reach the browser's storage (full, blocked, private mode) is no longer silent: you get a message
+// (at most once a minute), the Drive pill turns red with "Not saved here", and it clears itself on the next good save.
+let saveFailing = false, _saveWarnAt = 0;
+function saveHealthChanged(){ try{ if(typeof setDriveStatus==='function') setDriveStatus((typeof driveStatusTxt==='string' && driveStatusTxt) || 'not connected'); else if(typeof updateDriveBtn==='function') updateDriveBtn(); if(window.updMSync) updMSync(); }catch(e){} }
 function persist(){
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch(e){ storageOK = false; }
+  try{
+    localStorage.setItem(KEY, JSON.stringify(S));
+    if(saveFailing){ saveFailing = false; storageOK = true; saveHealthChanged(); try{ toast('Saving works again on this device'); }catch(e){} }
+  }
+  catch(e){
+    storageOK = false;
+    const first = !saveFailing; saveFailing = true;
+    if(first) saveHealthChanged();
+    if(Date.now() - _saveWarnAt > 60000){
+      _saveWarnAt = Date.now();
+      try{
+        toast('Could not save on this device \u2014 storage is full or blocked. Your latest changes are only in memory: download a backup now.');
+        const t=$('#toast'); if(t){ clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),9000); }
+      }catch(e2){}
+    }
+  }
   if(!_persistQuiet) syncNoticeSoon();
 }
 /* Instant notice: a real save tells sync straight away (a short pause lets quick changes travel as one upload).
@@ -5339,6 +5357,18 @@ function migrateSchema(){
   // if(S._schemaVersion < 5){ ... S._schemaVersion = 5; }
 }
 migrateSchema();
+// Is this data safe to take in as a backup / Drive copy? Checked BEFORE anything on this device is replaced or deleted.
+// A copy written by a NEWER version of the app (higher data-format number) is refused, so it can't be half-understood and damaged.
+function checkBackupData(d){
+  if(!d || typeof d!=='object' || Array.isArray(d) || !Array.isArray(d.students) || !Array.isArray(d.classes) || !Array.isArray(d.payments))
+    return {ok:false, short:'not a RAGA backup', msg:'That does not look like a RAGA Music Classes backup (the student, class and payment lists are missing). Nothing was changed.'};
+  const v=d._schemaVersion;
+  if(typeof v==='number' && v>CURRENT_SCHEMA)
+    return {ok:false, newer:true, short:'it was made by a newer version of the app \u2014 reload to update', msg:'This backup was made by a newer version of the app (data format '+v+'; this version understands up to '+CURRENT_SCHEMA+'). Nothing was changed. Reload the app to get the latest version, then try again.'};
+  return {ok:true};
+}
+// Bring data that was just swapped in (S = ...) up to the current shape, the same way the app does at start-up.
+function upgradeRestored(){ migrateSchema(); normalizeData(S); S.recentlyDeletedClasses ||= []; }
 // Safety-net fallbacks (still here for belt-and-suspenders, but the migration above is canonical)
 S.students ||= []; S.classes ||= []; S.payments ||= []; S.seq ||= {stu:1,cls:1,pay:1};
 S.students.forEach(s=>{ s.country ||= ''; s.timezone ||= ''; });
@@ -6903,7 +6933,7 @@ function renderStudents(){
         '<div class="lvl-mobile muted">'+esc([usualSlot(s), s.level, s.mode].filter(Boolean).join(' \u00b7 '))+'</div>'+
       '</div></div></td>'+
       '<td><span class="badge '+(s.cat==='RAGA'?'raga':'personal')+'">'+s.cat+'</span></td>'+
-      '<td><span class="badge '+(s.mode==='Online'?'online':'offline')+'">'+s.mode+'</span></td>'+
+      '<td><span class="badge '+(s.mode==='Online'?'online':'offline')+'">'+esc(s.mode)+'</span></td>'+
       '<td>'+esc(s.level||'')+'</td>'+
       '<td class="muted">'+usualSlot(s)+'</td>'+
       '<td class="r">'+feeCell+'</td>'+
@@ -7052,7 +7082,7 @@ function renderProfile(){
     '<div class="muted" style="font-size:.85rem;margin-top:3px">'+esc(st.mobile||'no mobile')+' · '+dayLabel(st.day)+' · '+fmtTime12(st.time)+' · '+st.dur+' min</div>'+
     '<div class="badges">'+
       '<span class="badge '+(st.cat==='RAGA'?'raga':'personal')+'">'+st.cat+'</span>'+
-      '<span class="badge '+(st.mode==='Online'?'online':'offline')+'">'+st.mode+'</span>'+
+      '<span class="badge '+(st.mode==='Online'?'online':'offline')+'">'+esc(st.mode)+'</span>'+
       ((st.country||'').trim() ? '<span class="badge archived" title="Lives abroad">&#127757; '+esc(st.country.trim())+'</span>' : '')+
       (st.level ? '<span class="badge scheduled">'+esc(st.level)+'</span>' : '')+
       (st.shruti && st.shruti.pitch ? '<span class="badge scheduled" title="Shruti for the tanpura">&#127925; Shruti '+esc(tpShrutiText(st.shruti.pitch, st.shruti.tuning||'pa'))+'</span>' : '')+
@@ -7208,7 +7238,7 @@ function renderProfile(){
     $('#profPaysEmpty').style.display=pays.length?'none':'';
     $('#profPays').style.display=pays.length?'':'none';
     profShownPays=pays; profSelPays.forEach(id=>{ if(!pays.some(p=>p.pid===id)) profSelPays.delete(id); });
-    pays.forEach(p=>ptb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-ppsel="'+p.pid+'"'+(profSelPays.has(p.pid)?' checked':'')+' aria-label="Select payment"></td><td class="muted">'+fmtD(p.date)+'</td><td class="muted">'+monthLabel(p.month)+'</td><td>'+p.mode+'</td><td class="r num amount-ok">'+RUPEE.format(p.amount)+'</td></tr>'));
+    pays.forEach(p=>ptb.insertAdjacentHTML('beforeend','<tr><td><input type="checkbox" data-ppsel="'+p.pid+'"'+(profSelPays.has(p.pid)?' checked':'')+' aria-label="Select payment"></td><td class="muted">'+fmtD(p.date)+'</td><td class="muted">'+monthLabel(p.month)+'</td><td>'+esc(p.mode)+'</td><td class="r num amount-ok">'+RUPEE.format(p.amount)+'</td></tr>'));
   }
   profUpdateTotals();
 }
@@ -8253,7 +8283,7 @@ function serPreview(){
   if(p.shift) lines.push('Day: '+DAYS[parseD(r.date).getDay()]+' \u2192 <b>'+DAYS[p.newDow]+'</b>');
   if(p.time && p.time!==r.time) lines.push('Time: '+fmtTime12(r.time)+' \u2192 <b>'+fmtTime12(p.time)+'</b>');
   if(p.dur!==r.dur) lines.push('Duration: '+r.dur+' \u2192 <b>'+p.dur+' min</b>');
-  if(p.mode!==(r.mode||'Offline')) lines.push('Mode: '+(r.mode||'Offline')+' \u2192 <b>'+p.mode+'</b>');
+  if(p.mode!==(r.mode||'Offline')) lines.push('Mode: '+esc(r.mode||'Offline')+' \u2192 <b>'+esc(p.mode)+'</b>');
   if(p.mode==='Online' && p.link!==(r.link||'')) lines.push('Class link updated');
   const n=p.shiftedEditable.length;
   let h = lines.length ? lines.join('<br>')+'<div>Applies to <b>'+n+'</b> upcoming class'+(n===1?'':'es')+' still marked Scheduled.</div>' : '<div style="color:var(--muted)">No day, time, duration or mode changes.</div>';
@@ -8835,7 +8865,7 @@ function renderTimeline(){
     b.style.bottom=(34+laneOf.get(c.cid)*66)+'px';
     const showQuick = status==='scheduled';
     b.innerHTML=statusBadgeHTML(status,c)+'<b title="'+esc(sessionNames(c))+'">'+esc(sessionNames(c))+'</b>'+rsWarn(c)+
-      '<span class="tl-meta"><span class="tl-when">'+fmtTime12(c.time)+' · '+c.mode+'</span>'+
+      '<span class="tl-meta"><span class="tl-when">'+fmtTime12(c.time)+' · '+esc(c.mode)+'</span>'+
       (showQuick ? '<span class="tl-actions"><button data-qc="'+c.cid+'" title="Mark completed">✓</button><button data-qx="'+c.cid+'" title="Cancelled by student">✗</button></span>' : '')+'</span>';
     if(b.querySelector('.rs-warn')) b.classList.add('has-rs');
     b.title='Click to manage';
@@ -8970,7 +9000,7 @@ function renderUpcoming(){
     tr.innerHTML='<td class="up-when"><b>'+when+'</b> <span class="muted">'+fmtTime12(c.time)+'</span></td>'+
       '<td>'+esc(sessionNames(c))+rsWarn(c)+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'</td>'+
       '<td><span class="badge '+(c.kind==='own-lesson'?'own-lesson':(prim&&prim.cat==='RAGA'?'raga':'personal'))+'">'+(c.kind==='own-lesson'?'My lesson':(prim?prim.cat:'—'))+'</span></td>'+
-      '<td><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span></td>'+
+      '<td><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+esc(c.mode)+'</span></td>'+
       '<td class="r"><span class="up-acts">'+remindBtnHTML(c)+'<button class="btn small" data-manage="'+c.cid+'">Manage</button></span></td>';
     if(rsWarn(c)) anyWarn=true;
     tr.addEventListener('click', e=>{
@@ -9915,7 +9945,7 @@ function registerHTML(m){
     if(c.studentIds.some(id=>c.att[id]==='Completed')) mins+=c.dur;
     return '<tr><td>'+(i+1)+'</td><td>'+fmtDFull(c.date)+'</td><td>'+fmtTime12(c.time)+'</td>'+
       '<td>'+esc(c.studentIds.map(firstName).join(' & '))+'</td>'+
-      '<td>'+(sessionCategory(c)==='raga'?'RAGA':'Personal')+'</td><td>'+c.mode+'</td>'+
+      '<td>'+(sessionCategory(c)==='raga'?'RAGA':'Personal')+'</td><td>'+esc(c.mode)+'</td>'+
       '<td>'+esc(stt)+'</td><td>'+esc(c.topic||'—')+'</td></tr>';
   }).join('');
   return bannerDoc()+
@@ -10400,7 +10430,7 @@ function renderRaga(){
   (wdShowAll ? wdSorted : wdSorted.slice(0,WD_SHOW)).forEach(w=>{
     tb.insertAdjacentHTML('beforeend','<tr><td class="muted o1" data-lm="Withdrawn">'+fmtD(w.date)+'</td>'+
       '<td class="muted o6" data-l="Received">'+wdReceivedCellHTML(w)+'</td>'+
-      '<td class="o7">'+w.mode+(w.ref?' <span class="muted">· '+esc(w.ref)+'</span>':'')+'</td>'+
+      '<td class="o7">'+esc(w.mode)+(w.ref?' <span class="muted">· '+esc(w.ref)+'</span>':'')+'</td>'+
       '<td class="muted o8'+(w.remarks?'':' hide-m')+'">'+esc(w.remarks||'—')+'</td>'+
       '<td class="r num amount-ok o2">'+RUPEE.format(w.amount)+(w.receiptName ? '<button class="receipt-icon-btn" data-wreceipt="'+w.wid+'" title="View receipt: '+esc(w.receiptName)+'"><svg viewBox="0 0 24 24"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 01-7-7l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3l7.8-7.8"/></svg></button>' : '')+'</td>'+
       '<td class="r o3"><span class="row-more"><button class="btn tiny" data-billmore aria-label="More" aria-expanded="false">&#8943;</button><span class="dd-menu">'+
@@ -12495,8 +12525,8 @@ function unupdatedItemHTML(c, withCheck){
     (withCheck ? '<input type="checkbox" data-unupdchk="'+c.cid+'" aria-label="Select this class"'+(unupdPicked.has(c.cid)?' checked':'')+' style="flex:0 0 auto">' : '')+
     '<div class="when"><b>'+esc(fmtD(c.date))+'</b><span class="num">'+classTimeRange12(c)+'</span></div>'+
     (withCheck
-      ? '<div class="who"><b>'+unupdatedNames(c)+'</b>'+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'<span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span></div>'
-      : '<div class="who"><b>'+unupdatedNames(c)+'</b>'+(c.studentIds.length>1?' (batch)':'')+'</div><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span>')+
+      ? '<div class="who"><b>'+unupdatedNames(c)+'</b>'+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'<span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+esc(c.mode)+'</span></div>'
+      : '<div class="who"><b>'+unupdatedNames(c)+'</b>'+(c.studentIds.length>1?' (batch)':'')+'</div><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+esc(c.mode)+'</span>')+
     '<span class="go">Update ›</span></div>';
 }
 // One click on a row takes you straight to that class.
@@ -12877,7 +12907,7 @@ function fillReminder(manual){
   $('#remSub').textContent = fmtDFull(TODAY);
   const item = c => '<div class="rem-item rem-cls"><span class="t">'+fmtTime12(c.time)+'</span>'+
     '<span class="nm"><b>'+esc(sessionNames(c))+'</b>'+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'</span>'+
-    '<span class="acts"><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+c.mode+'</span>'+
+    '<span class="acts"><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+esc(c.mode)+'</span>'+
     (hmItems(c).length ? '<button type="button" class="btn tiny" data-hmenu="'+c.cid+'" aria-haspopup="menu" title="Remind or send the class link on WhatsApp">&#128172; Message</button>' : '')+'</span></div>';
   let html='';
   if(driveCfg() && !driveSyncedThisSession && !startupHeadsUpPending)
@@ -13616,13 +13646,15 @@ $('#fullRestoreFile').addEventListener('change', async ()=>{
   const file = $('#fullRestoreFile').files[0]; $('#fullRestoreFile').value = '';
   if(!file) return;
   if(/\.json$/i.test(file.name)){ const dt = new DataTransfer(); dt.items.add(file); $('#importFile').files = dt.files; $('#importFile').dispatchEvent(new Event('change')); return; }
-  if(!confirm('Restore from this ZIP? This will replace ALL current data and media on this device — recordings, notations, students, everything. This cannot be undone.')) return;
   try{
     toast('Reading backup…');
     const entries = await readZipEntries(file);
     const dataEntry = entries.find(en=>en.name==='data.json');
     if(!dataEntry) throw new Error('This ZIP does not look like a RAGA backup (no data.json found)');
-    const newS = JSON.parse(new TextDecoder().decode(dataEntry.data));
+    let newS; try{ newS = JSON.parse(new TextDecoder().decode(dataEntry.data)); }catch(pe){ throw new Error('The data inside this ZIP is damaged and cannot be read'); }
+    const chk = checkBackupData(newS);
+    if(!chk.ok){ alert(chk.msg); return; }
+    if(!confirm('Restore from this backup?\n\nIt holds '+newS.students.length+' students \u00b7 '+newS.classes.length+' classes \u00b7 '+newS.payments.length+' payments.\n\nThis will replace ALL current data and media on this device \u2014 recordings, notations, students, everything. This cannot be undone.')) return;
     const db = await openMediaDB();
     // Clear existing media store before restoring
     await new Promise((res,rej)=>{
@@ -13649,7 +13681,7 @@ $('#fullRestoreFile').addEventListener('change', async ()=>{
         restored++;
       }catch(e){}
     }
-    S = newS;
+    S = newS; upgradeRestored();
     persist();
     renderAll();
     toast('Restored from backup — '+restored+' media files recovered locally (anything with a Drive link will re-sync automatically)');
@@ -13806,9 +13838,8 @@ $('#importFile').addEventListener('change',e=>{
   r.onload=()=>{
     try{
       const data=JSON.parse(r.result);
-      if(!data || !Array.isArray(data.students) || !Array.isArray(data.classes) || !Array.isArray(data.payments)){
-        toast('That file does not look like a RAGA Music Classes backup'); return;
-      }
+      const chk=checkBackupData(data);
+      if(!chk.ok){ alert(chk.msg); return; }
       pendingImport=normalizeData(data);
       $('#importSummary').textContent='This file holds '+data.students.length+' students · '+data.classes.length+' classes · '+data.payments.length+' payments · '+data.withdrawals.length+' withdrawals. How should it come in?';
       openModal('m-import');
@@ -13883,11 +13914,13 @@ function updateDriveBtn(){
     else { cls='ok'; main='<i></i><span>Synced</span>'; act='\u21BB Sync now'; }
   } else if(/Connecting/.test(t)){ cls='warn busy'; main=spin+'<span>Connecting\u2026</span>'; }
   else { cls='bad'; main='<i></i><span>'+((S.meta && S.meta.driveModified) ? 'Reconnect Drive' : 'Connect Google Drive')+'</span>'; }
+  if(saveFailing){ cls='bad'; main='<i></i><span>Not saved here</span>'; act=''; }
   b.className='btn small drive-btn '+cls;
   b.innerHTML=main+(act?'<span class="ds-act">'+act+'</span>':'');
-  b.title = gToken ? 'Google Drive: '+(t||'connected')+' \u2014 click to sync now' : 'Google Drive is not connected \u2014 click to connect';
+  b.title = saveFailing ? 'This device could not save your latest changes (storage full or blocked). Download a backup now.' : (gToken ? 'Google Drive: '+(t||'connected')+' \u2014 click to sync now' : 'Google Drive is not connected \u2014 click to connect');
   const row=$('#driveAccountRow'); if(row) row.style.display = gToken ? '' : 'none';
-  const ds=$('#driveStatus'); if(ds) ds.style.display = (gToken && /^Synced/.test(t)) ? 'none' : '';   // the pill and the line below already say it is synced
+  const ds=$('#driveStatus'); if(ds) ds.style.display = (gToken && /^Synced/.test(t) && !saveFailing) ? 'none' : '';   // the pill and the line below already say it is synced
+  if(ds && saveFailing){ ds.textContent='Not saved on this device \u2014 download a backup now'; ds.style.color='var(--red-txt)'; }
 }
 var driveSyncedThisSession=false;
 function refreshHeadsUpIfOpen(){ const m=$('#m-reminder'); if(m && m.classList.contains('open')) fillReminder(true); }
@@ -14490,8 +14523,9 @@ async function initialSync(){
       return;
     }
     const remote=await driveDownload(f.id);
+    if(!driveCopyUsable(remote)) return;
     if(!hasAnyData()){
-      S=normalizeData(remote);
+      S=remote; upgradeRestored();
       S.meta.driveModified=f.modifiedTime;
       renderAll();
       lastPushedJSON=syncJSON();
@@ -14504,7 +14538,16 @@ async function initialSync(){
   }catch(e){ if(e.message!=='auth') setDriveStatus('Sync error — will retry automatically', 'var(--red)'); }
   finally{ initialSyncBusy=false; }
 }
+let _newerWarned=false;
+function driveCopyUsable(remote){
+  const chk=checkBackupData(remote);
+  if(chk.ok) return true;
+  setDriveStatus('Sync error \u2014 the Drive copy is not usable: '+chk.short, 'var(--red)');
+  if(!_newerWarned){ _newerWarned=true; try{ alert('Google Drive sync paused.\n\n'+chk.msg.replace(/ Nothing was changed\./,'').replace('This backup was','The Drive copy was').replace('That does not look like a RAGA Music Classes backup','The Drive copy does not look like a RAGA Music Classes backup')+'\n\nNothing on this device or on Drive was changed.'); }catch(e){} }
+  return false;
+}
 function offerConflict(remote, f){
+  if(!driveCopyUsable(remote)) return;
   if($('#m-conflict').classList.contains('open')){ pendingRemote={data:normalizeData(remote), modifiedTime:f.modifiedTime}; return; }   // already asking
   pendingRemote={data:normalizeData(remote), modifiedTime:f.modifiedTime};
   $('#conflictSummary').textContent='Drive holds '+pendingRemote.data.students.length+' students · '+pendingRemote.data.classes.length+' classes · '+pendingRemote.data.payments.length+' payments. This device holds '+S.students.length+' · '+S.classes.length+' · '+S.payments.length+'.';
@@ -14535,7 +14578,7 @@ $('#conflictKeepLocal').addEventListener('click',()=>{
 });
 $('#conflictUseRemote').addEventListener('click',()=>{
   if(!pendingRemote) return;
-  S=pendingRemote.data;
+  S=pendingRemote.data; upgradeRestored();
   S.meta.driveModified=pendingRemote.modifiedTime;
   pendingRemote=null;
   closeModal('m-conflict');
@@ -14577,9 +14620,11 @@ async function restoreSnapshot(id){
   if(!confirm('Restore this snapshot?\n\nData on this device will be replaced (Undo available briefly), and the restored data will then sync to Drive.')) return;
   try{
     const data=await driveDownload(id);
+    const chk=checkBackupData(data);
+    if(!chk.ok){ alert(chk.msg); return; }
     const snap=JSON.parse(JSON.stringify(S));
     const keepMod=S.meta.driveModified;
-    S=normalizeData(data);
+    S=data; upgradeRestored();
     S.meta.driveModified=keepMod;
     closeModal('m-snapshots');
     undoToast('Snapshot restored', ()=>{ S=snap; });
@@ -23279,6 +23324,7 @@ updateOfflineBar();
       else { cls='ok'; lbl='Synced'; }
     } else if(/Connecting/.test(t)){ cls='warn'; lbl='Connecting…'; }
     else if(/Reconnect|expired|failed|Sign-in/i.test(t)){ cls='bad'; lbl='Reconnect'; }
+    if(saveFailing){ cls='bad'; lbl='Not saved'; }
     pill.className='m-sync '+cls; $('#mSyncTxt').textContent=lbl;
     pill.title='Drive: '+(t||'not connected')+' — tap for sync, Data & Backup, Calendar & alarms';
   };
