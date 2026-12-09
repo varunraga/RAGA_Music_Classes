@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-06a -->
+<!-- Build: 2027-01-06b -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -9331,6 +9331,19 @@ function calDragCleanup(){
   calDrag=null;
 }
 document.addEventListener('touchmove',e=>{ if(calDrag && calDrag.active && e.cancelable) e.preventDefault(); },{passive:false});   // no page scroll while a held class is being dragged
+/* Safety net: if the phone never reports the end of a press (app switched away mid-hold, call, notification pull-down),
+   the drag would stay "on" — its Delete bin would sit over the bottom tabs and eat every tap until the app is closed.
+   Anything left over is cleared when the app comes back, and when a new finger touches down or all fingers are up. */
+function healTouchState(){
+  try{ if(calDrag) calDragCleanup(); }catch(e){}
+  try{ document.body.classList.remove('cal-dragging'); document.querySelectorAll('.cal-ghost,.cal-drop').forEach(n=>n.remove()); calBin.classList.remove('hot'); }catch(e){}
+  try{ document.querySelectorAll('.msel-pressing').forEach(n=>n.classList.remove('msel-pressing')); }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ healTouchState(); });
+window.addEventListener('pageshow',healTouchState);
+window.addEventListener('focus',()=>{ if(calDrag && !calDrag.active) healTouchState(); });
+document.addEventListener('pointerdown',e=>{ if(calDrag && e.pointerId!==calDrag.id) calDragCleanup(); },true);
+['touchend','touchcancel'].forEach(t=>document.addEventListener(t,e=>{ if(calDrag && (!e.touches || e.touches.length===0)) setTimeout(()=>{ if(calDrag) calDragCleanup(); },60); },true));
 function calDropOn(c,t){
   if(t.date===c.date && t.time===c.time) return;
   if(t.past){ toast("A class can't be moved into the past"); return; }
@@ -13786,6 +13799,11 @@ const DRIVE_FILE='raga-music-classes-data.json';
 // app is hosted at. An explicit override (saved via "change Client ID") always takes precedence.
 const RAGA_GOOGLE_CLIENT_ID='1070966217158-pia4db0kai1h3j0903ml27m25q1rctj8.apps.googleusercontent.com';
 let gToken=null, gTokenClient=null, syncTimer=null, lastPushedJSON=null, driveBusy=false, pendingRemote=null;
+/* What counts as "something to upload": everything EXCEPT which page was last open. Moving between tabs
+   changes S.meta.lastView / lastStudioPane / lastEarningsPane; those are saved with the data but must never
+   make this device upload on its own — an upload makes the other device ask "Merge?" on its next open. */
+const SYNC_IGNORE_META = ['lastView','lastStudioPane','lastEarningsPane'];
+function syncJSON(){ return JSON.stringify(S, function(k,v){ return (this===S.meta && SYNC_IGNORE_META.indexOf(k)>=0) ? undefined : v; }); }
 // Tracks how many distinct local changes have happened since the last confirmed sync to Drive,
 // purely for the "N changes waiting to sync" badge — not used for the sync logic itself, which
 // still relies on comparing JSON.stringify(S) against lastPushedJSON as before.
@@ -14384,7 +14402,7 @@ async function pushToDrive(){
     const res=await driveUpload(f && f.id, body);
     S.meta.driveModified=res.modifiedTime;
     persist();
-    lastPushedJSON=JSON.stringify(S);
+    lastPushedJSON=syncJSON();
     markSyncClean();
     setDriveStatus('Synced just now');
     if(S.meta.pendingDriveDeletes && S.meta.pendingDriveDeletes.length) flushPendingDriveDeletes();
@@ -14393,7 +14411,7 @@ async function pushToDrive(){
         await driveUpload(null, body, 'raga-snapshot-'+TODAY+'.json');
         S.meta.lastSnapshotDate=TODAY;
         persist();
-        lastPushedJSON=JSON.stringify(S);
+        lastPushedJSON=syncJSON();
         markSyncClean();
         pruneSnapshots();
       }catch(e){}
@@ -14414,11 +14432,11 @@ async function initialSync(){
     const f=await driveFind();
     if(!f){
       if(hasAnyData()) await pushToDrive();
-      else { lastPushedJSON=JSON.stringify(S); markSyncClean(); setDriveStatus('Connected'); }
+      else { lastPushedJSON=syncJSON(); markSyncClean(); setDriveStatus('Connected'); }
       return;
     }
     if(S.meta.driveModified===f.modifiedTime){
-      lastPushedJSON=JSON.stringify(S);
+      lastPushedJSON=syncJSON();
       markSyncClean();
       setDriveStatus('Synced');
       scheduleSync();
@@ -14429,7 +14447,7 @@ async function initialSync(){
       S=normalizeData(remote);
       S.meta.driveModified=f.modifiedTime;
       renderAll();
-      lastPushedJSON=JSON.stringify(S);
+      lastPushedJSON=syncJSON();
       markSyncClean();
       setDriveStatus('Synced — loaded from Drive');
       toast('Your data was loaded from Google Drive');
@@ -14475,7 +14493,7 @@ $('#conflictUseRemote').addEventListener('click',()=>{
   pendingRemote=null;
   closeModal('m-conflict');
   renderAll();
-  lastPushedJSON=JSON.stringify(S);
+  lastPushedJSON=syncJSON();
   markSyncClean();
   setDriveStatus('Synced — using Drive copy');
   refreshHeadsUpIfOpen();
@@ -14524,7 +14542,7 @@ async function restoreSnapshot(id){
 $('#lnkSnapshots').addEventListener('click',e=>{ e.preventDefault(); openSnapshots(); });
 function scheduleSync(){
   if(!gToken) return;
-  const cur=JSON.stringify(S);
+  const cur=syncJSON();
   if(cur===lastPushedJSON){ if(pendingSyncChangeCount) markSyncClean(); return; }
   if(cur!==lastScheduleSyncJSON){
     pendingSyncChangeCount++;
