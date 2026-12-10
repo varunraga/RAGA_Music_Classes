@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-06q -->
+<!-- Build: 2027-01-07a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -6443,6 +6443,7 @@ function closeModal(id, fromPop){
   modalOpenCount = document.querySelectorAll('.modal-backdrop.open').length;
   if(id!=='m-reminder') huAfterClose();
   if(modalOpenCount===0) huAutoSoon(900);
+  if(syncHeld && typeof formOpen==='function' && !formOpen()){ syncHeld=false; setTimeout(()=>{ try{ syncNow(true); }catch(e){} }, 400); }
   if(modalOpenCount===0){
     document.body.classList.remove('modal-lock');
     document.body.style.top = '';
@@ -12790,6 +12791,7 @@ function unupdatedMarkSeen(ids){ try{ sessionStorage.setItem(KEY+'.unupdSeen', J
 function checkUnupdatedPopup(){
   renderNavBadge();
   if(startupHeadsUpPending) return;
+  if(typeof syncSettled==='function' && !syncSettled()) return;     // wait for the sync to settle; the next tick looks again
   const un=unupdatedClasses(); const seen=new Set(unupdatedSeen());
   if(!un.some(c=>!seen.has(c.cid))) return;
   if(modalOpenCount>0) return;
@@ -14048,8 +14050,45 @@ let gToken=null, gTokenClient=null, syncTimer=null, lastPushedJSON=null, driveBu
 /* What counts as "something to upload": everything EXCEPT which page was last open. Moving between tabs
    changes S.meta.lastView / lastStudioPane / lastEarningsPane; those are saved with the data but must never
    make this device upload on its own — an upload makes the other device ask "Merge?" on its next open. */
-const SYNC_IGNORE_META = ['lastView','lastStudioPane','lastEarningsPane'];
-function syncJSON(){ return JSON.stringify(S, function(k,v){ return (this===S.meta && SYNC_IGNORE_META.indexOf(k)>=0) ? undefined : v; }); }
+const SYNC_IGNORE_META = ['lastView','lastStudioPane','lastEarningsPane','driveModified','lastSnapshotDate'];   // bookkeeping, not data: never makes this device upload on its own
+function syncJSONOf(o){ return JSON.stringify(o, function(k,v){ return (this===o.meta && SYNC_IGNORE_META.indexOf(k)>=0) ? undefined : v; }); }
+function syncJSON(){ return syncJSONOf(S); }
+/* ---- Sync bookkeeping (build 2027-01-07a) ----
+   "Clean" = this device holds exactly what it last uploaded to (or received from) Drive. A fingerprint of that state is
+   kept in localStorage, so an edit made offline - or in the middle of an upload - is still known to be waiting after
+   the app is closed and reopened. */
+function hashStr(t){ let h1=0xdeadbeef^t.length, h2=0x41c6ce57^t.length; for(let i=0;i<t.length;i++){ const c=t.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); } h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)+':'+t.length; }
+const CLEAN_KEY = KEY+'.syncClean';
+var cleanMark = null; try{ cleanMark = localStorage.getItem(CLEAN_KEY) || null; }catch(e){}
+function setCleanState(json){            // call with the exact text that was uploaded / received
+  lastPushedJSON = json; cleanMark = hashStr(json);
+  try{ localStorage.setItem(CLEAN_KEY, cleanMark); }catch(e){}
+  markSyncClean();
+}
+function localIsClean(cur){ cur = cur || syncJSON(); return lastPushedJSON!==null ? cur===lastPushedJSON : (cleanMark!==null && hashStr(cur)===cleanMark); }
+// Same data in a different order or key order is the same data: used to tell "Drive already holds all of this" from "I have something extra to upload".
+function canonJSON(o){
+  const walk=v=>{
+    if(Array.isArray(v)){
+      const a=v.map(walk);
+      if(a.length && a.every(x=>x && typeof x==='object' && !Array.isArray(x))){ const kk=['cid','id','pid','wid'].find(q=>a.every(x=>x[q]!==undefined)); if(kk) a.sort((x,y)=>String(x[kk])<String(y[kk])?-1:1); }
+      else if(a.every(x=>x===null || typeof x!=='object')) a.sort((x,y)=>String(x)<String(y)?-1:1);
+      return a;
+    }
+    if(v && typeof v==='object'){ const r={}; Object.keys(v).sort().forEach(q=>{ if(v[q]===undefined) return; const w=walk(v[q]); if(w && typeof w==='object' && Object.keys(w).length===0) return; r[q]=w; }); return r; }   // an empty list/dictionary counts as absent
+    return v;
+  };
+  return JSON.stringify(walk(o));
+}
+function canonOf(o){ return canonJSON(JSON.parse(syncJSONOf(o))); }
+// Safety copy of this device's data, kept on this device only (last 5), taken before anything from Drive is merged in.
+function saveLocalBackup(reason){
+  try{
+    const json=JSON.stringify(S), rq=indexedDB.open('ragaSyncBackups',1);
+    rq.onupgradeneeded=()=>{ rq.result.createObjectStore('b',{keyPath:'ts'}); };
+    rq.onsuccess=()=>{ try{ const db=rq.result, tx=db.transaction('b','readwrite'), st=tx.objectStore('b'); st.put({ts:Date.now(),reason:reason||'',json:json}); const ks=st.getAllKeys(); ks.onsuccess=()=>{ ks.result.sort((a,b)=>a-b).slice(0,-5).forEach(k=>st.delete(k)); }; tx.oncomplete=()=>db.close(); }catch(e){} };
+  }catch(e){}
+}
 // Tracks how many distinct local changes have happened since the last confirmed sync to Drive,
 // purely for the "N changes waiting to sync" badge — not used for the sync logic itself, which
 // still relies on comparing JSON.stringify(S) against lastPushedJSON as before.
@@ -14634,24 +14673,26 @@ async function driveUpload(id, body, name){
 var syncAgain=false, syncPending=false;
 async function pushToDrive(){
   if(!gToken) return;
-  if(driveBusy){ syncAgain=true; return; }       // an upload is already running: look again when it ends
+  if(driveBusy || pullBusy){ syncAgain=true; return; }       // an upload / a download is already running: look again when it ends
   driveBusy=true; syncPending=false; setDriveStatus('Syncing…');
   let failed=false;
   try{
     const f=await driveFind();
     if(f && S.meta.driveModified && f.modifiedTime!==S.meta.driveModified){
-      // the other device saved meanwhile: nothing is uploaded until you choose (Merge / Keep this device / Use Drive copy)
+      // The other device saved meanwhile: bring its changes in first (automatic merge), then upload the combined data.
+      if(formOpen()){ driveBusy=false; syncHeld=true; setDriveStatus('Waiting — finish the form you are editing, then it syncs'); return; }
       const remote=await driveDownload(f.id);
       driveBusy=false; syncAgain=false;
-      offerConflict(remote, f);
+      await applyRemote(remote, f);
       return;
     }
-    const body=JSON.stringify(S);
+    // Take the text we send and the text we remember as "uploaded" at the same instant, so an edit typed while the
+    // upload is running can never be mistaken for something that was already sent.
+    const sent=syncJSON(), body=JSON.stringify(S);
     const res=await driveUpload(f && f.id, body);
     S.meta.driveModified=res.modifiedTime;
     persist();
-    lastPushedJSON=syncJSON();
-    markSyncClean();
+    setCleanState(sent);
     setDriveStatus('Synced just now');
     if(S.meta.pendingDriveDeletes && S.meta.pendingDriveDeletes.length) flushPendingDriveDeletes();
     if(S.meta.lastSnapshotDate!==TODAY){
@@ -14659,8 +14700,6 @@ async function pushToDrive(){
         await driveUpload(null, body, 'raga-snapshot-'+TODAY+'.json');
         S.meta.lastSnapshotDate=TODAY;
         persist();
-        lastPushedJSON=syncJSON();
-        markSyncClean();
         pruneSnapshots();
       }catch(e){}
     }
@@ -14669,25 +14708,27 @@ async function pushToDrive(){
     if(e.message!=='auth') setDriveStatus(navigator.onLine===false?'Offline — will sync when back online':'Sync error — will retry automatically', 'var(--gold-ink)');
   }
   driveBusy=false;
-  if(syncAgain){ syncAgain=false; if(!failed) scheduleSync(); }
+  if(!failed && (syncAgain || !localIsClean())){ syncAgain=false; scheduleSync(); }     // something was typed while uploading: send it next
+  else syncAgain=false;
 }
 var driveInitialRan=false, initialSyncBusy=false;
 async function initialSync(){
-  if(initialSyncBusy || pendingRemote) return;          // one at a time, and never while a Merge choice is already on screen
+  if(initialSyncBusy || pendingRemote) return;          // one at a time
   initialSyncBusy=true; driveInitialRan=true;
   try{
     setDriveStatus('Connecting…');
     const f=await driveFind();
     if(!f){
-      if(hasAnyData()) await pushToDrive();
-      else { lastPushedJSON=syncJSON(); markSyncClean(); setDriveStatus('Connected'); }
+      if(hasAnyData()) { initialSyncBusy=false; await pushToDrive(); }
+      else { setCleanState(syncJSON()); setDriveStatus('Connected'); }
       return;
     }
     if(S.meta.driveModified===f.modifiedTime){
-      lastPushedJSON=syncJSON();
-      markSyncClean();
+      // Drive has not changed since this device last synced, so anything different here is an edit still waiting
+      // (made offline, or while the app was closing) and is safe to upload.
       setDriveStatus('Synced');
-      scheduleSync();
+      if(localIsClean()){ markSyncClean(); if(lastPushedJSON===null) setCleanState(syncJSON()); }
+      else { lastPushedJSON=null; scheduleSync(); }
       return;
     }
     const remote=await driveDownload(f.id);
@@ -14696,13 +14737,13 @@ async function initialSync(){
       S=remote; upgradeRestored();
       S.meta.driveModified=f.modifiedTime;
       renderAll();
-      lastPushedJSON=syncJSON();
-      markSyncClean();
+      setCleanState(syncJSON());
       setDriveStatus('Synced — loaded from Drive');
       toast('Your data was loaded from Google Drive');
       return;
     }
-    offerConflict(remote, f);
+    initialSyncBusy=false;
+    await applyRemote(remote, f);
   }catch(e){ if(e.message!=='auth') setDriveStatus('Sync error — will retry automatically', 'var(--red)'); }
   finally{ initialSyncBusy=false; }
 }
@@ -14714,14 +14755,67 @@ function driveCopyUsable(remote){
   if(!_newerWarned){ _newerWarned=true; try{ alert('Google Drive sync paused.\n\n'+chk.msg.replace(/ Nothing was changed\./,'').replace('This backup was','The Drive copy was').replace('That does not look like a RAGA Music Classes backup','The Drive copy does not look like a RAGA Music Classes backup')+'\n\nNothing on this device or on Drive was changed.'); }catch(e){} }
   return false;
 }
-function offerConflict(remote, f){
-  if(!driveCopyUsable(remote)) return;
-  if($('#m-conflict').classList.contains('open')){ pendingRemote={data:normalizeData(remote), modifiedTime:f.modifiedTime}; return; }   // already asking
-  pendingRemote={data:normalizeData(remote), modifiedTime:f.modifiedTime};
-  $('#conflictSummary').textContent='Drive holds '+pendingRemote.data.students.length+' students · '+pendingRemote.data.classes.length+' classes · '+pendingRemote.data.payments.length+' payments. This device holds '+S.students.length+' · '+S.classes.length+' · '+S.payments.length+'.';
-  setDriveStatus('Needs your decision', 'var(--gold-ink)');
-  openModal('m-conflict');
+/* ---- Automatic merge (build 2027-01-07a) ----
+   There is no Merge / Keep this device / Use Drive copy question any more: whatever the other device saved is merged
+   in by itself (newest edit of each record wins, deletions are remembered), a safety copy of this device is kept
+   first, and anything only this device has is uploaded straight afterwards. */
+var pullBusy=false, mergeBusy=false, syncHeld=false, lastPullAt=0;
+function formOpen(){ return Array.from(document.querySelectorAll('.modal-backdrop.open')).some(m=>FORM_MODALS.has(m.id)); }
+// True when no sync step is half-done: alerts (Heads Up, "not updated") wait for this so they never speak from old data.
+function syncSettled(){ return !(initialSyncBusy || driveBusy || pullBusy || mergeBusy || pendingRemote || syncHeld); }
+function afterRemoteChange(){
+  try{ renderAll(); }catch(e){}
+  try{ renderNavBadge(); }catch(e){}
+  try{ refreshHeadsUpIfOpen(); }catch(e){}
+  try{ const u=$('#m-unupdated'); if(u && u.classList.contains('open')) renderUnupdatedList(); }catch(e){}
+  try{ huAutoSoon(1500); }catch(e){}
 }
+async function applyRemote(remote, f){
+  if(!driveCopyUsable(remote)) return false;
+  if(formOpen()){ syncHeld=true; setDriveStatus('Waiting — finish the form you are editing, then it syncs'); return false; }
+  mergeBusy=true;
+  let changed=false;
+  try{
+    const wasClean=localIsClean();
+    if(!wasClean) saveLocalBackup('before merge');
+    const before=hashStr(syncJSON());
+    const inc=normalizeData(remote);
+    const incCanon=canonOf(inc);        // taken before merging: the merge shares record objects with it
+    const st=mergeData(inc);
+    S.meta.driveModified=f.modifiedTime;
+    persist();
+    changed = hashStr(syncJSON())!==before;
+    if(canonOf(S)===incCanon){ setCleanState(syncJSON()); setDriveStatus('Synced just now'); }   // Drive already holds everything this device has
+    else { lastPushedJSON=null; }                                                                      // this device has something extra: upload it
+    syncHeld=false;
+    if(changed) toast('Updated from your other device');
+  }catch(e){
+    setDriveStatus('Sync error — will retry automatically','var(--red)');
+  }
+  mergeBusy=false;
+  if(changed) afterRemoteChange();
+  if(!localIsClean()){ clearTimeout(syncTimer); await pushToDrive(); }
+  return true;
+}
+// Look at Drive without waiting for a local change. Cheap: one small request; the file is downloaded only if it changed.
+async function pullIfChanged(force){
+  if(!gToken || navigator.onLine===false) return;
+  if(driveBusy || initialSyncBusy || pullBusy || mergeBusy || tpPlaying || talaPlaying) return;
+  if(!force && Date.now()-lastPullAt<10000) return;
+  if(!S.meta || !S.meta.driveModified) return;
+  if(formOpen()){ syncHeld=true; return; }
+  lastPullAt=Date.now(); pullBusy=true;
+  let remote=null, f=null;
+  try{
+    f=await driveFind();
+    if(f && f.modifiedTime!==S.meta.driveModified) remote=await driveDownload(f.id);
+  }catch(e){}
+  pullBusy=false;
+  if(remote) await applyRemote(remote, f);
+  else if(syncAgain){ syncAgain=false; scheduleSync(); }
+}
+function syncNow(force){ pullIfChanged(force).then(()=>{ try{ scheduleSync(); }catch(e){} }); }
+function offerConflict(remote, f){ return applyRemote(remote, f); }
 $('#conflictMerge').addEventListener('click',()=>{
   if(!pendingRemote) return;
   const st=mergeData(pendingRemote.data);
@@ -14803,7 +14897,7 @@ $('#lnkSnapshots').addEventListener('click',e=>{ e.preventDefault(); openSnapsho
 function scheduleSync(){
   if(!gToken) return;
   const cur=syncJSON();
-  if(cur===lastPushedJSON){ if(pendingSyncChangeCount) markSyncClean(); return; }
+  if(localIsClean(cur)){ if(pendingSyncChangeCount) markSyncClean(); return; }
   if(cur!==lastScheduleSyncJSON){
     pendingSyncChangeCount++;
     lastScheduleSyncJSON=cur;
@@ -14885,7 +14979,8 @@ $('#lnkDriveSwitch').addEventListener('click', e=>{
     gTokenClient.requestAccessToken({prompt:'select_account'});
   });
 });
-window.addEventListener('online',()=>{ if(gToken){ setDriveStatus('Back online — syncing…'); scheduleSync(); } });
+window.addEventListener('online',()=>{ if(gToken){ setDriveStatus('Back online — syncing…'); syncNow(true); } });
+window.addEventListener('focus',()=>{ if(gToken) syncNow(false); });
 window.addEventListener('offline',()=>{ if(gToken) setDriveStatus('Offline — will sync when back online'); });
 
 // Every Drive folder this app writes to — the flat ones plus the two nested under "My Lessons
@@ -14957,7 +15052,7 @@ $('#driveStorageRefreshBtn').addEventListener('click', e=>{ e.preventDefault(); 
 // Belt-and-suspenders: scheduleSync() is a cheap no-op when nothing's pending, so polling this
 // periodically costs nothing in the common case, but quietly recovers from a one-off network
 // hiccup that isn't tied to a fresh edit or a browser online/offline transition.
-setInterval(()=>{ if(gToken && navigator.onLine!==false) scheduleSync(); }, 45000);
+setInterval(()=>{ if(gToken && navigator.onLine!==false && !document.hidden) syncNow(true); else if(gToken && navigator.onLine!==false) scheduleSync(); }, 30000);
 
 /* ---------- day-rollover detection ----------
    TODAY/CURM are computed once at load. If this tab stays open past midnight,
@@ -14968,7 +15063,7 @@ function checkDayRollover(){
   if(dstr(new Date())!==TODAY){ $('#dayRollBar').style.display='flex'; updateDaybarStacking(); }
 }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ try{ if(gToken && !pendingRemote && !tpPlaying && !talaPlaying && navigator.onLine!==false){ clearTimeout(_noticeT); scheduleSync(); if(syncPending){ clearTimeout(syncTimer); pushToDrive(); } } }catch(e){} } });
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkDayRollover(); if(gToken && navigator.onLine!==false && typeof scheduleSync==='function') scheduleSync(); if(tpPlaying && tpCtx && tpCtx.state==='suspended') tpCtx.resume(); if(talaPlaying && talaCtx && talaCtx.state==='suspended') talaCtx.resume(); } });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkDayRollover(); if(gToken && navigator.onLine!==false && typeof syncNow==='function') syncNow(false); if(tpPlaying && tpCtx && tpCtx.state==='suspended') tpCtx.resume(); if(talaPlaying && talaCtx && talaCtx.state==='suspended') talaCtx.resume(); } });
 setInterval(checkDayRollover, 5*60*1000);
 $('#dayRollRefresh').addEventListener('click',()=>location.reload());
 $('#dayRollDismiss').addEventListener('click',()=>{ dayRollDismissed=true; $('#dayRollBar').style.display='none'; updateDaybarStacking(); });
@@ -18137,6 +18232,7 @@ var huSoonT = 0;
 function huAutoSoon(ms){ clearTimeout(huSoonT); huSoonT = setTimeout(()=>huAutoCheck(false), ms||900); }
 function huAutoCheck(startup){
   if(typeof startupHeadsUpPending!=='undefined' && startupHeadsUpPending) return;        // still waiting for the first Drive sync
+  if(typeof syncSettled==='function' && !syncSettled()){ huAutoSoon(2500); return; }          // a sync / merge is half-done: wait, so this never speaks from old data
   if(document.hidden || $('#m-reminder').classList.contains('open')) return;
   if(document.querySelector('.modal-backdrop.open') || (typeof modalDirty!=='undefined' && modalDirty.size)) return;   // you're busy: try again when the pop-up closes
   if(typeof huReturn!=='undefined' && huReturn) return;
