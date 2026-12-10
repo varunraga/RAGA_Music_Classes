@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-06o -->
+<!-- Build: 2027-01-06p -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -4257,7 +4257,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <label class="check" style="white-space:normal"><input type="checkbox" id="ldPractice"> <span><b>Practice sheet</b> <span class="tiny" style="color:var(--muted)">— lyrics &amp; meaning with letterhead; the notation PDF is merged in when there is one</span></span></label>
       <label class="check" style="white-space:normal"><input type="checkbox" id="ldStyled"> <span><b>Styled practice sheet</b> <span class="tiny" id="ldStyledNote" style="color:var(--muted)"></span></span></label>
     </div>
-    <div class="tiny" style="color:var(--muted)">More than one file is bundled into a single ZIP.</div>
+    <div class="tiny" id="libDlTiny" style="color:var(--muted)">More than one file is bundled into a single ZIP.</div>
     <div class="tiny" id="libDlStatus" style="margin-top:8px;min-height:1.2em"></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-lib-download" id="libDlCancel">Cancel</button><button class="btn gold" id="libDlGo">Download</button></div></div>
   </div>
@@ -9940,7 +9940,8 @@ document.addEventListener('click',e=>{
     if(on){ // fixed position, so a scrolling table can't clip it
       const r=b.getBoundingClientRect(); m.style.position='fixed'; m.style.left='auto'; m.style.right=Math.max(8,window.innerWidth-r.right)+'px';
       const mw=m.offsetWidth; if(window.innerWidth-Math.max(8,window.innerWidth-r.right)-mw<8){ m.style.right='auto'; m.style.left=Math.max(8,Math.min(r.left, window.innerWidth-mw-8))+'px'; }
-      const h=m.offsetHeight||60; m.style.top=((r.bottom+6+h>window.innerHeight)? Math.max(8,r.top-6-h) : r.bottom+6)+'px'; } }
+      const h=m.offsetHeight||60, bn=document.querySelector('.bottom-nav'), bt=bn?bn.getBoundingClientRect().top:0, lim=(bt>window.innerHeight/2)?Math.min(window.innerHeight,bt):window.innerHeight;   // the bottom bar can hide the end of the menu
+      m.style.top=((r.bottom+6+h>lim)? Math.max(8,r.top-6-h) : r.bottom+6)+'px'; } }
   else if(e.target.closest('.row-more .dd-menu button')){ const m=e.target.closest('.dd-menu'); m.classList.remove('open'); }
 });
 window.addEventListener('scroll',()=>document.querySelectorAll('.row-more .dd-menu.open').forEach(m=>m.classList.remove('open')),true);
@@ -13375,7 +13376,10 @@ $('#libActDownload').addEventListener('click', async ()=>{
   }catch(e){ toast('Could not download ('+((e&&e.message)||e)+')'); }
   finally{ libUpdateBar(); }
 });
+var libDlOne=null, libDlMode='download', libDlPrepared=null;   // one notation from its card menu: Download or Share
 function libOpenNotationDownload(items){
+  libDlOne=null; libDlMode='download'; libDlPrepared=null;
+  $('#libDlGo').textContent='Download'; $('#libDlTiny').textContent='More than one file is bundled into a single ZIP.';
   const withPdf=items.filter(n=>n.hasPdf).length;
   $('#libDlTitle').textContent='Download '+items.length+' notation'+(items.length===1?'':'s');
   $('#libDlSub').textContent='Choose what to include for each selected notation.';
@@ -13388,7 +13392,12 @@ function libOpenNotationDownload(items){
   openModal('m-lib-download');
 }
 $('#libDlGo').addEventListener('click', async ()=>{
-  const items=libSelectedItems('notation');
+  if(libDlPrepared){                          // second tap after the files were prepared: a fresh gesture for the share sheet
+    const d=libDlPrepared; libDlPrepared=null; $('#libDlGo').textContent='Share';
+    try{ waShareHint(); await navigator.share(d); closeModal('m-lib-download'); }catch(e){ if(!e || e.name!=='AbortError') toast('Could not open the share sheet'); }
+    return;
+  }
+  const items = libDlOne ? [notById(libDlOne)].filter(Boolean) : libSelectedItems('notation');
   const wantPdf=$('#ldPdf').checked, wantPractice=$('#ldPractice').checked, wantStyled=$('#ldStyled').checked;
   if(!wantPdf && !wantPractice && !wantStyled){ toast('Tick at least one thing to download'); return; }
   if((wantPractice||wantStyled) && !window.PDFLib){ toast('Still loading the PDF engine — try again in a second'); return; }
@@ -13415,6 +13424,18 @@ $('#libDlGo').addEventListener('click', async ()=>{
       }
     }
     if(!files.length){ status.textContent='Nothing could be prepared.'+(problems.length?' '+problems.join(' · '):''); go.disabled=false; return; }
+    if(libDlMode==='share' && libDlOne){
+      const sf=files.map(f=>new File([f.blob], f.name, {type:'application/pdf'})), data={files:sf, title:(items[0].title||'Notation')};
+      if(navigator.share && (!navigator.canShare || navigator.canShare({files:sf}))){
+        try{ waShareHint(); await navigator.share(data); closeModal('m-lib-download'); return; }
+        catch(e){
+          if(e && e.name==='AbortError'){ status.textContent=''; return; }
+          if(e && e.name==='NotAllowedError'){ libDlPrepared=data; go.textContent='Ready — tap to share'; status.textContent='Your files are ready.'; return; }   // preparing took too long, the browser dropped the tap
+        }
+      }
+      status.textContent='Saving…'; await libSaveFiles(files,'Notations'); closeModal('m-lib-download');
+      toast('Sharing isn\'t available here — downloaded instead'); return;
+    }
     status.textContent='Saving…';
     await libSaveFiles(files,'Notations');
     closeModal('m-lib-download');
@@ -16946,12 +16967,54 @@ function renderNotationList(){
       (n.type ? '<div class="not-type-tag">'+esc(n.type)+'</div>' : '') +
       '<div class="not-title">'+esc(n.title||'(untitled)')+'</div>'+
       (sub ? '<div class="not-sub">'+sub+'</div>' : '')+
-      (tags.length ? '<div class="nt-tags">'+tags.join('')+'</div>' : '');
+      (tags.length ? '<div class="nt-tags">'+tags.join('')+'</div>' : '') + notMenuHTML(n);
     libAttachSelection('notation', n.id, card, ()=>openNotationView(n.id));
     listEl.appendChild(card);
   });
   try{ lnkBadge(); }catch(e){}
 }
+/* ---- the ⋯ menu on each notation card (same look as the Recordings one) ---- */
+function notMenuHTML(n){
+  const ic = {
+    more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+    edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>',
+    share:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
+    dl:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+    cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+    bin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>'
+  };
+  const b=(act,svg,label,cls)=>'<button type="button"'+(cls?' class="'+cls+'"':'')+' data-notact="'+act+'" data-id="'+n.id+'">'+svg+label+'</button>';
+  return '<span class="row-more rec-more"><button type="button" class="rec-more-btn" data-billmore aria-expanded="false" aria-label="More actions" title="More">'+ic.more+'</button><span class="dd-menu">'+
+    b('edit',ic.edit,'Edit')+(navigator.share ? b('share',ic.share,'Share') : '')+b('download',ic.dl,'Download')+b('link',ic.cal,'Link to class…')+b('delete',ic.bin,'Delete','dd-danger')+'</span></span>';
+}
+function notOpenDlOne(id, mode){      // Download / Share for one notation: pick Notation PDF, Practice sheet and/or Styled
+  const n = notById(id); if(!n) return;
+  libOpenNotationDownload([n]);
+  libDlOne = id; libDlMode = mode; libDlPrepared = null;
+  const share = mode==='share';
+  $('#libDlTitle').textContent = (share?'Share':'Download')+' "'+(n.title||'(untitled)')+'"';
+  $('#libDlSub').textContent = share ? 'Choose what to share.' : 'Choose what to download.';
+  $('#ldPdfNote').textContent = n.hasPdf ? '— the original file' : '— no PDF attached';
+  $('#ldStyledNote').textContent = n.hasPdf ? '— banner and background on every page' : '— needs a notation PDF';
+  $('#libDlGo').textContent = share ? 'Share' : 'Download';
+  $('#libDlTiny').textContent = share ? 'More than one file is shared together.' : 'More than one file is bundled into a single ZIP.';
+  libPrefetch('notation', id);
+}
+$('#notationList').addEventListener('click', e=>{
+  const b = e.target.closest('[data-notact]'); if(!b) return;
+  const id = b.dataset.id, n = notById(id); if(!n) return;
+  const act = b.dataset.notact;
+  if(act==='edit') openNotationModal(id);
+  else if(act==='share') notOpenDlOne(id,'share');
+  else if(act==='download') notOpenDlOne(id,'download');
+  else if(act==='link') openLinksManager(id);
+  else if(act==='delete'){
+    if(!confirm('Delete "'+(n.title||'(untitled)')+'"? It moves to Recently Deleted and is permanently removed after 30 days — restorable any time before that.')) return;
+    n.deletedAt = Date.now(); n.updatedAt = n.deletedAt; persist();
+    renderNotationFilters(); renderNotationList();
+    toast('Deleted — recoverable from Recently Deleted for 30 days');
+  }
+});
 function setNotSourceFilter(src){
   notSourceFilter = src; try{ lnkBadge(); }catch(e){}
   renderNotationFilters(); renderNotationList();
