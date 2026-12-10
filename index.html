@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-07b -->
+<!-- Build: 2027-01-08a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5514,7 +5514,7 @@ function checkBackupData(d){
   return {ok:true};
 }
 // Bring data that was just swapped in (S = ...) up to the current shape, the same way the app does at start-up.
-function upgradeRestored(){ migrateSchema(); normalizeData(S); S.recentlyDeletedClasses ||= []; }
+function upgradeRestored(){ migrateSchema(); normalizeData(S); S.recentlyDeletedClasses ||= []; S.meta ||= {}; S.meta.weekSkip ||= {}; }
 // Safety-net fallbacks (still here for belt-and-suspenders, but the migration above is canonical)
 S.students ||= []; S.classes ||= []; S.payments ||= []; S.seq ||= {stu:1,cls:1,pay:1};
 S.students.forEach(s=>{ s.country ||= ''; s.timezone ||= ''; });
@@ -14770,46 +14770,103 @@ async function driveUpload(id, body, name){
     {method:'POST', headers:{'Content-Type':'multipart/related; boundary='+boundary}, body:mp});
   return r.json();
 }
+
+/* ---- One Drive file per device (build 2027-01-08a) ----
+   Each device writes ONLY its own file (raga-data-<device>.json) and reads everybody else's, so two devices can no
+   longer overwrite each other. The old shared file is still read - and, while LEGACY_DUAL_WRITE is on, kept up to
+   date - so a phone still on an older app version keeps working during the changeover. */
+var DEVICE_FILE_PREFIX='raga-data-', LEGACY_DUAL_WRITE=true, PEER_MAX_AGE_DAYS=300;
+function deviceId(){
+  let id=null; try{ id=localStorage.getItem(KEY+'.deviceId'); }catch(e){}
+  if(!id){ id=Math.random().toString(36).slice(2,6)+Math.random().toString(36).slice(2,6); try{ localStorage.setItem(KEY+'.deviceId',id); }catch(e){} }
+  return id;
+}
+function myFileName(){ return DEVICE_FILE_PREFIX+deviceId()+'.json'; }
+var peerMod={};          // file name -> modifiedTime this tab last merged (kept per tab on purpose: two tabs of one device must not hide each other's merges)
+async function driveList(){
+  const q=encodeURIComponent("name='"+DRIVE_FILE+"' or name contains '"+DEVICE_FILE_PREFIX+"'");
+  const r=await dFetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id,name,modifiedTime)&pageSize=100');
+  const j=await r.json(), out={legacy:null, mine:null, peers:[]}, mine=myFileName();
+  (j.files||[]).forEach(f=>{
+    if(f.name===DRIVE_FILE){ if(!out.legacy) out.legacy=f; }
+    else if(f.name===mine){ if(!out.mine) out.mine=f; }
+    else if(f.name.indexOf(DEVICE_FILE_PREFIX)===0 && /\.json$/.test(f.name)) out.peers.push(f);
+  });
+  return out;
+}
+// Which files changed since this tab last merged them. A device file untouched for ~10 months is ignored: records deleted since
+// then may have lost their delete marker, and merging it would bring them back.
+function changedSources(list){
+  const out=[], fresh=f=>Date.now()-Date.parse(f.modifiedTime) < PEER_MAX_AGE_DAYS*86400000;
+  if(list.legacy && list.legacy.modifiedTime!==S.meta.driveModified) out.push({f:list.legacy, kind:'legacy'});
+  if(list.mine && list.mine.modifiedTime!==peerMod[list.mine.name]) out.push({f:list.mine, kind:'peer'});
+  list.peers.forEach(f=>{ if(f.modifiedTime!==peerMod[f.name] && fresh(f)) out.push({f, kind:'peer'}); });
+  return out;
+}
+var syncBackedUp=false;
+function mergeSource(remote, src){
+  if(!driveCopyUsable(remote)) return null;
+  mergeBusy=true;
+  try{
+    if(!syncBackedUp && !localIsClean()){ saveLocalBackup('before merge'); syncBackedUp=true; }
+    const inc=normalizeData(remote);
+    const canon=canonOf(inc);
+    mergeData(inc);
+    if(src.kind==='legacy') S.meta.driveModified=src.f.modifiedTime; else peerMod[src.f.name]=src.f.modifiedTime;
+    return canon;
+  }catch(e){ return null; }
+  finally{ mergeBusy=false; }
+}
 var syncAgain=false, syncPending=false;
 async function pushToDrive(){
   if(!gToken) return;
-  if(driveBusy || pullBusy){ syncAgain=true; return; }       // an upload / a download is already running: look again when it ends
-  driveBusy=true; syncPending=false; setDriveStatus('Syncing…');
+  if(driveBusy){ syncAgain=true; return; }       // a sync is already running: look again when it ends
+  driveBusy=true; syncPending=false; syncBackedUp=false;
   let failed=false;
   try{
-    const f=await driveFind();
-    if(f && S.meta.driveModified && f.modifiedTime!==S.meta.driveModified){
-      // The other device saved meanwhile: bring its changes in first (automatic merge), then upload the combined data.
-      if(formOpen()){ driveBusy=false; syncHeld=true; setDriveStatus('Waiting — finish the form you are editing, then it syncs'); return; }
-      const remote=await driveDownload(f.id);
-      driveBusy=false; syncAgain=false;
-      await applyRemote(remote, f);
-      return;
+    const list=await driveList();
+    // 1. bring in whatever the other devices saved
+    const srcs=changedSources(list);
+    if(srcs.length){
+      if(formOpen()){ syncHeld=true; setDriveStatus('Waiting — finish the form you are editing, then it syncs'); }
+      else{
+        setDriveStatus('Syncing…');
+        const canons=[], before=hashStr(syncJSON());
+        for(const sc of srcs){ const remote=await driveDownload(sc.f.id); const c=mergeSource(remote, sc); if(c!==null) canons.push(c); }
+        stampBaseline(); persist(); syncHeld=false;
+        const changed=hashStr(syncJSON())!==before;
+        if(canons.indexOf(canonOf(S))>=0 && list.mine){ setCleanState(syncJSON()); }     // another device already holds everything this one has
+        if(changed){ toast('Updated from your other device'); afterRemoteChange(); }
+      }
     }
-    // Take the text we send and the text we remember as "uploaded" at the same instant, so an edit typed while the
-    // upload is running can never be mistaken for something that was already sent.
-    const sent=syncJSON(), body=JSON.stringify(S), t0=Date.now();
-    const res=await driveUpload(f && f.id, body);
-    sampleServerClock(Date.parse(res.modifiedTime), t0, Date.now());
-    S.meta.driveModified=res.modifiedTime;
-    persist();
-    setCleanState(sent);
-    setDriveStatus('Synced just now');
-    if(S.meta.pendingDriveDeletes && S.meta.pendingDriveDeletes.length) flushPendingDriveDeletes();
-    if(S.meta.lastSnapshotDate!==TODAY){
-      try{
-        await driveUpload(null, body, 'raga-snapshot-'+TODAY+'.json');
-        S.meta.lastSnapshotDate=TODAY;
-        persist();
-        pruneSnapshots();
-      }catch(e){}
+    // 2. upload this device's own file when it has something new (or does not exist yet)
+    if((!list.mine && hasAnyData()) || !localIsClean()){
+      setDriveStatus('Syncing…');
+      const sent=syncJSON(), body=JSON.stringify(S), t0=Date.now();
+      const res=await driveUpload(list.mine && list.mine.id, body, myFileName());
+      sampleServerClock(Date.parse(res.modifiedTime), t0, Date.now());
+      peerMod[myFileName()]=res.modifiedTime;
+      setCleanState(sent);                         // exactly what was uploaded: an edit typed meanwhile stays "waiting"
+      if(LEGACY_DUAL_WRITE && list.legacy){        // keep the old shared file current for a phone still on an older version
+        try{ const lr=await driveUpload(list.legacy.id, body); S.meta.driveModified=lr.modifiedTime; persist(); }catch(e){}
+      }
+      if(S.meta.pendingDriveDeletes && S.meta.pendingDriveDeletes.length) flushPendingDriveDeletes();
+      if(S.meta.lastSnapshotDate!==TODAY){
+        try{
+          await driveUpload(null, body, 'raga-snapshot-'+TODAY+'.json');
+          S.meta.lastSnapshotDate=TODAY;
+          persist();
+          pruneSnapshots();
+        }catch(e){}
+      }
     }
+    if(!syncHeld) setDriveStatus('Synced just now');
   }catch(e){
     failed=true;
     if(e.message!=='auth') setDriveStatus(navigator.onLine===false?'Offline — will sync when back online':'Sync error — will retry automatically', 'var(--gold-ink)');
   }
   driveBusy=false;
-  if(!failed && (syncAgain || !localIsClean())){ syncAgain=false; scheduleSync(); }     // something was typed while uploading: send it next
+  if(!failed && (syncAgain || !localIsClean())){ syncAgain=false; scheduleSync(); }     // something was typed while syncing: send it next
   else syncAgain=false;
 }
 var driveInitialRan=false, initialSyncBusy=false;
@@ -14818,34 +14875,22 @@ async function initialSync(){
   initialSyncBusy=true; driveInitialRan=true;
   try{
     setDriveStatus('Connecting…');
-    const f=await driveFind();
-    if(!f){
-      if(hasAnyData()) { initialSyncBusy=false; await pushToDrive(); }
-      else { setCleanState(syncJSON()); setDriveStatus('Connected'); }
-      return;
-    }
-    if(S.meta.driveModified===f.modifiedTime){
-      // Drive has not changed since this device last synced, so anything different here is an edit still waiting
-      // (made offline, or while the app was closing) and is safe to upload.
-      setDriveStatus('Synced');
-      if(localIsClean()){ markSyncClean(); if(lastPushedJSON===null) setCleanState(syncJSON()); }
-      else { lastPushedJSON=null; scheduleSync(); }
-      return;
-    }
-    const remote=await driveDownload(f.id);
-    if(!driveCopyUsable(remote)) return;
-    if(!hasAnyData()){
+    const list=await driveList();
+    const all=[list.legacy, list.mine].concat(list.peers).filter(Boolean);
+    if(!hasAnyData() && all.length){
+      // a new device: start from the most recently saved copy, then the normal sync brings in the rest
+      all.sort((a,b)=>Date.parse(b.modifiedTime)-Date.parse(a.modifiedTime));
+      const f=all[0], remote=await driveDownload(f.id);
+      if(!driveCopyUsable(remote)) return;
       S=remote; upgradeRestored();
-      S.meta.driveModified=f.modifiedTime;
+      if(f===list.legacy) S.meta.driveModified=f.modifiedTime; else peerMod[f.name]=f.modifiedTime;
       stampBaseline();
       renderAll();
       setCleanState(syncJSON());
-      setDriveStatus('Synced — loaded from Drive');
       toast('Your data was loaded from Google Drive');
-      return;
     }
     initialSyncBusy=false;
-    await applyRemote(remote, f);
+    await pushToDrive();                      // merges everything else and creates this device's own file
   }catch(e){ if(e.message!=='auth') setDriveStatus('Sync error — will retry automatically', 'var(--red)'); }
   finally{ initialSyncBusy=false; }
 }
@@ -14857,10 +14902,9 @@ function driveCopyUsable(remote){
   if(!_newerWarned){ _newerWarned=true; try{ alert('Google Drive sync paused.\n\n'+chk.msg.replace(/ Nothing was changed\./,'').replace('This backup was','The Drive copy was').replace('That does not look like a RAGA Music Classes backup','The Drive copy does not look like a RAGA Music Classes backup')+'\n\nNothing on this device or on Drive was changed.'); }catch(e){} }
   return false;
 }
-/* ---- Automatic merge (build 2027-01-07a) ----
-   There is no Merge / Keep this device / Use Drive copy question any more: whatever the other device saved is merged
-   in by itself (newest edit of each record wins, deletions are remembered), a safety copy of this device is kept
-   first, and anything only this device has is uploaded straight afterwards. */
+/* ---- Automatic merge ----
+   There is no Merge / Keep this device / Use Drive copy question: whatever the other devices saved is merged in by
+   itself, a safety copy of this device is kept first, and anything only this device has is uploaded to its own file. */
 var pullBusy=false, mergeBusy=false, syncHeld=false, lastPullAt=0;
 function formOpen(){ return Array.from(document.querySelectorAll('.modal-backdrop.open')).some(m=>FORM_MODALS.has(m.id)); }
 // True when no sync step is half-done: alerts (Heads Up, "not updated") wait for this so they never speak from old data.
@@ -14872,53 +14916,15 @@ function afterRemoteChange(){
   try{ const u=$('#m-unupdated'); if(u && u.classList.contains('open')) renderUnupdatedList(); }catch(e){}
   try{ huAutoSoon(1500); }catch(e){}
 }
-async function applyRemote(remote, f){
-  if(!driveCopyUsable(remote)) return false;
-  if(formOpen()){ syncHeld=true; setDriveStatus('Waiting — finish the form you are editing, then it syncs'); return false; }
-  mergeBusy=true;
-  let changed=false;
-  try{
-    const wasClean=localIsClean();
-    if(!wasClean) saveLocalBackup('before merge');
-    const before=hashStr(syncJSON());
-    const inc=normalizeData(remote);
-    const incCanon=canonOf(inc);        // taken before merging: the merge shares record objects with it
-    const st=mergeData(inc);
-    S.meta.driveModified=f.modifiedTime;
-    stampBaseline();                    // what just arrived is not a local edit: do not stamp it
-    persist();
-    changed = hashStr(syncJSON())!==before;
-    if(canonOf(S)===incCanon){ setCleanState(syncJSON()); setDriveStatus('Synced just now'); }   // Drive already holds everything this device has
-    else { lastPushedJSON=null; }                                                                      // this device has something extra: upload it
-    syncHeld=false;
-    if(changed) toast('Updated from your other device');
-  }catch(e){
-    setDriveStatus('Sync error — will retry automatically','var(--red)');
-  }
-  mergeBusy=false;
-  if(changed) afterRemoteChange();
-  if(!localIsClean()){ clearTimeout(syncTimer); await pushToDrive(); }
-  return true;
-}
-// Look at Drive without waiting for a local change. Cheap: one small request; the file is downloaded only if it changed.
+// Look at Drive without waiting for a local change: one small listing; files are downloaded only if they changed.
 async function pullIfChanged(force){
   if(!gToken || navigator.onLine===false) return;
-  if(driveBusy || initialSyncBusy || pullBusy || mergeBusy || tpPlaying || talaPlaying) return;
+  if(driveBusy || initialSyncBusy || tpPlaying || talaPlaying) return;
   if(!force && Date.now()-lastPullAt<10000) return;
-  if(!S.meta || !S.meta.driveModified) return;
-  if(formOpen()){ syncHeld=true; return; }
-  lastPullAt=Date.now(); pullBusy=true;
-  let remote=null, f=null;
-  try{
-    f=await driveFind();
-    if(f && f.modifiedTime!==S.meta.driveModified) remote=await driveDownload(f.id);
-  }catch(e){}
-  pullBusy=false;
-  if(remote) await applyRemote(remote, f);
-  else if(syncAgain){ syncAgain=false; scheduleSync(); }
+  lastPullAt=Date.now();
+  await pushToDrive();
 }
-function syncNow(force){ pullIfChanged(force).then(()=>{ try{ scheduleSync(); }catch(e){} }); }
-function offerConflict(remote, f){ return applyRemote(remote, f); }
+function syncNow(force){ pullIfChanged(force); }
 $('#conflictMerge').addEventListener('click',()=>{
   if(!pendingRemote) return;
   const st=mergeData(pendingRemote.data);
