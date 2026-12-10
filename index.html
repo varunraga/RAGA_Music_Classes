@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-07a -->
+<!-- Build: 2027-01-07b -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5412,6 +5412,7 @@ var _persistQuiet = false, _noticeT = 0;
 let saveFailing = false, _saveWarnAt = 0;
 function saveHealthChanged(){ try{ if(typeof setDriveStatus==='function') setDriveStatus((typeof driveStatusTxt==='string' && driveStatusTxt) || 'not connected'); else if(typeof updateDriveBtn==='function') updateDriveBtn(); if(window.updMSync) updMSync(); }catch(e){} }
 function persist(){
+  try{ if(typeof stampChanges==='function') stampChanges(); }catch(e){}
   try{
     localStorage.setItem(KEY, JSON.stringify(S));
     if(saveFailing){ saveFailing = false; storageOK = true; saveHealthChanged(); try{ toast('Saving works again on this device'); }catch(e){} }
@@ -6944,7 +6945,7 @@ $('#stuSave').addEventListener('click',()=>{
     newId = editingStudentId;
     toast('Student updated — '+name);
   }else{
-    newId = 'STU'+pad(S.seq.stu).padStart(3,'0');
+    newId = 'STU'+pad(S.seq.stu).padStart(3,'0')+'-'+uniqueSuffix();
     S.seq.stu++;
     S.students.push({id:newId, archived:false, ...data});
     toast('Student added — '+name+' ('+newId+')');
@@ -8130,14 +8131,14 @@ function addWeeklyRepeats(c, dates){
   c.seriesId=sid; c.updatedAt=Date.now();
   dates.forEach(d=>{
     if(c.kind==='own-lesson'){
-      S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0'), kind:'own-lesson', withWhom:c.withWhom, studentIds:[], att:{},
+      S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), kind:'own-lesson', withWhom:c.withWhom, studentIds:[], att:{},
         ownStatus: d < TODAY ? 'Completed' : 'Scheduled', feeAmount:null, feeMode:null, feeRef:'',
         feeReceiptFileId:null, feeReceiptExt:null, feeReceiptMime:null, feeReceiptName:null,
         seriesId:sid, date:d, time:c.time, dur:c.dur, mode:c.mode, link:c.link||'', topic:'', hw:'', updatedAt:Date.now()});
     }else{
       const att={}; c.studentIds.forEach(x=>att[x]= d < TODAY ? 'Completed' : 'Scheduled');
       const inr0={}; c.studentIds.forEach(x=>{ const st=sById(x); if(st && !isUSD(st) && att[x]==='Completed') inr0[x]=unitFee(st,c.mode); });
-      S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0'), kind:'teaching', studentIds:c.studentIds.slice(), att, date:d, time:c.time, dur:c.dur,
+      S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), kind:'teaching', studentIds:c.studentIds.slice(), att, date:d, time:c.time, dur:c.dur,
         mode:c.mode, link:c.link||'', inr:inr0, mat:{}, topic:'', hw:'', seriesId:sid, updatedAt:Date.now()});
     }
     S.seq.cls++;
@@ -8217,7 +8218,7 @@ $('#clsSave').addEventListener('click', async ()=>{
     // all again. Only generated for an actual repeating batch; a one-off lesson doesn't need one.
     const ownLessonSeriesId = dates.length>1 ? 'SR'+Date.now().toString(36)+Math.random().toString(36).slice(2,6) : null;
     dates.forEach(d=>{
-      S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0'), kind:'own-lesson', withWhom, studentIds:[], att:{},
+      S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), kind:'own-lesson', withWhom, studentIds:[], att:{},
         ownStatus: d < TODAY ? 'Completed' : 'Scheduled', feeAmount:null, feeMode:null, feeRef:'',
         feeReceiptFileId:null, feeReceiptExt:null, feeReceiptMime:null, feeReceiptName:null,
         seriesId: dates.length>1 ? ownLessonSeriesId : null,
@@ -8326,7 +8327,7 @@ $('#clsSave').addEventListener('click', async ()=>{
   dates.forEach((d,di)=>{
     const att={}; ids.forEach(sid=>att[sid]= d < TODAY ? 'Completed' : 'Scheduled');
     const inr0={}; ids.forEach(sid=>{ const st=sById(sid); if(st && !isUSD(st) && att[sid]==='Completed') inr0[sid]=unitFee(st,mode); });
-    S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0'), kind:'teaching', studentIds:ids, att, date:d, time, dur, mode,
+    S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), kind:'teaching', studentIds:ids, att, date:d, time, dur, mode,
       link, inr:inr0, mat:{}, rs:(di===0 ? rsCollect(ids,{}) : {}), topic:'', hw:'', seriesId:teachingSeriesId, updatedAt:Date.now()});
     S.seq.cls++;
   });
@@ -8467,7 +8468,7 @@ $('#serSave').addEventListener('click',()=>{
   serRemoveClasses(p.toRemove.map(x=>x.c), now);
   const tpl=p.sr.last;
   p.toAdd.forEach(d=>{
-    const base={cid:'C'+pad(S.seq.cls).padStart(4,'0'), seriesId:p.sr.id, date:d, time:p.time, dur:p.dur, mode:p.mode, link:(p.mode==='Online'?p.link:(tpl.link||'')), topic:'', hw:'', updatedAt:now};
+    const base={cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), seriesId:p.sr.id, date:d, time:p.time, dur:p.dur, mode:p.mode, link:(p.mode==='Online'?p.link:(tpl.link||'')), topic:'', hw:'', updatedAt:now};
     if(tpl.kind==='own-lesson') S.classes.push({...base, kind:'own-lesson', withWhom:tpl.withWhom, studentIds:[], att:{}, ownStatus:'Scheduled', feeAmount:null, feeMode:null, feeRef:'', feeReceiptFileId:null, feeReceiptExt:null, feeReceiptMime:null, feeReceiptName:null});
     else { const att={}; tpl.studentIds.forEach(sid=>att[sid]='Scheduled'); S.classes.push({...base, kind:'teaching', studentIds:tpl.studentIds.slice(), att, inr:{}, mat:{}, rs:{}}); }
     S.seq.cls++;
@@ -10220,7 +10221,7 @@ $('#payAdd').addEventListener('click', async ()=>{
   const date=$('#payDate').value||TODAY;
   const btn = $('#payAdd');
   const rec={studentId:sid, month:$('#payMonth').value, date, amount:amt, mode:$('#payMode').value, ref:$('#payRef').value.trim(), updatedAt:Date.now()};
-  const pid = editingPaymentId || ('P'+pad(S.seq.pay).padStart(4,'0'));
+  const pid = editingPaymentId || ('P'+pad(S.seq.pay).padStart(4,'0')+'-'+uniqueSuffix());
   if(pendingPayReceiptFile){
     btn.disabled=true; btn.textContent='Uploading receipt…';
     const st = sById(sid);
@@ -10405,7 +10406,7 @@ $('#wdAdd').addEventListener('click', async ()=>{
   if(!editingWithdrawalId) delete S.meta.ragaNextWithdrawOverride; // fresh withdrawal starts a new auto-calculated cycle
   const btn = $('#wdAdd');
   const rec={date, receipts, receivedDate, pending, amount:amt, mode:$('#wdMode').value, ref:$('#wdRef').value.trim(), remarks:$('#wdRemarks').value.trim(), updatedAt:Date.now()};
-  const wid = editingWithdrawalId || ('W'+pad(S.seq.wd).padStart(4,'0'));
+  const wid = editingWithdrawalId || ('W'+pad(S.seq.wd).padStart(4,'0')+'-'+uniqueSuffix());
   if(pendingWdReceiptFile){
     btn.disabled=true; btn.textContent='Uploading receipt…';
     const filenameBase = 'Withdrawal_'+date+'_INR'+amt;
@@ -12581,7 +12582,7 @@ $('#bulkSave').addEventListener('click',()=>{
     const inr0={}; u.ids.forEach(sid=>{ const st=sById(sid); if(st && !isUSD(st) && att[sid]==='Completed') inr0[sid]=unitFee(st,u.mode); });
     let link='';
     if(u.mode==='Online'){ for(const sid of u.ids){ const st=sById(sid); if(st && st.cat==='Personal'){ link=suggestedLinkFor(sid,u.date); if(link) break; } } }
-    S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0'), kind:'teaching', studentIds:u.ids.slice(), att, date:u.date, time:u.time, dur:u.dur, mode:u.mode,
+    S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), kind:'teaching', studentIds:u.ids.slice(), att, date:u.date, time:u.time, dur:u.dur, mode:u.mode,
       link, inr:inr0, mat:{}, rs:{}, topic:'', hw:'', seriesId:null, updatedAt:Date.now()});
     S.seq.cls++;
   });
@@ -13897,7 +13898,9 @@ function mergeData(inc){
       // revival and stop suppressing this id in future merges.
       if(delAt!==undefined) delete tomb[r[key]];
       const cur=map.get(r[key]);
+      observeHlc(r.updatedAt);
       if(!cur){ local.push(r); stats.added++; }
+      else if(stampOK(cur) && stampOK(r)){ if(mergeFields(cur,r)) stats.updated++; else stats.unchanged++; }   // both sides carry per-field times: merge field by field
       else if((r.updatedAt||0) > (cur.updatedAt||0)){ MERGE_CLEARABLE.forEach(k=>{ if(!(k in r)) delete cur[k]; }); Object.assign(cur, r); stats.updated++; }   // newer copy wins whole — a field removed there (e.g. “deleted”, “no notation”) is removed here too
       else stats.unchanged++;
     });
@@ -13935,6 +13938,10 @@ function mergeData(inc){
   S.meta.gcalAll = [...new Set([].concat(S.meta.gcalAll||[], incMeta.gcalAll||[], incMeta.gcalCalId||[]))].filter(Boolean);
   if(incMeta.early && (!S.meta.early || (incMeta.early.at||0) > (S.meta.early.at||0))) S.meta.early = incMeta.early;
   if(incMeta.huQuiet && (incMeta.huQuiet.at||0) > ((S.meta.huQuiet&&S.meta.huQuiet.at)||0)) S.meta.huQuiet = incMeta.huQuiet;   // newest 'Quiet for today' wins
+  META_LWW.forEach(k=>{                                // settings: the newest change wins
+    const rs=(incMeta._mt&&incMeta._mt[k])||0, ls=(S.meta._mt&&S.meta._mt[k])||0;
+    if(rs>ls){ if(incMeta[k]===undefined) delete S.meta[k]; else S.meta[k]=JSON.parse(JSON.stringify(incMeta[k])); (S.meta._mt || (S.meta._mt={}))[k]=rs; observeHlc(rs); }
+  });
   resyncPartners();
   return stats;
 }
@@ -13943,7 +13950,7 @@ function mergeData(inc){
 // mergeData() for how this is consulted.
 function tombstone(id){
   S.meta ||= {}; S.meta.deletedIds ||= {};
-  S.meta.deletedIds[id] = Date.now();
+  S.meta.deletedIds[id] = (typeof hlcNow==='function') ? hlcNow() : Date.now();
 }
 // Reverses tombstone() — used by the Undo action on a delete, so the just-restored record isn't
 // immediately swept away again by the next merge.
@@ -14022,6 +14029,7 @@ $('#importMerge').addEventListener('click',()=>{
   if(!pendingImport) return;
   const snapshot=JSON.parse(JSON.stringify(S));
   const st=mergeData(pendingImport);
+  try{ stampBaseline(); }catch(e){}
   pendingImport=null;
   closeModal('m-import');
   undoToast('Merged — '+st.added+' added, '+st.updated+' updated, '+st.unchanged+' unchanged', ()=>{ S=snapshot; });
@@ -14082,6 +14090,98 @@ function canonJSON(o){
 }
 function canonOf(o){ return canonJSON(JSON.parse(syncJSONOf(o))); }
 // Safety copy of this device's data, kept on this device only (last 5), taken before anything from Drive is merged in.
+
+/* ---- Field-by-field merge (build 2027-01-07b) ----
+   Every record remembers WHEN each of its fields (and each person's entry inside att / inr / mat / rs) was last
+   changed, in a clock that is corrected against Google's own time, so a phone with a wrong clock cannot win by
+   accident. Two devices that change DIFFERENT fields of the same class both keep their change. Stamps are written
+   centrally when data is saved (by comparing with the previous saved copy), so no edit screen can forget one. */
+var STAMP_SEP='\u001f';
+var STAMP_COLS=[['students','id'],['classes','cid'],['payments','pid'],['withdrawals','wid'],['notations','id'],['recordings','id'],['recordingAlbums','id'],['talaPatterns','id'],['talaExports','id']];
+var META_LWW=['tpPrefs','slotFrom','slotTo','slotGap','ragaNextWithdrawOverride','pieceIgnore','libCheckHide'];   // settings that follow the newest change
+var _stampPrev=null, _metaPrev=null, hlcLast=0, clockOffset=0;
+try{ hlcLast=+localStorage.getItem(KEY+'.hlc')||0; clockOffset=+localStorage.getItem(KEY+'.clkoff')||0; }catch(e){}
+function hlcNow(){ const t=Math.max(Date.now()+clockOffset, hlcLast+1); hlcLast=t; return t; }
+function observeHlc(t){ if(typeof t==='number' && t>hlcLast && t<Date.now()+clockOffset+86400000) hlcLast=t; }   // never run behind an edit we have seen (a clock more than a day ahead is ignored)
+function saveHlc(){ try{ localStorage.setItem(KEY+'.hlc', String(hlcLast)); }catch(e){} }
+function sampleServerClock(serverMs, t0, t1){            // Drive stamps every upload with its own time: compare with ours
+  if(!(serverMs>0) || t1-t0>4000) return;
+  const off=Math.round(serverMs-(t0+t1)/2); if(Math.abs(off)>7*86400000) return;
+  clockOffset=off; try{ localStorage.setItem(KEY+'.clkoff', String(off)); }catch(e){}
+}
+function plainObj(v){ return !!v && typeof v==='object' && !Array.isArray(v); }
+function recPaths(rec){
+  const out=[];
+  for(const k in rec){
+    if(k==='updatedAt' || k==='_ft') continue;
+    const v=rec[k];
+    if(plainObj(v)){ for(const q in v) out.push(k+STAMP_SEP+q); } else out.push(k);
+  }
+  return out;
+}
+function getP(rec,p){ const a=p.split(STAMP_SEP); if(a.length===1) return {has:(a[0] in rec), v:rec[a[0]]}; const c=rec[a[0]]; return {has:plainObj(c) && (a[1] in c), v:plainObj(c)?c[a[1]]:undefined}; }
+function setP(rec,p,v,has){
+  const a=p.split(STAMP_SEP), cp=x=>(x && typeof x==='object') ? JSON.parse(JSON.stringify(x)) : x;
+  if(a.length===1){ if(has) rec[a[0]]=cp(v); else if(!plainObj(rec[a[0]])) delete rec[a[0]]; return; }
+  if(has){ if(!plainObj(rec[a[0]])) rec[a[0]]={}; rec[a[0]][a[1]]=cp(v); }
+  else if(plainObj(rec[a[0]])) delete rec[a[0]][a[1]];
+}
+function recSig(r){ const o=Object.assign({},r); delete o._ft; return JSON.stringify(o); }
+function stampDiff(prev,cur){
+  const ps=new Set(recPaths(prev).concat(recPaths(cur))), ch=[];
+  ps.forEach(p=>{ const a=getP(prev,p), b=getP(cur,p); if(a.has!==b.has || (b.has && JSON.stringify(a.v)!==JSON.stringify(b.v))) ch.push(p); });
+  return ch;
+}
+function metaSigs(){ const o={}; META_LWW.forEach(k=>{ o[k]=(S.meta && S.meta[k]!==undefined) ? JSON.stringify(S.meta[k]) : undefined; }); return o; }
+// "Everything now in S is already accounted for": used at start-up and after data arrives from Drive, so it is never mistaken for a local edit.
+function stampBaseline(){
+  _stampPrev=new Map();
+  STAMP_COLS.forEach(([col,key])=>{ (S[col]||[]).forEach(r=>{ if(r && r[key]!==undefined) _stampPrev.set(col+STAMP_SEP+r[key], recSig(r)); }); });
+  _metaPrev=metaSigs();
+}
+function stampChanges(){
+  if(!_stampPrev) return;                             // still starting up
+  let ts=0; const next=new Map();
+  STAMP_COLS.forEach(([col,key])=>{ (S[col]||[]).forEach(r=>{
+    if(!r || r[key]===undefined) return;
+    const k=col+STAMP_SEP+r[key]; let sig=recSig(r); const ps=_stampPrev.get(k);
+    if(ps!==sig){
+      const prev=ps ? JSON.parse(ps) : null;
+      const ft=(r._ft || (r._ft={}));
+      if(prev){
+        const ch=stampDiff(prev,r);
+        if(ch.length){
+          ts=ts||hlcNow();
+          if(ft['*']===undefined) ft['*']=prev.updatedAt||0;       // a record from before this version: its untouched fields keep their old time
+          ch.forEach(p=>{ ft[p]=ts; }); r.updatedAt=ts; sig=recSig(r);
+        }
+      } else { ts=ts||hlcNow(); ft['*']=ts; r.updatedAt=ts; sig=recSig(r); }   // a new record
+    }
+    next.set(k,sig);
+  }); });
+  _stampPrev=next;
+  if(S.meta){
+    const ms=metaSigs();
+    META_LWW.forEach(k=>{ if(_metaPrev && ms[k]!==_metaPrev[k]){ ts=ts||hlcNow(); (S.meta._mt || (S.meta._mt={}))[k]=ts; } });
+    _metaPrev=ms;
+  }
+  if(ts) saveHlc();
+}
+function ftOf(r,p){ const f=r._ft; if(!f) return 0; const v=f[p]; return v!==undefined ? v : (f['*']||0); }
+function maxFt(r){ let m=0; const f=r._ft; for(const k in f) if(f[k]>m) m=f[k]; return m; }
+function stampOK(r){ return !!(r && r._ft && (r.updatedAt||0)<=maxFt(r)); }       // false for a record last changed by an older app version
+function mergeFields(cur,r){
+  let ch=false; const cf=cur._ft, rf=r._ft;
+  const ps=new Set(recPaths(cur).concat(recPaths(r)));
+  Object.keys(cf).concat(Object.keys(rf)).forEach(p=>{ if(p!=='*') ps.add(p); });
+  ps.forEach(p=>{
+    const sr=ftOf(r,p), sc=ftOf(cur,p);
+    if(sr>sc){ const g=getP(r,p); setP(cur,p,g.v,g.has); if(sr!==(cf[p]!==undefined?cf[p]:cf['*'])) cf[p]=sr; ch=true; }
+  });
+  if((r.updatedAt||0)>(cur.updatedAt||0)) cur.updatedAt=r.updatedAt;
+  return ch;
+}
+
 function saveLocalBackup(reason){
   try{
     const json=JSON.stringify(S), rq=indexedDB.open('ragaSyncBackups',1);
@@ -14688,8 +14788,9 @@ async function pushToDrive(){
     }
     // Take the text we send and the text we remember as "uploaded" at the same instant, so an edit typed while the
     // upload is running can never be mistaken for something that was already sent.
-    const sent=syncJSON(), body=JSON.stringify(S);
+    const sent=syncJSON(), body=JSON.stringify(S), t0=Date.now();
     const res=await driveUpload(f && f.id, body);
+    sampleServerClock(Date.parse(res.modifiedTime), t0, Date.now());
     S.meta.driveModified=res.modifiedTime;
     persist();
     setCleanState(sent);
@@ -14736,6 +14837,7 @@ async function initialSync(){
     if(!hasAnyData()){
       S=remote; upgradeRestored();
       S.meta.driveModified=f.modifiedTime;
+      stampBaseline();
       renderAll();
       setCleanState(syncJSON());
       setDriveStatus('Synced — loaded from Drive');
@@ -14783,6 +14885,7 @@ async function applyRemote(remote, f){
     const incCanon=canonOf(inc);        // taken before merging: the merge shares record objects with it
     const st=mergeData(inc);
     S.meta.driveModified=f.modifiedTime;
+    stampBaseline();                    // what just arrived is not a local edit: do not stamp it
     persist();
     changed = hashStr(syncJSON())!==before;
     if(canonOf(S)===incCanon){ setCleanState(syncJSON()); setDriveStatus('Synced just now'); }   // Drive already holds everything this device has
@@ -14819,6 +14922,7 @@ function offerConflict(remote, f){ return applyRemote(remote, f); }
 $('#conflictMerge').addEventListener('click',()=>{
   if(!pendingRemote) return;
   const st=mergeData(pendingRemote.data);
+  try{ stampBaseline(); }catch(e){}
   S.meta.driveModified=pendingRemote.modifiedTime;
   pendingRemote=null;
   closeModal('m-conflict');
@@ -23857,6 +23961,7 @@ if(!navigator.share){
 }
 // The Heads Up must reflect your latest data: if this device syncs with Drive, wait for that first sync
 // (and any Merge / Keep decision) before showing it — see startupSyncGate().
+try{ stampBaseline(); }catch(e){}
 if(driveCfg() && S.meta && S.meta.driveModified && navigator.onLine!==false) startupSyncGate(); else maybeShowReminder();
 // Only attempt the automatic reconnect if this device has genuinely completed a successful
 // Drive connection before (S.meta.driveModified only ever gets set after a real sync) — not
