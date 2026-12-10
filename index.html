@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-06p -->
+<!-- Build: 2027-01-06q -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -9664,6 +9664,7 @@ function renderCalendar(){
   $('#view-calendar').classList.toggle('cal-month', calMode==='month');
   $('#view-calendar').classList.toggle('cal-day-mode', calMode==='day');
   { const now = calMode==='week' ? weekOffset===0 : (calMode==='day' ? calDaySel===TODAY : monthOffset===0); $('#calToday').classList.toggle('on', now); $('#calToday').setAttribute('aria-pressed', now?'true':'false'); }
+  { const u=calMode; $('#calPrev').setAttribute('aria-label','Previous '+u); $('#calNext').setAttribute('aria-label','Next '+u); }   // one step = one day, one week or one month
   $('#calDayBtn').classList.toggle('on', calMode==='day'); $('#calDayBtn').setAttribute('aria-pressed', calMode==='day');
   renderCalLegend();
   renderCalSummary();
@@ -9889,10 +9890,10 @@ function renderMonthCal(){
 }
 $('#calWeekBtn').addEventListener('click',()=>{ calMode='week'; renderCalendar(); });
 $('#calMonthBtn').addEventListener('click',()=>{ calMode='month'; renderCalendar(); });
-$('#calPrev').addEventListener('click',()=>{ if(calMode==='week') weekOffset--; else if(calMode==='day'){ weekOffset--; calDaySel=addDaysS(calDaySel,-7); } else monthOffset--; calShowAllHours=false; renderCalendar(); });
-$('#calNext').addEventListener('click',()=>{ if(calMode==='week') weekOffset++; else if(calMode==='day'){ weekOffset++; calDaySel=addDaysS(calDaySel,7); } else monthOffset++; calShowAllHours=false; renderCalendar(); });
+$('#calPrev').addEventListener('click',()=>{ if(calMode==='week') weekOffset--; else if(calMode==='day'){ calDaySel=addDaysS(calDaySel,-1); weekOffset=weekOffsetForDate(calDaySel); } else monthOffset--; calShowAllHours=false; renderCalendar(); });
+$('#calNext').addEventListener('click',()=>{ if(calMode==='week') weekOffset++; else if(calMode==='day'){ calDaySel=addDaysS(calDaySel,1); weekOffset=weekOffsetForDate(calDaySel); } else monthOffset++; calShowAllHours=false; renderCalendar(); });
 $('#calToday').addEventListener('click',()=>{ weekOffset=0; monthOffset=0; calDaySel=TODAY; renderCalendar(); });
-// Laptop keyboard: ← / → previous / next week or month, T = today
+// Laptop keyboard: ← / → previous / next day, week or month (whichever view is open), T = today
 document.addEventListener('keydown',e=>{
   const v=$('#view-calendar'); if(!v || !v.classList.contains('active') || e.ctrlKey || e.metaKey || e.altKey) return;
   if(document.querySelector('.modal-backdrop.open') || e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
