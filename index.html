@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-10a -->
+<!-- Build: 2027-01-11a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -668,6 +668,7 @@
   .nt-tag.pdf{color:var(--gold-ink);border-color:var(--gold-bg);background:var(--gold-bg-subtle)}
   .nt-tag.taught{color:var(--green-ink);border-color:var(--green-bg);background:rgba(0,200,83,.08)}
   /* notation view */
+  #fileViewerFitBtn.on{background:var(--gold-bg-subtle,#fdf3d8);border-color:var(--gold);color:var(--gold-ink,#7a5a00);font-weight:600}
   #m-notation-view{z-index:75} #m-file-viewer,#m-notation-annotate,#m-notation-versions{z-index:80}
   @media (max-width:600px){
     /* the PDF/image viewer fills the whole phone screen — more room for the notation */
@@ -4120,6 +4121,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <button type="button" class="btn tiny" id="fileViewerZoomOutBtn" title="Zoom out" style="font-size:1.1rem;line-height:1;padding:4px 12px">−</button>
       <span class="tiny" id="fileViewerZoomLabel" style="min-width:44px;text-align:center;color:var(--muted)">100%</span>
       <button type="button" class="btn tiny" id="fileViewerZoomInBtn" title="Zoom in" style="font-size:1.1rem;line-height:1;padding:4px 12px">+</button>
+      <button type="button" class="btn tiny" id="fileViewerFitBtn" aria-pressed="false" title="Trim the blank page margins and fit the notation lines to the screen width" style="padding:4px 12px">Fit</button>
       <span class="tiny" id="fileViewerPageCount" style="margin-left:auto;color:var(--muted)"></span>
     </div>
     <div id="fileViewerBody" style="height:70vh;max-height:70vh;background:#2b2b2b;border-radius:8px;overflow:auto;margin-top:10px;-webkit-overflow-scrolling:touch">
@@ -6491,6 +6493,9 @@ try{ history.replaceState({t:'view', view:'dashboard'}, ''); }catch(e){}
 let fileViewerRenderToken = 0;
 let fileViewerPdfDoc = null; // cached loaded PDF, reused across zoom in/out so re-zooming doesn't re-fetch/re-parse
 const FILE_VIEWER_ZOOM_DEFAULT = 1.5; // opens at 150%, same as the Kriti viewer — notation text is small at fit-to-width
+let fileViewerFit = false; // "Fit" mode: blank page margins trimmed, text width = screen width (zoom 100% = exactly fits). Choice is remembered.
+try{ fileViewerFit = localStorage.getItem('raga.fileViewerFit')==='1'; }catch(_){}
+let fileViewerBounds = undefined; // {x0,x1} of the text across all pages in PDF points; null = no text found (scanned PDF)
 let fileViewerZoom = FILE_VIEWER_ZOOM_DEFAULT; // multiplier on top of the fit-to-width base scale — 1 = fit width
 const FILE_VIEWER_ZOOM_MIN = 0.5, FILE_VIEWER_ZOOM_MAX = 3, FILE_VIEWER_ZOOM_STEP = 0.25;
 function openFileViewer(opts){
@@ -6499,7 +6504,9 @@ function openFileViewer(opts){
   const img = $('#fileViewerImg'), pages = $('#fileViewerPdfPages'), loading = $('#fileViewerLoading');
   fileViewerRenderToken++; // invalidates any still-in-flight render from a previous open
   fileViewerPdfDoc = null;
-  fileViewerZoom = FILE_VIEWER_ZOOM_DEFAULT;
+  fileViewerBounds = undefined;
+  fileViewerZoom = fileViewerFit ? 1 : FILE_VIEWER_ZOOM_DEFAULT;
+  fileViewerSyncFitBtn();
   $('#fileViewerPageCount').textContent = '';
   img.style.display = 'none'; img.src = '';
   pages.style.display = 'none'; pages.innerHTML = '';
@@ -6543,8 +6550,46 @@ async function fileViewerRenderPdf(url){
 // Re-rasterizes every page at the current zoom level via pdf.js, instead of the browser stretching
 // an already-rendered bitmap when you pinch-zoom — that stretching is exactly what was making text
 // go blurry. Re-rendering at the target resolution keeps it just as sharp at 250% as it is at 100%.
+function fileViewerSyncFitBtn(){
+  const b=$('#fileViewerFitBtn'); if(!b) return;
+  b.classList.toggle('on', fileViewerFit); b.setAttribute('aria-pressed', fileViewerFit?'true':'false');
+}
+// Left and right edge of all text on the PDF (union over pages), so the blank margins can be trimmed.
+async function fileViewerGetBounds(doc){
+  if(fileViewerBounds!==undefined) return fileViewerBounds;
+  let x0=Infinity, x1=-Infinity;
+  try{
+    for(let i=1;i<=doc.numPages;i++){
+      const page=await doc.getPage(i);
+      const tc=await page.getTextContent();
+      for(const it of tc.items){
+        if(!it.str || !it.str.trim()) continue;
+        const left=it.transform[4], right=left+(it.width||0);
+        if(left<x0) x0=left; if(right>x1) x1=right;
+      }
+    }
+  }catch(e){ x0=Infinity; }
+  fileViewerBounds = (isFinite(x0) && x1>x0) ? {x0,x1} : null;
+  return fileViewerBounds;
+}
+async function fileViewerToggleFit(){
+  fileViewerFit = !fileViewerFit;
+  try{ localStorage.setItem('raga.fileViewerFit', fileViewerFit?'1':'0'); }catch(_){}
+  fileViewerSyncFitBtn();
+  if(!fileViewerPdfDoc) return;
+  fileViewerZoom = fileViewerFit ? 1 : FILE_VIEWER_ZOOM_DEFAULT;
+  fileViewerRenderToken++;
+  const myToken = fileViewerRenderToken;
+  $('#fileViewerZoomOutBtn').disabled = true; $('#fileViewerZoomInBtn').disabled = true;
+  $('#fileViewerZoomLabel').textContent = Math.round(fileViewerZoom*100)+'%';
+  $('#fileViewerBody').scrollLeft = 0;
+  await fileViewerRenderPagesAtZoom(myToken);
+  if(myToken === fileViewerRenderToken) fileViewerUpdateZoomLabel();
+}
 async function fileViewerRenderPagesAtZoom(myToken){
   const doc = fileViewerPdfDoc; if(!doc) return;
+  const bounds = fileViewerFit ? await fileViewerGetBounds(doc) : null;
+  if(myToken !== fileViewerRenderToken) return;
   const pages = $('#fileViewerPdfPages');
   pages.innerHTML = '';
   // Centered content that overflows its scroll container only lets you scroll into the
@@ -6555,26 +6600,35 @@ async function fileViewerRenderPagesAtZoom(myToken){
   // both directions. At 100% (nothing overflows) it stays centered, unchanged from before.
   pages.style.alignItems = fileViewerZoom<=1 ? 'center' : 'flex-start';
   const bodyWidth = Math.max(200, $('#fileViewerBody').clientWidth - 20);
-  const dpr = window.devicePixelRatio || 1;
+  // Never draw below 2x sharpness, even on a 1x screen: the two thin strokes of a double underline sit
+  // about 1.5px apart and merge into one line at 1x.
+  const dpr = Math.max(window.devicePixelRatio || 1, 2);
   const MAX_CANVAS_DIM = 3500; // stays well under browsers' practical canvas size ceilings even at max zoom on a high-DPI phone
   for(let i=1;i<=doc.numPages;i++){
     if(myToken !== fileViewerRenderToken) return;
     const page = await doc.getPage(i);
     const unscaled = page.getViewport({scale:1});
-    const fitScale = Math.min(2.5, Math.max(0.4, bodyWidth / unscaled.width));
+    // Fit mode: only the text span (plus a small padding) is shown; otherwise the whole page width.
+    let cx0 = 0, cw = unscaled.width;
+    if(bounds){
+      const PAD = 10; // points of breathing room each side
+      cx0 = Math.max(0, bounds.x0 - PAD);
+      cw = Math.max(40, Math.min(unscaled.width, bounds.x1 + PAD) - cx0);
+    }
+    const fitScale = Math.min(2.5, Math.max(0.4, bodyWidth / cw));
     let scale = fitScale * fileViewerZoom * dpr;
-    if(unscaled.width * scale > MAX_CANVAS_DIM) scale = MAX_CANVAS_DIM / unscaled.width;
+    if(cw * scale > MAX_CANVAS_DIM) scale = MAX_CANVAS_DIM / cw;
     const viewport = page.getViewport({scale});
     const canvas = document.createElement('canvas');
-    canvas.width = viewport.width; canvas.height = viewport.height;
-    canvas.style.width = (viewport.width/dpr)+'px';
+    canvas.width = Math.ceil(cw * scale); canvas.height = viewport.height;
+    canvas.style.width = (canvas.width/dpr)+'px';
     canvas.style.maxWidth = fileViewerZoom<=1 ? '100%' : 'none'; // zoomed-in pages are meant to overflow and scroll, not squash back down
     canvas.style.marginLeft = fileViewerZoom<=1 ? '' : 'auto'; // horizontally centers the page within the scrollable width when it's narrower than the container even while zoomed (e.g. a portrait page in a wide viewer)
     canvas.style.marginRight = fileViewerZoom<=1 ? '' : 'auto';
     canvas.style.background = '#fff';
     canvas.style.boxShadow = '0 1px 6px rgba(0,0,0,.4)';
     pages.appendChild(canvas);
-    await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
+    await page.render({canvasContext: canvas.getContext('2d'), viewport, transform: bounds ? [1,0,0,1,-cx0*scale,0] : null}).promise;
   }
   if(myToken !== fileViewerRenderToken) return;
   $('#fileViewerLoading').style.display = 'none';
@@ -6599,6 +6653,7 @@ async function fileViewerChangeZoom(delta){
 }
 $('#fileViewerZoomOutBtn').addEventListener('click', ()=>fileViewerChangeZoom(-FILE_VIEWER_ZOOM_STEP));
 $('#fileViewerZoomInBtn').addEventListener('click', ()=>fileViewerChangeZoom(FILE_VIEWER_ZOOM_STEP));
+$('#fileViewerFitBtn').addEventListener('click', ()=>fileViewerToggleFit());
 
 $('#m-file-viewer').addEventListener('mousedown', (e)=>{
   // Base modal-backdrop click-to-close (wired below) already covers the backdrop; this just
