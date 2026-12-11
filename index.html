@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-11h -->
+<!-- Build: 2027-01-11i -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1853,8 +1853,11 @@
   .live-card{border:1px solid var(--green);border-left:4px solid var(--green);background:linear-gradient(135deg,rgba(0,200,83,.09),transparent 60%),var(--card);border-radius:13px;box-shadow:var(--shadow);padding:12px 16px;margin:0 0 14px}
   .live-card+.live-card{margin-top:-4px}
   .live-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .sm-modal .modal-foot .right{flex-wrap:wrap;justify-content:flex-end}
-  .sm-after{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 18px 10px;font-size:.84rem}
+  .sm-modal .modal-foot{flex-wrap:wrap;margin-top:12px}
+  .sm-info{flex:1 1 100%;min-width:0}
+  .sm-modal .modal-foot .right{flex:1 1 100%;margin-left:0;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .sm-modal .modal-foot .right .btn{flex:1 1 auto;justify-content:center;padding-left:10px;padding-right:10px}
+  .sm-after{display:flex;flex-wrap:wrap;gap:4px 16px;padding:2px 0 0;font-size:.84rem}
   .sm-after:empty{display:none}
   .live-manage{flex:0 0 auto;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid var(--blue);background:var(--blue-bg);color:var(--blue-ink);cursor:pointer}
   .live-manage svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -4376,9 +4379,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   <div class="modal nf-modal pf-modal sm-modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
     <div class="nf-head"><h3 id="smTitle">Send class materials</h3><div class="nf-sub" id="smSub"></div></div>
     <div id="smBody"></div>
-    <div class="sm-status" id="smStatus"></div>
-    <div class="sm-after" id="smAfter"></div>
-    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smStar" title="Star these files in Google Drive. On the Raga Shiksha upload, choose Drive, then Starred, and pick them there \u2014 nothing is downloaded to your phone."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span>Star in Drive</span></button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
+    <div class="modal-foot"><div class="sm-info"><div class="sm-status" id="smStatus"></div><div class="sm-after" id="smAfter"></div></div><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smStar" title="Star these files in Google Drive. On the Raga Shiksha upload, choose Drive, then Starred, and pick them there \u2014 nothing is downloaded to your phone."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span>Star in Drive</span></button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
   </div>
 </div>
 
@@ -6484,6 +6485,7 @@ function openModal(id, fromPop){
 function closeModal(id, fromPop){
   const el = $('#'+id);
   if(!el.classList.contains('open')) return;
+  if(id==='m-send' && smStarredNow){ smStarredNow = false; try{ if(smClass && smTodo(smClass).length) setTimeout(smMarkSent, 200); }catch(_){} }
   if(id==='m-recording-capture'){
     // Covers every way this modal can close — the explicit Cancel button, tapping the backdrop,
     // or the back button — not just one of them. Without this, a stale pendingRecordingTags from
@@ -19207,11 +19209,19 @@ async function driveSetStar(fileId, on){
 }
 function smRenderAfter(){
   const n = smStarSet().size, el = $('#smAfter'); if(!el) return;
-  el.innerHTML = (smStarredNow && smTodo(smClass||{studentIds:[],att:{}}).length ? '<span>Done uploading? <button type="button" class="tp-linkbtn" id="smMarkBtn">Mark as sent</button></span>' : '')+
+  let sentLine = '';
+  if(smStarredNow && smClass){
+    const c = smClass, sts = c.studentIds.map(sid=>matStatus(c,sid));
+    if(smTodo(c).length) sentLine = '<span>Done uploading? <button type="button" class="tp-linkbtn" id="smMarkBtn">Mark as sent</button></span>';
+    else if(sts.includes('sent')) sentLine = '<span>Already marked as sent</span>';
+    else if(sts.includes('na')) sentLine = '<span>Material is marked as not needed for this class</span>';
+    else sentLine = '<span>This class isn\u2019t marked Completed, so there is nothing to mark as sent</span>';
+  }
+  el.innerHTML = sentLine+
                  (n ? '<button type="button" class="tp-linkbtn" id="smClearBtn">Remove all stars ('+n+')</button>' : '');
 }
 $('#smAfter').addEventListener('click', async e=>{
-  if(e.target.closest('#smMarkBtn')){ smMarkSent(); return; }
+  if(e.target.closest('#smMarkBtn')){ smStarredNow = false; smMarkSent(); smRenderAfter(); return; }
   if(e.target.closest('#smClearBtn')){
     if(!gToken){ toast('Connect Google Drive first'); return; }
     const set = smStarSet(), ids = [...set]; let failed = 0;
