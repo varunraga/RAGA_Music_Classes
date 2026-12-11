@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-11e -->
+<!-- Build: 2027-01-11f -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1835,6 +1835,9 @@
   .live-card{border:1px solid var(--green);border-left:4px solid var(--green);background:linear-gradient(135deg,rgba(0,200,83,.09),transparent 60%),var(--card);border-radius:13px;box-shadow:var(--shadow);padding:12px 16px;margin:0 0 14px}
   .live-card+.live-card{margin-top:-4px}
   .live-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .live-manage{flex:0 0 auto;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid var(--blue);background:var(--blue-bg);color:var(--blue-ink);cursor:pointer}
+  .live-manage svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .live-manage:active{transform:scale(.94)}
   .live-head h4{font-family:'Marcellus',serif;font-weight:400;font-size:1.02rem;margin:0;flex:1 1 auto}
   .live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(0,200,83,.6);animation:liveDot 1.8s ease-out infinite;flex:0 0 auto}
   @keyframes liveDot{0%{box-shadow:0 0 0 0 rgba(0,200,83,.55)}100%{box-shadow:0 0 0 9px rgba(0,200,83,0)}}
@@ -11018,7 +11021,7 @@ function renderLiveCard(){
       const jl=joinTarget(c);
       joinAgain = jl ? '<a class="btn join" href="'+esc(jl)+'" target="_blank" rel="noopener">&#127909; Join</a>' : '<button type="button" class="btn small" data-joinaddlink="'+c.cid+'">+ Add link</button>';
     }
-    return '<div class="live-card"><div class="live-head"><span class="live-dot" aria-hidden="true"></span><h4>Class in progress</h4></div>'+
+    return '<div class="live-card"><div class="live-head"><span class="live-dot" aria-hidden="true"></span><h4>Class in progress</h4><button type="button" class="live-manage" data-livemanage="'+c.cid+'" aria-label="Manage class" title="Manage class \u2014 link notation, recordings and more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg></button></div>'+
       '<div class="live-who"><b>'+esc(sessionNames(c))+'</b> &middot; '+esc(c.mode||'')+' &middot; started '+startTxt+'</div>'+hw+cardTopicHTML(c)+
       '<div class="live-acts">'+joinAgain+tp+
         '<span class="live-fine" title="Fine tune the tanpura"><button type="button" class="btn tiny" data-livefine="-5" aria-label="Lower the tanpura a little">&minus;</button><small style="font-weight:700;color:var(--muted)">Fine</small> <span data-livefineval>'+(fine>0?'+':'')+fine+'</span><button type="button" class="btn tiny" data-livefine="5" aria-label="Raise the tanpura a little">+</button></span>'+
@@ -11033,7 +11036,9 @@ document.addEventListener('click',e=>{
   if(d){ e.preventDefault(); const cid=d.dataset.clsdone, ti=document.querySelector('[data-cardtopic="'+cid+'"]'); if(ti) cardTopicSave(ti);
     if(typeof tpPlaying!=='undefined' && tpPlaying) tpStop(); quickStatus(cid,'Completed',true); renderJoinCard(); return; }
   const f=e.target.closest('[data-livefine]');
-  if(f){ e.preventDefault(); tpSetFine(tpFineCents()+(+f.dataset.livefine)); }
+  if(f){ e.preventDefault(); tpSetFine(tpFineCents()+(+f.dataset.livefine)); return; }
+  const mg=e.target.closest('[data-livemanage]');
+  if(mg){ e.preventDefault(); const ti=document.querySelector('[data-cardtopic="'+mg.dataset.livemanage+'"]'); if(ti) cardTopicSave(ti); openClassModal(mg.dataset.livemanage); }
 });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-joinaddlink]'); if(!b) return; e.preventDefault(); openClassModal(b.dataset.joinaddlink); setTimeout(()=>{ const l=$('#cLink'); if(l) l.focus(); },300); });
 setInterval(()=>{ if(!document.hidden) renderJoinCard(); }, 20000);
