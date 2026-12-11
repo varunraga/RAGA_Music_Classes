@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-09a -->
+<!-- Build: 2027-01-09b -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5301,24 +5301,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   </div>
 </div>
 
-<div class="modal-backdrop" id="m-conflict">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confTitle">
-    <h3 id="confTitle">Drive and this device differ</h3>
-    <div class="sub" id="conflictSummary"></div>
-    <div style="font-size:.86rem;line-height:1.6;color:var(--muted)">
-      <b style="color:var(--ink)">Merge</b> combines both — new records added, newer version wins, nothing deleted. The result is saved back to Drive.<br><br>
-      <b style="color:var(--ink)">Keep this device</b> overwrites Drive with what's here. <b style="color:var(--ink)">Use Drive copy</b> overwrites this device with Drive's data.
-    </div>
-    <div class="modal-foot">
-      <div style="display:flex;gap:8px">
-        <button class="btn" id="conflictKeepLocal">Keep this device</button>
-        <button class="btn" id="conflictUseRemote">Use Drive copy</button>
-      </div>
-      <div class="right"><button class="btn gold" id="conflictMerge">Merge (recommended)</button></div>
-    </div>
-  </div>
-</div>
-
 <div id="printSheet"></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="daybar" id="dayRollBar" style="display:none" role="status">
@@ -5447,7 +5429,7 @@ function persist(){
    housekeeping saves (persistLazy) stay quiet, and nothing is sent while Tala / Tanpura plays. */
 function syncNoticeSoon(){
   clearTimeout(_noticeT);
-  _noticeT = setTimeout(()=>{ try{ if(!gToken || pendingRemote || tpPlaying || talaPlaying) return; scheduleSync(); }catch(e){} }, 250);
+  _noticeT = setTimeout(()=>{ try{ if(!gToken || tpPlaying || talaPlaying) return; scheduleSync(); }catch(e){} }, 250);
 }
 let _persistLazyTimer = null;
 // A debounced version of persist() for low-priority state changes (last-viewed pane, filter
@@ -14065,7 +14047,7 @@ const DRIVE_FILE='raga-music-classes-data.json';
 // Registered in Google Cloud Console against https://varunraga.github.io — the fixed address this
 // app is hosted at. An explicit override (saved via "change Client ID") always takes precedence.
 const RAGA_GOOGLE_CLIENT_ID='1070966217158-pia4db0kai1h3j0903ml27m25q1rctj8.apps.googleusercontent.com';
-let gToken=null, gTokenClient=null, syncTimer=null, lastPushedJSON=null, driveBusy=false, pendingRemote=null;
+let gToken=null, gTokenClient=null, syncTimer=null, lastPushedJSON=null, driveBusy=false;
 /* What counts as "something to upload": everything EXCEPT which page was last open. Moving between tabs
    changes S.meta.lastView / lastStudioPane / lastEarningsPane; those are saved with the data but must never
    make this device upload on its own — an upload makes the other device ask "Merge?" on its next open. */
@@ -14438,13 +14420,13 @@ function initTokenClient(){
         // just a renewed pass in the middle of a session: keep working, don't redo the start-of-session sync / Merge question
         tokCacheSave('drive',resp); gToken=resp.access_token; scheduleProactiveTokenRefresh(resp.expires_in);
         tokenWaiters.forEach(w=>w.resolve(true)); tokenWaiters=[];
-        if(!/Needs your decision/.test(driveStatusTxt||'')) setDriveStatus('Connected');
+        setDriveStatus('Connected');
         try{ syncNow(true); }catch(e){}       // a renewed pass is a good moment to look at Drive again
         return;
       }
       if(resp && resp.access_token){
         tokCacheSave('drive',resp);
-        gToken=resp.access_token; setDriveStatus('Connected'); initialSync().finally(()=>{ if(!pendingRemote) finishStartupSync(); }); driveEnsureFileStorageFolders(); flushPendingDriveDeletes();
+        gToken=resp.access_token; setDriveStatus('Connected'); initialSync().finally(()=>finishStartupSync()); driveEnsureFileStorageFolders(); flushPendingDriveDeletes();
         runCleanupSerially(cleanDriveGhosts, 'Drive ghost cleanup');
         scheduleProactiveTokenRefresh(resp.expires_in);
         tokenWaiters.forEach(w=>w.resolve(true)); tokenWaiters=[];
@@ -14467,7 +14449,7 @@ function initTokenClient(){
 }
 function driveUseCachedToken(tc){
   setTimeout(driveRememberAccount, 3000);
-  gToken=tc.t; setDriveStatus('Connected'); initialSync().finally(()=>{ if(!pendingRemote) finishStartupSync(); }); driveEnsureFileStorageFolders(); flushPendingDriveDeletes();
+  gToken=tc.t; setDriveStatus('Connected'); initialSync().finally(()=>finishStartupSync()); driveEnsureFileStorageFolders(); flushPendingDriveDeletes();
   runCleanupSerially(cleanDriveGhosts, 'Drive ghost cleanup');
   scheduleProactiveTokenRefresh((tc.exp-Date.now())/1000+120);
   if(gcalOn() && tc.scope && tc.scope.indexOf(GCAL_SCOPE)>=0) gcalAdoptToken({access_token:tc.t, expires_in:(tc.exp-Date.now())/1000+120, scope:tc.scope});
@@ -14488,15 +14470,12 @@ function requestSilentTokenRefresh(){
 let interactiveConnectInFlight = false;
 /* ---------- Startup: sync with Drive FIRST, then the Heads Up ----------
    The Heads Up describes what's pending, so it has to be built from your LATEST data. When this device syncs with
-   Drive, opening the app now holds the Heads Up until that first sync has finished — including any Merge / Keep this
-   device / Use Drive copy decision — and only then shows it. If Drive can't be reached (offline, sign-in needed) or
+   Drive, opening the app now holds the Heads Up until that first sync has finished — and only then shows it. If Drive can't be reached (offline, sign-in needed) or
    takes too long, it shows anyway rather than leaving you waiting. */
 var startupHeadsUpPending=false, startupHeadsUpTimer=null;
 function startupSyncGate(){
   startupHeadsUpPending=true;
   const check=(again)=>{
-    const conflictOpen=$('#m-conflict') && $('#m-conflict').classList.contains('open');
-    if(conflictOpen) return;                      // while you're deciding a conflict, keep waiting for the decision
     if(again && (initialSyncBusy || silentRefreshInFlight)){ startupHeadsUpTimer=setTimeout(()=>check(false), 18000); return; }   // Drive is still answering: wait a bit more (30 s at most)
     finishStartupSync();
   };
@@ -15008,7 +14987,7 @@ async function pushToDrive(){
 }
 var driveInitialRan=false, initialSyncBusy=false;
 async function initialSync(){
-  if(initialSyncBusy || pendingRemote) return;          // one at a time
+  if(initialSyncBusy) return;          // one at a time
   initialSyncBusy=true; driveInitialRan=true;
   try{
     setDriveStatus('Connecting…');
@@ -15045,7 +15024,7 @@ function driveCopyUsable(remote){
 var pullBusy=false, mergeBusy=false, syncHeld=false, lastPullAt=0;
 function formOpen(){ return Array.from(document.querySelectorAll('.modal-backdrop.open')).some(m=>FORM_MODALS.has(m.id)); }
 // True when no sync step is half-done: alerts (Heads Up, "not updated") wait for this so they never speak from old data.
-function syncSettled(){ return !(initialSyncBusy || driveBusy || pullBusy || mergeBusy || pendingRemote || syncHeld); }
+function syncSettled(){ return !(initialSyncBusy || driveBusy || pullBusy || mergeBusy || syncHeld); }
 function afterRemoteChange(){
   try{ renderAll(); }catch(e){}
   try{ renderNavBadge(); }catch(e){}
@@ -15062,42 +15041,6 @@ async function pullIfChanged(force){
   await pushToDrive();
 }
 function syncNow(force){ pullIfChanged(force); }
-$('#conflictMerge').addEventListener('click',()=>{
-  if(!pendingRemote) return;
-  const st=mergeData(pendingRemote.data);
-  try{ stampBaseline(); }catch(e){}
-  S.meta.driveModified=pendingRemote.modifiedTime;
-  pendingRemote=null;
-  closeModal('m-conflict');
-  toast('Merged — '+st.added+' added, '+st.updated+' updated; saving to Drive');
-  renderAll();
-  pushToDrive();
-  refreshHeadsUpIfOpen();
-  finishStartupSync();
-});
-$('#conflictKeepLocal').addEventListener('click',()=>{
-  if(!pendingRemote) return;
-  S.meta.driveModified=pendingRemote.modifiedTime;
-  pendingRemote=null;
-  closeModal('m-conflict');
-  renderAll();
-  pushToDrive();
-  refreshHeadsUpIfOpen();
-  finishStartupSync();
-});
-$('#conflictUseRemote').addEventListener('click',()=>{
-  if(!pendingRemote) return;
-  S=pendingRemote.data; upgradeRestored();
-  S.meta.driveModified=pendingRemote.modifiedTime;
-  pendingRemote=null;
-  closeModal('m-conflict');
-  renderAll();
-  lastPushedJSON=syncJSON();
-  markSyncClean();
-  setDriveStatus('Synced — using Drive copy');
-  refreshHeadsUpIfOpen();
-  finishStartupSync();
-});
 async function listSnapshots(){
   const q=encodeURIComponent("name contains 'raga-snapshot-'");
   const r=await dFetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id,name)&pageSize=50');
@@ -15309,7 +15252,7 @@ function checkDayRollover(){
   if(dayRollDismissed) return;
   if(dstr(new Date())!==TODAY){ $('#dayRollBar').style.display='flex'; updateDaybarStacking(); }
 }
-document.addEventListener('visibilitychange',()=>{ if(document.hidden){ try{ if(gToken && !pendingRemote && !tpPlaying && !talaPlaying && navigator.onLine!==false){ clearTimeout(_noticeT); scheduleSync(); if(syncPending){ clearTimeout(syncTimer); pushToDrive(); } } }catch(e){} } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ try{ if(gToken && !tpPlaying && !talaPlaying && navigator.onLine!==false){ clearTimeout(_noticeT); scheduleSync(); if(syncPending){ clearTimeout(syncTimer); pushToDrive(); } } }catch(e){} } });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkDayRollover(); if(gToken && navigator.onLine!==false && typeof syncNow==='function') syncNow(false); if(tpPlaying && tpCtx && tpCtx.state==='suspended') tpCtx.resume(); if(talaPlaying && talaCtx && talaCtx.state==='suspended') talaCtx.resume(); } });
 setInterval(checkDayRollover, 5*60*1000);
 $('#dayRollRefresh').addEventListener('click',()=>location.reload());
@@ -24103,7 +24046,7 @@ if(!navigator.share){
   if($('#talaVideoShareBtn')) $('#talaVideoShareBtn').textContent = 'Download video';
 }
 // The Heads Up must reflect your latest data: if this device syncs with Drive, wait for that first sync
-// (and any Merge / Keep decision) before showing it — see startupSyncGate().
+// before showing it — see startupSyncGate().
 try{ stampBaseline(); }catch(e){}
 if(driveCfg() && S.meta && S.meta.driveModified && navigator.onLine!==false) startupSyncGate(); else maybeShowReminder();
 // Only attempt the automatic reconnect if this device has genuinely completed a successful
