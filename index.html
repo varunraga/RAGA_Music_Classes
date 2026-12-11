@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-11a -->
+<!-- Build: 2027-01-11b -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -17338,6 +17338,7 @@ function notMenuHTML(n){
   const ic = {
     more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
     edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>',
+    pdf:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>',
     share:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
     dl:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
     cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
@@ -17345,7 +17346,19 @@ function notMenuHTML(n){
   };
   const b=(act,svg,label,cls)=>'<button type="button"'+(cls?' class="'+cls+'"':'')+' data-notact="'+act+'" data-id="'+n.id+'">'+svg+label+'</button>';
   return '<span class="row-more rec-more"><button type="button" class="rec-more-btn" data-billmore aria-expanded="false" aria-label="More actions" title="More">'+ic.more+'</button><span class="dd-menu">'+
-    b('edit',ic.edit,'Edit')+(navigator.share ? b('share',ic.share,'Share') : '')+b('download',ic.dl,'Download')+b('link',ic.cal,'Link to class…')+b('delete',ic.bin,'Delete','dd-danger')+'</span></span>';
+    (n.hasPdf ? b('openpdf',ic.pdf,'Open PDF') : '')+b('edit',ic.edit,'Edit')+(navigator.share ? b('share',ic.share,'Share') : '')+b('download',ic.dl,'Download')+b('link',ic.cal,'Link to class…')+b('delete',ic.bin,'Delete','dd-danger')+'</span></span>';
+}
+// "Open PDF" from the card's menu: straight into the PDF viewer, without opening the notation first.
+async function notOpenPdfDirect(id){
+  const n = notById(id); if(!n || !n.hasPdf) return;
+  toast('Opening PDF…');
+  try{
+    const rec = await mediaGetWithDriveFallback('notation-pdf:'+id, n.driveFileId);
+    if(!rec){ toast('PDF not found on this device or in Drive'); return; }
+    const url = trackBlobUrl('notPdfView', URL.createObjectURL(rec.blob));
+    const fname = n.pdfName || (n.title||'notation').replace(/[^\w\-]+/g,'_')+'.pdf';
+    openFileViewer({title:n.title||'Notation PDF', url, mime:'application/pdf', filename:fname});
+  }catch(e){ toast('Could not load the PDF ('+driveErrorDetail(e)+')'); }
 }
 function notOpenDlOne(id, mode){      // Download / Share for one notation: pick Notation PDF, Practice sheet and/or Styled
   const n = notById(id); if(!n) return;
@@ -17365,6 +17378,7 @@ $('#notationList').addEventListener('click', e=>{
   const id = b.dataset.id, n = notById(id); if(!n) return;
   const act = b.dataset.notact;
   if(act==='edit') openNotationModal(id);
+  else if(act==='openpdf') notOpenPdfDirect(id);
   else if(act==='share') notOpenDlOne(id,'share');
   else if(act==='download') notOpenDlOne(id,'download');
   else if(act==='link') openLinksManager(id);
