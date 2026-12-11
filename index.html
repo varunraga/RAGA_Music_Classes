@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-11g -->
+<!-- Build: 2027-01-11h -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1853,6 +1853,9 @@
   .live-card{border:1px solid var(--green);border-left:4px solid var(--green);background:linear-gradient(135deg,rgba(0,200,83,.09),transparent 60%),var(--card);border-radius:13px;box-shadow:var(--shadow);padding:12px 16px;margin:0 0 14px}
   .live-card+.live-card{margin-top:-4px}
   .live-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sm-modal .modal-foot .right{flex-wrap:wrap;justify-content:flex-end}
+  .sm-after{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 18px 10px;font-size:.84rem}
+  .sm-after:empty{display:none}
   .live-manage{flex:0 0 auto;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid var(--blue);background:var(--blue-bg);color:var(--blue-ink);cursor:pointer}
   .live-manage svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .live-manage:active{transform:scale(.94)}
@@ -2529,7 +2532,7 @@
   .sm-mark{display:flex;align-items:center;gap:10px;font-size:.88rem;font-weight:600;padding:10px 2px;border-top:1px solid var(--line-soft)}
   .sm-mark input{width:18px;height:18px;accent-color:var(--gold)}
   .sm-status{font-size:.8rem;color:var(--muted);min-height:1.2em;padding:0 2px}
-  #smDownload svg,#smShare svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px;margin-right:6px}
+  #smStar svg,#smDownload svg,#smShare svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px;margin-right:6px}
   /* Build 2027-01-03u: Links pop-ups — tabs, switch, chips */
   .lk-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 12px}
   .lk-tabs button{flex:0 0 auto;font:inherit;font-size:.92rem;font-weight:700;padding:9px 14px 10px;border:none;background:none;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -4374,7 +4377,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="nf-head"><h3 id="smTitle">Send class materials</h3><div class="nf-sub" id="smSub"></div></div>
     <div id="smBody"></div>
     <div class="sm-status" id="smStatus"></div>
-    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
+    <div class="sm-after" id="smAfter"></div>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smStar" title="Star these files in Google Drive. On the Raga Shiksha upload, choose Drive, then Starred, and pick them there \u2014 nothing is downloaded to your phone."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span>Star in Drive</span></button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
   </div>
 </div>
 
@@ -19192,7 +19196,48 @@ $('#asNo').addEventListener('click', ()=>{ asTodo = null; closeModal('m-asksent'
 ].forEach(([sel,t])=>{ const el = $(sel); if(el) el.title = t; });
 
 /* ---- Send class materials: pick notation + recordings, share as separate files or download each ---- */
-let smClass = null, smItems = [], smBlobs = new Map(), smShowAll = false, smBatch = 0;
+let smClass = null, smItems = [], smBlobs = new Map(), smShowAll = false, smBatch = 0, smStarredNow = false;
+/* Star in Drive: the files stay in Drive (never downloaded). On the Raga Shiksha upload, the phone's picker shows them under Drive > Starred. */
+const SM_STARS_KEY = 'raga.driveStars';
+function smStarSet(){ try{ return new Set(JSON.parse(localStorage.getItem(SM_STARS_KEY)||'[]')); }catch(_){ return new Set(); } }
+function smStarSave(set){ try{ localStorage.setItem(SM_STARS_KEY, JSON.stringify([...set])); }catch(_){} }
+async function driveSetStar(fileId, on){
+  const r = await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,starred', {method:'PATCH', headers:{Authorization:'Bearer '+gToken,'Content-Type':'application/json'}, body:JSON.stringify({starred:!!on})});
+  if(!r.ok){ const e = new Error('Drive '+r.status); e.status = r.status; throw e; }
+}
+function smRenderAfter(){
+  const n = smStarSet().size, el = $('#smAfter'); if(!el) return;
+  el.innerHTML = (smStarredNow && smTodo(smClass||{studentIds:[],att:{}}).length ? '<span>Done uploading? <button type="button" class="tp-linkbtn" id="smMarkBtn">Mark as sent</button></span>' : '')+
+                 (n ? '<button type="button" class="tp-linkbtn" id="smClearBtn">Remove all stars ('+n+')</button>' : '');
+}
+$('#smAfter').addEventListener('click', async e=>{
+  if(e.target.closest('#smMarkBtn')){ smMarkSent(); return; }
+  if(e.target.closest('#smClearBtn')){
+    if(!gToken){ toast('Connect Google Drive first'); return; }
+    const set = smStarSet(), ids = [...set]; let failed = 0;
+    $('#smStatus').textContent = 'Removing stars…';
+    for(const id of ids){ try{ await driveSetStar(id,false); set.delete(id); }catch(err){ if(err && err.status===404){ set.delete(id); } else failed++; } }
+    smStarSave(set); smStarredNow = false; smRenderAfter();
+    $('#smStatus').textContent = failed ? 'Removed some stars — '+failed+' could not be reached, try again' : 'All stars removed';
+  }
+});
+$('#smStar').addEventListener('click', async ()=>{
+  const ch = smChosen(); if(!ch.length) return;
+  if(!gToken){ $('#smStatus').textContent = 'Connect Google Drive first (sidebar), then try again'; toast('Connect Google Drive first'); return; }
+  const btn = $('#smStar'); btn.disabled = true; $('#smStatus').textContent = 'Starring in Drive…';
+  const set = smStarSet(); let ok = 0; const missing = [], failed = [];
+  for(const it of ch){
+    const id = it.obj.driveFileId, name = it.obj.title||'(untitled)';
+    if(!id){ missing.push(name); continue; }
+    try{ await driveSetStar(id,true); set.add(id); ok++; }catch(err){ failed.push(name); }
+  }
+  smStarSave(set); btn.disabled = false;
+  if(ok) smStarredNow = true;
+  smRenderAfter();
+  $('#smStatus').textContent = (ok ? 'Starred '+ok+' file'+(ok===1?'':'s')+' in Drive. On the Raga Shiksha upload, choose Drive, then Starred.' : 'Nothing was starred.')+
+     (missing.length ? ' Not in Drive yet: '+missing.join(', ')+'.' : '')+(failed.length ? ' Could not star: '+failed.join(', ')+'.' : '');
+  if(ok) toast('Starred '+ok+' in Drive');
+});
 function smPieces(c){ return clsEffIds(c).map(notById).filter(Boolean); }
 function smDirect(c){ return recActive().filter(r=>(r.classIds||[]).includes(c.cid)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); }
 function smViaPiece(c){ const ids = smPieces(c).map(n=>n.id), d = new Set(smDirect(c).map(r=>r.id)); return recActive().filter(r=>!d.has(r.id) && r.linkedNotationId && ids.includes(r.linkedNotationId)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); }
@@ -19204,7 +19249,7 @@ function smFileName(it, blob){
 }
 function smTodo(c){ const out=[]; c.studentIds.forEach(sid=>{ const m = matStatus(c,sid); if(c.att[sid]==='Completed' && m!=='sent' && m!=='na') out.push(sid); }); return out; }
 function openSendMaterials(c){
-  smClass = c; smBatch = 0; smBlobs = new Map();
+  smClass = c; smBatch = 0; smBlobs = new Map(); smStarredNow = false;
   smItems = [];
   smPieces(c).forEach(n=>smItems.push({key:'n:'+n.id, kind:'not', obj:n, on:false, off:!n.hasPdf}));
   smDirect(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'class', obj:r, on:true}));
@@ -19235,7 +19280,8 @@ function smUpdateBtns(){
   $('#smStatus').textContent = ch.length ? what+' selected' : 'Tick what you want to send';
   $('#smDownload span').textContent = ch.length ? 'Download '+ch.length : 'Download';
   $('#smShare span').textContent = smBatch ? 'Share next' : (ch.length ? 'Share '+ch.length : 'Share');
-  $('#smDownload').disabled = $('#smShare').disabled = !ch.length;
+  $('#smDownload').disabled = $('#smShare').disabled = $('#smStar').disabled = !ch.length;
+  smRenderAfter();
 }
 // fetch the chosen files ahead of time, so Share opens straight away (phones only allow sharing right after a tap)
 function smFetch(it){ if(!smBlobs.has(it.key)) smBlobs.set(it.key, (it.kind==='not' ? mediaGetWithDriveFallback('notation-pdf:'+it.obj.id, it.obj.driveFileId) : recMenuFetch(it.obj)).then(x=>x && x.blob ? new File([x.blob], smFileName(it, x.blob), {type:x.blob.type||'application/octet-stream'}) : null).catch(()=>null)); return smBlobs.get(it.key); }
