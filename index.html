@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-11c -->
+<!-- Build: 2027-01-11d -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -15445,7 +15445,8 @@ function tpTuningFreqs(tuning, pitchOverride){
 }
 function tpGapSeconds(tempo){
   const t = tempo!=null ? +tempo : +$('#tpTempo').value; // 1 (slow) .. 10 (fast)
-  return 2.6 - (t-1)*(2.0/9); // maps to ~2.6s down to ~0.6s between strings
+  // Medium (the default) = 0.85 s between strings, the speed chosen by ear; slower to 1.6 s, faster to 0.55 s
+  return t<=5 ? 1.6 - (t-1)*(0.75/4) : 0.85 - (t-5)*(0.3/5);
 }
 /* ---- Synth tanpura voice (2026-12): one plucked string built overtone by overtone ----
    Tone colour matched to the studio tanpura recordings; played one octave lower than the app's Sa
@@ -15931,9 +15932,9 @@ function tpHandover(v, entry){
 }
 /* ---- rendering the synthesized drone into a seamless loop ---- */
 const tpSynthCache = new Map(), tpSynthPending = new Map();
-const TP_SYNTH_VER = 2, TP_LOOP_STORE = 'raga-tanpura-loops-v2';
+const TP_SYNTH_VER = 3, TP_LOOP_STORE = 'raga-tanpura-loops-v3';
 let tpRenderChain = Promise.resolve();
-try{ if(window.caches) caches.delete('raga-tanpura-loops-v1'); }catch(e){}   // loops made with the earlier synth voice
+try{ if(window.caches){ caches.delete('raga-tanpura-loops-v1'); caches.delete('raga-tanpura-loops-v2'); } }catch(e){}   // loops made with the earlier voice / speeds
 // Finished loops are also kept in the browser's cache storage (not in the app data or backups), so the
 // scales you use are ready instantly next time without being prepared again. Last 8 kept.
 function tpStoreKeyUrl(key){ return 'https://raga-tanpura-loops.invalid/v'+TP_SYNTH_VER+'/'+encodeURIComponent(key); } // a cache key only, never fetched
