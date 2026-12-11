@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-11f -->
+<!-- Build: 2027-01-11g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -522,6 +522,24 @@
   #m-wd label.check{display:inline-flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.88rem;font-weight:500;color:var(--ink);width:auto;white-space:normal}
   #m-wd label.check input{width:18px;height:18px;flex:0 0 auto;accent-color:var(--gold)}
   #billingTable td.b-zero{display:none}
+  .cl-tog{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-4px 2px -4px -6px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:.9rem;cursor:pointer;vertical-align:middle;transition:transform .15s}
+  .cl-tog[aria-expanded="true"]{transform:rotate(90deg);color:var(--ink)}
+  .cl-lines{border-top:1px solid var(--line-soft);margin-top:2px}
+  .cl-line{display:flex;justify-content:space-between;gap:12px;padding:6px 2px;font-size:.84rem;border-bottom:1px dashed var(--line-soft)}
+  .cl-line:last-child{border-bottom:0}
+  .cl-line .cl-mode{color:var(--muted);margin-left:4px}
+  .cl-head{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 2px 2px}
+  .cl-empty{font-size:.84rem;color:var(--muted);padding:8px 2px}
+  #billingTable td.b-det{display:none;order:9;flex:1 1 100%}
+  #billingTable td.b-det.open{display:block}
+  tr.cl-sub{display:none}
+  tr.cl-sub.open{display:table-row}
+  tr.cl-sub>td{padding:0 12px 10px 52px!important;background:var(--paper)!important}
+  @media (max-width:760px){
+    table.tcards tr.cl-sub{display:none;padding:0;margin:0;border:0;box-shadow:none;background:none}
+    table.tcards tr.cl-sub.open{display:block;margin:-6px 0 8px;padding:0 12px 6px;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:var(--card);box-shadow:none}
+    table.tcards tr.cl-sub>td{display:block;padding:0!important;background:none!important}
+  }
   #billingTable tr::after{content:'';order:5;flex-basis:100%;height:0}
   #billingTable td.b-acts{order:6;flex:1 1 100%}
   #billingTable td.b-acts .bill-acts{justify-content:flex-start}
@@ -6233,6 +6251,26 @@ function convAllTime(st){
   const ms=new Set(); S.classes.forEach(c=>{ if(c.att[st.id]==='Completed') ms.add(monthKey(c.date)); });
   let t=0; ms.forEach(m=>{ t+=convAmt(st,m); }); return t;
 }
+// Completed classes of a student, newest first, for the expandable lists in Monthly billing / Monthly earnings.
+var clOpen = new Set();
+function clScope(st,m){ const all=(m==null||m==='all'); return S.classes.filter(c=>c.att[st.id]==='Completed' && (all||monthKey(c.date)===m)); }
+const clKey = c => c.date+' '+(c.time||'');
+function lastClassKey(st,m){ let k=''; clScope(st,m).forEach(c=>{ const x=clKey(c); if(x>k) k=x; }); return k; }
+function clLinesHTML(st,m){
+  const cs=clScope(st,m).sort((a,b)=>clKey(b).localeCompare(clKey(a)));
+  if(!cs.length) return '<div class="cl-empty">No completed classes'+((m==null||m==='all')?'':' this month')+'.</div>';
+  return '<div class="cl-head">Completed classes, newest first</div><div class="cl-lines">'+cs.map(c=>{
+    const pend=isUSD(st) && classINR(c,st.id)==null;
+    return '<div class="cl-line"><span>'+esc(fmtD(c.date))+(c.time?' \u00b7 '+fmtTime12(c.time):'')+(c.mode?'<span class="cl-mode">'+esc(c.mode)+'</span>':'')+'</span><b>'+(pend?'<span class="badge hold" title="awaiting \u20B9 entry">\u20B9?</span>':RUPEE.format(classAmount(st,c)))+'</b></div>';
+  }).join('')+'</div>';
+}
+function clTogHTML(key,name){ const o=clOpen.has(key); return '<button type="button" class="cl-tog" data-cltog="'+key+'" aria-expanded="'+(o?'true':'false')+'" aria-label="Show classes of '+esc(name)+'" title="Show classes">&#9656;</button>'; }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-cltog]'); if(!b) return; e.preventDefault();
+  const key=b.dataset.cltog, on=!clOpen.has(key); if(on) clOpen.add(key); else clOpen.delete(key);
+  document.querySelectorAll('[data-cltog="'+key+'"]').forEach(x=>x.setAttribute('aria-expanded',on?'true':'false'));
+  document.querySelectorAll('[data-clfor="'+key+'"]').forEach(x=>x.classList.toggle('open',on));
+});
 function sumCompleted(st,m){
   const base=S.classes.filter(c=>c.att[st.id]==='Completed' && (m==null||m==='all'||monthKey(c.date)===m))
                   .reduce((t,c)=>t+classAmount(st,c),0);
@@ -10039,9 +10077,11 @@ function renderBilling(){
   billStats={};
   const rowsB=personal.map(s=>{
     const bal0 = bAll ? outstandingFor(s) : sumCompleted(s,m)+carriedForward(s,m)-paidMonth(s.id,m);
-    return {s, bal0};
+    return {s, bal0, k:lastClassKey(s, bAll?null:m)};
   });
-  const pend=rowsB.filter(x=>x.bal0>0).sort((a,b)=>b.bal0-a.bal0), settled=rowsB.filter(x=>x.bal0<=0).sort((a,b)=>a.s.name.localeCompare(b.s.name));
+  // Students who owe money first, then settled ones; within each group the most recent class comes first
+  const byLast=(a,b)=> b.k.localeCompare(a.k) || a.s.name.localeCompare(b.s.name);
+  const pend=rowsB.filter(x=>x.bal0>0).sort(byLast), settled=rowsB.filter(x=>x.bal0<=0).sort(byLast);
   const shownB = (billShowSettled || !pend.length) ? pend.concat(settled) : pend;
   billShown=shownB.map(x=>x.s.id);
   shownB.map(x=>x.s).forEach(s=>{
@@ -10054,7 +10094,7 @@ function renderBilling(){
     billStats[s.id]={done,due,paid,bal,pend:bPend};
     tb.insertAdjacentHTML('beforeend','<tr class="'+(bal>0?'b-due':'b-ok')+'"'+(s.archived?' style="opacity:.55"':'')+'>'+
       '<td class="b-pick"><input type="checkbox" data-billpick="'+s.id+'" aria-label="Select '+esc(s.name)+'"'+(billPicked.has(s.id)?' checked':'')+'></td>'+
-      '<td class="b-name"><b>'+esc(s.name)+'</b>'+(s.archived?'<div class="muted" style="font-size:.75rem">archived</div>':'')+'</td>'+
+      '<td class="b-name">'+clTogHTML('b:'+s.id,s.name)+'<b>'+esc(s.name)+'</b>'+(s.archived?'<div class="muted" style="font-size:.75rem">archived</div>':'')+'</td>'+
       '<td class="r num b-sm" data-l="Classes">'+done+(bPend?' <span class="badge hold" title="awaiting ₹ entry">'+bPend+' ₹?</span>':'')+'</td>'+
       '<td class="r num b-sm" data-l="Fee">'+fmtFee(s,s.fee)+'</td>'+
       '<td class="r num b-sm" data-l="Due">'+RUPEE.format(due)+convNoteHTML(s,m)+'</td>'+
@@ -10064,7 +10104,8 @@ function renderBilling(){
       '<td class="r b-acts"><div class="bill-acts">'+(bAll?'<span class="muted" title="Pick a specific month to invoice">—</span>':
         ((bal>0 ? '<button class="btn tiny" data-billsum="'+s.id+'" title="'+((s.monthSumSent&&s.monthSumSent[m])?'Sent '+fmtDMY(dstr(new Date(s.monthSumSent[m])))+' \u2014 tap to send again':'WhatsApp the classes taken in '+monthLabel(m))+'">&#128172; Classes taken'+((s.monthSumSent&&s.monthSumSent[m])?' <span style="color:var(--green-ink)">\u2713</span>':'')+'</button>'+
                      '<button class="btn tiny gold" data-billrec="'+s.id+'" title="Record a payment for '+monthLabel(m)+'">&#8377; Record</button>' : '')+
-         '<span class="row-more"><button class="btn tiny" data-billmore aria-label="More for '+esc(s.name)+'" aria-expanded="false">&#8943;</button><span class="dd-menu"><button type="button" data-inv="'+s.id+'">&#129534; Generate invoice</button></span></span>'))+'</div></td></tr>');
+         '<span class="row-more"><button class="btn tiny" data-billmore aria-label="More for '+esc(s.name)+'" aria-expanded="false">&#8943;</button><span class="dd-menu"><button type="button" data-inv="'+s.id+'">&#129534; Generate invoice</button></span></span>'))+'</div></td>'+
+      '<td class="b-det'+(clOpen.has('b:'+s.id)?' open':'')+'" data-clfor="b:'+s.id+'">'+clLinesHTML(s,bAll?null:m)+'</td></tr>');
   });
   { const old=$('#billFold'); if(old) old.remove();
     if(pend.length && settled.length) $('#billingTable').closest('.tscroll').insertAdjacentHTML('afterend','<div id="billFold" style="padding:8px 20px 4px"><button type="button" class="link-btn" id="billFoldBtn">'+(billShowSettled?'\u25BE Hide settled students':'\u25B8 Show all students ('+settled.length+' settled)')+'</button></div>');
@@ -10668,6 +10709,8 @@ function renderRaga(){
   const rAll = m==='all';
   const etb=$('#ragaEarnTable tbody'); etb.innerHTML='';
   const rs=ragaStudents().filter(s=>!s.archived);
+  { const lk={}; rs.forEach(s=>{ lk[s.id]=lastClassKey(s, rAll?null:m); });   // most recent class first; no class that month last
+    rs.sort((a,b)=> lk[b.id].localeCompare(lk[a.id]) || a.name.localeCompare(b.name)); }
   $('#ragaEarnEmpty').style.display = rs.length?'none':'';
   $('#ragaEarnTable').style.display = rs.length?'':'none';
   let mTotal=0, mWithdrawn=0, rHidden=0;
@@ -10680,12 +10723,13 @@ function renderRaga(){
     const rPend = pendingINR(s, rAll?null:m);
     mTotal+=earned; mWithdrawn+=withdrawn;
     etb.insertAdjacentHTML('beforeend','<tr'+(s.archived?' style="opacity:.55"':'')+'>'+
-      '<td class="o1"><div class="name-cell">'+avatarHTML(s.name)+'<div><b class="stu-link" data-ropen="'+s.id+'">'+esc(s.name)+'</b>'+(s.archived?' <span class="badge archived">Archived</span>':'')+'</div></div></td>'+
+      '<td class="o1"><div class="name-cell">'+clTogHTML('r:'+s.id,s.name)+avatarHTML(s.name)+'<div><b class="stu-link" data-ropen="'+s.id+'">'+esc(s.name)+'</b>'+(s.archived?' <span class="badge archived">Archived</span>':'')+'</div></div></td>'+
       '<td class="r num o6" data-l="Classes">'+done+'</td>'+
       '<td class="r num o7" data-l="Rate">'+fmtFee(s,ragaRate(s))+'</td>'+
       '<td class="r num o8" data-l="Earned">'+RUPEE.format(earned)+(rPend?' <span class="badge hold" title="awaiting ₹ entry">'+rPend+' ₹?</span>':'')+'</td>'+
       '<td class="r num muted o9" data-l="Withdrawn">'+RUPEE.format(withdrawn)+'</td>'+
-      '<td class="r num o2'+(balance>0?' amount-ok':'')+'">'+RUPEE.format(balance)+'</td></tr>');
+      '<td class="r num o2'+(balance>0?' amount-ok':'')+'">'+RUPEE.format(balance)+'</td></tr>'+
+      '<tr class="cl-sub'+(clOpen.has('r:'+s.id)?' open':'')+'" data-clfor="r:'+s.id+'"><td colspan="6">'+clLinesHTML(s,rAll?null:m)+'</td></tr>');
   });
   if(rs.length) etb.insertAdjacentHTML('beforeend','<tr class="tot-row"><td class="o1"><b>Total — '+(rAll?'all months':monthLabel(m))+'</b></td><td class="hide-m"></td><td class="hide-m"></td><td class="r num o8" data-l="Earned"><b>'+RUPEE.format(mTotal)+'</b></td><td class="r num muted o9" data-l="Withdrawn"><b>'+RUPEE.format(mWithdrawn)+'</b></td><td class="r num o2"><b>'+RUPEE.format(mTotal-mWithdrawn)+'</b></td></tr>');
   etb.querySelectorAll('[data-ropen]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.ropen)));
