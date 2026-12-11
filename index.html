@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-08a -->
+<!-- Build: 2027-01-09a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2960,6 +2960,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <button class="btn small drive-btn bad" id="btnDrive"><i></i><span>Connect Google Drive</span></button>
       <div class="tiny" id="driveStatus">Drive: not connected</div>
       <div class="tiny" id="pendingSyncBadge" style="display:none;color:var(--gold-ink);font-weight:600"></div>
+      <div class="tiny" id="syncLastRow" style="display:none"><a href="#" class="foot-link" id="lnkSyncInfo">Last synced</a></div>
       <div class="tiny"><a href="#" class="foot-link" id="lnkDataBackup">Data &amp; Backup</a></div>
       <div class="tiny"><a href="#" class="foot-link" id="lnkGcal">&#128197; Calendar &amp; alarms</a> <span id="gcalSideStatus" style="color:var(--muted)"></span></div>
       <input type="file" id="importFile" accept="application/json" style="display:none">
@@ -4162,6 +4163,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="db-sec">Recover</div>
     <a href="#" class="db-row db-go" id="lnkRecentlyDeleted"><div class="db-t"><b>Recently deleted</b><span>Recordings, notations and tala videos from the last 30 days.</span></div><i>&rsaquo;</i></a>
     <a href="#" class="db-row db-go" id="lnkSnapshots"><div class="db-t"><b>Snapshots</b><span>Daily save points on Google Drive. Roll back to an earlier day.</span></div><i>&rsaquo;</i></a>
+    <a href="#" class="db-row db-go" id="lnkSyncInfo2"><div class="db-t"><b>Sync details</b><span>When this device last synced, what is waiting, the sync log, and how to undo a sync.</span></div><i>&rsaquo;</i></a>
 
     <div id="driveAccountRow" style="display:none">
       <div class="db-sec">Google Drive</div>
@@ -5241,6 +5243,15 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="sub">A copy of your data is kept automatically on the first sync of each day — the latest 8 days are retained. Restore any of them below.</div>
     <div id="snapList" style="max-height:45vh;overflow:auto"></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-snapshots">Close</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-syncinfo">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="siTitle" style="max-width:640px">
+    <h3 id="siTitle">Sync details</h3>
+    <div class="sub">What this device and Google Drive have exchanged, and how to go back if a sync brought in something you did not want.</div>
+    <div id="siBody" style="max-height:62vh;overflow:auto"></div>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-syncinfo">Close</button></div></div>
   </div>
 </div>
 
@@ -14182,13 +14193,128 @@ function mergeFields(cur,r){
   return ch;
 }
 
-function saveLocalBackup(reason){
+var SYNC_BACKUP_KEEP=10;
+function saveLocalBackup(reason, jsonText){
   try{
-    const json=JSON.stringify(S), rq=indexedDB.open('ragaSyncBackups',1);
+    const json=jsonText||JSON.stringify(S), rq=indexedDB.open('ragaSyncBackups',1);
     rq.onupgradeneeded=()=>{ rq.result.createObjectStore('b',{keyPath:'ts'}); };
-    rq.onsuccess=()=>{ try{ const db=rq.result, tx=db.transaction('b','readwrite'), st=tx.objectStore('b'); st.put({ts:Date.now(),reason:reason||'',json:json}); const ks=st.getAllKeys(); ks.onsuccess=()=>{ ks.result.sort((a,b)=>a-b).slice(0,-5).forEach(k=>st.delete(k)); }; tx.oncomplete=()=>db.close(); }catch(e){} };
+    rq.onsuccess=()=>{ try{ const db=rq.result, tx=db.transaction('b','readwrite'), st=tx.objectStore('b'); st.put({ts:Date.now(),reason:reason||'',json:json}); const ks=st.getAllKeys(); ks.onsuccess=()=>{ ks.result.sort((a,b)=>a-b).slice(0,-SYNC_BACKUP_KEEP).forEach(k=>st.delete(k)); }; tx.oncomplete=()=>{ db.close(); try{ refreshSyncInfoIfOpen(); }catch(e){} }; }catch(e){} };
   }catch(e){}
 }
+function listLocalBackups(){
+  return new Promise(res=>{
+    try{
+      const rq=indexedDB.open('ragaSyncBackups',1);
+      rq.onupgradeneeded=()=>{ rq.result.createObjectStore('b',{keyPath:'ts'}); };
+      rq.onerror=()=>res([]);
+      rq.onsuccess=()=>{ try{ const db=rq.result, g=db.transaction('b').objectStore('b').getAll(); g.onsuccess=()=>{ db.close(); res((g.result||[]).sort((a,b)=>b.ts-a.ts)); }; g.onerror=()=>{ db.close(); res([]); }; }catch(e){ res([]); } };
+    }catch(e){ res([]); }
+  });
+}
+/* ---- Sync visibility and safety (build 2027-01-09a) ---- */
+var syncLogArr=[]; try{ syncLogArr=JSON.parse(localStorage.getItem(KEY+'.synclog')||'[]')||[]; }catch(e){ syncLogArr=[]; }
+function syncLog(m){
+  syncLogArr.push({t:Date.now(), m:String(m)}); if(syncLogArr.length>50) syncLogArr=syncLogArr.slice(-50);
+  clearTimeout(syncLog._h); syncLog._h=setTimeout(()=>{ try{ localStorage.setItem(KEY+'.synclog', JSON.stringify(syncLogArr)); }catch(e){} },1200);
+}
+var lastSyncAt=0, lastSyncErr='', lastDevices=[];
+try{ lastSyncAt=+localStorage.getItem(KEY+'.lastSync')||0; }catch(e){}
+function noteSynced(){ lastSyncAt=Date.now(); lastSyncErr=''; try{ localStorage.setItem(KEY+'.lastSync', String(lastSyncAt)); }catch(e){} }
+function fmtWhen(t){
+  if(!t) return 'not yet';
+  const d=new Date(t), hm=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false}), now=new Date();
+  if(d.toDateString()===now.toDateString()) return hm;
+  const y=new Date(now.getTime()-86400000); if(d.toDateString()===y.toDateString()) return 'yesterday '+hm;
+  return d.toLocaleDateString([], {day:'numeric',month:'short'})+' '+hm;
+}
+function renderSyncLast(){
+  const row=$('#syncLastRow'), a=$('#lnkSyncInfo'); if(!row||!a) return;
+  if(!gToken){ row.style.display='none'; return; }
+  row.style.display=''; a.textContent='Last synced '+fmtWhen(lastSyncAt)+' · details';
+}
+function plainSyncError(e){
+  const m=(e && e.message)||String(e||'');
+  if(m==='auth') return 'Google asked you to sign in again.';
+  if(navigator.onLine===false) return 'This device is offline. It syncs by itself when the connection is back.';
+  return 'Google Drive did not answer ('+m.slice(0,80)+'). It will try again by itself.';
+}
+function devLabel(name){
+  if(name===DRIVE_FILE) return 'the old shared file';
+  if(name===myFileName()) return 'this device (another tab)';
+  const m=/^raga-data-(.+)\.json$/.exec(name||''); return m ? 'device '+m[1].slice(0,4) : name;
+}
+// Only one tab of this device runs a sync cycle at a time, so two tabs can never write the same Drive file in the same moment.
+function takeSyncLock(){
+  if(!(navigator.locks && navigator.locks.request && window.AbortController)) return Promise.resolve(null);
+  return new Promise(resolve=>{
+    const ac=new AbortController(), to=setTimeout(()=>{ try{ ac.abort(); }catch(e){} syncLog('Another tab held the sync for over 20 s; going ahead'); resolve(null); },20000);
+    try{ navigator.locks.request('raga-sync-'+deviceId(), {signal:ac.signal}, ()=>{ clearTimeout(to); return new Promise(rel=>resolve(()=>rel())); }).catch(()=>resolve(null)); }catch(e){ clearTimeout(to); resolve(null); }
+  });
+}
+// Put this device back to a safety copy. It counts as a new edit made now, so it wins over what the other devices hold and spreads to them;
+// records that are not in the copy are deleted everywhere. The state being replaced is kept as a new safety copy first.
+function applyLocalCopy(json, label){
+  if(driveBusy || mergeBusy || initialSyncBusy){ toast('A sync is running — try again in a few seconds'); return false; }
+  let R; try{ R=normalizeData(JSON.parse(json)); }catch(e){ toast('That copy could not be read'); return false; }
+  const chk=checkBackupData(R); if(!chk.ok){ toast('That copy is not usable'); return false; }
+  saveLocalBackup('before restore');
+  const cur=S, cm=cur.meta||{}, tomb=Object.assign({}, cm.deletedIds||{});
+  STAMP_COLS.forEach(([col,key])=>{
+    const keep=new Set((R[col]||[]).map(r=>r && r[key]));
+    (cur[col]||[]).forEach(r=>{ if(r && r[key]!==undefined && !keep.has(r[key])) tomb[r[key]]=hlcNow(); });
+    keep.forEach(id=>{ delete tomb[id]; });
+  });
+  const keepMod=cm.driveModified, snapDate=cm.lastSnapshotDate, seq=Object.assign({}, cur.seq||{});
+  S=R; upgradeRestored();
+  S.meta.deletedIds=tomb; if(keepMod!==undefined) S.meta.driveModified=keepMod; if(snapDate) S.meta.lastSnapshotDate=snapDate;
+  S.seq=S.seq||{}; Object.keys(seq).forEach(k=>{ S.seq[k]=Math.max(S.seq[k]||1, seq[k]||1); });
+  persist(); try{ renderAll(); }catch(e){} try{ renderNavBadge(); }catch(e){} try{ refreshHeadsUpIfOpen(); }catch(e){}
+  syncLog('Restored the copy from '+label); scheduleSync();
+  toast('Restored — it will sync to your other devices');
+  return true;
+}
+function backupSummary(json){
+  try{ const o=JSON.parse(json); return (o.students||[]).length+' students, '+(o.classes||[]).length+' classes'; }catch(e){ return ''; }
+}
+function backupReasonText(r){
+  if(/^before sync/.test(r)) return 'Taken just before changes from another device came in';
+  if(/^before restore/.test(r)) return 'Taken just before a restore';
+  if(/^before merge/.test(r)) return 'Taken before merging';
+  return r||'Safety copy';
+}
+async function renderSyncInfo(){
+  const el=$('#siBody'); if(!el) return;
+  const pend=pendingSyncChangeCount||0, copies=await listLocalBackups();
+  const undo=copies.find(c=>/^before sync/.test(c.reason));
+  let h='';
+  h+='<div class="db-sec">Status</div>';
+  h+='<div class="db-row"><div class="db-t"><b>Last synced</b><span>'+(gToken?esc(fmtWhen(lastSyncAt)):'Google Drive is not connected on this device')+'</span></div><button type="button" class="btn small" id="siSyncNow"'+(gToken?'':' disabled')+'>Sync now</button></div>';
+  h+='<div class="db-row"><div class="db-t"><b>Waiting to sync</b><span>'+(pend>0?pend+' change'+(pend===1?'':'s')+' on this device not yet on Drive':'Nothing — this device and Drive agree')+'</span></div></div>';
+  if(lastSyncErr) h+='<div class="db-row"><div class="db-t"><b>Last problem</b><span>'+esc(lastSyncErr)+'</span></div></div>';
+  if(lastDevices.length){
+    h+='<div class="db-sec">Devices saving to Drive</div>';
+    h+=lastDevices.map(d=>'<div class="db-row"><div class="db-t"><b>'+esc(d.mine?'This device':devLabel(d.name))+'</b><span>Last saved '+esc(fmtWhen(Date.parse(d.modifiedTime)))+'</span></div></div>').join('');
+  }
+  h+='<div class="db-sec">Go back</div>';
+  h+='<div class="db-row"><div class="db-t"><b>Undo last sync</b><span>'+(undo?'Puts this device back as it was at '+esc(fmtWhen(undo.ts))+', before the last changes from another device came in.':'Nothing to undo yet — a copy is kept each time another device’s changes come in.')+'</span></div><button type="button" class="btn small" id="siUndo"'+(undo?'':' disabled')+'>Undo</button></div>';
+  h+='<div class="db-sec">Safety copies on this device</div>';
+  h+= copies.length
+    ? copies.map(c=>'<div class="db-row"><div class="db-t"><b>'+esc(fmtWhen(c.ts))+'</b><span>'+esc(backupReasonText(c.reason))+(backupSummary(c.json)?' · '+esc(backupSummary(c.json)):'')+'</span></div><button type="button" class="btn small" data-bk="'+c.ts+'">Restore</button></div>').join('')
+    : '<div class="tiny" style="padding:6px 2px">None yet. A copy is saved automatically before anything from another device is merged in or a restore is done.</div>';
+  h+='<div class="db-sec">Sync log</div>';
+  h+='<div style="font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);white-space:pre-wrap;word-break:break-word">'+(syncLogArr.length?syncLogArr.slice().reverse().map(l=>esc(fmtWhen(l.t)+'  '+l.m)).join('\n'):'Nothing yet.')+'</div>';
+  el.innerHTML=h;
+  const sn=$('#siSyncNow'); if(sn) sn.addEventListener('click',()=>{ clearTimeout(syncTimer); pushToDrive(); setTimeout(renderSyncInfo,1500); });
+  const ub=$('#siUndo'); if(ub && undo) ub.addEventListener('click',()=>{ if(confirm('Undo the last sync?\n\nThis device goes back to how it was at '+fmtWhen(undo.ts)+'. Anything added or changed since then is replaced, also on your other devices. The current state is kept as a safety copy.')){ if(applyLocalCopy(undo.json,fmtWhen(undo.ts))) renderSyncInfo(); } });
+  el.querySelectorAll('[data-bk]').forEach(b=>b.addEventListener('click',()=>{
+    const c=copies.find(x=>String(x.ts)===b.dataset.bk); if(!c) return;
+    if(confirm('Restore the copy from '+fmtWhen(c.ts)+'?\n\nAnything added or changed since then is replaced, also on your other devices. The current state is kept as a safety copy.')){ if(applyLocalCopy(c.json,fmtWhen(c.ts))) renderSyncInfo(); }
+  }));
+}
+function openSyncInfo(){ try{ closeModal('m-data-backup'); }catch(e){} openModal('m-syncinfo'); renderSyncInfo(); }
+function refreshSyncInfoIfOpen(){ const m=$('#m-syncinfo'); if(m && m.classList.contains('open')) renderSyncInfo(); }
+$('#lnkSyncInfo').addEventListener('click',e=>{ e.preventDefault(); openSyncInfo(); });
+$('#lnkSyncInfo2').addEventListener('click',e=>{ e.preventDefault(); openSyncInfo(); });
 // Tracks how many distinct local changes have happened since the last confirmed sync to Drive,
 // purely for the "N changes waiting to sync" badge — not used for the sync logic itself, which
 // still relies on comparing JSON.stringify(S) against lastPushedJSON as before.
@@ -14239,6 +14365,7 @@ function setDriveStatus(t, color){
   updateDriveBtn();
   renderBackupStatus();
   renderPendingSyncBadge();
+  try{ renderSyncLast(); }catch(e){}
   if(window.updMSync) updMSync();
 }
 function markSyncClean(){ pendingSyncChangeCount=0; lastScheduleSyncJSON=null; renderPendingSyncBadge(); }
@@ -14312,6 +14439,7 @@ function initTokenClient(){
         tokCacheSave('drive',resp); gToken=resp.access_token; scheduleProactiveTokenRefresh(resp.expires_in);
         tokenWaiters.forEach(w=>w.resolve(true)); tokenWaiters=[];
         if(!/Needs your decision/.test(driveStatusTxt||'')) setDriveStatus('Connected');
+        try{ syncNow(true); }catch(e){}       // a renewed pass is a good moment to look at Drive again
         return;
       }
       if(resp && resp.access_token){
@@ -14803,38 +14931,43 @@ function changedSources(list){
   list.peers.forEach(f=>{ if(f.modifiedTime!==peerMod[f.name] && fresh(f)) out.push({f, kind:'peer'}); });
   return out;
 }
-var syncBackedUp=false;
+var lastMergeStats=null;
 function mergeSource(remote, src){
-  if(!driveCopyUsable(remote)) return null;
+  if(!driveCopyUsable(remote)){ syncLog('Skipped '+devLabel(src.f.name)+': its copy was not usable'); return null; }
   mergeBusy=true;
   try{
-    if(!syncBackedUp && !localIsClean()){ saveLocalBackup('before merge'); syncBackedUp=true; }
     const inc=normalizeData(remote);
     const canon=canonOf(inc);
-    mergeData(inc);
+    lastMergeStats=mergeData(inc);
     if(src.kind==='legacy') S.meta.driveModified=src.f.modifiedTime; else peerMod[src.f.name]=src.f.modifiedTime;
     return canon;
-  }catch(e){ return null; }
+  }catch(e){ syncLog('Merge from '+devLabel(src.f.name)+' failed: '+(e&&e.message||e)); return null; }
   finally{ mergeBusy=false; }
 }
 var syncAgain=false, syncPending=false;
 async function pushToDrive(){
   if(!gToken) return;
   if(driveBusy){ syncAgain=true; return; }       // a sync is already running: look again when it ends
-  driveBusy=true; syncPending=false; syncBackedUp=false;
-  let failed=false;
+  driveBusy=true; syncPending=false;
+  let failed=false, release=null;
   try{
+    release=await takeSyncLock();                // one tab at a time
     const list=await driveList();
+    lastDevices=[]; if(list.mine) lastDevices.push({name:list.mine.name,modifiedTime:list.mine.modifiedTime,mine:true}); list.peers.forEach(f=>lastDevices.push({name:f.name,modifiedTime:f.modifiedTime})); if(list.legacy) lastDevices.push({name:list.legacy.name,modifiedTime:list.legacy.modifiedTime});
     // 1. bring in whatever the other devices saved
     const srcs=changedSources(list);
     if(srcs.length){
-      if(formOpen()){ syncHeld=true; setDriveStatus('Waiting — finish the form you are editing, then it syncs'); }
+      if(formOpen()){ if(!syncHeld) syncLog('Changes from another device are waiting until you close the form'); syncHeld=true; setDriveStatus('Waiting — finish the form you are editing, then it syncs'); }
       else{
         setDriveStatus('Syncing…');
-        const canons=[], before=hashStr(syncJSON());
-        for(const sc of srcs){ const remote=await driveDownload(sc.f.id); const c=mergeSource(remote, sc); if(c!==null) canons.push(c); }
+        const canons=[], before=hashStr(syncJSON()), pre=JSON.stringify(S);
+        for(const sc of srcs){
+          const remote=await driveDownload(sc.f.id); const c=mergeSource(remote, sc);
+          if(c!==null){ canons.push(c); const st=lastMergeStats||{}; syncLog('Merged '+devLabel(sc.f.name)+': '+(st.added||0)+' added, '+(st.updated||0)+' changed'); }
+        }
         stampBaseline(); persist(); syncHeld=false;
         const changed=hashStr(syncJSON())!==before;
+        if(changed || canons.length<srcs.length) saveLocalBackup('before sync from another device', pre);   // what this device looked like before: "Undo last sync" and Restore use it
         if(canons.indexOf(canonOf(S))>=0 && list.mine){ setCleanState(syncJSON()); }     // another device already holds everything this one has
         if(changed){ toast('Updated from your other device'); afterRemoteChange(); }
       }
@@ -14847,6 +14980,7 @@ async function pushToDrive(){
       sampleServerClock(Date.parse(res.modifiedTime), t0, Date.now());
       peerMod[myFileName()]=res.modifiedTime;
       setCleanState(sent);                         // exactly what was uploaded: an edit typed meanwhile stays "waiting"
+      syncLog('Saved this device’s file to Drive ('+Math.max(1,Math.round(body.length/1024))+' KB)');
       if(LEGACY_DUAL_WRITE && list.legacy){        // keep the old shared file current for a phone still on an older version
         try{ const lr=await driveUpload(list.legacy.id, body); S.meta.driveModified=lr.modifiedTime; persist(); }catch(e){}
       }
@@ -14860,12 +14994,15 @@ async function pushToDrive(){
         }catch(e){}
       }
     }
-    if(!syncHeld) setDriveStatus('Synced just now');
+    if(!syncHeld){ if(localIsClean()) noteSynced(); setDriveStatus('Synced just now'); }
   }catch(e){
     failed=true;
+    lastSyncErr=plainSyncError(e); syncLog('Problem: '+lastSyncErr);
     if(e.message!=='auth') setDriveStatus(navigator.onLine===false?'Offline — will sync when back online':'Sync error — will retry automatically', 'var(--gold-ink)');
   }
+  finally{ if(release){ try{ release(); }catch(e){} } }
   driveBusy=false;
+  try{ refreshSyncInfoIfOpen(); }catch(e){}
   if(!failed && (syncAgain || !localIsClean())){ syncAgain=false; scheduleSync(); }     // something was typed while syncing: send it next
   else syncAgain=false;
 }
