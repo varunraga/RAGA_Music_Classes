@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12g -->
+<!-- Build: 2027-01-12h -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1807,8 +1807,10 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rs-seg button{flex:1 1 auto;background:transparent;border:0;border-left:1px solid var(--line);padding:8px 10px;font:inherit;font-size:.8rem;color:var(--ink);cursor:pointer;white-space:nowrap}
   .rs-seg button:first-child{border-left:0}
   .rs-seg button.on{background:var(--ink);color:var(--paper);font-weight:700}
-  .rs-seg .rs-n{color:var(--muted);font-weight:500;margin-left:5px}
-  .rs-seg button.on .rs-n{color:inherit;opacity:.75}
+  .rs-seg .rs-n{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:rgba(255,149,0,.18);color:var(--gold-ink,#B45F00);font-weight:700;font-size:12px;line-height:1.5;text-align:center}
+  .rs-seg .rs-n:empty{display:none}
+  .rs-seg button{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 0;white-space:normal;line-height:1.25;text-align:center}
+  .rs-seg button.on .rs-n{background:rgba(255,255,255,.22);color:inherit}
   .rs-open{font-size:.88rem;padding:8px 16px;border-radius:9px;text-decoration:none;white-space:nowrap}
   .rs-seg.scroll{overflow-x:auto;scrollbar-width:none}
   .rs-seg.scroll::-webkit-scrollbar{display:none}
@@ -3101,6 +3103,11 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     .mt-bpm span{font-size:12px}
     input[type=text],input[type=search],input[type=number],input[type=tel],input[type=email],input[type=date],input[type=time]{min-height:44px}
   }
+
+  /* Header icons (build 2027-01-12h): search is solid gold like +, mic and theme get a soft orange tint with black icons */
+  #mSearch{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+  #mSearch.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
+  #mVmMic:not(.vm-on),#mTheme,#tVmMic:not(.vm-on),#themeToggle{background:rgba(255,149,0,.13);border-color:rgba(255,149,0,.45)}
 </style>
 </head>
 <body>
@@ -6608,6 +6615,7 @@ $('#themeToggle').addEventListener('click',()=>{
   themePref = themePref==='light' ? 'dark' : (themePref==='dark' ? 'auto' : 'light');
   try{ localStorage.setItem(KEY+'.theme', themePref); }catch(e){}
   applyTheme();
+  toast('Theme: '+(themePref==='auto'?'Auto (follows your phone)':(themePref==='dark'?'Dark':'Light')));
 });
 function toast(msg){
   const t=$('#toast'); t.textContent=msg; t.classList.add('show');
