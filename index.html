@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12e -->
+<!-- Build: 2027-01-12f -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3000,8 +3000,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="tiny" id="syncLastRow" style="display:none"><a href="#" class="foot-link" id="lnkSyncInfo">Last synced</a></div>
       <div class="tiny"><a href="#" class="foot-link" id="lnkDataBackup">Data &amp; Backup</a></div>
       <div class="tiny"><a href="#" class="foot-link" id="lnkGcal">&#128197; Calendar &amp; alarms</a> <span id="gcalSideStatus" style="color:var(--muted)"></span></div>
-      <input type="file" id="importFile" accept="application/json" style="display:none">
-      <input type="file" id="fullRestoreFile" accept=".zip,.json,application/zip,application/json" style="display:none">
+      <input type="file" id="importFile" aria-label="Choose backup file to import" accept="application/json" style="display:none">
+      <input type="file" id="fullRestoreFile" aria-label="Choose full backup file to restore" accept=".zip,.json,application/zip,application/json" style="display:none">
       <div class="tiny" id="backupStatus">Data is stored in this browser.</div>
     </div>
   </aside>
@@ -3559,7 +3559,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
             <input id="recSearch" class="search-input" placeholder="Search title, raga, composer, notes, album…">
             <button type="button" class="lib-tbtn primary" id="btnNewRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="lt-short">Record</span><span class="lt-long">New recording</span></button>
             <button type="button" class="lib-tbtn" id="btnUploadRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload<span class="lt-long"> recording</span></button>
-            <input id="recUploadFile" type="file" accept="audio/*" multiple style="display:none">
+            <input id="recUploadFile" aria-label="Choose recording files to upload" type="file" accept="audio/*" multiple style="display:none">
             <button type="button" class="lib-tbtn" id="recLinksBtn" title="Link recordings to their notation and class"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Links<span class="lt-long"> to classes</span><span class="lk-badge" id="recLinksBadge"></span></button>
             <button type="button" class="lib-tbtn" style="display:none" id="recSelectBtn" title="Tick several recordings — or press and hold any one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select<span class="lt-long"> many</span></button>
             <span class="row-more lib-filter-wrap"><button type="button" class="lib-tbtn" id="recFilterBtn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<span class="lt-long"> &amp; sort</span> <span id="recFilterCount"></span></button>
@@ -3976,9 +3976,9 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <button type="button" class="btn small" id="slotFinderBtn">&#128269; Find free slots in my week</button>
         <div id="slotFinderPanel" style="display:none;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.82rem;margin-bottom:6px">
-            <span>Between</span><input type="time" id="slotFrom" style="width:auto"><span>and</span><input type="time" id="slotTo" style="width:auto">
+            <span>Between</span><input type="time" id="slotFrom" aria-label="Earliest start time" style="width:auto"><span>and</span><input type="time" id="slotTo" aria-label="Latest end time" style="width:auto">
             <span>&middot; gap between classes</span>
-            <select id="slotGap" style="width:auto"><option value="0">none</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select>
+            <select id="slotGap" aria-label="Gap between classes" style="width:auto"><option value="0">none</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select>
           </div>
           <div class="slot-summary" id="slotFinderSummary"></div>
           <div class="tiny" id="slotFinderNote" style="color:var(--muted);margin-bottom:6px"></div>
@@ -4058,7 +4058,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
 
     <section class="nv-card nf-card">
       <div class="nv-card-h"><span class="nv-card-t">Notation PDF</span><span class="nf-card-note">optional</span></div>
-      <input id="notPdf" type="file" accept="application/pdf" style="display:none">
+      <input id="notPdf" aria-label="Choose notation PDF" type="file" accept="application/pdf" style="display:none">
       <div class="nf-pdf">
         <span class="nf-pdf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></span>
         <span id="notPdfName" class="nf-pdf-name"></span>
@@ -4184,7 +4184,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <h3 id="tpLoopsTitle">Studio recordings</h3>
     <div class="sub">Add a tanpura recording for any scale. A long recording is fine: the app finds the best loop point itself, so the repeat flows without a gap or a missed pluck. It is saved to your Google Drive and becomes a Sound source for that scale on every device you're signed into.</div>
     <div id="tpLoopsList" style="margin:12px 0;max-height:420px;overflow-y:auto"></div>
-    <input type="file" id="tpLoopFileInput" accept="audio/*" style="display:none">
+    <input type="file" id="tpLoopFileInput" aria-label="Choose tanpura loop audio file" accept="audio/*" style="display:none">
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-tanpura-loops">Close</button></div></div>
   </div>
 </div>
