@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raga-v20260730';
+const CACHE_NAME = 'raga-v20261212';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -7,7 +7,16 @@ const PRECACHE_URLS = [
   './icon-512.png',
   './icon-192-maskable.png',
   './icon-512-maskable.png',
-  // CDN dependencies — cached so the app works offline after the first load
+  // Libraries kept in this repo (vendor folder) — cached so the app works offline from the very first load
+  './vendor/exceljs.min.js',
+  './vendor/pdf-lib.min.js',
+  './vendor/pdf.min.js',
+  './vendor/pdf.worker.min.js',
+  './vendor/fontkit.umd.min.js',
+  './vendor/lame.min.js',
+  './vendor/DejaVuSansMono.ttf',
+  './vendor/DejaVuSansMono-Bold.ttf',
+  // Original online copies (used only if a vendor file is missing) — cached so the app works offline after the first load
   'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',

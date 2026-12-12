@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12d -->
+<!-- Build: 2027-01-12e -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -24,13 +24,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@700;900&family=Sacramento&family=Karla:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js" onerror="
-  var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';document.head.appendChild(s);
-"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script>
+/* The libraries below live in the vendor folder next to this page (so they work offline from the first load).
+   If a copy is ever missing, the original online address is used instead. */
+window.ragaLib=function(list){ var u=list.shift(); if(!u) return; var s=document.createElement('script'); s.src=u; s.onerror=function(){ window.ragaLib(list); }; document.head.appendChild(s); };
+window.RAGA_PDF_WORKER='vendor/pdf.worker.min.js';
+window.RAGA_PDF_WORKER_CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) window.RAGA_PDF_WORKER=window.RAGA_PDF_WORKER_CDN; }).catch(function(){}); }catch(e){}
+</script>
+<script defer src="vendor/exceljs.min.js" onerror="ragaLib(['https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'])"></script>
+<script defer src="vendor/pdf-lib.min.js" onerror="ragaLib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'])"></script>
+<script defer src="vendor/pdf.min.js" onerror="ragaLib(['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'])"></script>
+<script defer src="vendor/lame.min.js" onerror="ragaLib(['https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js','https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'])"></script>
+<script defer src="vendor/fontkit.umd.min.js" onerror="ragaLib(['https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js'])"></script>
 <style>
   :root{
     --paper:#F4F7FB; --card:#FFFFFF; --ink:#0E1420; --muted:#5B6675;
@@ -6568,7 +6574,7 @@ async function fileViewerRenderPdf(url){
   const myToken = fileViewerRenderToken;
   if(!window.pdfjsLib) throw new Error('PDF engine still loading — try again in a second');
   if(!pdfjsWorkerConfigured){
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    pdfjsLib.GlobalWorkerOptions.workerSrc = window.RAGA_PDF_WORKER || window.RAGA_PDF_WORKER_CDN;
     pdfjsWorkerConfigured = true;
   }
   const arrayBuf = await (await fetch(url)).arrayBuffer();
@@ -16988,7 +16994,7 @@ let pdfjsWorkerConfigured = false;
 // white background to remove in the first place, and no scaling/fitting guesswork either.
 async function extractPdfPageTextItems(arrayBuffer){
   if(!pdfjsWorkerConfigured){
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    pdfjsLib.GlobalWorkerOptions.workerSrc = window.RAGA_PDF_WORKER || window.RAGA_PDF_WORKER_CDN;
     pdfjsWorkerConfigured = true;
   }
   const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
@@ -17028,18 +17034,23 @@ async function extractPdfPageTextItems(arrayBuffer){
   }
   return pages;
 }
+// The notation fonts come from the vendor folder first, then from the original online address.
+async function ragaFetchFont(name){
+  try{ const r = await fetch('vendor/'+name); if(r.ok) return r; }catch(e){}
+  return fetch('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/'+name);
+}
 let cachedMonoFontBytes = null;
 let cachedMonoBoldFontBytes = null;
 async function getMonoFontBytes(){
   if(cachedMonoFontBytes) return cachedMonoFontBytes;
-  const res = await fetch('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSansMono.ttf');
+  const res = await ragaFetchFont('DejaVuSansMono.ttf');
   if(!res.ok) throw new Error('Could not load the notation font — check your connection and try again');
   cachedMonoFontBytes = new Uint8Array(await res.arrayBuffer());
   return cachedMonoFontBytes;
 }
 async function getMonoBoldFontBytes(){
   if(cachedMonoBoldFontBytes) return cachedMonoBoldFontBytes;
-  const res = await fetch('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSansMono-Bold.ttf');
+  const res = await ragaFetchFont('DejaVuSansMono-Bold.ttf');
   if(!res.ok) return null; // bold is best-effort — fall back to regular if it fails
   cachedMonoBoldFontBytes = new Uint8Array(await res.arrayBuffer());
   return cachedMonoBoldFontBytes;
@@ -20144,7 +20155,7 @@ $('#notAnnotateBtn').addEventListener('click', async ()=>{
     if(!rec) throw new Error('PDF not available on this device or in Drive');
     const arrayBuf = await rec.blob.arrayBuffer();
     if(!pdfjsWorkerConfigured){
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = window.RAGA_PDF_WORKER || window.RAGA_PDF_WORKER_CDN;
       pdfjsWorkerConfigured = true;
     }
     annotPdfDoc = await pdfjsLib.getDocument({data: arrayBuf}).promise;
