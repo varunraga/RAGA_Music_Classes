@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12a -->
+<!-- Build: 2027-01-12d -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2699,8 +2699,9 @@
   .vm-wrap > input{padding-right:40px!important;box-sizing:border-box}
   .vm-mic{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--gold-ink);display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
   .vm-mic svg,.vm-fab svg{width:17px;height:17px;display:block}
+  #mVmMic svg,#tVmMic svg{width:18px;height:18px;display:block}
   .vm-mic:hover{background:var(--gold-bg-subtle)}
-  .vm-mic.vm-on,.vm-fab.vm-on{background:var(--gold);color:#1b1200;animation:vmPulse 1.2s ease-out infinite}
+  .vm-mic.vm-on,.vm-fab.vm-on,.m-ic.vm-on,.icon-btn.vm-on{background:var(--gold);border-color:var(--gold);color:#1b1200;animation:vmPulse 1.2s ease-out infinite}
   .vm-fab{position:fixed;right:24px;bottom:26px;z-index:60;width:50px;height:50px;border-radius:50%;border:0;background:var(--gold);color:#1b1200;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.22)}
   .vm-fab svg{width:22px;height:22px}
   .vm-fabhelp{position:fixed;right:33px;bottom:84px;z-index:60;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--gold-ink);font:inherit;font-weight:800;font-size:.95rem;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:var(--shadow)}
@@ -2717,8 +2718,8 @@
   .vh-say{font-weight:700;font-size:.9rem}
   .vh-do{font-size:.78rem;color:var(--muted);text-align:right}
   @keyframes vmPulse{0%{box-shadow:0 0 0 0 rgba(255,149,0,.55)}100%{box-shadow:0 0 0 14px rgba(255,149,0,0)}}
-  @media (prefers-reduced-motion:reduce){ .vm-mic.vm-on,.vm-fab.vm-on{animation:none} }
-  @media print{ .vm-fab,.vm-fabhelp,#vmBubble,.vm-mic{display:none!important} }
+  @media (prefers-reduced-motion:reduce){ .vm-mic.vm-on,.vm-fab.vm-on,.m-ic.vm-on,.icon-btn.vm-on{animation:none} }
+  @media print{ .vm-fab,.vm-fabhelp,#vmBubble,.vm-mic,#mVmMic,#tVmMic,#tVmHelp{display:none!important} }
 
   /* ---------- Heads Up: one message button per class (Remind / Send link) ---------- */
   .hm-menu{position:fixed;z-index:90;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;min-width:200px;max-width:min(92vw,300px)}
@@ -5435,7 +5436,7 @@ var _persistQuiet = false, _noticeT = 0;
 let saveFailing = false, _saveWarnAt = 0;
 function saveHealthChanged(){ try{ if(typeof setDriveStatus==='function') setDriveStatus((typeof driveStatusTxt==='string' && driveStatusTxt) || 'not connected'); else if(typeof updateDriveBtn==='function') updateDriveBtn(); if(window.updMSync) updMSync(); }catch(e){} }
 function persist(){
-  try{ if(typeof stampChanges==='function') stampChanges(); }catch(e){}
+  try{ if(typeof stampChanges==='function') stampChanges(); }catch(e){ logErr('stamp changes',e); }
   try{
     localStorage.setItem(KEY, JSON.stringify(S));
     if(saveFailing){ saveFailing = false; storageOK = true; saveHealthChanged(); try{ toast('Saving works again on this device'); }catch(e){} }
@@ -5459,7 +5460,7 @@ function persist(){
    housekeeping saves (persistLazy) stay quiet, and nothing is sent while Tala / Tanpura plays. */
 function syncNoticeSoon(){
   clearTimeout(_noticeT);
-  _noticeT = setTimeout(()=>{ try{ if(!gToken || tpPlaying || talaPlaying) return; scheduleSync(); }catch(e){} }, 250);
+  _noticeT = setTimeout(()=>{ try{ if(!gToken || tpPlaying || talaPlaying) return; scheduleSync(); }catch(e){ logErr('schedule sync',e); } }, 250);
 }
 let _persistLazyTimer = null;
 // A debounced version of persist() for low-priority state changes (last-viewed pane, filter
@@ -5553,7 +5554,7 @@ S.recordingAlbums ||= [];
 S.meta.weekSkip ||= {};
 S.classes.forEach(cl=>cl.mat ||= {});
 // fees are stamped once the fee rules further down have loaded (calling it this early could stop the app from starting)
-try{ stampFees(S); }catch(e){ setTimeout(()=>{ try{ stampFees(S); persistLazy(); }catch(_){} }, 0); }
+try{ stampFees(S); }catch(e){ setTimeout(()=>{ try{ stampFees(S); persistLazy(); }catch(_){ logErr('fee stamp retry',_); } }, 0); }
 
 /* ---------- shared media store (IndexedDB) — larger binary files (PDFs, and later recordings) that live on this device only, separate from the Drive-synced JSON above ---------- */
 const MEDIA_DB_NAME = 'ragaMediaDB', MEDIA_DB_VERSION = 1, MEDIA_STORE = 'files';
@@ -5612,20 +5613,6 @@ async function mediaExistsLocally(key){
 // most of what's inside is already-compressed audio/video/PDF, so real compression would barely
 // help and isn't worth pulling in another library for. Produces a standard, valid ZIP file
 // that any unzip tool (Windows, macOS, Android, anywhere) can open normally.
-function crc32(buf){
-  if(!crc32.table){
-    const table = [];
-    for(let n=0;n<256;n++){
-      let c=n;
-      for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1);
-      table[n]=c>>>0;
-    }
-    crc32.table = table;
-  }
-  let crc = 0xFFFFFFFF;
-  for(let i=0;i<buf.length;i++) crc = (crc>>>8) ^ crc32.table[(crc^buf[i]) & 0xFF];
-  return (crc ^ 0xFFFFFFFF) >>> 0;
-}
 function buildZipBlobU8(files){ // files: [{name, data: Uint8Array}] (own name: a later library helper is also called buildZipBlob and takes {name, blob})
   const encoder = new TextEncoder();
   const now = new Date();
@@ -6500,7 +6487,7 @@ function closeModal(id, fromPop){
   modalOpenCount = document.querySelectorAll('.modal-backdrop.open').length;
   if(id!=='m-reminder') huAfterClose();
   if(modalOpenCount===0) huAutoSoon(900);
-  if(syncHeld && typeof formOpen==='function' && !formOpen()){ syncHeld=false; setTimeout(()=>{ try{ syncNow(true); }catch(e){} }, 400); }
+  if(syncHeld && typeof formOpen==='function' && !formOpen()){ syncHeld=false; setTimeout(()=>{ try{ syncNow(true); }catch(e){ logErr('sync after closing a pop-up',e); } }, 400); }
   if(modalOpenCount===0){
     document.body.classList.remove('modal-lock');
     document.body.style.top = '';
@@ -6945,7 +6932,7 @@ function openStudentModal(id){
   const flexible = st && st.time==='Flexible';
   $('#fTimeMode').value = flexible ? 'flexible' : 'specific';
   $('#fTime').value = st && !flexible ? st.time : '17:00';
-  $('#fDur').value = st ? String(st.dur) : '60';
+  $('#fDur').value = st ? String(st.dur||60) : '60';
   $('#fFee').value = st && st.cat==='Personal' ? st.fee : '';
   $('#fFeeOnline').value = st && st.cat==='Personal' && typeof st.feeOnline==='number' ? st.feeOnline : '';
   $('#fFeeRaga').value = st && st.cat==='RAGA' && st.feeRaga ? st.feeRaga : '';
@@ -7239,7 +7226,7 @@ $('#studentsTable thead').addEventListener('click',e=>{
   if(stuSortKey===k) stuSortDir*=-1; else { stuSortKey=k; stuSortDir=1; }
   renderStudents();
 });
-function esc(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 const AVCOLORS=['#2F7D5B','#7C3AED','#C05621','#0E7490','#B83280','#4A5568'];
 function avColor(name){ let h=0; for(let i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0; return AVCOLORS[h%AVCOLORS.length]; }
 function initials(name){ const p=String(name).trim().split(/\s+/); return ((p[0]?p[0][0]:'')+(p[1]?p[1][0]:'')).toUpperCase()||'?'; }
@@ -7335,7 +7322,7 @@ function renderProfile(){
   const head=$('#profileHead');
   head.innerHTML = avatarHTML(st.name,true)+
     '<div class="meta"><h3 style="font-size:1.3rem">'+esc(st.name)+'</h3>'+
-    '<div class="muted" style="font-size:.85rem;margin-top:3px">'+esc(st.mobile||'no mobile')+' · '+dayLabel(st.day)+' · '+fmtTime12(st.time)+' · '+st.dur+' min</div>'+
+    '<div class="muted" style="font-size:.85rem;margin-top:3px">'+esc(st.mobile||'no mobile')+' · '+(st.day?dayLabel(st.day):'Any day')+' · '+(st.time?fmtTime12(st.time):'flexible time')+' · '+(st.dur||60)+' min</div>'+
     '<div class="badges">'+
       '<span class="badge '+(st.cat==='RAGA'?'raga':'personal')+'">'+st.cat+'</span>'+
       '<span class="badge '+(st.mode==='Online'?'online':'offline')+'">'+esc(st.mode)+'</span>'+
@@ -8114,7 +8101,7 @@ $('#cRepBy').addEventListener('change',toggleRepeatFields);
 function autofillFromPrimary(){
   const st = sById($('#cStu1').value);
   if(!st) return;
-  $('#cDur').value = String(st.dur);
+  $('#cDur').value = String(st.dur||60);
   $('#cMode').value = st.mode;
   if(!clsFixTime){ $('#cTime').value = (st.time && st.time!=='Flexible') ? st.time : ''; }
   if(!clsFixDate){ const nd=nextUsualDate(st); if(nd) $('#cDate').value=nd; }
@@ -9706,7 +9693,7 @@ function calPeriodStats(from,to){
     if(c.kind==='own-lesson' || c.date<from || c.date>=to || !calEventVisible(c)) return;   // your own lessons aren't teaching; legend filters apply
     const st=sessionStatus(c);
     if(st==='cancelled' || isAbsentClass(c)){ r.off++; return; }            // not taught, not billed
-    if(st==='completed'){ r.done++; r.minDone+=c.dur; } else { r.left++; r.minLeft+=c.dur; }
+    if(st==='completed'){ r.done++; r.minDone+=(c.dur||60); } else { r.left++; r.minLeft+=(c.dur||60); }
     c.studentIds.forEach(id=>r.stu.add(id));      // who has a class in this period
     c.studentIds.forEach(sid=>{
       const stu=sById(sid); if(!stu) return;
@@ -10204,7 +10191,7 @@ function registerHTML(m){
   const body=rows.map((c,i)=>{
     const stt=c.studentIds.map(id=>firstName(id)+': '+c.att[id]).join(' · ');
     c.studentIds.forEach(id=>{ if(c.att[id]==='Completed') compl++; if(CANC.includes(c.att[id])) canc++; });
-    if(c.studentIds.some(id=>c.att[id]==='Completed')) mins+=c.dur;
+    if(c.studentIds.some(id=>c.att[id]==='Completed')) mins+=(c.dur||60);
     return '<tr><td>'+(i+1)+'</td><td>'+fmtDFull(c.date)+'</td><td>'+fmtTime12(c.time)+'</td>'+
       '<td>'+esc(c.studentIds.map(firstName).join(' & '))+'</td>'+
       '<td>'+(sessionCategory(c)==='raga'?'RAGA':'Personal')+'</td><td>'+esc(c.mode)+'</td>'+
@@ -10782,7 +10769,7 @@ function renderMyLessons(){
     const status = sessionStatus(c);
     tb.insertAdjacentHTML('beforeend','<tr style="cursor:pointer" data-mlopen="'+c.cid+'"><td class="muted o1">'+fmtD(c.date)+'</td>'+
       '<td class="num o6">'+fmtTime12(c.time)+'</td><td class="o7">'+esc(c.withWhom||'—')+'</td>'+
-      '<td class="r num o8">'+c.dur+' min</td>'+
+      '<td class="r num o8">'+(c.dur||60)+' min</td>'+
       '<td class="o9"><span class="badge '+(status==='completed'?'personal':status==='cancelled'?'archived':'own-lesson')+'">'+(c.ownStatus||'Scheduled')+'</span></td>'+
       '<td class="r num o2">'+(c.feeAmount!=null ? RUPEE.format(c.feeAmount) : (c.ownStatus==='Completed' ? '<span class="ml-fee"><button class="btn tiny gold" data-mlfee="'+c.cid+'">&#8377; Add fee</button></span>' : '—'))+(c.feeReceiptName ? '<button class="receipt-icon-btn" data-mlreceipt="'+c.cid+'" title="View receipt: '+esc(c.feeReceiptName)+'"><svg viewBox="0 0 24 24"><path d="M21.4 11.5l-8.5 8.5a4.95 4.95 0 01-7-7l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3l7.8-7.8"/></svg></button>' : '')+'</td>'+
       '<td class="r o3"><button class="btn tiny" data-mledit="'+c.cid+'">Manage</button></td></tr>');
@@ -13804,19 +13791,19 @@ function restoreDeletedItem(kind, id){
 async function purgeDeletedItem(kind, id){
   if(kind==='recording'){
     const r = S.recordings.find(x=>x.id===id); if(!r) return;
-    try{ await mediaDelete('recording-audio:'+id); }catch(e){}
+    try{ await mediaDelete('recording-audio:'+id); }catch(e){ logErr('delete stored recording audio',e); }
     if(r.driveFileId) driveDeleteFile(r.driveFileId);
     S.recordings = S.recordings.filter(x=>x.id!==id);
     tombstone(id);
   } else if(kind==='notation'){
     const n = S.notations.find(x=>x.id===id); if(!n) return;
-    if(n.hasPdf){ try{ await mediaDelete('notation-pdf:'+id); }catch(e){} }
+    if(n.hasPdf){ try{ await mediaDelete('notation-pdf:'+id); }catch(e){ logErr('delete stored notation PDF',e); } }
     if(n.driveFileId) driveDeleteFile(n.driveFileId);
     S.notations = S.notations.filter(x=>x.id!==id);
     tombstone(id);
   } else if(kind==='talaVideo'){
     const v = S.talaExports.find(x=>x.id===id); if(!v) return;
-    try{ await mediaDelete('tala-video:'+id); }catch(e){}
+    try{ await mediaDelete('tala-video:'+id); }catch(e){ logErr('delete stored tala video',e); }
     if(v.driveFileId) driveDeleteFile(v.driveFileId);
     S.talaExports = S.talaExports.filter(x=>x.id!==id);
     tombstone(id);
@@ -13955,11 +13942,11 @@ $('#fullRestoreFile').addEventListener('change', async ()=>{
       tx.objectStore(MEDIA_STORE).clear();
       tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);
     });
-    let restored = 0;
+    let restored = 0, mediaFailed = 0;
     let mediaMeta = {};
     const metaEntry = entries.find(en=>en.name==='media-meta.json');
     if(metaEntry){
-      try{ mediaMeta = JSON.parse(new TextDecoder().decode(metaEntry.data)); }catch(e){}
+      try{ mediaMeta = JSON.parse(new TextDecoder().decode(metaEntry.data)); }catch(e){ logErr('read media list in backup',e); }
     }
     for(const en of entries){
       if(!en.name.startsWith('media/')) continue;
@@ -13972,12 +13959,12 @@ $('#fullRestoreFile').addEventListener('change', async ()=>{
         const blob = mimeType ? new Blob([en.data], {type:mimeType}) : new Blob([en.data]);
         await mediaPut(key, blob, {mimeType, size:blob.size});
         restored++;
-      }catch(e){}
+      }catch(e){ mediaFailed++; logErr('restore media file '+key, e); }
     }
     S = newS; upgradeRestored();
     persist();
     renderAll();
-    toast('Restored from backup — '+restored+' media files recovered locally (anything with a Drive link will re-sync automatically)');
+    toast('Restored from backup — '+restored+' media files recovered locally (anything with a Drive link will re-sync automatically)'+(mediaFailed?' \u2014 '+mediaFailed+' could not be restored (see Sync info)':''));
   }catch(e){
     toast('Restore failed: '+(e&&e.message||'unknown error'));
   }
@@ -14151,7 +14138,7 @@ $('#importMerge').addEventListener('click',()=>{
   if(!pendingImport) return;
   const snapshot=JSON.parse(JSON.stringify(S));
   const st=mergeData(pendingImport);
-  try{ stampBaseline(); }catch(e){}
+  try{ stampBaseline(); }catch(e){ logErr('stamp baseline',e); }
   pendingImport=null;
   closeModal('m-import');
   undoToast('Merged — '+st.added+' added, '+st.updated+' updated, '+st.unchanged+' unchanged', ()=>{ S=snapshot; });
@@ -14225,7 +14212,7 @@ var _stampPrev=null, _metaPrev=null, hlcLast=0, clockOffset=0;
 try{ hlcLast=+localStorage.getItem(KEY+'.hlc')||0; clockOffset=+localStorage.getItem(KEY+'.clkoff')||0; }catch(e){}
 function hlcNow(){ const t=Math.max(Date.now()+clockOffset, hlcLast+1); hlcLast=t; return t; }
 function observeHlc(t){ if(typeof t==='number' && t>hlcLast && t<Date.now()+clockOffset+86400000) hlcLast=t; }   // never run behind an edit we have seen (a clock more than a day ahead is ignored)
-function saveHlc(){ try{ localStorage.setItem(KEY+'.hlc', String(hlcLast)); }catch(e){} }
+function saveHlc(){ try{ localStorage.setItem(KEY+'.hlc', String(hlcLast)); }catch(e){ logErr('save sync clock',e); } }
 function sampleServerClock(serverMs, t0, t1){            // Drive stamps every upload with its own time: compare with ours
   if(!(serverMs>0) || t1-t0>4000) return;
   const off=Math.round(serverMs-(t0+t1)/2); if(Math.abs(off)>7*86400000) return;
@@ -14309,8 +14296,8 @@ function saveLocalBackup(reason, jsonText){
   try{
     const json=jsonText||JSON.stringify(S), rq=indexedDB.open('ragaSyncBackups',1);
     rq.onupgradeneeded=()=>{ rq.result.createObjectStore('b',{keyPath:'ts'}); };
-    rq.onsuccess=()=>{ try{ const db=rq.result, tx=db.transaction('b','readwrite'), st=tx.objectStore('b'); st.put({ts:Date.now(),reason:reason||'',json:json}); const ks=st.getAllKeys(); ks.onsuccess=()=>{ ks.result.sort((a,b)=>a-b).slice(0,-SYNC_BACKUP_KEEP).forEach(k=>st.delete(k)); }; tx.oncomplete=()=>{ db.close(); try{ refreshSyncInfoIfOpen(); }catch(e){} }; }catch(e){} };
-  }catch(e){}
+    rq.onsuccess=()=>{ try{ const db=rq.result, tx=db.transaction('b','readwrite'), st=tx.objectStore('b'); st.put({ts:Date.now(),reason:reason||'',json:json}); const ks=st.getAllKeys(); ks.onsuccess=()=>{ ks.result.sort((a,b)=>a-b).slice(0,-SYNC_BACKUP_KEEP).forEach(k=>st.delete(k)); }; tx.oncomplete=()=>{ db.close(); try{ refreshSyncInfoIfOpen(); }catch(e){} }; }catch(e){ logErr('local backup copy',e); } };
+  }catch(e){ logErr('local backup copy',e); }
 }
 function listLocalBackups(){
   return new Promise(res=>{
@@ -14327,6 +14314,14 @@ var syncLogArr=[]; try{ syncLogArr=JSON.parse(localStorage.getItem(KEY+'.synclog
 function syncLog(m){
   syncLogArr.push({t:Date.now(), m:String(m)}); if(syncLogArr.length>50) syncLogArr=syncLogArr.slice(-50);
   clearTimeout(syncLog._h); syncLog._h=setTimeout(()=>{ try{ localStorage.setItem(KEY+'.synclog', JSON.stringify(syncLogArr)); }catch(e){} },1200);
+}
+/* A quiet problem note: shown in Sync info next to the sync log. Never throws, and the same place is noted at most once every 30 seconds. */
+var _logErrAt={};
+function logErr(where, e){
+  try{
+    const now=Date.now(); if(_logErrAt[where] && now-_logErrAt[where]<30000) return; _logErrAt[where]=now;
+    syncLog('Problem in '+where+': '+String((e && e.message) || e || 'unknown').slice(0,140));
+  }catch(_){}
 }
 var lastSyncAt=0, lastSyncErr='', lastDevices=[];
 try{ lastSyncAt=+localStorage.getItem(KEY+'.lastSync')||0; }catch(e){}
@@ -14379,7 +14374,7 @@ function applyLocalCopy(json, label){
   S=R; upgradeRestored();
   S.meta.deletedIds=tomb; if(keepMod!==undefined) S.meta.driveModified=keepMod; if(snapDate) S.meta.lastSnapshotDate=snapDate;
   S.seq=S.seq||{}; Object.keys(seq).forEach(k=>{ S.seq[k]=Math.max(S.seq[k]||1, seq[k]||1); });
-  persist(); try{ renderAll(); }catch(e){} try{ renderNavBadge(); }catch(e){} try{ refreshHeadsUpIfOpen(); }catch(e){}
+  persist(); try{ renderAll(); }catch(e){ logErr('redraw after restore',e); } try{ renderNavBadge(); }catch(e){} try{ refreshHeadsUpIfOpen(); }catch(e){}
   syncLog('Restored the copy from '+label); scheduleSync();
   toast('Restored — it will sync to your other devices');
   return true;
@@ -14543,14 +14538,14 @@ function initTokenClient(){
       interactiveConnectInFlight=false;
       if(resp && resp.access_token && !google.accounts.oauth2.hasGrantedAllScopes(resp,'https://www.googleapis.com/auth/drive.file')){ resp={}; }
       // The same pass also covers Google Calendar (when it was asked for and given) — no second sign-in for it
-      if(resp && resp.access_token && gcalOn() && google.accounts.oauth2.hasGrantedAllScopes(resp, GCAL_SCOPE)){ try{ gcalAdoptToken(resp); }catch(e){} }
+      if(resp && resp.access_token && gcalOn() && google.accounts.oauth2.hasGrantedAllScopes(resp, GCAL_SCOPE)){ try{ gcalAdoptToken(resp); }catch(e){ logErr('calendar token',e); } }
       if(resp && resp.access_token) setTimeout(driveRememberAccount, 1500);
       if(resp && resp.access_token && gToken && driveInitialRan){
         // just a renewed pass in the middle of a session: keep working, don't redo the start-of-session sync / Merge question
         tokCacheSave('drive',resp); gToken=resp.access_token; scheduleProactiveTokenRefresh(resp.expires_in);
         tokenWaiters.forEach(w=>w.resolve(true)); tokenWaiters=[];
         setDriveStatus('Connected');
-        try{ syncNow(true); }catch(e){}       // a renewed pass is a good moment to look at Drive again
+        try{ syncNow(true); }catch(e){ logErr('sync after token renew',e); }       // a renewed pass is a good moment to look at Drive again
         return;
       }
       if(resp && resp.access_token){
@@ -15090,7 +15085,7 @@ async function pushToDrive(){
       setCleanState(sent);                         // exactly what was uploaded: an edit typed meanwhile stays "waiting"
       syncLog('Saved this device’s file to Drive ('+Math.max(1,Math.round(body.length/1024))+' KB)');
       if(LEGACY_DUAL_WRITE && list.legacy){        // keep the old shared file current for a phone still on an older version
-        try{ const lr=await driveUpload(list.legacy.id, body); S.meta.driveModified=lr.modifiedTime; persist(); }catch(e){}
+        try{ const lr=await driveUpload(list.legacy.id, body); S.meta.driveModified=lr.modifiedTime; persist(); }catch(e){ logErr('update older shared Drive file',e); }
       }
       if(S.meta.pendingDriveDeletes && S.meta.pendingDriveDeletes.length) flushPendingDriveDeletes();
       if(S.meta.lastSnapshotDate!==TODAY){
@@ -15099,7 +15094,7 @@ async function pushToDrive(){
           S.meta.lastSnapshotDate=TODAY;
           persist();
           pruneSnapshots();
-        }catch(e){}
+        }catch(e){ logErr('daily Drive snapshot',e); }
       }
     }
     if(!syncHeld){ if(localIsClean()) noteSynced(); setDriveStatus('Synced just now'); }
@@ -15108,7 +15103,7 @@ async function pushToDrive(){
     lastSyncErr=plainSyncError(e); syncLog('Problem: '+lastSyncErr);
     if(e.message!=='auth') setDriveStatus(navigator.onLine===false?'Offline — will sync when back online':'Sync error — will retry automatically', 'var(--gold-ink)');
   }
-  finally{ if(release){ try{ release(); }catch(e){} } }
+  finally{ if(release){ try{ release(); }catch(e){ logErr('release sync lock',e); } } }
   driveBusy=false;
   try{ refreshSyncInfoIfOpen(); }catch(e){}
   if(!failed && (syncAgain || !localIsClean())){ syncAgain=false; scheduleSync(); }     // something was typed while syncing: send it next
@@ -15155,7 +15150,7 @@ function formOpen(){ return Array.from(document.querySelectorAll('.modal-backdro
 // True when no sync step is half-done: alerts (Heads Up, "not updated") wait for this so they never speak from old data.
 function syncSettled(){ return !(initialSyncBusy || driveBusy || pullBusy || mergeBusy || syncHeld); }
 function afterRemoteChange(){
-  try{ renderAll(); }catch(e){}
+  try{ renderAll(); }catch(e){ logErr('redraw after Drive change',e); }
   try{ renderNavBadge(); }catch(e){}
   try{ refreshHeadsUpIfOpen(); }catch(e){}
   try{ const u=$('#m-unupdated'); if(u && u.classList.contains('open')) renderUnupdatedList(); }catch(e){}
@@ -16038,9 +16033,9 @@ async function tpSaveStoredLoop(key, e){
     await c.put(tpStoreKeyUrl(key), new Response(pcm.buffer, {headers:{'content-type':'application/octet-stream','x-tp-meta':JSON.stringify(meta)}}));
     let list = []; try{ list = JSON.parse(localStorage.getItem('raga.tpLoops')||'[]'); }catch(x){}
     list = list.filter(k=>k!==key); list.push(key);
-    while(list.length > 8){ const old = list.shift(); try{ await c.delete(tpStoreKeyUrl(old)); }catch(x){} }
+    while(list.length > 8){ const old = list.shift(); try{ await c.delete(tpStoreKeyUrl(old)); }catch(x){ logErr('old tanpura loop cleanup',x); } }
     try{ localStorage.setItem('raga.tpLoops', JSON.stringify(list)); }catch(x){}
-  }catch(x){}
+  }catch(x){ logErr('save tanpura loop',x); }
 }
 // Only prepare what is still wanted (the scale/settings showing now), one at a time, so quickly
 // changing settings never piles up work on the phone.
@@ -17582,27 +17577,6 @@ if($('#cTopic')){
   $('#topicHwBlock').addEventListener('click', e=>{ if(e.target.closest('[data-samelast="topic"]')) setTimeout(()=>{ clsRenderNotLinks(); try{ clsRefreshLastNot(); }catch(e2){} }, 0); });
 }
 /* ---- student profile: Repertoire ---- */
-function renderRepertoire(st){
-  const panel = $('#profRepPanel'); if(!panel || !st) return;
-  const items = notActive().map(n=>{ const t = notTaughtInfo(n.id).find(o=>o.sid===st.id); return (t || notLearnt(st,n.id)) ? {n, t} : null; }).filter(Boolean);
-  if(!items.length){ panel.style.display = 'none'; return; }
-  panel.style.display = '';
-  const learnt = items.filter(x=>notLearnt(st, x.n.id)).length;
-  $('#profRepHint').textContent = items.length+' notation'+(items.length===1?'':'s')+' · '+learnt+' learnt';
-  $('#profRepAll').textContent = learnt===items.length ? 'Unmark all' : 'Mark all learnt';
-  const order = t=>{ const i = NOTATION_TYPES.indexOf(t); return i<0 ? 99 : i; };
-  items.sort((a,b)=> order(a.n.type)-order(b.n.type) || (a.n.title||'').localeCompare(b.n.title||''));
-  let html = '', last = null;
-  items.forEach(({n,t})=>{
-    const g = n.type || 'Other';
-    if(g!==last){ last = g; html += '<div class="rep-type">'+esc(g)+'</div>'; }
-    const on = notLearnt(st, n.id);
-    html += '<div class="rep-row"><button type="button" class="rep-title" data-opennot="'+n.id+'">'+esc(n.title)+'<small>'+[n.raga,n.tala].filter(Boolean).map(esc).join(' · ')+'</small></button>'+
-      '<span class="rep-meta">'+(t ? t.n+' class'+(t.n===1?'':'es')+' · '+(t.first===t.last?fmtD(t.first):fmtD(t.first)+' → '+fmtD(t.last)) : '')+'</span>'+
-      '<button type="button" class="nv-learnt'+(on?' on':'')+'" data-replearnt="'+n.id+'" aria-pressed="'+on+'">'+(on?'&#10003; Learnt':'Mark learnt')+'</button></div>';
-  });
-  $('#profRepList').innerHTML = html;
-}
 document.addEventListener('click', e=>{
   if(e.target.closest('#profRepAll') && profileId){
     const st = sById(profileId), ids = repAllItems(st).map(x=>x.key);
@@ -18418,17 +18392,20 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
     try{ r.start(); }catch(e){ endListen(); say('Voice couldn’t start — try again', {bad:1}); }
   }
 
-  /* ---- floating mic + help button ---- */
-  const fab = document.createElement('button'); fab.type = 'button'; fab.id = 'vmFab'; fab.className = 'vm-fab';
-  fab.setAttribute('aria-label','Voice commands — tap and speak'); fab.setAttribute('aria-pressed','false'); fab.title = 'Voice commands — tap and speak'; fab.innerHTML = MIC;
-  const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'vm-fabhelp'; hb.textContent = '?'; hb.setAttribute('aria-label','What can I say?'); hb.title = 'What can I say?';
-  document.body.appendChild(fab); document.body.appendChild(hb);
-  fab.addEventListener('click', ()=>start('cmd', null, fab));
-  hb.addEventListener('click', ()=>vhOpen());
-  { const mrow = document.querySelector('#mTools .m-row'), mth = document.getElementById('mTheme');
-    if(mrow){ const mh = document.createElement('button'); mh.type = 'button'; mh.className = 'm-ic'; mh.id = 'mVmHelp';
-      mh.setAttribute('aria-label','What can I say?'); mh.title = 'What can I say?'; mh.innerHTML = '<b style="font-size:1.05rem;line-height:1">?</b>';
-      mrow.insertBefore(mh, mth); mh.addEventListener('click', ()=>vhOpen()); } }
+  /* ---- voice commands: a mic and a help button in the top bar (no floating buttons, so nothing is covered) ---- */
+  function vmBtn(cls, id, label, html){ const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.id = id; b.setAttribute('aria-label', label); b.title = label; b.innerHTML = html; return b; }
+  { const mrow = document.querySelector('#mTools .m-row'), mth = document.getElementById('mTheme');       // phone: search · mic · ? · theme · +
+    if(mrow){
+      const mic = vmBtn('m-ic','mVmMic','Voice commands \u2014 tap and speak',MIC); mic.setAttribute('aria-pressed','false');
+      const mh = vmBtn('m-ic','mVmHelp','What can I say?','<b style="font-size:1.05rem;line-height:1">?</b>');
+      mrow.insertBefore(mic, mth); mrow.insertBefore(mh, mth);
+      mic.addEventListener('click', ()=>start('cmd', null, mic)); mh.addEventListener('click', ()=>vhOpen()); } }
+  { const tb = document.querySelector('.top-actions'), tth = document.getElementById('themeToggle');       // laptop and tablet: next to the theme button
+    if(tb && tth){
+      const mic = vmBtn('btn icon-btn t-only','tVmMic','Voice commands \u2014 tap and speak',MIC); mic.setAttribute('aria-pressed','false');
+      const hb = vmBtn('btn icon-btn t-only','tVmHelp','What can I say?','<b style="font-size:1.05rem;line-height:1">?</b>');
+      tb.insertBefore(mic, tth); tb.insertBefore(hb, tth);
+      mic.addEventListener('click', ()=>start('cmd', null, mic)); hb.addEventListener('click', ()=>vhOpen()); } }
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && rec){ endListen(); bub.classList.remove('on'); } }, true);
 
   /* ---- "What can I say?" list ---- */
@@ -20267,7 +20244,7 @@ $('#annotClearPage').addEventListener('click', async ()=>{
 async function annotSaveCurrentPage(silent){
   const canvas = $('#annotDrawCanvas');
   if(!annotStrokes.length){
-    try{ await mediaDelete('notation-annotation:'+annotNotationId+':'+annotCurrentPage); }catch(e){}
+    try{ await mediaDelete('notation-annotation:'+annotNotationId+':'+annotCurrentPage); }catch(e){ logErr('delete stored annotation',e); }
     return;
   }
   const blob = await new Promise(res=>canvas.toBlob(res,'image/png'));
@@ -21405,7 +21382,7 @@ async function onRecordingStopped(){
   stopMicStream();
   const mime = (recRecorder && recRecorder.mimeType) || 'audio/webm';
   let rawBlob = new Blob(recChunks, {type: mime});
-  if(recBackupDone){ try{ await recBackupDone; }catch(e){} }
+  if(recBackupDone){ try{ await recBackupDone; }catch(e){ logErr('recording backup copy',e); } }
   if(recInterrupted && recBackupChunks.length){
     // The audio engine was interrupted mid-take, so the mixed recording may be missing the voice from that point.
     // The mic-only backup ran separately and kept capturing, so keep that one — the full voice is preserved.
