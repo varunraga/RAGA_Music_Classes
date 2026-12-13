@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12i -->
+<!-- Build: 2027-01-12j -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -287,7 +287,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   /* ---------- calendar ---------- */
   .cal-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
   .cal-swipe-hint{display:none;font-size:.72rem;color:var(--muted);text-align:center;padding:4px 0 8px}
-  .cal-grid{display:grid;grid-template-columns:58px repeat(7,1fr);border-top:1px solid var(--line-soft);min-width:828px}
+  .cal-grid{--calgut:58px;display:grid;grid-template-columns:var(--calgut) repeat(7,1fr);border-top:1px solid var(--line-soft);min-width:828px}
   .cal-grid .head{padding:10px 6px;text-align:center;font-size:.78rem;font-weight:700;border-bottom:1px solid var(--line);border-left:1px solid var(--line-soft)}
   .cal-grid .head small{display:block;color:var(--muted);font-weight:500;font-size:.72rem;margin-top:2px}
   .cal-grid .head.today{color:var(--gold-ink);font-weight:800}
@@ -1815,6 +1815,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rs-seg.scroll{overflow-x:auto;scrollbar-width:none}
   .rs-seg.scroll::-webkit-scrollbar{display:none}
   .cal-now-tag{position:absolute;right:5px;transform:translateY(-50%);z-index:6;background:#D70015;color:#fff;font-size:.64rem;font-weight:800;line-height:1;padding:3px 5px;border-radius:5px;white-space:nowrap;pointer-events:none}
+  @media (max-width:760px){ .cal-grid{--calgut:78px;min-width:848px} }   /* phone: a wider time column so the red now-time (e.g. 10:36 AM) is not cut off */
   /* classes whose time has passed but still have no status */
   .cal-ev.needs-status,.mcal .chip.needs-status{border:1.5px dashed #D97706!important}
   .ns-badge{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#D97706;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3}
@@ -9993,7 +9994,7 @@ function renderCalendar(){
       if(e-h>=1){
         const band=document.createElement('div'); band.className='cal-band';
         const ti=(TODAY>=mon && TODAY<wkEnd) ? daysBetween(mon,TODAY) : -1;
-        if(ti>=0){ const x0='calc(58px + (100% - 58px) * '+ti+' / 7)', x1='calc(58px + (100% - 58px) * '+(ti+1)+' / 7)', red='var(--today-tint)';
+        if(ti>=0){ const x0='calc(var(--calgut) + (100% - var(--calgut)) * '+ti+' / 7)', x1='calc(var(--calgut) + (100% - var(--calgut)) * '+(ti+1)+' / 7)', red='var(--today-tint)';
           band.style.background='linear-gradient(to right, transparent '+x0+', '+red+' '+x0+', '+red+' '+x1+', transparent '+x1+'), var(--card)'; }
         band.innerHTML='<span>'+hourShort(h)+' \u2013 '+hourShort(e)+' \u00b7 free \u25BE</span>'; band.title='Tap to show every hour';
         band.addEventListener('click',()=>{ calShowAllHours=true; renderCalendar(); });
