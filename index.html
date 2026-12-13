@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12k -->
+<!-- Build: 2027-01-12l -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2530,6 +2530,9 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   @media (max-width:600px){ .rl-line{flex-direction:column;align-items:flex-start;gap:4px} .rl-lbl{flex:none} }
   /* Build 2027-01-03t: Send class materials */
   .sm-modal{max-width:560px}
+  .sm-folder{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:.84rem}
+  .sm-folder .sm-fn{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+  .sm-folder .btn{min-height:36px}
   .sm-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:3px}
   .sm-tag{display:inline-block;font-size:.76rem;font-weight:700;line-height:1.2;padding:2px 8px;border-radius:999px}
   .sm-tag.dl{background:rgba(34,139,60,.14);color:#17692f}
@@ -4577,6 +4580,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
 <div class="modal-backdrop" id="m-send">
   <div class="modal nf-modal pf-modal sm-modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
     <div class="nf-head"><h3 id="smTitle">Send class materials</h3><div class="nf-sub" id="smSub"></div></div>
+    <div class="sm-folder" id="smFolder" style="display:none"></div>
     <div id="smBody"></div>
     <div class="modal-foot"><div class="sm-info"><div class="sm-status" id="smStatus"></div></div><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
   </div>
@@ -19475,10 +19479,18 @@ document.addEventListener('click', e=>{ if(e.target.closest('#dbStarBtn')) dbSta
 const SM_DL_KEY = 'raga.dlRecord';
 function smRecAll(){ try{ const o = JSON.parse(localStorage.getItem(SM_DL_KEY)||'{}'); return o && typeof o==='object' ? o : {}; }catch(_){ return {}; } }
 function smRecSave(o){ try{ localStorage.setItem(SM_DL_KEY, JSON.stringify(o)); }catch(_){} }
-function smRecAdd(pairs){ if(!pairs.length) return; const all = smRecAll(), at = Date.now(); pairs.forEach(p=>{ all[p.it.key] = {name:p.f.name, at, size:p.f.size, mt:(p.it.kind==='not' && p.it.obj.driveModifiedTime) || null}; }); smRecSave(all); }
+function smRecAdd(pairs){ if(!pairs.length) return; const all = smRecAll(), at = Date.now(); pairs.forEach(p=>{ all[p.it.key] = {name:p.name||p.f.name, at, size:p.f.size, mt:(p.it.kind==='not' && p.it.obj.driveModifiedTime) || null}; }); smRecSave(all); }
 // 'new' = not downloaded here, 'dl' = downloaded and unchanged, 'chg' = downloaded, but the file has changed since
 function smState(it){
-  const rec = smRecAll()[it.key]; if(!rec) return 'new';
+  const rec = smRecAll()[it.key];
+  if(smFolderActive()){
+    const fi = smFolderInfo.get(it.key); if(!fi) return 'new';
+    let changed = false;
+    if(smSizes.has(it.key)) changed = smSizes.get(it.key) !== fi.size;
+    else if(it.kind==='not' && it.obj.driveModifiedTime && rec && rec.mt) changed = rec.mt !== it.obj.driveModifiedTime;
+    return changed ? 'chg' : 'dl';
+  }
+  if(!rec) return 'new';
   let changed = false;
   if(it.kind==='not' && it.obj.driveModifiedTime && rec.mt) changed = rec.mt !== it.obj.driveModifiedTime;
   else if(smSizes.has(it.key) && rec.size) changed = smSizes.get(it.key) !== rec.size;
@@ -19489,14 +19501,80 @@ function smTagHTML(it){
   if(!it || it.off) return '';
   const st = smState(it); if(st==='new') return '';
   if(st==='chg') return '<span class="sm-tags"><span class="sm-tag chg">Changed since you downloaded it</span></span>';
-  const rec = smRecAll()[it.key];
-  return '<span class="sm-tags"><span class="sm-tag dl">Downloaded on this device &middot; '+esc(smDateLabel(rec.at))+'</span><a href="#" class="sm-forget" data-smforget="'+esc(it.key)+'">Forget</a></span>';
+  const rec = smRecAll()[it.key], fi = smFolderActive() ? smFolderInfo.get(it.key) : null;
+  return '<span class="sm-tags"><span class="sm-tag dl">Downloaded on this device &middot; '+esc(smDateLabel(rec && rec.at ? rec.at : (fi ? fi.mtime : Date.now())))+'</span>'+(fi ? '' : '<a href="#" class="sm-forget" data-smforget="'+esc(it.key)+'">Forget</a>')+'</span>';
 }
 // files already on this device are left unticked; files that changed since are ticked
 function smApplyRecord(){ smItems.forEach(it=>{ if(it.off) return; const st = smState(it); if(st==='dl') it.on = false; else if(st==='chg') it.on = true; }); }
-function smNoteSize(it, size){
-  const before = smState(it); smSizes.set(it.key, size); const after = smState(it);
+function smNoteSize(it, size, name){
+  const before = smState(it); smSizes.set(it.key, size); if(name) smNames.set(it.key, name); const after = smState(it);
+  if(smFolderActive()) smFolderScanSoon();
   if(before!==after){ if(after==='chg') it.on = true; smRender(); }
+}
+
+/* ---- Save to a folder (desktop Chrome and Edge only): downloads are written into one chosen folder, replacing a file of the same name ---- */
+const SM_FOLDER_OK = typeof window.showDirectoryPicker === 'function';
+let smDir = null, smDirLoaded = false, smDirPerm = false, smFolderInfo = new Map(), smNames = new Map(), smScanT = 0;
+function smIdb(){ return new Promise((res,rej)=>{ const q = indexedDB.open('raga-folder',1); q.onupgradeneeded = ()=>q.result.createObjectStore('h'); q.onsuccess = ()=>res(q.result); q.onerror = ()=>rej(q.error); }); }
+async function smHandleGet(){ const db = await smIdb(); return new Promise((res,rej)=>{ const q = db.transaction('h').objectStore('h').get('dir'); q.onsuccess = ()=>res(q.result||null); q.onerror = ()=>rej(q.error); }); }
+async function smHandlePut(h){ const db = await smIdb(); return new Promise((res,rej)=>{ const t = db.transaction('h','readwrite'); h ? t.objectStore('h').put(h,'dir') : t.objectStore('h').delete('dir'); t.oncomplete = ()=>res(); t.onerror = ()=>rej(t.error); }); }
+function smFolderActive(){ return !!(smDir && smDirPerm); }
+async function smPermCheck(ask){
+  if(!smDir) return false;
+  try{ let q = await smDir.queryPermission({mode:'readwrite'}); if(q!=='granted' && ask) q = await smDir.requestPermission({mode:'readwrite'}); smDirPerm = q==='granted'; }catch(_){ smDirPerm = false; }
+  return smDirPerm;
+}
+function smFolderRender(){
+  const box = $('#smFolder'); if(!box) return;
+  if(!SM_FOLDER_OK){ box.style.display = 'none'; return; }
+  box.style.display = '';
+  if(!smDir) box.innerHTML = '<span class="sm-fn">&#128193; Save downloads to a folder: <b>not set</b></span><button type="button" class="btn small" data-smfolder="choose">Choose folder</button>';
+  else if(smDirPerm) box.innerHTML = '<span class="sm-fn">&#128193; Saving downloads to folder: <b>'+esc(smDir.name)+'</b></span><button type="button" class="btn small" data-smfolder="choose">Change folder</button><button type="button" class="btn small" data-smfolder="stop">Stop using folder</button>';
+  else box.innerHTML = '<span class="sm-fn">&#128193; Folder <b>'+esc(smDir.name)+'</b> needs your permission again</span><button type="button" class="btn small gold" data-smfolder="allow">Allow</button><button type="button" class="btn small" data-smfolder="choose">Change folder</button><button type="button" class="btn small" data-smfolder="stop">Stop using folder</button>';
+}
+function smExpectName(it){ const rec = smRecAll()[it.key]; return smNames.get(it.key) || (rec && rec.name) || (it.kind==='not' && it.obj.pdfName ? smSafe(it.obj.pdfName) : null); }
+function smFolderScanSoon(){ clearTimeout(smScanT); smScanT = setTimeout(smFolderScan, 120); }
+// look for each file in the folder by name; a file counts as downloaded only if it is really there
+async function smFolderScan(setTicks){
+  if(!smFolderActive()){ smFolderInfo = new Map(); return; }
+  const info = new Map();
+  for(const it of smItems){
+    const name = smExpectName(it); if(!name || it.off){ continue; }
+    try{ const f = await (await smDir.getFileHandle(name)).getFile(); info.set(it.key, {size:f.size, mtime:f.lastModified, name}); }catch(_){ /* not in the folder */ }
+  }
+  smFolderInfo = info;
+  // starting ticks follow what is really in the folder; later checks never undo a tick you made
+  if(setTicks) smItems.forEach(it=>{ if(it.off) return; const st = smState(it); if(st==='dl') it.on = false; else if(st==='chg') it.on = true; else if(smRecAll()[it.key]) it.on = true; });
+  const keep = $('#smStatus').textContent; smRender(); if(!setTicks) $('#smStatus').textContent = keep;   // a re-check must not wipe the "Saved…" message
+}
+async function smFolderInit(){
+  if(!SM_FOLDER_OK){ smFolderRender(); return; }
+  if(!smDirLoaded){ smDirLoaded = true; try{ smDir = await smHandleGet(); }catch(_){ smDir = null; } }
+  if(smDir) await smPermCheck(false);
+  smFolderRender();
+  if(smFolderActive()) await smFolderScan(true);
+}
+$('#smFolder').addEventListener('click', async e=>{
+  const b = e.target.closest('[data-smfolder]'); if(!b) return; const act = b.dataset.smfolder;
+  if(act==='allow'){ if(await smPermCheck(true)){ smFolderRender(); await smFolderScan(true); } else toast('Folder access was not allowed'); return; }
+  if(act==='stop'){ smDir = null; smDirPerm = false; smFolderInfo = new Map(); try{ await smHandlePut(null); }catch(_){} smFolderRender(); smApplyRecord(); smRender(); toast('Downloads go to the browser’s Downloads folder again'); return; }
+  if(act==='choose'){
+    let h; try{ h = await window.showDirectoryPicker({id:'raga-shiksha-uploads', mode:'readwrite'}); }catch(err){ if(err && err.name!=='AbortError') $('#smStatus').textContent = 'The browser would not allow that folder. Pick a different one — for example a new folder named RAGA Shiksha uploads (not Downloads or Documents).'; return; }
+    smDir = h; smDirLoaded = true; try{ await smHandlePut(h); }catch(_){}
+    await smPermCheck(true); smFolderRender(); smItems.forEach(it=>{ if(!it.off){ const st = smState(it); if(st==='new' && smRecAll()[it.key]) it.on = true; } });
+    await smFolderScan(true); toast('Downloads will be saved to '+h.name);
+  }
+});
+// two files with the same name in one batch would overwrite each other in the folder, so the second one gets " - 2"
+function smUniqueNames(files){ const used = new Set(); return files.map(f=>{ let n = f.name, k = 2; const dot = n.lastIndexOf('.'), base = dot>0 ? n.slice(0,dot) : n, ext = dot>0 ? n.slice(dot) : ''; while(used.has(n.toLowerCase())) n = base+' - '+(k++)+ext; used.add(n.toLowerCase()); return n; }); }
+async function smWriteToFolder(files, pairs){
+  const names = smUniqueNames(files), saved = [], failed = [];
+  for(let i=0;i<files.length;i++){
+    $('#smStatus').textContent = 'Saving '+(i+1)+' of '+files.length+' to the folder…';
+    try{ const fh = await smDir.getFileHandle(names[i], {create:true}); const w = await fh.createWritable(); await w.write(files[i]); await w.close(); saved.push({...pairs[i], name:names[i]}); }
+    catch(err){ failed.push(names[i]); }
+  }
+  return {saved, failed};
 }
 function smPieces(c){ return clsEffIds(c).map(notById).filter(Boolean); }
 function smDirect(c){ return recActive().filter(r=>(r.classIds||[]).includes(c.cid)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); }
@@ -19509,7 +19587,7 @@ function smFileName(it, blob){
 }
 function smTodo(c){ const out=[]; c.studentIds.forEach(sid=>{ const m = matStatus(c,sid); if(c.att[sid]==='Completed' && m!=='sent' && m!=='na') out.push(sid); }); return out; }
 function openSendMaterials(c){
-  smClass = c; smBatch = 0; smBlobs = new Map(); smSizes = new Map(); smSkip = new Set(); smSheetDone = false; smSheetHide();
+  smClass = c; smBatch = 0; smBlobs = new Map(); smSizes = new Map(); smSkip = new Set(); smSheetDone = false; smSheetHide(); smFolderInfo = new Map(); smNames = new Map();
   smItems = [];
   smPieces(c).forEach(n=>smItems.push({key:'n:'+n.id, kind:'not', obj:n, on:false, off:!n.hasPdf}));
   smDirect(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'class', obj:r, on:true}));
@@ -19519,7 +19597,7 @@ function openSendMaterials(c){
   const canShare = !!(navigator.share && navigator.canShare);
   $('#smShare').style.display = canShare ? '' : 'none';
   $('#smShare').classList.toggle('gold', canShare); $('#smDownload').classList.toggle('gold', !canShare);
-  smRender(); openModal('m-send'); smPrefetch();
+  smRender(); openModal('m-send'); smPrefetch(); smFolderRender(); smFolderInit();
 }
 function smRender(){
   const it = smItems, nots = it.filter(x=>x.kind==='not'), cls = it.filter(x=>x.group==='class'), pc = it.filter(x=>x.group==='piece');
@@ -19545,7 +19623,7 @@ function smUpdateBtns(){
   $('#smDownload').disabled = $('#smShare').disabled = !ch.length;
 }
 // fetch the chosen files ahead of time, so Share opens straight away (phones only allow sharing right after a tap)
-function smFetch(it){ const fresh = !smBlobs.has(it.key); const p = smFetch0(it); if(fresh) p.then(f=>{ if(f) smNoteSize(it, f.size); }); return p; }
+function smFetch(it){ const fresh = !smBlobs.has(it.key); const p = smFetch0(it); if(fresh) p.then(f=>{ if(f) smNoteSize(it, f.size, f.name); }); return p; }
 function smFetch0(it){ if(!smBlobs.has(it.key)) smBlobs.set(it.key, (it.kind==='not' ? mediaGetWithDriveFallback('notation-pdf:'+it.obj.id, it.obj.driveFileId) : recMenuFetch(it.obj)).then(x=>x && x.blob ? new File([x.blob], smFileName(it, x.blob), {type:x.blob.type||'application/octet-stream'}) : null).catch(()=>null)); return smBlobs.get(it.key); }
 function smPrefetch(){ smChosen().forEach(smFetch); }
 $('#smBody').addEventListener('click', e=>{ const f = e.target.closest('[data-smforget]'); if(!f) return; e.preventDefault(); e.stopPropagation(); const all = smRecAll(); delete all[f.dataset.smforget]; smRecSave(all); smRender(); });
@@ -19568,10 +19646,11 @@ function smDupes(){ return smChosen().filter(x=>smState(x)==='dl'); }
 function smSheetHide(){ const sh = $('#smSheet'); if(sh) sh.classList.remove('open'); }
 function smSheetShow(kind){
   const N = smDupes().length, M = smChosen().length, rest = M-N, verb = kind==='share' ? 'share' : 'download';
-  $('#smSheetTitle').textContent = N+' of these '+M+(N===1 ? ' is' : ' are')+' already on this device';
+  const inFolder = kind==='download' && smFolderActive();
+  $('#smSheetTitle').textContent = N+' of these '+M+(N===1 ? ' is' : ' are')+(inFolder ? ' already in your folder' : ' already on this device');
   $('#smSheetSkip').style.display = rest>0 ? '' : 'none';
   $('#smSheetSkip').textContent = 'Skip '+(N===1 ? 'that 1' : 'those '+N)+' and '+verb+' the rest';
-  $('#smSheetAll').textContent = (kind==='share' ? 'Share' : 'Download')+' all '+M+' again';
+  $('#smSheetAll').textContent = inFolder ? 'Replace '+(N===1 ? 'that 1 file' : 'those '+N+' files')+' in the folder and download all '+M : (kind==='share' ? 'Share' : 'Download')+' all '+M+' again';
   $('#smSheet').dataset.kind = kind; $('#smSheet').classList.add('open');
 }
 function smGuard(kind){
@@ -19589,8 +19668,17 @@ function smSheetGo(skip){
 $('#smSheetSkip').addEventListener('click', ()=>smSheetGo(true));
 $('#smSheetAll').addEventListener('click', ()=>smSheetGo(false));
 async function smRunDownload(){
+  if(smDir && !smFolderActive()){ if(!(await smPermCheck(true))){ smFolderRender(); $('#smStatus').textContent = 'Allow the folder, or choose Stop using folder, then download again'; smSheetDone = false; return; } smFolderRender(); }
   const btn = $('#smDownload'); btn.disabled = true; $('#smStatus').textContent = 'Getting the files…';
   const {files, missing, pairs} = await smFiles();
+  if(smFolderActive()){
+    const {saved, failed} = await smWriteToFolder(files, pairs);
+    btn.disabled = false; smSkip = new Set(); smSheetDone = false;
+    if(saved.length){ smRecAdd(saved); await smFolderScan(); if(!failed.length) smMarkSent(); }
+    $('#smStatus').textContent = (saved.length ? 'Saved '+saved.length+' file'+(saved.length===1?'':'s')+' to '+smDir.name : 'Nothing was saved')+(failed.length ? ' · could not save: '+failed.join(', ')+' \u2014 is it open in another program?' : '')+(missing.length ? ' · not found: '+missing.join(', ') : '');
+    if(saved.length) toast('Saved '+saved.length+' to '+smDir.name);
+    return;
+  }
   for(let i=0;i<files.length;i++){
     $('#smStatus').textContent = 'Downloading '+(i+1)+' of '+files.length+'…';
     const url = URL.createObjectURL(files[i]); const a = document.createElement('a'); a.href = url; a.download = files[i].name;
