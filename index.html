@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12l -->
+<!-- Build: 2027-01-12m -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2533,6 +2533,15 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .sm-folder{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:.84rem}
   .sm-folder .sm-fn{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
   .sm-folder .btn{min-height:36px}
+  .sm-add{margin:10px 0 2px}
+  .sm-addp{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
+  .sm-addp input[type=search]{width:100%;min-height:44px;font-size:1rem;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg,#fff);color:var(--ink);box-sizing:border-box}
+  .sm-tabs{display:flex;gap:6px;margin:8px 0}
+  .sm-tabs button{flex:1;min-height:40px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font-weight:700;font-size:.86rem;cursor:pointer}
+  .sm-tabs button.on{background:var(--gold-bg-subtle);border-color:var(--gold,#e8890c)}
+  .sm-addlist{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .sm-addnote{font-size:.8rem;color:var(--muted);padding:6px 2px}
+  .sm-addfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
   .sm-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:3px}
   .sm-tag{display:inline-block;font-size:.76rem;font-weight:700;line-height:1.2;padding:2px 8px;border-radius:999px}
   .sm-tag.dl{background:rgba(34,139,60,.14);color:#17692f}
@@ -4582,6 +4591,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="nf-head"><h3 id="smTitle">Send class materials</h3><div class="nf-sub" id="smSub"></div></div>
     <div class="sm-folder" id="smFolder" style="display:none"></div>
     <div id="smBody"></div>
+    <div class="sm-add" id="smAdd"></div>
     <div class="modal-foot"><div class="sm-info"><div class="sm-status" id="smStatus"></div></div><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
   </div>
   <div class="sm-sheet" id="smSheet" role="dialog" aria-modal="true" aria-labelledby="smSheetTitle"><div class="sm-sheet-card"><b id="smSheetTitle"></b><button type="button" class="btn gold" id="smSheetSkip"></button><button type="button" class="btn" id="smSheetAll"></button><button type="button" class="btn" id="smSheetCancel">Cancel</button></div></div>
@@ -19496,6 +19506,11 @@ function smState(it){
   else if(smSizes.has(it.key) && rec.size) changed = smSizes.get(it.key) !== rec.size;
   return changed ? 'chg' : 'dl';
 }
+function smTagFor(x){
+  const t = smTagHTML(x); if(!x || x.group!=='extra') return t;
+  const rm = '<a href="#" class="sm-forget" data-smremove="'+esc(x.key)+'">Remove</a>';
+  return t ? t.replace(/<\/span>$/, rm+'</span>') : '<span class="sm-tags">'+rm+'</span>';
+}
 function smDateLabel(ts){ const d = new Date(ts), p = n=>String(n).padStart(2,'0'); return fmtD(d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())); }
 function smTagHTML(it){
   if(!it || it.off) return '';
@@ -19511,6 +19526,63 @@ function smNoteSize(it, size, name){
   if(smFolderActive()) smFolderScanSoon();
   if(before!==after){ if(after==='chg') it.on = true; smRender(); }
 }
+
+/* ---- Add other files to this send (not linked to the class) ---- */
+let smAddOpen = false, smAddTab = 'not', smAddQ = '', smAddSel = new Set();
+function smNextClass(c){
+  const now = Date.now(), ids = new Set(c.studentIds||[]);
+  return S.classes.filter(x=>x.cid!==c.cid && x.kind!=='own-lesson' && clsStartMs(x)>now && (x.studentIds||[]).some(i=>ids.has(i)) && !Object.values(x.att||{}).includes('Cancelled')).sort((a,b)=>clsStartMs(a)-clsStartMs(b))[0] || null;
+}
+function smAddCandidates(){
+  const have = new Set(smItems.map(x=>x.key)), q = smAddQ.trim().toLowerCase();
+  const nrows = list=>list.filter(n=>!have.has('n:'+n.id)).map(n=>({key:'n:'+n.id, kind:'not', obj:n, off:!n.hasPdf, sub:n.hasPdf ? [n.type, n.raga].filter(Boolean).join(' · ') : 'No notation file'}));
+  const rrows = list=>list.filter(r=>!have.has('r:'+r.id)).map(r=>({key:'r:'+r.id, kind:'rec', obj:r, off:false, sub:[r.createdAt ? fmtD(new Date(r.createdAt).toISOString().slice(0,10)) : '', r.durationSec ? fmtDuration(r.durationSec) : ''].filter(Boolean).join(' · ')}));
+  let rows = [], note = '';
+  if(smAddTab==='not') rows = nrows(notActive().slice().sort((a,b)=>(a.title||'').localeCompare(b.title||'')));
+  else if(smAddTab==='rec') rows = rrows(recActive().slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)));
+  else {
+    const nx = smNextClass(smClass);
+    if(!nx) note = 'No upcoming class found for this student.';
+    else { note = 'Linked to the next class: '+recClassLabel(nx)+((nx.topic||'').trim() ? ' — '+nx.topic : '');
+      const rs = [...smDirect(nx), ...smViaPiece(nx)]; rows = [...nrows(smPieces(nx)), ...rrows(rs.filter((r,i)=>rs.findIndex(y=>y.id===r.id)===i))];
+      if(!rows.length) note += ' (nothing new to add)'; }
+  }
+  if(q) rows = rows.filter(r=>((r.obj.title||'')+' '+(r.obj.raga||'')+' '+(r.obj.type||'')).toLowerCase().includes(q));
+  return {rows, note};
+}
+function smAddList(){
+  const box = $('#smAddList'); if(!box) return;
+  const {rows, note} = smAddCandidates(), more = rows.length>60;
+  box.innerHTML = (note ? '<div class="sm-addnote">'+esc(note)+'</div>' : '')+
+    rows.slice(0,60).map(r=>'<label class="sm-item'+(r.off?' off':'')+'"><input type="checkbox" data-smaddk="'+esc(r.key)+'"'+(smAddSel.has(r.key)?' checked':'')+(r.off?' disabled':'')+'><span class="sm-ico">'+(r.kind==='not'?'&#128196;':'&#127925;')+'</span><span class="sm-main"><b>'+esc(r.obj.title||'(untitled)')+'</b><small>'+esc(r.sub)+'</small></span></label>').join('')+
+    (!rows.length && !note ? '<div class="sm-addnote">'+(smAddQ.trim() ? 'Nothing matches that search.' : 'Nothing more to add here.')+'</div>' : '')+
+    (more ? '<div class="sm-addnote">Showing the first 60 — type in the search box to narrow it down.</div>' : '');
+  const n = smAddSel.size, b = $('#smAddGo'); if(b){ b.disabled = !n; b.textContent = n ? 'Add '+n : 'Add'; }
+}
+function smAddRender(){
+  const box = $('#smAdd'); if(!box) return;
+  if(!smAddOpen){ box.innerHTML = '<button type="button" class="btn" data-smadd="open">+ Add other files to this send</button>'; return; }
+  box.innerHTML = '<div class="sm-addp"><input type="search" id="smAddQ" placeholder="Search notations and recordings" aria-label="Search notations and recordings" value="'+esc(smAddQ)+'">'+
+    '<div class="sm-tabs" role="tablist"><button type="button" data-smtab="not" class="'+(smAddTab==='not'?'on':'')+'">Notations</button><button type="button" data-smtab="rec" class="'+(smAddTab==='rec'?'on':'')+'">Recordings</button><button type="button" data-smtab="next" class="'+(smAddTab==='next'?'on':'')+'">Next class</button></div>'+
+    '<div class="sm-addlist" id="smAddList"></div><div class="sm-addfoot"><button type="button" class="btn" data-smadd="cancel">Cancel</button><button type="button" class="btn gold" id="smAddGo" data-smadd="go" disabled>Add</button></div></div>';
+  smAddList();
+}
+$('#smAdd').addEventListener('click', e=>{
+  const t = e.target.closest('[data-smtab]'); if(t){ smAddTab = t.dataset.smtab; smAddRender(); return; }
+  const b = e.target.closest('[data-smadd]'); if(!b) return; const act = b.dataset.smadd;
+  if(act==='open'){ smAddOpen = true; smAddSel = new Set(); smAddQ = ''; smAddTab = 'not'; smAddRender(); const q = $('#smAddQ'); if(q) q.focus({preventScroll:true}); try{ $('#smAdd').scrollIntoView({block:'nearest'}); }catch(_){} return; }
+  if(act==='cancel'){ smAddOpen = false; smAddRender(); return; }
+  if(act==='go'){
+    const picked = [];
+    const all = [...notActive().map(n=>({key:'n:'+n.id, kind:'not', obj:n})), ...recActive().map(r=>({key:'r:'+r.id, kind:'rec', obj:r}))];
+    smAddSel.forEach(k=>{ const f = all.find(x=>x.key===k); if(f && !smItems.some(x=>x.key===k)) picked.push({key:f.key, kind:f.kind, group:'extra', obj:f.obj, on:true, off:f.kind==='not' && !f.obj.hasPdf}); });
+    smItems.push(...picked); picked.forEach(x=>{ if(!x.off) smFetch(x); });
+    smAddOpen = false; smBatch = 0; smSkip = new Set(); smSheetDone = false; smRender(); smAddRender(); if(smFolderActive()) smFolderScanSoon();
+    $('#smStatus').textContent = picked.length+' file'+(picked.length===1?'':'s')+' added for this send';
+  }
+});
+$('#smAdd').addEventListener('change', e=>{ const c = e.target.closest('[data-smaddk]'); if(!c) return; c.checked ? smAddSel.add(c.dataset.smaddk) : smAddSel.delete(c.dataset.smaddk); const n = smAddSel.size, b = $('#smAddGo'); if(b){ b.disabled = !n; b.textContent = n ? 'Add '+n : 'Add'; } });
+$('#smAdd').addEventListener('input', e=>{ if(e.target.id==='smAddQ'){ smAddQ = e.target.value; smAddList(); } });
 
 /* ---- Save to a folder (desktop Chrome and Edge only): downloads are written into one chosen folder, replacing a file of the same name ---- */
 const SM_FOLDER_OK = typeof window.showDirectoryPicker === 'function';
@@ -19587,7 +19659,7 @@ function smFileName(it, blob){
 }
 function smTodo(c){ const out=[]; c.studentIds.forEach(sid=>{ const m = matStatus(c,sid); if(c.att[sid]==='Completed' && m!=='sent' && m!=='na') out.push(sid); }); return out; }
 function openSendMaterials(c){
-  smClass = c; smBatch = 0; smBlobs = new Map(); smSizes = new Map(); smSkip = new Set(); smSheetDone = false; smSheetHide(); smFolderInfo = new Map(); smNames = new Map();
+  smClass = c; smBatch = 0; smBlobs = new Map(); smSizes = new Map(); smSkip = new Set(); smSheetDone = false; smSheetHide(); smFolderInfo = new Map(); smNames = new Map(); smAddOpen = false; smAddSel = new Set(); smAddQ = '';
   smItems = [];
   smPieces(c).forEach(n=>smItems.push({key:'n:'+n.id, kind:'not', obj:n, on:false, off:!n.hasPdf}));
   smDirect(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'class', obj:r, on:true}));
@@ -19597,20 +19669,21 @@ function openSendMaterials(c){
   const canShare = !!(navigator.share && navigator.canShare);
   $('#smShare').style.display = canShare ? '' : 'none';
   $('#smShare').classList.toggle('gold', canShare); $('#smDownload').classList.toggle('gold', !canShare);
-  smRender(); openModal('m-send'); smPrefetch(); smFolderRender(); smFolderInit();
+  smRender(); smAddRender(); openModal('m-send'); smPrefetch(); smFolderRender(); smFolderInit();
 }
 function smRender(){
-  const it = smItems, nots = it.filter(x=>x.kind==='not'), cls = it.filter(x=>x.group==='class'), pc = it.filter(x=>x.group==='piece');
+  const it = smItems, nots = it.filter(x=>x.kind==='not' && x.group!=='extra'), cls = it.filter(x=>x.group==='class'), pc = it.filter(x=>x.group==='piece'), ex = it.filter(x=>x.group==='extra'), exN = ex.filter(x=>x.kind==='not'), exR = ex.filter(x=>x.kind==='rec');
   const on = r=>{ const x = smItems.find(y=>y.key==='r:'+r.id); return !!(x && x.on); };
-  const smRecTag = r=>smTagHTML(smItems.find(y=>y.key==='r:'+r.id));
+  const smRecTag = r=>smTagFor(smItems.find(y=>y.key==='r:'+r.id));
   const nrow = x=>{ const o = x.obj, sub = x.off ? 'No notation file' : [o.type, o.raga].filter(Boolean).join(' · ');
-    return '<label class="sm-item'+(x.off?' off':'')+'"><input type="checkbox" data-smk="'+x.key+'"'+(x.on?' checked':'')+(x.off?' disabled':'')+'><span class="sm-ico">&#128196;</span><span class="sm-main"><b>'+esc(o.title||'(untitled)')+'</b><small>'+esc(sub)+'</small>'+smTagHTML(x)+'</span></label>'; };
+    return '<label class="sm-item'+(x.off?' off':'')+'"><input type="checkbox" data-smk="'+x.key+'"'+(x.on?' checked':'')+(x.off?' disabled':'')+'><span class="sm-ico">&#128196;</span><span class="sm-main"><b>'+esc(o.title||'(untitled)')+'</b><small>'+esc(sub)+'</small>'+smTagFor(x)+'</span></label>'; };
   const pids = [...new Set(pc.map(x=>x.obj.linkedNotationId))], pieceName = pids.length===1 ? notById(pids[0]).title : 'these notations';
   $('#smBody').innerHTML =
     (nots.length ? '<div class="sm-sect"><div class="sm-h">Notation</div>'+nots.map(nrow).join('')+'</div>' : '')+
     (cls.length ? '<div class="sm-sect"><div class="sm-h">Recordings from this class</div>'+recGroupHTML(cls.map(x=>x.obj), {flat:true, check:on, tag:smRecTag})+'</div>' : '')+
     (pc.length ? '<div class="sm-sect"><div class="sm-h">Other recordings of '+esc(pieceName)+' <span class="sm-hn">'+pc.length+'</span></div>'+recGroupHTML(pc.map(x=>x.obj), {check:on, tag:smRecTag})+'</div>' : '')+
-    (!it.length ? '<div class="nv-empty">Nothing linked to this class yet.</div>' : '');
+    (ex.length ? '<div class="sm-sect"><div class="sm-h">Added for this send <span class="sm-hn">not linked to the class</span></div>'+exN.map(nrow).join('')+(exR.length ? recGroupHTML(exR.map(x=>x.obj), {flat:true, check:on, tag:smRecTag}) : '')+'</div>' : '')+
+    (!it.length ? '<div class="nv-empty">Nothing linked to this class yet. Use &ldquo;Add other files to this send&rdquo; below.</div>' : '');
   smUpdateBtns();
 }
 function smChosen(){ return smItems.filter(x=>x.on && !x.off); }
@@ -19626,7 +19699,10 @@ function smUpdateBtns(){
 function smFetch(it){ const fresh = !smBlobs.has(it.key); const p = smFetch0(it); if(fresh) p.then(f=>{ if(f) smNoteSize(it, f.size, f.name); }); return p; }
 function smFetch0(it){ if(!smBlobs.has(it.key)) smBlobs.set(it.key, (it.kind==='not' ? mediaGetWithDriveFallback('notation-pdf:'+it.obj.id, it.obj.driveFileId) : recMenuFetch(it.obj)).then(x=>x && x.blob ? new File([x.blob], smFileName(it, x.blob), {type:x.blob.type||'application/octet-stream'}) : null).catch(()=>null)); return smBlobs.get(it.key); }
 function smPrefetch(){ smChosen().forEach(smFetch); }
-$('#smBody').addEventListener('click', e=>{ const f = e.target.closest('[data-smforget]'); if(!f) return; e.preventDefault(); e.stopPropagation(); const all = smRecAll(); delete all[f.dataset.smforget]; smRecSave(all); smRender(); });
+$('#smBody').addEventListener('click', e=>{
+  const rm = e.target.closest('[data-smremove]');
+  if(rm){ e.preventDefault(); e.stopPropagation(); const k = rm.dataset.smremove; smItems = smItems.filter(x=>x.key!==k); smBlobs.delete(k); smBatch = 0; smSkip = new Set(); smSheetDone = false; smRender(); smAddRender(); return; }
+  const f = e.target.closest('[data-smforget]'); if(!f) return; e.preventDefault(); e.stopPropagation(); const all = smRecAll(); delete all[f.dataset.smforget]; smRecSave(all); smRender(); });
 $('#smBody').addEventListener('change', e=>{
   const ak = e.target.dataset.smalb;
   if(ak){ const ids = smItems.filter(x=>x.group==='piece' && (x.obj.albumId && (S.recordingAlbums||[]).some(a=>a.id===x.obj.albumId) ? x.obj.albumId : '-')===ak); ids.forEach(x=>{ x.on = e.target.checked; if(x.on) smFetch(x); }); smBatch = 0; smSkip = new Set(); smSheetDone = false; smRender(); return; }
@@ -19898,7 +19974,7 @@ function renderClsRecs(c){
   box.innerHTML = '<div class="cls-recs-h">Recordings</div>'+
     (direct.length ? recGroupHTML(direct, {flat:true, unlink:c.cid}) : '<div class="cls-recs-none">None from this class yet.</div>')+
     (viaPiece.length ? '<details class="rg-more"><summary>Other recordings of '+(pids.length===1?esc(notById(pids[0]).title):'these notations')+' <span class="rg-n">'+viaPiece.length+'</span></summary>'+recGroupHTML(viaPiece, {})+'</details>' : '')+
-    '<div class="cls-recs-acts">'+(smHasMaterial(c) ? '<button type="button" class="nv-btn primary rc-sm" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+
+    '<div class="cls-recs-acts">'+(c.kind!=='own-lesson' ? '<button type="button" class="nv-btn primary rc-sm" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+
     '<button type="button" class="nv-btn rc-sm" id="cRecNow" title="Record now — linked to this class and its notation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button>'+
     '<button type="button" class="nv-btn rc-sm" id="cOpenLinks" title="Open Links for this class">Links\u2026</button>'+
     '<button type="button" class="nv-btn rc-sm" id="cRecAttach" title="Attach a recording you already have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Attach a recording</button></div>';
