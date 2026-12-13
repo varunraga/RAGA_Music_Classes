@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12n -->
+<!-- Build: 2027-01-12o -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -10089,11 +10089,11 @@ function placeCalNow(){
   if(!cells.some(c=>c.dataset.date===TODAY)) return;   // only in the week that contains today
   const top=(n.getMinutes()/60*52)+'px';   // same 52px-per-hour scale the classes use, so the line sits exactly where the time is
   cells.forEach(cell=>{ const ln=document.createElement('div'); ln.className='cal-now'+(cell.dataset.date===TODAY?' today':''); ln.style.top=top; cell.appendChild(ln); });
-  // The line passes behind the class boxes. Where it meets today's class that is happening now, mark that box (red outline, NOW) and put a small notch on each edge at the exact time
+  // The line passes behind the class boxes. Where it meets today's class that is happening now (scheduled or already ticked), mark that box (red outline, NOW) and put a small notch on each edge at the exact time
   const tcell=cells.find(c=>c.dataset.date===TODAY), tline=tcell.querySelector('.cal-now.today');
   if(tline){
     const y=tline.getBoundingClientRect().top+1.5, col=tcell.getBoundingClientRect();
-    $$('#calGrid .cal-ev.status-scheduled').forEach(ev=>{
+    $$('#calGrid .cal-ev:not(.status-cancelled)').forEach(ev=>{   // every class that is on now, ticked or not; a cancelled one is not happening
       const r=ev.getBoundingClientRect();
       if(r.left<col.left-1 || r.right>col.right+1) return;   // today's column only
       if(y>r.top+2 && y<r.bottom-2){
