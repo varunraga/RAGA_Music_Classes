@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12m -->
+<!-- Build: 2027-01-12n -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2539,7 +2539,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .sm-tabs{display:flex;gap:6px;margin:8px 0}
   .sm-tabs button{flex:1;min-height:40px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font-weight:700;font-size:.86rem;cursor:pointer}
   .sm-tabs button.on{background:var(--gold-bg-subtle);border-color:var(--gold,#e8890c)}
-  .sm-addlist{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .sm-addlist{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px}
   .sm-addnote{font-size:.8rem;color:var(--muted);padding:6px 2px}
   .sm-addfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
   .sm-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:3px}
@@ -19536,7 +19536,7 @@ function smNextClass(c){
 function smAddCandidates(){
   const have = new Set(smItems.map(x=>x.key)), q = smAddQ.trim().toLowerCase();
   const nrows = list=>list.filter(n=>!have.has('n:'+n.id)).map(n=>({key:'n:'+n.id, kind:'not', obj:n, off:!n.hasPdf, sub:n.hasPdf ? [n.type, n.raga].filter(Boolean).join(' · ') : 'No notation file'}));
-  const rrows = list=>list.filter(r=>!have.has('r:'+r.id)).map(r=>({key:'r:'+r.id, kind:'rec', obj:r, off:false, sub:[r.createdAt ? fmtD(new Date(r.createdAt).toISOString().slice(0,10)) : '', r.durationSec ? fmtDuration(r.durationSec) : ''].filter(Boolean).join(' · ')}));
+  const rrows = list=>list.filter(r=>!have.has('r:'+r.id)).map(r=>({key:'r:'+r.id, kind:'rec', obj:r, off:false, sub:[(r.notes||'').trim(), r.createdAt ? fmtD(new Date(r.createdAt).toISOString().slice(0,10)) : '', r.durationSec ? fmtDuration(r.durationSec) : ''].filter(Boolean).join(' · ')}));
   let rows = [], note = '';
   if(smAddTab==='not') rows = nrows(notActive().slice().sort((a,b)=>(a.title||'').localeCompare(b.title||'')));
   else if(smAddTab==='rec') rows = rrows(recActive().slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)));
@@ -19547,16 +19547,32 @@ function smAddCandidates(){
       const rs = [...smDirect(nx), ...smViaPiece(nx)]; rows = [...nrows(smPieces(nx)), ...rrows(rs.filter((r,i)=>rs.findIndex(y=>y.id===r.id)===i))];
       if(!rows.length) note += ' (nothing new to add)'; }
   }
-  if(q) rows = rows.filter(r=>((r.obj.title||'')+' '+(r.obj.raga||'')+' '+(r.obj.type||'')).toLowerCase().includes(q));
+  if(q) rows = rows.filter(r=>((r.obj.title||'')+' '+(r.obj.raga||'')+' '+(r.obj.type||'')+' '+(r.obj.notes||'')+' '+(r.kind==='rec' ? smAlbumText(r.obj) : '')).toLowerCase().includes(q));
   return {rows, note};
+}
+function smAlbumOf(r){ return r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId) || null; }
+function smAlbumText(r){ const a = smAlbumOf(r); return a ? (a.name||'')+' '+(a.description||'') : ''; }
+function smAddRowHTML(r){
+  return '<label class="sm-item'+(r.off?' off':'')+'"><input type="checkbox" data-smaddk="'+esc(r.key)+'"'+(smAddSel.has(r.key)?' checked':'')+(r.off?' disabled':'')+'><span class="sm-ico">'+(r.kind==='not'?'&#128196;':'&#127925;')+'</span><span class="sm-main"><b>'+esc(r.obj.title||'(untitled)')+'</b><small>'+esc(r.sub)+'</small></span></label>';
+}
+// recordings go under their album: album name and description first, then the recordings in it
+function smAddRecGroups(recRows){
+  const groups = new Map();
+  recRows.slice().sort((x,y)=>(x.obj.title||'').localeCompare(y.obj.title||'', undefined, {numeric:true}) || (x.obj.createdAt||0)-(y.obj.createdAt||0)).forEach(r=>{ const a = smAlbumOf(r.obj), k = a ? a.id : ''; if(!groups.has(k)) groups.set(k, {a, rows:[]}); groups.get(k).rows.push(r); });
+  const keys = [...groups.keys()].sort((x,y)=>(x?0:1)-(y?0:1) || ((groups.get(x).a||{}).name||'').localeCompare((groups.get(y).a||{}).name||''));
+  return keys.map(k=>{ const g = groups.get(k), allOn = g.rows.every(r=>smAddSel.has(r.key));
+    return '<div class="rg-alb"><div class="rg-ah"><label class="rg-all" title="Tick or untick every recording shown in this group"><input type="checkbox" data-smaddalb="'+esc(k||'-')+'"'+(allOn?' checked':'')+'> All</label>'+
+      '<span class="rg-at"><b>'+(g.a ? '&#128193; '+esc(g.a.name) : 'Not in an album')+'</b>'+(g.a && g.a.description ? '<small>'+esc(g.a.description)+'</small>' : '')+'</span><span class="rg-n">'+g.rows.length+'</span></div>'+
+      '<div class="rg-list" data-smaddgrp="'+esc(k||'-')+'">'+g.rows.map(smAddRowHTML).join('')+'</div></div>'; }).join('');
 }
 function smAddList(){
   const box = $('#smAddList'); if(!box) return;
-  const {rows, note} = smAddCandidates(), more = rows.length>60;
+  const {rows, note} = smAddCandidates(), nots = rows.filter(r=>r.kind==='not'), recs = rows.filter(r=>r.kind==='rec'), more = nots.length>80;
   box.innerHTML = (note ? '<div class="sm-addnote">'+esc(note)+'</div>' : '')+
-    rows.slice(0,60).map(r=>'<label class="sm-item'+(r.off?' off':'')+'"><input type="checkbox" data-smaddk="'+esc(r.key)+'"'+(smAddSel.has(r.key)?' checked':'')+(r.off?' disabled':'')+'><span class="sm-ico">'+(r.kind==='not'?'&#128196;':'&#127925;')+'</span><span class="sm-main"><b>'+esc(r.obj.title||'(untitled)')+'</b><small>'+esc(r.sub)+'</small></span></label>').join('')+
+    nots.slice(0,80).map(smAddRowHTML).join('')+
+    (recs.length ? smAddRecGroups(recs) : '')+
     (!rows.length && !note ? '<div class="sm-addnote">'+(smAddQ.trim() ? 'Nothing matches that search.' : 'Nothing more to add here.')+'</div>' : '')+
-    (more ? '<div class="sm-addnote">Showing the first 60 — type in the search box to narrow it down.</div>' : '');
+    (more ? '<div class="sm-addnote">Showing the first 80 notations \u2014 type in the search box to narrow it down.</div>' : '');
   const n = smAddSel.size, b = $('#smAddGo'); if(b){ b.disabled = !n; b.textContent = n ? 'Add '+n : 'Add'; }
 }
 function smAddRender(){
@@ -19581,7 +19597,10 @@ $('#smAdd').addEventListener('click', e=>{
     $('#smStatus').textContent = picked.length+' file'+(picked.length===1?'':'s')+' added for this send';
   }
 });
-$('#smAdd').addEventListener('change', e=>{ const c = e.target.closest('[data-smaddk]'); if(!c) return; c.checked ? smAddSel.add(c.dataset.smaddk) : smAddSel.delete(c.dataset.smaddk); const n = smAddSel.size, b = $('#smAddGo'); if(b){ b.disabled = !n; b.textContent = n ? 'Add '+n : 'Add'; } });
+$('#smAdd').addEventListener('change', e=>{
+  const al = e.target.closest('[data-smaddalb]');
+  if(al){ const grp = al.closest('.rg-alb').querySelectorAll('[data-smaddk]'); grp.forEach(i=>{ if(i.disabled) return; i.checked = al.checked; al.checked ? smAddSel.add(i.dataset.smaddk) : smAddSel.delete(i.dataset.smaddk); }); const n = smAddSel.size, b = $('#smAddGo'); if(b){ b.disabled = !n; b.textContent = n ? 'Add '+n : 'Add'; } return; }
+  const c = e.target.closest('[data-smaddk]'); if(!c) return; c.checked ? smAddSel.add(c.dataset.smaddk) : smAddSel.delete(c.dataset.smaddk); { const g = c.closest('.rg-alb'); if(g){ const all = g.querySelector('[data-smaddalb]'), boxes = [...g.querySelectorAll('[data-smaddk]')]; if(all) all.checked = boxes.every(i=>i.checked); } } const n = smAddSel.size, b = $('#smAddGo'); if(b){ b.disabled = !n; b.textContent = n ? 'Add '+n : 'Add'; } });
 $('#smAdd').addEventListener('input', e=>{ if(e.target.id==='smAddQ'){ smAddQ = e.target.value; smAddList(); } });
 
 /* ---- Save to a folder (desktop Chrome and Edge only): downloads are written into one chosen folder, replacing a file of the same name ---- */
