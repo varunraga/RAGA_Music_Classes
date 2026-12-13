@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12j -->
+<!-- Build: 2027-01-12k -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1866,8 +1866,6 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .sm-info{flex:1 1 100%;min-width:0}
   .sm-modal .modal-foot .right{flex:1 1 100%;margin-left:0;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .sm-modal .modal-foot .right .btn{flex:1 1 auto;justify-content:center;padding-left:10px;padding-right:10px}
-  .sm-after{display:flex;flex-wrap:wrap;gap:4px 16px;padding:2px 0 0;font-size:.84rem}
-  .sm-after:empty{display:none}
   .live-manage{flex:0 0 auto;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid var(--blue);background:var(--blue-bg);color:var(--blue-ink);cursor:pointer}
   .live-manage svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .live-manage:active{transform:scale(.94)}
@@ -2532,6 +2530,19 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   @media (max-width:600px){ .rl-line{flex-direction:column;align-items:flex-start;gap:4px} .rl-lbl{flex:none} }
   /* Build 2027-01-03t: Send class materials */
   .sm-modal{max-width:560px}
+  .sm-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:3px}
+  .sm-tag{display:inline-block;font-size:.76rem;font-weight:700;line-height:1.2;padding:2px 8px;border-radius:999px}
+  .sm-tag.dl{background:rgba(34,139,60,.14);color:#17692f}
+  .sm-tag.chg{background:rgba(230,126,0,.16);color:#9a4f00}
+  [data-theme=dark] .sm-tag.dl{background:rgba(80,200,120,.2);color:#8be0a8}
+  [data-theme=dark] .sm-tag.chg{background:rgba(255,170,60,.2);color:#ffc069}
+  .sm-forget{font-size:.78rem;font-weight:700;color:var(--muted);text-decoration:underline;padding:6px 2px}
+  .sm-sheet{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4);align-items:flex-end;justify-content:center}
+  @media (min-width:761px){ .sm-sheet{align-items:center} .sm-sheet-card{max-width:460px} }
+  .sm-sheet.open{display:flex}
+  .sm-sheet-card{background:var(--card);width:100%;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+  .sm-sheet-card b{font-size:1rem;margin-bottom:4px}
+  .sm-sheet-card .btn{justify-content:center;min-height:44px}
   .sm-sect{margin-bottom:14px}
   .sm-h{font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:4px 2px 6px}
   .sm-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;margin-bottom:6px;background:var(--card);cursor:pointer}
@@ -2546,7 +2557,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .sm-mark{display:flex;align-items:center;gap:10px;font-size:.88rem;font-weight:600;padding:10px 2px;border-top:1px solid var(--line-soft)}
   .sm-mark input{width:18px;height:18px;accent-color:var(--gold)}
   .sm-status{font-size:.8rem;color:var(--muted);min-height:1.2em;padding:0 2px}
-  #smStar svg,#smDownload svg,#smShare svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px;margin-right:6px}
+  #smDownload svg,#smShare svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px;margin-right:6px}
   /* Build 2027-01-03u: Links pop-ups — tabs, switch, chips */
   .lk-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 12px}
   .lk-tabs button{flex:0 0 auto;font:inherit;font-size:.92rem;font-weight:700;padding:9px 14px 10px;border:none;background:none;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -4385,6 +4396,11 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <a href="#" class="db-row db-go" id="lnkDriveStorage"><div class="db-t"><b>Storage usage</b><span>Space used by each folder on Drive.</span></div><i>&rsaquo;</i></a>
     </div>
 
+    <div id="dbStarRow" style="display:none">
+      <div class="db-sec">Clean-up</div>
+      <div class="db-row"><div class="db-t"><b>Remove stars from Drive</b><span>An earlier version starred some of your files in Google Drive. This removes those stars. <span id="dbStarCount"></span></span><span id="dbStarMsg" style="display:block;margin-top:4px"></span></div><button type="button" class="btn small gold" id="dbStarBtn">Remove stars</button></div>
+    </div>
+
     <details class="db-more">
       <summary>More</summary>
       <div class="db-row"><div class="db-t"><b>Clean-up log</b><span>What the automatic clean-up on this device removed or skipped, and why.</span></div><a href="#" class="foot-link" id="lnkCleanupLog">Show</a></div>
@@ -4562,8 +4578,9 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   <div class="modal nf-modal pf-modal sm-modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
     <div class="nf-head"><h3 id="smTitle">Send class materials</h3><div class="nf-sub" id="smSub"></div></div>
     <div id="smBody"></div>
-    <div class="modal-foot"><div class="sm-info"><div class="sm-status" id="smStatus"></div><div class="sm-after" id="smAfter"></div></div><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smStar" title="Star these files in Google Drive. On the Raga Shiksha upload, choose Drive, then Starred, and pick them there \u2014 nothing is downloaded to your phone."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span>Star in Drive</span></button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
+    <div class="modal-foot"><div class="sm-info"><div class="sm-status" id="smStatus"></div></div><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
   </div>
+  <div class="sm-sheet" id="smSheet" role="dialog" aria-modal="true" aria-labelledby="smSheetTitle"><div class="sm-sheet-card"><b id="smSheetTitle"></b><button type="button" class="btn gold" id="smSheetSkip"></button><button type="button" class="btn" id="smSheetAll"></button><button type="button" class="btn" id="smSheetCancel">Cancel</button></div></div>
 </div>
 
 <div class="modal-backdrop" id="m-newnot">
@@ -6642,6 +6659,7 @@ const modalStack = [];                       // most recently opened last — Es
 const modalDirty = new Set();                // form pop-ups you've typed in since they opened
 const FORM_MODALS = new Set(['m-class','m-bulk','m-series','m-breaks','m-student','m-pay','m-wd','m-wdrecv','m-raganext','m-notation','m-recording-view','m-rec-album-edit','m-rec-album-pick','m-tala-save','m-drive']);
 function openModal(id, fromPop){
+  if(id==='m-data-backup'){ try{ dbStarRefresh(); }catch(_){} }
   if(id==='m-reminder'){ huReturn = false; huPill(false); }
   const i = modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); modalStack.push(id); modalDirty.delete(id);
   if(modalOpenCount===0) _modalScrollY = window.scrollY; // save scroll position before the first modal locks the body
@@ -6655,7 +6673,7 @@ function openModal(id, fromPop){
 function closeModal(id, fromPop){
   const el = $('#'+id);
   if(!el.classList.contains('open')) return;
-  if(id==='m-send' && smStarredNow){ smStarredNow = false; try{ if(smClass && smTodo(smClass).length) setTimeout(smMarkSent, 200); }catch(_){} }
+  if(id==='m-send'){ try{ smSheetHide(); }catch(_){} }
   if(id==='m-recording-capture'){
     // Covers every way this modal can close — the explicit Cancel button, tapping the backdrop,
     // or the back button — not just one of them. Without this, a stale pendingRecordingTags from
@@ -19276,7 +19294,7 @@ function recGroupHTML(recs, o){
   const row = r=>{
     const cls = o.cls ? recClassesOf(r).find(x=>x.studentIds.includes(o.cls)) : null;
     const meta = [fmtDuration(r.durationSec), fmtRecDate(r.createdAt), cls ? 'class '+fmtD(cls.date) : ''].filter(Boolean).join(' · ');
-    const main = '<span class="rg-main"><b>'+esc(r.title||'(untitled)')+'</b><small>'+(r.notes ? '<span class="rg-desc">'+esc(r.notes)+'</span> \u00b7 ' : '')+esc(meta)+'</small></span>';
+    const main = '<span class="rg-main"><b>'+esc(r.title||'(untitled)')+'</b><small>'+(r.notes ? '<span class="rg-desc">'+esc(r.notes)+'</span> \u00b7 ' : '')+esc(meta)+'</small>'+(o.tag ? o.tag(r) : '')+'</span>';
     const live = rgPlaying===r.id && rgAudio && !rgAudio.paused;
     const play = '<button type="button" class="rg-play'+(live?' on':'')+'" data-rgplay="'+r.id+'" title="Play">'+(live?'&#10074;&#10074;':'&#9654;')+'</button>';
     const seek = live ? rgSeekHTML() : '';
@@ -19423,56 +19441,63 @@ $('#asNo').addEventListener('click', ()=>{ asTodo = null; closeModal('m-asksent'
 ].forEach(([sel,t])=>{ const el = $(sel); if(el) el.title = t; });
 
 /* ---- Send class materials: pick notation + recordings, share as separate files or download each ---- */
-let smClass = null, smItems = [], smBlobs = new Map(), smShowAll = false, smBatch = 0, smStarredNow = false;
-/* Star in Drive: the files stay in Drive (never downloaded). On the Raga Shiksha upload, the phone's picker shows them under Drive > Starred. */
+let smClass = null, smItems = [], smBlobs = new Map(), smShowAll = false, smBatch = 0, smSkip = new Set(), smSizes = new Map();
+
+/* One-time clean-up: earlier builds could star files in Drive (key raga.driveStars). This un-stars them; when all are cleared the button and the key go away. */
 const SM_STARS_KEY = 'raga.driveStars';
-function smStarSet(){ try{ return new Set(JSON.parse(localStorage.getItem(SM_STARS_KEY)||'[]')); }catch(_){ return new Set(); } }
-function smStarSave(set){ try{ localStorage.setItem(SM_STARS_KEY, JSON.stringify([...set])); }catch(_){} }
-async function driveSetStar(fileId, on){
-  const r = await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,starred', {method:'PATCH', headers:{Authorization:'Bearer '+gToken,'Content-Type':'application/json'}, body:JSON.stringify({starred:!!on})});
-  if(!r.ok){ const e = new Error('Drive '+r.status); e.status = r.status; throw e; }
+function dbStarList(){ try{ const a = JSON.parse(localStorage.getItem(SM_STARS_KEY)||'[]'); return Array.isArray(a) ? a : []; }catch(_){ return []; } }
+function dbStarName(id){ const o = (S.notations||[]).find(x=>x.driveFileId===id) || (S.recordings||[]).find(x=>x.driveFileId===id); return o ? (o.title||'(untitled)') : 'a file that is no longer in the app'; }
+function dbStarRefresh(){
+  const n = dbStarList().length, row = $('#dbStarRow'); if(!row) return;
+  row.style.display = n ? '' : 'none';
+  if(n){ $('#dbStarCount').textContent = n+' file'+(n===1?'':'s')+' starred'; $('#dbStarMsg').textContent = ''; }
+  else { try{ localStorage.removeItem(SM_STARS_KEY); }catch(_){} }
 }
-function smRenderAfter(){
-  const n = smStarSet().size, el = $('#smAfter'); if(!el) return;
-  let sentLine = '';
-  if(smStarredNow && smClass){
-    const c = smClass, sts = c.studentIds.map(sid=>matStatus(c,sid));
-    if(smTodo(c).length) sentLine = '<span>Done uploading? <button type="button" class="tp-linkbtn" id="smMarkBtn">Mark as sent</button></span>';
-    else if(sts.includes('sent')) sentLine = '<span>Already marked as sent</span>';
-    else if(sts.includes('na')) sentLine = '<span>Material is marked as not needed for this class</span>';
-    else sentLine = '<span>This class isn\u2019t marked Completed, so there is nothing to mark as sent</span>';
+async function dbStarClear(){
+  const ids = dbStarList(), msg = $('#dbStarMsg'); if(!ids.length){ dbStarRefresh(); return; }
+  if(!gToken){ msg.textContent = 'Connect Google Drive first (you are signed out), then try again.'; return; }
+  const btn = $('#dbStarBtn'); btn.disabled = true; msg.textContent = 'Removing stars…';
+  let cleared = 0; const left = [], names = [];
+  for(const id of ids){
+    try{
+      const r = await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?fields=id,starred', {method:'PATCH', headers:{Authorization:'Bearer '+gToken,'Content-Type':'application/json'}, body:JSON.stringify({starred:false})});
+      if(r.ok || r.status===404){ cleared++; } else { left.push(id); names.push(dbStarName(id)); }
+    }catch(err){ left.push(id); names.push(dbStarName(id)); }
   }
-  el.innerHTML = sentLine+
-                 (n ? '<button type="button" class="tp-linkbtn" id="smClearBtn">Remove all stars ('+n+')</button>' : '');
+  try{ if(left.length) localStorage.setItem(SM_STARS_KEY, JSON.stringify(left)); else localStorage.removeItem(SM_STARS_KEY); }catch(_){}
+  btn.disabled = false;
+  if(left.length){ $('#dbStarCount').textContent = left.length+' file'+(left.length===1?'':'s')+' still starred'; msg.textContent = 'Cleared '+cleared+'. Could not clear '+left.length+': '+names.join(', ')+'. Try again.'; }
+  else { msg.textContent = 'Cleared stars on '+cleared+' file'+(cleared===1?'':'s')+'.'; setTimeout(dbStarRefresh, 2500); toast('Cleared '+cleared+' star'+(cleared===1?'':'s')); }
 }
-$('#smAfter').addEventListener('click', async e=>{
-  if(e.target.closest('#smMarkBtn')){ smStarredNow = false; smMarkSent(); smRenderAfter(); return; }
-  if(e.target.closest('#smClearBtn')){
-    if(!gToken){ toast('Connect Google Drive first'); return; }
-    const set = smStarSet(), ids = [...set]; let failed = 0;
-    $('#smStatus').textContent = 'Removing stars…';
-    for(const id of ids){ try{ await driveSetStar(id,false); set.delete(id); }catch(err){ if(err && err.status===404){ set.delete(id); } else failed++; } }
-    smStarSave(set); smStarredNow = false; smRenderAfter();
-    $('#smStatus').textContent = failed ? 'Removed some stars — '+failed+' could not be reached, try again' : 'All stars removed';
-  }
-});
-$('#smStar').addEventListener('click', async ()=>{
-  const ch = smChosen(); if(!ch.length) return;
-  if(!gToken){ $('#smStatus').textContent = 'Connect Google Drive first (sidebar), then try again'; toast('Connect Google Drive first'); return; }
-  const btn = $('#smStar'); btn.disabled = true; $('#smStatus').textContent = 'Starring in Drive…';
-  const set = smStarSet(); let ok = 0; const missing = [], failed = [];
-  for(const it of ch){
-    const id = it.obj.driveFileId, name = it.obj.title||'(untitled)';
-    if(!id){ missing.push(name); continue; }
-    try{ await driveSetStar(id,true); set.add(id); ok++; }catch(err){ failed.push(name); }
-  }
-  smStarSave(set); btn.disabled = false;
-  if(ok) smStarredNow = true;
-  smRenderAfter();
-  $('#smStatus').textContent = (ok ? 'Starred '+ok+' file'+(ok===1?'':'s')+' in Drive. On the Raga Shiksha upload, choose Drive, then Starred.' : 'Nothing was starred.')+
-     (missing.length ? ' Not in Drive yet: '+missing.join(', ')+'.' : '')+(failed.length ? ' Could not star: '+failed.join(', ')+'.' : '');
-  if(ok) toast('Starred '+ok+' in Drive');
-});
+document.addEventListener('click', e=>{ if(e.target.closest('#dbStarBtn')) dbStarClear(); });
+
+/* What this device has already downloaded or shared (kept on this device only, never synced). */
+const SM_DL_KEY = 'raga.dlRecord';
+function smRecAll(){ try{ const o = JSON.parse(localStorage.getItem(SM_DL_KEY)||'{}'); return o && typeof o==='object' ? o : {}; }catch(_){ return {}; } }
+function smRecSave(o){ try{ localStorage.setItem(SM_DL_KEY, JSON.stringify(o)); }catch(_){} }
+function smRecAdd(pairs){ if(!pairs.length) return; const all = smRecAll(), at = Date.now(); pairs.forEach(p=>{ all[p.it.key] = {name:p.f.name, at, size:p.f.size, mt:(p.it.kind==='not' && p.it.obj.driveModifiedTime) || null}; }); smRecSave(all); }
+// 'new' = not downloaded here, 'dl' = downloaded and unchanged, 'chg' = downloaded, but the file has changed since
+function smState(it){
+  const rec = smRecAll()[it.key]; if(!rec) return 'new';
+  let changed = false;
+  if(it.kind==='not' && it.obj.driveModifiedTime && rec.mt) changed = rec.mt !== it.obj.driveModifiedTime;
+  else if(smSizes.has(it.key) && rec.size) changed = smSizes.get(it.key) !== rec.size;
+  return changed ? 'chg' : 'dl';
+}
+function smDateLabel(ts){ const d = new Date(ts), p = n=>String(n).padStart(2,'0'); return fmtD(d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())); }
+function smTagHTML(it){
+  if(!it || it.off) return '';
+  const st = smState(it); if(st==='new') return '';
+  if(st==='chg') return '<span class="sm-tags"><span class="sm-tag chg">Changed since you downloaded it</span></span>';
+  const rec = smRecAll()[it.key];
+  return '<span class="sm-tags"><span class="sm-tag dl">Downloaded on this device &middot; '+esc(smDateLabel(rec.at))+'</span><a href="#" class="sm-forget" data-smforget="'+esc(it.key)+'">Forget</a></span>';
+}
+// files already on this device are left unticked; files that changed since are ticked
+function smApplyRecord(){ smItems.forEach(it=>{ if(it.off) return; const st = smState(it); if(st==='dl') it.on = false; else if(st==='chg') it.on = true; }); }
+function smNoteSize(it, size){
+  const before = smState(it); smSizes.set(it.key, size); const after = smState(it);
+  if(before!==after){ if(after==='chg') it.on = true; smRender(); }
+}
 function smPieces(c){ return clsEffIds(c).map(notById).filter(Boolean); }
 function smDirect(c){ return recActive().filter(r=>(r.classIds||[]).includes(c.cid)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); }
 function smViaPiece(c){ const ids = smPieces(c).map(n=>n.id), d = new Set(smDirect(c).map(r=>r.id)); return recActive().filter(r=>!d.has(r.id) && r.linkedNotationId && ids.includes(r.linkedNotationId)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); }
@@ -19484,11 +19509,12 @@ function smFileName(it, blob){
 }
 function smTodo(c){ const out=[]; c.studentIds.forEach(sid=>{ const m = matStatus(c,sid); if(c.att[sid]==='Completed' && m!=='sent' && m!=='na') out.push(sid); }); return out; }
 function openSendMaterials(c){
-  smClass = c; smBatch = 0; smBlobs = new Map(); smStarredNow = false;
+  smClass = c; smBatch = 0; smBlobs = new Map(); smSizes = new Map(); smSkip = new Set(); smSheetDone = false; smSheetHide();
   smItems = [];
   smPieces(c).forEach(n=>smItems.push({key:'n:'+n.id, kind:'not', obj:n, on:false, off:!n.hasPdf}));
   smDirect(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'class', obj:r, on:true}));
   smViaPiece(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'piece', obj:r, on:false}));
+  smApplyRecord();
   $('#smSub').textContent = recClassLabel(c)+((c.topic||'').trim() ? ' — '+c.topic : '')+(clsLinksUnsaved(c) ? ' · includes links not saved yet' : '');
   const canShare = !!(navigator.share && navigator.canShare);
   $('#smShare').style.display = canShare ? '' : 'none';
@@ -19498,13 +19524,14 @@ function openSendMaterials(c){
 function smRender(){
   const it = smItems, nots = it.filter(x=>x.kind==='not'), cls = it.filter(x=>x.group==='class'), pc = it.filter(x=>x.group==='piece');
   const on = r=>{ const x = smItems.find(y=>y.key==='r:'+r.id); return !!(x && x.on); };
+  const smRecTag = r=>smTagHTML(smItems.find(y=>y.key==='r:'+r.id));
   const nrow = x=>{ const o = x.obj, sub = x.off ? 'No notation file' : [o.type, o.raga].filter(Boolean).join(' · ');
-    return '<label class="sm-item'+(x.off?' off':'')+'"><input type="checkbox" data-smk="'+x.key+'"'+(x.on?' checked':'')+(x.off?' disabled':'')+'><span class="sm-ico">&#128196;</span><span class="sm-main"><b>'+esc(o.title||'(untitled)')+'</b><small>'+esc(sub)+'</small></span></label>'; };
+    return '<label class="sm-item'+(x.off?' off':'')+'"><input type="checkbox" data-smk="'+x.key+'"'+(x.on?' checked':'')+(x.off?' disabled':'')+'><span class="sm-ico">&#128196;</span><span class="sm-main"><b>'+esc(o.title||'(untitled)')+'</b><small>'+esc(sub)+'</small>'+smTagHTML(x)+'</span></label>'; };
   const pids = [...new Set(pc.map(x=>x.obj.linkedNotationId))], pieceName = pids.length===1 ? notById(pids[0]).title : 'these notations';
   $('#smBody').innerHTML =
     (nots.length ? '<div class="sm-sect"><div class="sm-h">Notation</div>'+nots.map(nrow).join('')+'</div>' : '')+
-    (cls.length ? '<div class="sm-sect"><div class="sm-h">Recordings from this class</div>'+recGroupHTML(cls.map(x=>x.obj), {flat:true, check:on})+'</div>' : '')+
-    (pc.length ? '<div class="sm-sect"><div class="sm-h">Other recordings of '+esc(pieceName)+' <span class="sm-hn">'+pc.length+'</span></div>'+recGroupHTML(pc.map(x=>x.obj), {check:on})+'</div>' : '')+
+    (cls.length ? '<div class="sm-sect"><div class="sm-h">Recordings from this class</div>'+recGroupHTML(cls.map(x=>x.obj), {flat:true, check:on, tag:smRecTag})+'</div>' : '')+
+    (pc.length ? '<div class="sm-sect"><div class="sm-h">Other recordings of '+esc(pieceName)+' <span class="sm-hn">'+pc.length+'</span></div>'+recGroupHTML(pc.map(x=>x.obj), {check:on, tag:smRecTag})+'</div>' : '')+
     (!it.length ? '<div class="nv-empty">Nothing linked to this class yet.</div>' : '');
   smUpdateBtns();
 }
@@ -19515,40 +19542,68 @@ function smUpdateBtns(){
   $('#smStatus').textContent = ch.length ? what+' selected' : 'Tick what you want to send';
   $('#smDownload span').textContent = ch.length ? 'Download '+ch.length : 'Download';
   $('#smShare span').textContent = smBatch ? 'Share next' : (ch.length ? 'Share '+ch.length : 'Share');
-  $('#smDownload').disabled = $('#smShare').disabled = $('#smStar').disabled = !ch.length;
-  smRenderAfter();
+  $('#smDownload').disabled = $('#smShare').disabled = !ch.length;
 }
 // fetch the chosen files ahead of time, so Share opens straight away (phones only allow sharing right after a tap)
-function smFetch(it){ if(!smBlobs.has(it.key)) smBlobs.set(it.key, (it.kind==='not' ? mediaGetWithDriveFallback('notation-pdf:'+it.obj.id, it.obj.driveFileId) : recMenuFetch(it.obj)).then(x=>x && x.blob ? new File([x.blob], smFileName(it, x.blob), {type:x.blob.type||'application/octet-stream'}) : null).catch(()=>null)); return smBlobs.get(it.key); }
+function smFetch(it){ const fresh = !smBlobs.has(it.key); const p = smFetch0(it); if(fresh) p.then(f=>{ if(f) smNoteSize(it, f.size); }); return p; }
+function smFetch0(it){ if(!smBlobs.has(it.key)) smBlobs.set(it.key, (it.kind==='not' ? mediaGetWithDriveFallback('notation-pdf:'+it.obj.id, it.obj.driveFileId) : recMenuFetch(it.obj)).then(x=>x && x.blob ? new File([x.blob], smFileName(it, x.blob), {type:x.blob.type||'application/octet-stream'}) : null).catch(()=>null)); return smBlobs.get(it.key); }
 function smPrefetch(){ smChosen().forEach(smFetch); }
+$('#smBody').addEventListener('click', e=>{ const f = e.target.closest('[data-smforget]'); if(!f) return; e.preventDefault(); e.stopPropagation(); const all = smRecAll(); delete all[f.dataset.smforget]; smRecSave(all); smRender(); });
 $('#smBody').addEventListener('change', e=>{
   const ak = e.target.dataset.smalb;
-  if(ak){ const ids = smItems.filter(x=>x.group==='piece' && (x.obj.albumId && (S.recordingAlbums||[]).some(a=>a.id===x.obj.albumId) ? x.obj.albumId : '-')===ak); ids.forEach(x=>{ x.on = e.target.checked; if(x.on) smFetch(x); }); smBatch = 0; smRender(); return; }
-  const k = e.target.dataset.smk; if(!k) return; const it = smItems.find(x=>x.key===k); it.on = e.target.checked; smBatch = 0; if(it.on) smFetch(it); smUpdateBtns(); });
+  if(ak){ const ids = smItems.filter(x=>x.group==='piece' && (x.obj.albumId && (S.recordingAlbums||[]).some(a=>a.id===x.obj.albumId) ? x.obj.albumId : '-')===ak); ids.forEach(x=>{ x.on = e.target.checked; if(x.on) smFetch(x); }); smBatch = 0; smSkip = new Set(); smSheetDone = false; smRender(); return; }
+  const k = e.target.dataset.smk; if(!k) return; const it = smItems.find(x=>x.key===k); it.on = e.target.checked; smBatch = 0; smSkip = new Set(); smSheetDone = false; if(it.on) smFetch(it); smUpdateBtns(); });
 
-async function smFiles(){ const ch = smChosen(); const files = await Promise.all(ch.map(smFetch)); const missing = ch.filter((x,i)=>!files[i]).map(x=>x.obj.title||'(untitled)'); return {files: files.filter(Boolean), missing}; }
+function smPick(){ return smChosen().filter(x=>!smSkip.has(x.key)); }
+async function smFiles(){ const ch = smPick(); const files = await Promise.all(ch.map(smFetch)); const missing = ch.filter((x,i)=>!files[i]).map(x=>x.obj.title||'(untitled)'); return {files: files.filter(Boolean), missing, pairs: ch.map((it,i)=>({it, f:files[i]})).filter(p=>p.f)}; }
 function smMarkSent(){
   if(!smClass) return;
   const c = smClass, todo = smTodo(c).map(sid=>({c, sid})); if(!todo.length) return;
   const ch = smChosen(), nN = ch.filter(x=>x.kind==='not').length, nR = ch.length-nN;
   askSent(todo, [nN ? 'the notation'+(nN>1?'s':'') : '', nR ? (nR===1 ? 'the recording' : 'the '+nR+' recordings') : ''].filter(Boolean).join(' and ') || 'the material');
 }
-$('#smDownload').addEventListener('click', async ()=>{
+// ticked files that are already on this device: ask before downloading them again
+let smSheetDone = false;
+function smDupes(){ return smChosen().filter(x=>smState(x)==='dl'); }
+function smSheetHide(){ const sh = $('#smSheet'); if(sh) sh.classList.remove('open'); }
+function smSheetShow(kind){
+  const N = smDupes().length, M = smChosen().length, rest = M-N, verb = kind==='share' ? 'share' : 'download';
+  $('#smSheetTitle').textContent = N+' of these '+M+(N===1 ? ' is' : ' are')+' already on this device';
+  $('#smSheetSkip').style.display = rest>0 ? '' : 'none';
+  $('#smSheetSkip').textContent = 'Skip '+(N===1 ? 'that 1' : 'those '+N)+' and '+verb+' the rest';
+  $('#smSheetAll').textContent = (kind==='share' ? 'Share' : 'Download')+' all '+M+' again';
+  $('#smSheet').dataset.kind = kind; $('#smSheet').classList.add('open');
+}
+function smGuard(kind){
+  if(!smSheetDone && smBatch===0 && smDupes().length){ smSheetShow(kind); return; }
+  kind==='share' ? smRunShare() : smRunDownload();
+}
+$('#smDownload').addEventListener('click', ()=>smGuard('download'));
+$('#smShare').addEventListener('click', ()=>smGuard('share'));
+$('#smSheetCancel').addEventListener('click', smSheetHide);
+$('#smSheet').addEventListener('click', e=>{ if(e.target===$('#smSheet')) smSheetHide(); });
+function smSheetGo(skip){
+  const kind = $('#smSheet').dataset.kind; smSkip = skip ? new Set(smDupes().map(x=>x.key)) : new Set(); smSheetDone = true; smSheetHide();
+  kind==='share' ? smRunShare() : smRunDownload();
+}
+$('#smSheetSkip').addEventListener('click', ()=>smSheetGo(true));
+$('#smSheetAll').addEventListener('click', ()=>smSheetGo(false));
+async function smRunDownload(){
   const btn = $('#smDownload'); btn.disabled = true; $('#smStatus').textContent = 'Getting the files…';
-  const {files, missing} = await smFiles();
+  const {files, missing, pairs} = await smFiles();
   for(let i=0;i<files.length;i++){
     $('#smStatus').textContent = 'Downloading '+(i+1)+' of '+files.length+'…';
     const url = URL.createObjectURL(files[i]); const a = document.createElement('a'); a.href = url; a.download = files[i].name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 8000);
     await new Promise(r=>setTimeout(r, 450));
   }
-  btn.disabled = false;
-  if(files.length) smMarkSent();
+  btn.disabled = false; smSkip = new Set(); smSheetDone = false;
+  if(files.length){ smRecAdd(pairs); smRender(); smMarkSent(); }
   $('#smStatus').textContent = files.length ? 'Downloaded '+files.length+' file'+(files.length===1?'':'s')+(missing.length ? ' · not found: '+missing.join(', ') : '') : 'Could not get the files'+(missing.length ? ': '+missing.join(', ') : '');
   if(files.length) toast('Downloaded '+files.length+' file'+(files.length===1?'':'s'));
-});
-$('#smShare').addEventListener('click', async ()=>{
-  const ch = smChosen(), ready = ch.every(x=>smBlobs.has(x.key));
+}
+async function smRunShare(){
+  const ch = smPick(), ready = ch.every(x=>smBlobs.has(x.key));
   let all;
   // files already fetched: share at once, while the tap still counts
   if(ready){ const settled = await Promise.race([Promise.all(ch.map(smFetch)), new Promise(r=>setTimeout(()=>r(null), 60))]); all = settled; }
@@ -19558,6 +19613,7 @@ $('#smShare').addEventListener('click', async ()=>{
     $('#smStatus').textContent = 'Files ready — tap Share again'; toast('Files ready — tap Share again'); return;
   }
   const files = all.filter(Boolean), missing = ch.filter((x,i)=>!all[i]).map(x=>x.obj.title||'(untitled)');
+  const pairsAll = ch.map((it,i)=>({it, f:all[i]})).filter(p=>p.f);
   if(!files.length){ $('#smStatus').textContent = 'Could not get the files'+(missing.length?': '+missing.join(', '):''); return; }
   // share together if the phone allows; otherwise a few at a time, one tap each
   let size = files.length; while(size>1 && !navigator.canShare({files:files.slice(smBatch, smBatch+size)})) size = Math.max(1, Math.floor(size/2));
@@ -19565,12 +19621,13 @@ $('#smShare').addEventListener('click', async ()=>{
   if(!navigator.canShare({files:part})){ $('#smStatus').textContent = 'Sharing these files isn’t supported here — use Download'; return; }
   try{
     await navigator.share({files:part});
+    smRecAdd(pairsAll.slice(smBatch, smBatch+part.length));
     smBatch += part.length;
     if(smBatch < files.length){ smUpdateBtns(); $('#smStatus').textContent = 'Shared '+smBatch+' of '+files.length+' — tap Share next for the rest'; return; }
-    smBatch = 0; smMarkSent(); smUpdateBtns();
+    smBatch = 0; smSkip = new Set(); smSheetDone = false; smRender(); smMarkSent(); smUpdateBtns();
     $('#smStatus').textContent = 'Shared '+files.length+' file'+(files.length===1?'':'s')+(missing.length ? ' · not found: '+missing.join(', ') : '');
   }catch(e){ if(e && e.name!=='AbortError') $('#smStatus').textContent = 'Could not share — try again, or use Download'; }
-});
+}
 
 /* ---- Recording links pop-up (Recordings tab) ---- */
 let rlSrc = 'teaching', rlView = 'rec', rlShow = '', rlLimit = 80, rlBadgeT = 0, rlMemo = null; const NOSET = new Set();
