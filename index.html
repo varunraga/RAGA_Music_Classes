@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12u -->
+<!-- Build: 2027-01-12v -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3144,10 +3144,14 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .tab-head h3{margin:0}
   .tab-add-wrap{position:relative;display:inline-block}
   .topbar-title{flex:1 1 auto;min-width:0}
+  .panel-title-row{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+  @media (max-width:760px){ .panel-add{display:none!important} }
+  @media (min-width:761px){ #pageAddWrap{display:none!important} }
   .title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .title-row .tab-add-wrap{flex:0 0 auto}
-  .tab-add{height:38px;padding:0 15px;gap:7px;font:inherit;font-weight:700;font-size:.92rem;border-radius:10px;border:1px solid rgba(255,149,0,.45);background:rgba(255,149,0,.13);color:#111;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+  .tab-add{height:40px;min-width:92px;padding:0 18px;gap:9px;line-height:1;white-space:nowrap;font:inherit;font-weight:700;font-size:.95rem;border-radius:11px;border:1px solid rgba(255,149,0,.45);background:rgba(255,149,0,.13);color:#111;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
   [data-theme="dark"] .tab-add{color:var(--ink)}
+  .tab-add .ta-ic{flex:0 0 16px;display:block}
   .tab-add-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);overflow:hidden}
   .tab-add-menu.open{display:block}
   .tab-add-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;font-weight:600;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
@@ -3230,7 +3234,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   <main class="main">
     <div class="topbar">
       <div class="topbar-title">
-        <div class="title-row"><h2 id="pageTitle">Dashboard</h2><span class="tab-add-wrap" id="pageAddWrap" style="display:none"><button type="button" class="tab-add" data-tabadd aria-label="Add a student or schedule a class" aria-expanded="false" title="Add student / Schedule class"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button><div class="tab-add-menu" role="menu"><button type="button" role="menuitem" data-ta="add">Add student</button><button type="button" role="menuitem" data-ta="sched">Schedule class</button></div></span></div>
+        <div class="title-row"><h2 id="pageTitle">Dashboard</h2><span class="tab-add-wrap" id="pageAddWrap" style="display:none"><button type="button" class="tab-add" data-tabadd aria-label="Add a student or schedule a class" aria-expanded="false" title="Add student / Schedule class"><svg class="ta-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button><div class="tab-add-menu" role="menu"><button type="button" role="menuitem" data-ta="add">Add student</button><button type="button" role="menuitem" data-ta="sched">Schedule class</button></div></span></div>
         <div class="date" id="todayLine"></div>
       </div>
       <div class="top-actions">
@@ -3329,7 +3333,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="mini-stats" id="stuCards"></div>
       <div class="panel">
         <div class="panel-head">
-          <h3>Student master</h3>
+          <div class="panel-title-row"><h3>Student master</h3><span class="tab-add-wrap panel-add"><button type="button" class="tab-add" data-tabadd aria-label="Add a student or schedule a class" aria-expanded="false" title="Add student / Schedule class"><svg class="ta-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button><div class="tab-add-menu" role="menu"><button type="button" role="menuitem" data-ta="add">Add student</button><button type="button" role="menuitem" data-ta="sched">Schedule class</button></div></span></div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
             <input id="studentSearch" class="search-input" placeholder="Search name, mobile, level…" style="width:220px;max-width:100%" aria-label="Search students">
             <select id="modeFilter" class="search-input" aria-label="Filter by mode">
@@ -3408,7 +3412,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <section class="view" id="view-calendar">
       <div class="panel">
         <div class="panel-head">
-          <h3 id="calTitle">This week</h3>
+          <div class="panel-title-row"><h3 id="calTitle">This week</h3><span class="tab-add-wrap panel-add"><button type="button" class="tab-add" data-tabadd aria-label="Add a student or schedule a class" aria-expanded="false" title="Add student / Schedule class"><svg class="ta-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button><div class="tab-add-menu" role="menu"><button type="button" role="menuitem" data-ta="add">Add student</button><button type="button" role="menuitem" data-ta="sched">Schedule class</button></div></span></div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <div class="legend" id="calLegend">
               <span class="legend-item" data-cat="personal"><i style="background:var(--green)"></i>Personal</span>
