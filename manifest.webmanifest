@@ -6,28 +6,28 @@
   "scope": "./",
   "display": "standalone",
   "theme_color": "#0D3B2B",
-  "background_color": "#F4E8CF",
+  "background_color": "#04220A",
   "icons": [
     {
-      "src": "raga-icon-192.png",
+      "src": "raga-app-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "raga-icon-512.png",
+      "src": "raga-app-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "raga-icon-192-maskable.png",
+      "src": "raga-app-192-maskable.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "raga-icon-512-maskable.png",
+      "src": "raga-app-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -41,7 +41,7 @@
       "url": "./index.html#go=join",
       "icons": [
         {
-          "src": "raga-icon-192.png",
+          "src": "raga-app-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -54,7 +54,7 @@
       "url": "./index.html#go=today",
       "icons": [
         {
-          "src": "raga-icon-192.png",
+          "src": "raga-app-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -67,7 +67,7 @@
       "url": "./index.html#go=record",
       "icons": [
         {
-          "src": "raga-icon-192.png",
+          "src": "raga-app-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }

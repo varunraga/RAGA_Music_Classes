@@ -1,12 +1,14 @@
-const CACHE_NAME = 'raga-v20261212';
+const CACHE_NAME = 'raga-v20261214';
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-192-maskable.png',
-  './icon-512-maskable.png',
+  './raga-app-192.png',
+  './raga-app-512.png',
+  './raga-app-192-maskable.png',
+  './raga-app-512-maskable.png',
+  './raga-app-180.png',
+  './raga-app-64.png',
   // Libraries kept in this repo (vendor folder) — cached so the app works offline from the very first load
   './vendor/exceljs.min.js',
   './vendor/pdf-lib.min.js',
