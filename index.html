@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12q -->
+<!-- Build: 2027-01-12r -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3134,6 +3134,23 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   #mSearch{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
   #mSearch.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
   #mVmMic:not(.vm-on),#mTheme,#tVmMic:not(.vm-on),#themeToggle{background:rgba(255,149,0,.13);border-color:rgba(255,149,0,.45)}
+  /* Build 12r: top bar keeps only search, mic and theme (all soft orange, black icons); Add lives beside the tab headings */
+  #btnScheduleTop,#btnAddStudentTop,#tPlusWrap,#mPlus,#mPlusMenu,#tVmHelp,#mVmHelp,#calSched{display:none!important}
+  #mSearch,#tSearch,#mVmMic:not(.vm-on),#mTheme,#tVmMic:not(.vm-on),#themeToggle{background:rgba(255,149,0,.13);border-color:rgba(255,149,0,.45);color:#111}
+  [data-theme="dark"] #mSearch,[data-theme="dark"] #tSearch,[data-theme="dark"] #mVmMic,[data-theme="dark"] #mTheme,[data-theme="dark"] #tVmMic,[data-theme="dark"] #themeToggle{color:var(--ink)}
+  body.t-search #tSearch,#mSearch.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
+  .tab-head{display:flex;align-items:center;gap:10px;min-width:0}
+  .tab-head h3{margin:0}
+  .tab-add-wrap{position:relative;display:inline-block}
+  .tab-add{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,149,0,.45);background:rgba(255,149,0,.13);color:#111;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+  [data-theme="dark"] .tab-add{color:var(--ink)}
+  .tab-add-menu{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:60;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);overflow:hidden}
+  .tab-add-menu.open{display:block}
+  .tab-add-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;font-weight:600;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+  .tab-add-menu button:last-child{border-bottom:0}
+  .tab-add-menu button:hover{background:var(--line-soft)}
+  .gsearch .gs-h{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 12px 3px;font-weight:700}
+  .gsearch .res .gs-ic{width:30px;height:30px;border-radius:8px;background:var(--line-soft);display:grid;place-items:center;font-size:.9rem;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -3162,7 +3179,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="m-tools" id="mTools">
       <button type="button" class="m-sync" id="mSync" aria-expanded="false" title="Drive sync, Data &amp; Backup, Calendar &amp; alarms"><i></i><span id="mSyncTxt">Drive</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="m-row">
-        <button type="button" class="m-ic" id="mSearch" aria-label="Find a student" title="Find a student"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+        <button type="button" class="m-ic" id="mSearch" aria-label="Search everything" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
         <button type="button" class="m-ic" id="mTheme" aria-label="Switch light or dark theme" title="Switch theme"></button>
         <button type="button" class="m-ic gold" id="mPlus" aria-label="Schedule a class or add a student" aria-expanded="false" title="Schedule class / Add student"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
@@ -3213,9 +3230,9 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="date" id="todayLine"></div>
       </div>
       <div class="top-actions">
-        <button type="button" class="btn icon-btn t-only" id="tSearch" title="Find a student  ( / )" aria-label="Find a student"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+        <button type="button" class="btn icon-btn t-only" id="tSearch" title="Search  ( / )" aria-label="Search everything"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
         <div class="gsearch">
-          <input id="gsearch" class="search-input" placeholder="Find student…  /" aria-label="Search students from anywhere" autocomplete="off">
+          <input id="gsearch" class="search-input" placeholder="Search students, classes, notations…  /" aria-label="Search everything" autocomplete="off">
           <div class="results" id="gsearchResults"></div>
         </div>
         <button class="btn icon-btn" id="themeToggle" title="Switch theme" aria-label="Switch light or dark theme">
@@ -3308,7 +3325,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="mini-stats" id="stuCards"></div>
       <div class="panel">
         <div class="panel-head">
-          <h3>Student master</h3>
+          <div class="tab-head"><h3>Student master</h3><span class="tab-add-wrap"><button type="button" class="tab-add" data-tabadd aria-label="Add a student or schedule a class" aria-expanded="false" title="Add student / Schedule class"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="tab-add-menu" role="menu"><button type="button" role="menuitem" data-ta="add">Add student</button><button type="button" role="menuitem" data-ta="sched">Schedule class</button></div></span></div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
             <input id="studentSearch" class="search-input" placeholder="Search name, mobile, level…" style="width:220px;max-width:100%" aria-label="Search students">
             <select id="modeFilter" class="search-input" aria-label="Filter by mode">
@@ -3387,7 +3404,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <section class="view" id="view-calendar">
       <div class="panel">
         <div class="panel-head">
-          <h3 id="calTitle">This week</h3>
+          <div class="tab-head"><h3 id="calTitle">This week</h3><span class="tab-add-wrap"><button type="button" class="tab-add" data-tabadd aria-label="Add a student or schedule a class" aria-expanded="false" title="Add student / Schedule class"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="tab-add-menu" role="menu"><button type="button" role="menuitem" data-ta="add">Add student</button><button type="button" role="menuitem" data-ta="sched">Schedule class</button></div></span></div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <div class="legend" id="calLegend">
               <span class="legend-item" data-cat="personal"><i style="background:var(--green)"></i>Personal</span>
@@ -3408,7 +3425,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
               <button class="btn small" id="calToday">Today</button>
               <button class="btn small" id="calNext" aria-label="Next week">›</button></span>
               <button type="button" class="btn small cal-key-btn" id="calKeyBtn" aria-expanded="false">Key &#9662;</button>
-              <button type="button" class="btn small gold" id="calSched">Schedule<span class="wlg"> class</span></button>
               <div class="dd-wrap" id="calMoreWrap">
                 <button type="button" class="btn small gold" id="calMore" aria-expanded="false" aria-haspopup="menu">More<span class="wlg"> actions</span> &#9662;</button>
                 <div class="dd-menu" id="calMoreMenu" role="menu"></div>
@@ -4407,6 +4423,9 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="db-row"><div class="db-t"><b>Account</b><span>Signed in on this device.</span></div><span class="db-links"><a href="#" class="foot-link" id="lnkDriveSwitch">Switch</a><a href="#" class="foot-link" id="lnkDriveSignOut">Sign out</a></span></div>
       <a href="#" class="db-row db-go" id="lnkDriveStorage"><div class="db-t"><b>Storage usage</b><span>Space used by each folder on Drive.</span></div><i>&rsaquo;</i></a>
     </div>
+
+    <div class="db-sec">Help</div>
+    <div class="db-row"><div class="db-t"><b>Help and voice commands</b><span>What you can say to the mic, and where things are.</span></div><button type="button" class="btn small" id="dbHelpBtn">Open</button></div>
 
     <div id="dlfRow" style="display:none">
       <div class="db-sec">Download folder (PC)</div>
@@ -10220,7 +10239,6 @@ document.addEventListener('keydown',e=>{
 });
 // Phone: the colour key folds away behind "Key ▾"
 $('#calKeyBtn').addEventListener('click',()=>{ const on=!$('#view-calendar').classList.contains('key-open'); $('#view-calendar').classList.toggle('key-open',on); $('#calKeyBtn').setAttribute('aria-expanded',on?'true':'false'); $('#calKeyBtn').innerHTML='Key '+(on?'&#9652;':'&#9662;'); });
-$('#calSched').addEventListener('click',()=>openClassModal());
 // "More actions": Repeating classes, Export, Recently deleted (the original buttons do the work)
 (function(){
   const btn=$('#calMore'), menu=$('#calMoreMenu');
@@ -15634,20 +15652,50 @@ $('#qaNewComp').addEventListener('click',()=>{ goStudio('notation'); $('#btnAddN
 $('#qaTanpura').addEventListener('click',()=>goStudio('tanpura'));
 $('#qaTala').addEventListener('click',()=>goStudio('tala'));
 
+/* ---------- Add button beside the Students and Calendar headings ---------- */
+document.addEventListener('click',e=>{
+  const ta=e.target.closest('[data-ta]');
+  if(ta){ $$('.tab-add-menu.open').forEach(m=>m.classList.remove('open')); $$('[data-tabadd]').forEach(b=>b.setAttribute('aria-expanded','false')); if(ta.dataset.ta==='sched') openClassModal(); else openStudentModal(); return; }
+  const b=e.target.closest('[data-tabadd]'), wrap=b && b.parentElement, menu=wrap && wrap.querySelector('.tab-add-menu');
+  $$('.tab-add-menu.open').forEach(m=>{ if(m!==menu) m.classList.remove('open'); });
+  if(b){ const on=!menu.classList.contains('open'); menu.style.left=''; menu.classList.toggle('open',on); b.setAttribute('aria-expanded',on?'true':'false'); if(on){ const r=menu.getBoundingClientRect(), over=r.right-(window.innerWidth-34); if(over>0) menu.style.left=(-over)+'px'; } }
+  else $$('[data-tabadd]').forEach(x=>x.setAttribute('aria-expanded','false'));
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') $$('.tab-add-menu.open').forEach(m=>m.classList.remove('open')); });
+
 /* ---------- global search / quick-jump ---------- */
 const gs=$('#gsearch'), gsr=$('#gsearchResults');
 function gsRender(){
   const q=gs.value.trim().toLowerCase();
   if(!q){ gsr.classList.remove('open'); gsr.innerHTML=''; return; }
-  const hits=S.students.filter(s=>(s.name+' '+(s.mobile||'')+' '+s.id).toLowerCase().includes(q)).slice(0,6);
-  gsr.innerHTML = hits.length
-    ? hits.map(s=>'<div class="res" data-id="'+s.id+'">'+avatarHTML(s.name)+'<div><b>'+esc(s.name)+'</b><div class="sub">'+s.cat+' · '+esc(s.mobile||s.id)+(s.archived?' · archived':'')+'</div></div></div>').join('')
-    : '<div class="res" style="cursor:default"><div class="sub">No students match "'+esc(q)+'"</div></div>';
+  const has=(...parts)=>parts.join(' ').toLowerCase().includes(q);
+  const groups=[];
+  const stu=S.students.filter(s=>has(s.name,s.mobile||'',s.id)).slice(0,5);
+  if(stu.length) groups.push(['Students',stu.map(s=>({t:'stu',id:s.id,ic:avatarHTML(s.name),name:s.name,sub:s.cat+' · '+(s.mobile||s.id)+(s.archived?' · archived':'')}))]);
+  const nm=id=>{ const st=S.students.find(x=>x.id===id); return st?st.name:''; };
+  const now=Date.now();
+  const cls=(S.classes||[]).filter(c=>!c.deletedAt && has((c.kind==='own-lesson'?(c.withWhom||'')+' my lesson':(c.studentIds||[]).map(nm).join(' ')),c.topic||'',c.notes||'')).sort((x,y)=>Math.abs(clsStartMs(x)-now)-Math.abs(clsStartMs(y)-now)).slice(0,4);
+  if(cls.length) groups.push(['Classes',cls.map(c=>({t:'cls',id:c.cid,ic:'&#128197;',name:c.kind==='own-lesson'?('My lesson'+(c.withWhom?' · '+c.withWhom:'')):((c.studentIds||[]).map(nm).filter(Boolean).join(', ')||'Class'),sub:fmtD(c.date)+' · '+(c.time||'')+(c.topic?' · '+c.topic:'')}))]);
+  const nots=(S.notations||[]).filter(n=>has(n.title||'',n.raga||'',n.tala||'',n.composer||'')).slice(0,4);
+  if(nots.length) groups.push(['Notations',nots.map(n=>({t:'not',id:n.id,ic:'&#119070;',name:n.title||'(untitled)',sub:[n.raga,n.tala,n.composer].filter(Boolean).join(' · ')}))]);
+  const alb=id=>{ const a=(S.recordingAlbums||[]).find(x=>x.id===id); return a?a.name:''; };
+  const recs=(S.recordings||[]).filter(r=>has(r.title||'',r.notes||'',alb(r.albumId))).slice(0,4);
+  if(recs.length) groups.push(['Recordings',recs.map(r=>({t:'rec',id:r.id,ic:'&#127908;',name:r.title||'(untitled)',sub:alb(r.albumId)}))]);
+  const vids=(S.talaExports||[]).filter(v=>has(v.title||'',v.talaName||'')).slice(0,4);
+  if(vids.length) groups.push(['Tala',vids.map(v=>({t:'tala',id:v.id,ic:'&#129345;',name:v.title||'(untitled)',sub:v.talaName||''}))]);
+  gsr.innerHTML = groups.length
+    ? groups.map(g=>'<div class="gs-h">'+g[0]+'</div>'+g[1].map(r=>'<div class="res" data-t="'+r.t+'" data-id="'+esc(r.id)+'">'+(r.t==='stu'?r.ic:'<span class="gs-ic">'+r.ic+'</span>')+'<div><b>'+esc(r.name)+'</b><div class="sub">'+esc(r.sub||'')+'</div></div></div>').join('')).join('')
+    : '<div class="res" style="cursor:default"><div class="sub">Nothing matches "'+esc(q)+'"</div></div>';
   gsr.classList.add('open');
   gsr.querySelectorAll('.res[data-id]').forEach(r=>r.addEventListener('mousedown',e=>{
     e.preventDefault();
-    openProfile(r.dataset.id);
+    const t=r.dataset.t, id=r.dataset.id;
     gs.value=''; gsr.classList.remove('open'); gs.blur();
+    if(t==='stu') openProfile(id);
+    else if(t==='cls') openClassModal(id);
+    else if(t==='not'){ goStudio('notation'); openNotationView(id); }
+    else if(t==='rec'){ goStudio('recordings'); openRecordingView(id); }
+    else if(t==='tala'){ goStudio('tala'); openTalaVideoView(id); }
   }));
 }
 gs.addEventListener('input',gsRender);
@@ -19582,6 +19630,7 @@ function dlfRowRender(){
   else if(smDirPerm){ info.innerHTML = 'Saving to: <b>'+esc(smDir.name)+'</b> &#10003; ready'; btns.innerHTML = '<button type="button" class="btn small" data-dlf="choose">Change folder</button><button type="button" class="btn small" data-dlf="stop">Stop using folder</button>'; }
   else { info.innerHTML = 'Saved folder: <b>'+esc(smDir.name)+'</b> — needs your permission again'; btns.innerHTML = '<button type="button" class="btn small gold" data-dlf="allow">Allow</button><button type="button" class="btn small" data-dlf="choose">Change folder</button><button type="button" class="btn small" data-dlf="stop">Stop using folder</button>'; }
 }
+document.addEventListener('click', e=>{ if(e.target.closest('#dbHelpBtn')){ closeModal('m-data-backup'); setTimeout(()=>{ const h=$('#tVmHelp')||$('#mVmHelp'); if(h) h.click(); },60); } });
 document.addEventListener('click', async e=>{
   const b = e.target.closest('[data-dlf]'); if(!b) return; const act = b.dataset.dlf;
   if(act==='allow'){ await smPermCheck(true); }
