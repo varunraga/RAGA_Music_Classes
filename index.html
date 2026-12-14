@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12z -->
+<!-- Build: 2027-01-13a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -346,6 +346,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   #m-student .time-flex label.check{display:inline-flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-weight:600;text-transform:none;letter-spacing:0;font-size:.88rem;color:var(--ink)}
   #m-student .time-flex label.check input{width:18px;height:18px;accent-color:var(--gold)}
   #m-class .modal-foot{position:sticky;bottom:-24px;margin:20px -24px -24px;padding:12px 24px 16px;background:var(--card);border-top:1px solid var(--line);z-index:6;border-radius:0 0 14px 14px}
+  #m-class #clsDelete{display:none!important}
   .cls-top-more{position:absolute;top:18px;right:18px;z-index:7}
   .cls-top-more .btn{font-weight:800;letter-spacing:1px;padding:4px 10px}
   .cls-top-more .dd-menu{min-width:180px}
@@ -1910,6 +1911,16 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .card-scale button:active{background:var(--gold-bg-subtle)}
   .card-tp{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
   .live-done{margin-left:auto}
+  .live-manage{width:auto;padding:0 12px;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:.84rem}
+  .live-manage svg{width:17px;height:17px}
+  .card-tp-cap{display:none}
+  .card-tp-row{display:inline-flex;align-items:center;gap:8px}
+  .live-card .card-tp{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:1 1 100%}
+  .live-card .card-tp-cap{display:block;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .live-card .card-tp-row .tp-shruti-btn{flex:1 1 auto;justify-content:center}
+  .live-card .live-acts .btn.join{flex:1 1 100%;justify-content:center;min-height:40px}
+  .live-card .live-done{margin-left:0;flex:1 1 100%;justify-content:center;min-height:42px;order:9}
+  .card-hw-in{margin-top:8px}
   .join-row+.join-row{border-top:1px solid var(--line-soft)}
   .join-row .who{flex:1 1 180px;min-width:0}
   .join-row .who small{display:block;color:var(--muted);font-size:.8rem}
@@ -5146,7 +5157,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div id="clsDetailsBody">
     <div class="form-grid2">
       <div class="field" id="cStu1Field"><label for="cStu1">Student *</label><select id="cStu1"></select></div>
-      <div class="field" id="cAddStu2Field"><label>&nbsp;</label><button type="button" class="btn small" id="cAddStu2">+ Add second student (batch)</button></div>
       <div class="field" id="cStu2Field"><label for="cStu2">Second student (batch)</label><select id="cStu2"></select>
         <div class="tiny" id="cPartnerHint" style="color:var(--muted);margin-top:4px;display:none">Usual batch partner added automatically — pick "none" above to schedule solo.</div>
       </div>
@@ -5157,10 +5167,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="field span2 cls-slotinfo" id="cSlotInfo" style="display:none"><button type="button" class="usual-chip" id="cUsualChip" style="display:none"></button><div class="clash-line" id="cClashLine" style="display:none"></div></div>
       <div class="field"><label for="cDur">Duration (min)</label><select id="cDur"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option><option>150</option><option>180</option></select></div>
       <div class="field"><label for="cMode">Mode</label><select id="cMode"><option>Offline</option><option>Online</option></select></div>
-      <div class="field span2" id="cFreeWrap">
-        <button type="button" class="btn small" id="cFreeBtn" aria-expanded="false">&#128269; Free slots on this day</button>
-        <div id="cFreePanel" class="cfree-panel" style="display:none"></div>
-      </div>
     </div>
     <div id="repeatBlock" style="margin-top:14px">
       <div class="form-grid2">
@@ -5195,10 +5201,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="field" style="margin-bottom:8px"><label>Attendance</label></div>
       <div id="attRows"></div>
     </div>
-    <div id="matBlock" style="margin-top:14px;display:none">
-      <div class="field" style="margin-bottom:8px"><label>Material</label></div>
-      <div id="matRows"></div>
-    </div>
     <div id="topicHwBlock" style="margin-top:14px;display:none">
       <div class="form-grid2">
         <div class="field span2"><label for="cTopic">Topic covered</label><input id="cTopic" placeholder="e.g. Sarali Varisai, speed 2">
@@ -5210,6 +5212,10 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="cls-taught" id="cTaught"></div>
       <div class="cls-recs" id="cRecs"></div>
     </div>
+    <div id="matBlock" style="margin-top:14px;display:none">
+      <div class="field" style="margin-bottom:8px"><label>Material</label></div>
+      <div id="matRows"></div>
+    </div>
     <div id="rsBlock" style="margin-top:14px;display:none">
       <div class="field" style="margin-bottom:4px"><label>On the Raga Shiksha website</label></div>
       <div class="tiny" style="color:var(--muted);margin-bottom:8px">Also book it on ragashiksha.com &mdash; scheduling here doesn&#39;t notify the student.</div>
@@ -5219,6 +5225,16 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div id="cSeriesBlock" style="margin-top:14px;display:none">
       <label class="check" style="font-weight:400;white-space:normal"><input type="checkbox" id="cApplySeries"> <span id="cApplySeriesLabel"></span></label>
     </div>
+    <details class="rc-fold cls-moreopts" id="clsMoreOpts">
+      <summary><span class="rc-fold-t">More scheduling options</span><span class="rc-fold-s">Second student, free slots</span></summary>
+      <div class="form-grid2">
+        <div class="field span2" id="cAddStu2Field"><button type="button" class="btn small" id="cAddStu2">+ Add second student (batch)</button></div>
+      <div class="field span2" id="cFreeWrap">
+        <button type="button" class="btn small" id="cFreeBtn" aria-expanded="false">&#128269; Free slots on this day</button>
+        <div id="cFreePanel" class="cfree-panel" style="display:none"></div>
+      </div>
+      </div>
+    </details>
     <div class="modal-foot">
       <button class="btn danger" id="clsDelete" style="display:none">Delete class</button>
       <div class="right">
@@ -8033,9 +8049,9 @@ function openClassModal(cid, presetDate, presetStu, presetTime){
   editingClassId = cid || null; renderClsRemind();
   if(c) $('#clsDetailsSum').innerHTML = '<b>'+esc(c.kind==='own-lesson' ? 'My lesson \u2014 '+(c.withWhom||'') : sessionNames(c))+'</b>'+
     '<span>'+esc(fmtD(c.date))+' \u00b7 '+fmtTime12(c.time)+' \u2013 '+fmtTime12(hmOf((toMin(c.time)+(c.dur||60))%1440))+' \u00b7 '+(c.dur||60)+' min \u00b7 '+esc(c.mode||'')+(c.seriesId?' \u00b7 weekly':'')+'</span>';
-  $('#clsTopMore').style.display = 'none';
+  $('#clsTopMore').style.display = c ? '' : 'none';
   clsPlaceDetails(!!c);
-  clsStu2Forced=false; clsTopicForced=false;
+  clsStu2Forced=false; clsTopicForced=false; { const mo=$('#clsMoreOpts'); if(mo) mo.open=false; }
   cFreePick=null; $('#cFreePanel').style.display='none'; $('#cFreeBtn').setAttribute('aria-expanded','false'); $('#cFreeBtn').innerHTML='&#128269; Free slots on this day';
   studentOptions($('#cStu1'), false, c ? c.studentIds[0] : undefined, c ? '' : '\u2014 Pick a student \u2014');
   studentOptions($('#cStu2'), true,  c ? (c.studentIds[1]||'') : '');
@@ -8104,8 +8120,7 @@ function clsBadgesHTML(c){
   const fees = c.studentIds.map(id=>{ const s0=sById(id); if(!s0) return ''; return s0.cat==='RAGA' ? fmtFee(s0,ragaRate(s0))+' via RAGA' : fmtFee(s0,unitFee(s0,c.mode)); }).filter(Boolean);
   return '<span class="badge '+(prim&&prim.cat==='RAGA'?'raga':'personal')+'">'+(prim?prim.cat:'')+'</span>'+
     '<span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+esc(c.mode||'')+'</span>'+
-    (fees.length===1 ? '<span class="badge archived">'+fees[0]+'</span>' : '')+
-    '<span class="badge '+(st==='completed'?'completed':(st==='cancelled'?'cancelled':(isAbsentClass(c)?'hold':'scheduled')))+'">'+stLabel+'</span>';
+    (fees.length===1 ? '<span class="badge archived">'+fees[0]+'</span>' : '');
 }
 // New class: details first and open. Existing class: details folded at the end (open them to reschedule or change students).
 function clsPlaceDetails(isEdit){
@@ -8158,7 +8173,9 @@ function clsSyncStu2(){
   $('#cStu2Field').style.display = show ? '' : 'none';
   $('#cAddStu2Field').style.display = (clsKind==='teaching' && !show) ? '' : 'none';
 }
-$('#cAddStu2').addEventListener('click',()=>{ clsStu2Forced=true; clsSyncStu2(); $('#cStu2').focus(); });
+$('#cAddStu2').addEventListener('click',()=>{ clsStu2Forced=true; clsSyncStu2();
+  const bd=$('#clsDetailsBody'); if(bd && bd.style.display==='none'){ bd.style.display=''; const tg=$('#clsDetailsToggle'); if(tg) tg.setAttribute('aria-expanded','true'); }
+  $('#cStu2').scrollIntoView({block:'center'}); $('#cStu2').focus(); });
 $('#cStu2').addEventListener('change',()=>setTimeout(clsSyncStu2,0));
 $('#cStu1').addEventListener('change',()=>setTimeout(()=>{ clsSyncStu2(); toggleLinkField(); },0));
 // Topic & homework: shown once the class has happened (or is marked Completed); before that behind "+ Add topic / homework"
@@ -11260,9 +11277,20 @@ function joinTarget(c){
 function cardTopicHTML(c){
   if(!c || c.kind==='own-lesson') return '';
   const last = (c.topic||'').trim() ? null : lastClassWith(c,'topic');
-  return '<div class="card-topic"><input type="text" class="card-topic-in" data-cardtopic="'+c.cid+'" value="'+esc(c.topic||'')+'" placeholder="Topic covered \u2014 e.g. Sarali Varisai, speed 2" aria-label="Topic covered" maxlength="300" autocomplete="off">'+
-    (last ? '<div class="card-topic-last"><span>Last class: <b>'+esc(last.topic)+'</b></span><button type="button" class="btn tiny" data-cardtopiclast="'+c.cid+'">Same as last class</button></div>' : '')+'</div>';
+  return '<div class="card-topic"><input type="text" class="card-topic-in" data-cardtopic="'+c.cid+'" value="'+esc(c.topic||'')+'" placeholder="Topic covered today" aria-label="Topic covered" maxlength="300" autocomplete="off">'+
+    (last ? '<div class="card-topic-last"><span>Last class: <b>'+esc(last.topic)+'</b></span><button type="button" class="btn tiny" data-cardtopiclast="'+c.cid+'">Same as last class</button></div>' : '')+
+    '<input type="text" class="card-topic-in card-hw-in" data-cardhw="'+c.cid+'" value="'+esc(c.hw||'')+'" placeholder="Homework for next class" aria-label="Homework" maxlength="300" autocomplete="off"></div>';
 }
+var cardHwT = {};
+function cardHwSave(inp){
+  const c=S.classes.find(x=>x.cid===inp.dataset.cardhw); if(!c) return;
+  clearTimeout(cardHwT[c.cid]);
+  const v=inp.value.trim(); if((c.hw||'')===v) return;
+  c.hw=v; c.updatedAt=Date.now(); persist();
+}
+document.addEventListener('input',e=>{ const i=e.target.closest && e.target.closest('[data-cardhw]'); if(!i) return; const id=i.dataset.cardhw; clearTimeout(cardHwT[id]); cardHwT[id]=setTimeout(()=>cardHwSave(i),600); });
+document.addEventListener('focusout',e=>{ const i=e.target.closest && e.target.closest('[data-cardhw]'); if(i) cardHwSave(i); });
+function cardSaveAll(cid){ document.querySelectorAll('[data-cardtopic="'+cid+'"]').forEach(cardTopicSave); document.querySelectorAll('[data-cardhw="'+cid+'"]').forEach(cardHwSave); }
 var cardTopicT = {};
 function cardTopicSave(inp){
   const c=S.classes.find(x=>x.cid===inp.dataset.cardtopic); if(!c) return;
@@ -11284,7 +11312,7 @@ document.addEventListener('click',e=>{
   inp.value=l.topic; cardTopicSave(inp); const row=b.closest('.card-topic-last'); if(row) row.remove();
 });
 // the cards refresh every 20 s — never while a topic is being typed
-function cardTypingIn(el){ const a=document.activeElement; return !!(el && a && a.matches && a.matches('[data-cardtopic]') && el.contains(a)); }
+function cardTypingIn(el){ const a=document.activeElement; return !!(el && a && a.matches && a.matches('[data-cardtopic],[data-cardhw]') && el.contains(a)); }
 /* scale for one class on the Now cards: starts at the student's saved shruti (or your last scale); stepping it changes only this class */
 var cardScaleMap = {};
 function cardScaleFor(c){
@@ -11296,8 +11324,8 @@ function cardScaleFor(c){
 }
 function cardTanpuraHTML(c){
   const sc=cardScaleFor(c);
-  return '<span class="card-tp"><span class="card-scale" role="group" aria-label="Tanpura scale"><button type="button" data-cardscale="'+c.cid+'|-1" aria-label="Scale down one step">&#9660;</button><span>'+esc(sc.pitch)+'</span><button type="button" data-cardscale="'+c.cid+'|1" aria-label="Scale up one step">&#9650;</button></span>'+
-    '<button type="button" class="btn small tp-shruti-btn" data-tpshruti="'+esc(sc.pitch)+'|'+esc(sc.tuning)+'">&#9654; Tanpura &middot; '+esc(sc.pitch)+'</button></span>';
+  return '<span class="card-tp"><span class="card-tp-cap">Tanpura</span><span class="card-tp-row"><span class="card-scale" role="group" aria-label="Tanpura scale"><button type="button" data-cardscale="'+c.cid+'|-1" aria-label="Scale down one step">&#9660;</button><span>'+esc(sc.pitch)+'</span><button type="button" data-cardscale="'+c.cid+'|1" aria-label="Scale up one step">&#9650;</button></span>'+
+    '<button type="button" class="btn small tp-shruti-btn" data-tpshruti="'+esc(sc.pitch)+'|'+esc(sc.tuning)+'">&#9654; Tanpura &middot; '+esc(sc.pitch)+'</button></span></span>';
 }
 const MANAGE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg>';
 function renderJoinCard(){
@@ -11318,7 +11346,7 @@ function renderJoinCard(){
     const tpb = c.kind!=='own-lesson' && d<=0 ? '<button type="button" class="btn small gold" data-clsstart="'+c.cid+'">&#10003; Started</button>' : '';
     const nb = c.kind==='own-lesson' ? '' : notButtonsForClass(c);
     const hwHtml = c.kind==='own-lesson' ? '' : liveLastHomework(c).map(h=>'<div class="live-hw">&#128221; Homework given last class'+(h.who?' ('+esc(h.who)+')':'')+' &middot; '+fmtD(h.date)+': <b>'+esc(h.hw)+'</b></div>').join('');
-    const mg = c.kind==='own-lesson' ? '' : '<button type="button" class="live-manage" data-livemanage="'+c.cid+'" aria-label="Manage class" title="Manage class \u2014 link notation, recordings and more">'+MANAGE_ICON+'</button>';
+    const mg = c.kind==='own-lesson' ? '' : '<button type="button" class="live-manage" data-livemanage="'+c.cid+'" aria-label="Manage class" title="Manage class \u2014 link notation, recordings and more">'+MANAGE_ICON+'<span>Manage</span></button>';
     const extra = c.kind==='own-lesson' ? '' : '<div class="join-extra">'+hwHtml+cardTopicHTML(c)+'<div class="live-acts" style="margin-top:8px">'+cardTanpuraHTML(c)+nb+'</div></div>';
     if(!online) return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span> · Offline class</small></div>'+tpb+mg+extra+'</div>';
     return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span>'+(link?' · '+esc(link===RAGA_SITE_URL?'RAGA Shiksha dashboard':link.replace(/^https?:\/\//,'').split('/')[0]):' · no link saved')+'</small></div>'+btn+tpb+mg+extra+'</div>';
@@ -11370,7 +11398,7 @@ function renderLiveCard(){
       const jl=joinTarget(c);
       joinAgain = jl ? '<a class="btn join" href="'+esc(jl)+'" target="_blank" rel="noopener">&#127909; Join</a>' : '<button type="button" class="btn small" data-joinaddlink="'+c.cid+'">+ Add link</button>';
     }
-    return '<div class="live-card"><div class="live-head"><span class="live-dot" aria-hidden="true"></span><h4>Class in progress</h4><button type="button" class="live-manage" data-livemanage="'+c.cid+'" aria-label="Manage class" title="Manage class \u2014 link notation, recordings and more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg></button></div>'+
+    return '<div class="live-card"><div class="live-head"><span class="live-dot" aria-hidden="true"></span><h4>Class in progress</h4><button type="button" class="live-manage" data-livemanage="'+c.cid+'" aria-label="Manage class" title="Manage class \u2014 link notation, recordings and more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg><span>Manage</span></button></div>'+
       '<div class="live-who"><b>'+esc(sessionNames(c))+'</b> &middot; '+esc(c.mode||'')+' &middot; started '+startTxt+'</div>'+hw+cardTopicHTML(c)+
       '<div class="live-acts">'+joinAgain+tp+
         '<button type="button" class="btn small gold live-done" data-clsdone="'+c.cid+'">&#10003; Class done</button></div></div>';
@@ -11381,14 +11409,14 @@ document.addEventListener('click',e=>{
   const s=e.target.closest('[data-clsstart]');
   if(s){ e.preventDefault(); const c=S.classes.find(x=>x.cid===s.dataset.clsstart); if(!c) return; c.startedAt=Date.now(); c.updatedAt=Date.now(); renderAll(); renderJoinCard(); return; }
   const d=e.target.closest('[data-clsdone]');
-  if(d){ e.preventDefault(); const cid=d.dataset.clsdone, ti=document.querySelector('[data-cardtopic="'+cid+'"]'); if(ti) cardTopicSave(ti);
+  if(d){ e.preventDefault(); const cid=d.dataset.clsdone; cardSaveAll(cid);
     if(typeof tpPlaying!=='undefined' && tpPlaying) tpStop(); quickStatus(cid,'Completed',true); renderJoinCard(); return; }
   const sc=e.target.closest('[data-cardscale]');
   if(sc){ e.preventDefault(); const [cid,dir]=sc.dataset.cardscale.split('|'), c=S.classes.find(x=>x.cid===cid); if(!c) return;
     const m=cardScaleFor(c), i=TP_SCALE_ORDER.indexOf(m.pitch), n=TP_SCALE_ORDER[(i+(+dir)+TP_SCALE_ORDER.length)%TP_SCALE_ORDER.length];
     m.pitch=n; const was=tpPlaying; renderJoinCard(); if(was) tpPlayShruti(m.pitch,m.tuning); return; }
   const mg=e.target.closest('[data-livemanage]');
-  if(mg){ e.preventDefault(); const ti=document.querySelector('[data-cardtopic="'+mg.dataset.livemanage+'"]'); if(ti) cardTopicSave(ti); openClassModal(mg.dataset.livemanage); }
+  if(mg){ e.preventDefault(); cardSaveAll(mg.dataset.livemanage); openClassModal(mg.dataset.livemanage); }
 });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-joinaddlink]'); if(!b) return; e.preventDefault(); openClassModal(b.dataset.joinaddlink); setTimeout(()=>{ const l=$('#cLink'); if(l) l.focus(); },300); });
 setInterval(()=>{ if(!document.hidden) renderJoinCard(); }, 20000);
