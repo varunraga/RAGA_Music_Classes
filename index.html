@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12x -->
+<!-- Build: 2027-01-12y -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -21679,7 +21679,7 @@ function recSyncMetroUI(){
   recSyncTanpuraOpts();
   const m=$('#recMetroToggle') ? $('#recMetroToggle').checked : false, t=$('#recTanpuraToggle') ? $('#recTanpuraToggle').checked : false;
   if($('#recMetroFields')) $('#recMetroFields').style.display = m ? 'flex' : 'none';
-  if($('#recHeadphonesField')) $('#recHeadphonesField').style.display = (m||t) ? '' : 'none'; // only matters when something is going to play out loud
+  if($('#recHeadphonesField')) $('#recHeadphonesField').style.display = ''; // always shown at the top
   { const w = recWired(); if($('#recMetroMonRow')) $('#recMetroMonRow').style.display = (!w && $('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked) ? 'none' : 'flex';
     if($('#recMetroMuteRow')) $('#recMetroMuteRow').style.display = w ? 'none' : ''; if($('#recMetroNote')) $('#recMetroNote').style.display = w ? 'none' : ''; }
   try{ recMuteSyncAll(); recBpmShow(); recFoldSummary(); }catch(e){}
