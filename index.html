@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12s -->
+<!-- Build: 2027-01-12t -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1196,6 +1196,8 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .mt-step{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:1.25rem;font-weight:800;line-height:1;cursor:pointer;padding:0;flex:0 0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
   .mt-step:hover{border-color:var(--gold);background:var(--gold-bg-subtle)}
   .mt-step:disabled{opacity:.35;cursor:default}
+  .mt-tap{display:block;width:100%;margin:8px 0 2px;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .mt-tap.hit,.mt-tap:hover{border-color:var(--gold);background:var(--gold-bg-subtle)}
   .mt-bpm{display:flex;flex-direction:column;align-items:center;margin:0;flex:0 0 auto}
   .mt-bpm input{width:56px;padding:3px 4px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:1rem;text-align:center;-moz-appearance:textfield;appearance:textfield}
   .mt-bpm input::-webkit-outer-spin-button,.mt-bpm input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -3665,9 +3667,10 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
                   <button type="button" class="mt-play" id="mtPlay" aria-pressed="false" aria-label="Play metronome"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
                   <div class="mt-title">Metronome<small>even beat, no tala</small></div>
                   <button type="button" class="mt-step" id="mtDown" aria-label="Decrease metronome BPM">&minus;</button>
-                  <label class="mt-bpm"><input type="number" id="mtBpm" min="20" max="250" value="80" inputmode="numeric" aria-label="Metronome tempo in BPM"><span>BPM</span></label>
+                  <label class="mt-bpm"><input type="number" id="mtBpm" min="1" max="500" value="80" inputmode="numeric" aria-label="Metronome tempo in BPM"><span>BPM</span></label>
                   <button type="button" class="mt-step" id="mtUp" aria-label="Increase metronome BPM">+</button>
                 </div>
+                <button type="button" class="mt-tap" id="mtTap">Tap to the beat to set the tempo</button>
                 <div class="mt-vol"><div class="tp-sl"><label for="mtVol">Metronome volume</label><b id="mtVolVal">60%</b></div><input type="range" id="mtVol" min="0" max="100" value="60" step="1"></div>
               </div>
             </div>
@@ -4003,10 +4006,10 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           </div>
 
           <div class="tp-controls">
-            <div class="field"><div class="tp-sl"><label for="talaTempo">Tempo</label><b id="talaBpmLabel"><input type="number" id="talaBpmInput" inputmode="numeric" min="20" max="250" value="80" aria-label="Tempo in BPM"> BPM</b></div>
+            <div class="field"><div class="tp-sl"><label for="talaTempo">Tempo</label><b id="talaBpmLabel"><input type="number" id="talaBpmInput" inputmode="numeric" min="1" max="500" value="80" aria-label="Tempo in BPM"> BPM</b></div>
               <div class="tala-tempo-row">
                 <button type="button" class="btn tiny" id="talaBpmMinus" aria-label="Decrease BPM">&minus;</button>
-                <input type="range" id="talaTempo" min="20" max="250" value="80" step="1">
+                <input type="range" id="talaTempo" min="1" max="500" value="80" step="1">
                 <button type="button" class="btn tiny" id="talaBpmPlus" aria-label="Increase BPM">+</button>
                 <button type="button" class="btn tiny" id="talaTap" title="Tap this to the beat to set the tempo">Tap</button>
               </div>
@@ -4059,8 +4062,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
               <div class="tp-bars" id="talaPlanBars" aria-hidden="true"></div>
               <div id="talaPlanBuild">
                 <div class="tp-build">
-                  <div class="field"><label for="talaRampLo" id="talaRampLoL">Start at (BPM)</label><input type="number" id="talaRampLo" min="20" max="250" value="60" inputmode="numeric"></div>
-                  <div class="field"><label for="talaRampHi" id="talaRampHiL">End at (BPM)</label><input type="number" id="talaRampHi" min="20" max="250" value="100" inputmode="numeric"></div>
+                  <div class="field"><label for="talaRampLo" id="talaRampLoL">Start at (BPM)</label><input type="number" id="talaRampLo" min="1" max="500" value="60" inputmode="numeric"></div>
+                  <div class="field"><label for="talaRampHi" id="talaRampHiL">End at (BPM)</label><input type="number" id="talaRampHi" min="1" max="500" value="100" inputmode="numeric"></div>
                   <div class="field"><label for="talaRampRounds">Rounds at each tempo</label><input type="number" id="talaRampRounds" min="1" max="50" value="2" inputmode="numeric"></div>
                   <div class="field"><label for="talaRampBy">Change by (BPM)</label><input type="number" id="talaRampBy" min="1" max="100" value="10" inputmode="numeric"></div>
                 </div>
@@ -4784,7 +4787,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="rc-row rc-slide"><label class="rc-lbl" for="recMetroBpm">Tempo <span class="rc-val" id="recMetroBpmLabel">80 BPM</span></label>
           <div class="rc-ctl rc-slider">
             <button type="button" class="rc-step" id="recMetroBpmDown" aria-label="Slower">&minus;</button>
-            <input type="range" id="recMetroBpm" min="30" max="240" value="80" step="1">
+            <input type="range" id="recMetroBpm" min="1" max="500" value="80" step="1">
             <button type="button" class="rc-step" id="recMetroBpmUp" aria-label="Faster">+</button>
           </div>
         </div>
@@ -21744,7 +21747,7 @@ async function recCalibrateSync(){
   catch(e){ btn.disabled=false; msg.textContent='Microphone access was blocked — check your browser site settings.'; return; }
   if(!tpCtx) tpCtx=getSharedAudioCtx();
   if(tpCtx.state==='suspended') await tpCtx.resume();
-  const sr=tpCtx.sampleRate, bpm=Math.max(30,Math.min(240,+$('#recMetroBpm').value||80)), spb=60/bpm, N=14;
+  const sr=tpCtx.sampleRate, bpm=Math.max(1,Math.min(500,+$('#recMetroBpm').value||80)), spb=60/bpm, N=14;
   const src=tpCtx.createMediaStreamSource(stream);
   const hp=tpCtx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=150;
   const lp=tpCtx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700;   // keeps claps / "ta", drops the tick's own tone if it leaks into the mic
@@ -21791,7 +21794,7 @@ function recMetroClick(t){
 }
 function recMetroSchedule(){
   if(!recMetroMix || !tpCtx) return;
-  const spb=60/Math.max(30,Math.min(240,+$('#recMetroBpm').value||80));
+  const spb=60/Math.max(1,Math.min(500,+$('#recMetroBpm').value||80));
   if(recMetroNext < tpCtx.currentTime) recMetroNext = tpCtx.currentTime+0.05;   // caught up after an interruption
   while(recMetroNext < tpCtx.currentTime+0.6){ recMetroClick(recMetroNext); recMetroNext += spb; }
 }
@@ -23189,7 +23192,7 @@ const TALA_SPEEDUP_MULTIPLIER = 3; // Khanda/Mishra Chapu (10/14 aksharas) pack 
 // same real time regardless of which is selected. Dwi Nadai mode always needs it too, uniformly across
 // every anga (including 'normal'), since matching pace across mixed nadais is the entire point of it.
 function talaTempoMs(){
-  const base = 60000 / (+$('#talaTempo').value); // slider value IS the BPM (20..250)
+  const base = 60000 / (+$('#talaTempo').value); // slider value IS the BPM (1..500)
   const needsSpeedup = talaType==='chapu' || talaDwiNadai || talaMukhi!=='off' || talaNadai==='tishra' || talaNadai==='khanda' || talaNadai==='mishra';
   return needsSpeedup ? base/TALA_SPEEDUP_MULTIPLIER : base;
 }
@@ -24123,12 +24126,12 @@ $('#tpVol').addEventListener('input', ()=>{ $('#talaTpVol').value = $('#tpVol').
    (a locked phone slows timers down) and it is trimmed back as soon as the page is visible again. */
 let mtPlaying = false, mtTimer = null, mtCtx = null, mtNext = 0, mtLast = 0, mtVoices = [], mtBpmVal = 80;
 const MT_LOOK = 0.12, MT_LOOK_HIDDEN = 8, MT_CHECK = 25;
-try{ const b = +localStorage.getItem('raga_metro_bpm'); if(b>=20 && b<=250) mtBpmVal = Math.round(b); const v = localStorage.getItem('raga_metro_vol'); if(v!==null && +v>=0 && +v<=100) $('#mtVol').value = Math.round(+v); }catch(e){}
+try{ const b = +localStorage.getItem('raga_metro_bpm'); if(b>=1 && b<=500) mtBpmVal = Math.round(b); const v = localStorage.getItem('raga_metro_vol'); if(v!==null && +v>=0 && +v<=100) $('#mtVol').value = Math.round(+v); }catch(e){}
 function mtSync(){
   const on = mtPlaying, b = $('#mtPlay');
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); b.setAttribute('aria-label', on?'Stop metronome':'Play metronome');
   const inp = $('#mtBpm'); if(document.activeElement!==inp) inp.value = mtBpmVal;
-  $('#mtDown').disabled = mtBpmVal<=20; $('#mtUp').disabled = mtBpmVal>=250;
+  $('#mtDown').disabled = mtBpmVal<=1; $('#mtUp').disabled = mtBpmVal>=500;
   $('#mtVolVal').textContent = $('#mtVol').value+'%';
 }
 function mtCancelPending(all){
@@ -24144,7 +24147,7 @@ function mtResched(){   // after a tempo change or coming back to the page: the 
   mtNext = t; mtSched();
 }
 function mtSetBpm(v){
-  v = Math.round(+v); if(!isFinite(v)) return; v = Math.max(20, Math.min(250, v));
+  v = Math.round(+v); if(!isFinite(v)) return; v = Math.max(1, Math.min(500, v));
   if(v===mtBpmVal){ mtSync(); return; }
   mtBpmVal = v; try{ localStorage.setItem('raga_metro_bpm', String(v)); }catch(e){}
   mtSync(); mtResched();
@@ -24191,8 +24194,14 @@ document.addEventListener('visibilitychange', ()=>{ if(mtPlaying){ if(document.h
   btn.addEventListener('contextmenu', e=>e.preventDefault());
   btn.addEventListener('click', e=>{ if(e.detail===0) step(); });   // keyboard Enter / Space; mouse and touch are handled on pointerdown (so holding repeats)
 });
+{ let taps = [];   // tap along to the beat: the tempo follows the average gap between the last few taps; a 2 second pause starts a fresh count
+  const tb = $('#mtTap');
+  tb.addEventListener('pointerdown', e=>{ if(e.button>0) return; e.preventDefault(); const now = performance.now(); if(taps.length && now - taps[taps.length-1] > 2000) taps = []; taps.push(now); if(taps.length > 7) taps.shift();
+    tb.classList.add('hit'); setTimeout(()=>tb.classList.remove('hit'), 120);
+    if(taps.length >= 2){ const bpm = Math.round(60000 / ((taps[taps.length-1] - taps[0]) / (taps.length-1))); mtSetBpm(Math.max(1, Math.min(500, bpm))); } });
+  tb.addEventListener('contextmenu', e=>e.preventDefault()); }
 { const inp = $('#mtBpm');
-  inp.addEventListener('input', ()=>{ const v = Math.round(+inp.value); if(inp.value!=='' && v>=20 && v<=250 && v!==mtBpmVal) mtSetBpm(v); });
+  inp.addEventListener('input', ()=>{ const v = Math.round(+inp.value); if(inp.value!=='' && v>=1 && v<=500 && v!==mtBpmVal) mtSetBpm(v); });
   inp.addEventListener('change', ()=>{ if(inp.value!=='') mtSetBpm(inp.value); inp.value = mtBpmVal; });
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
   inp.addEventListener('blur', ()=>{ inp.value = mtBpmVal; }); }
@@ -24225,21 +24234,21 @@ try{ const j = JSON.parse(localStorage.getItem('raga_tala_plan')||'null');
     talaPlan.finish = ['stop','repeat','hold'].includes(j.finish) ? j.finish : 'stop'; talaPlan.saved = true;
     if(talaPlan.kind==='mixed') talaPlan.custom = talaPlan.steps;
   } }catch(e){}
-function talaPlanClamp(){ talaPlan.steps.forEach(x=>{ x[0] = Math.max(1, Math.min(50, Math.round(+x[0]||1))); x[1] = Math.max(20, Math.min(250, Math.round(+x[1]||80))); }); }
+function talaPlanClamp(){ talaPlan.steps.forEach(x=>{ x[0] = Math.max(1, Math.min(50, Math.round(+x[0]||1))); x[1] = Math.max(1, Math.min(500, Math.round(+x[1]||80))); }); }
 function talaPlanSave(){ if(talaPlan.kind==='mixed') talaPlan.custom = talaPlan.steps; try{ localStorage.setItem('raga_tala_plan', JSON.stringify({kind:talaPlan.kind, steps:talaPlan.steps, custom:talaPlan.custom, ramp:talaPlan.ramp, finish:talaPlan.finish})); }catch(e){} talaPlan.saved = true; }
 // Builds a ramp. If the range doesn't divide evenly the last step is rounded to the next whole step (60 to 100 by 30 gives 60, 90, 120),
-// unless that would leave 20-250 BPM, in which case it is rounded the other way. Returns {tempos, note} or {err}.
+// unless that would leave 1-500 BPM, in which case it is rounded the other way. Returns {tempos, note} or {err}.
 function talaRampBuild(kind, from, to, by, startHigh){
   if(![from,to,by].every(isFinite)) return {err:'Fill in the tempos and Change by'};
   let lo = from, hi = to;
   if(kind==='updown'){ lo = Math.min(from,to); hi = Math.max(from,to); }
-  if(lo<20 || lo>250 || hi<20 || hi>250) return {err:'Tempos go from 20 to 250 BPM'};
+  if(lo<1 || lo>500 || hi<1 || hi>500) return {err:'Tempos go from 1 to 500 BPM'};
   if(lo===hi) return {err: kind==='updown' ? 'Lowest and highest are the same' : 'Start and end are the same'};
   if(by<1) return {err:'Change by must be at least 1'};
   const dir = hi>lo ? 1 : -1, span = Math.abs(hi-lo); let n = Math.ceil(span/by), note = '';
   let last = lo + dir*n*by;
   if(span % by){
-    if(last>250 || last<20){ n = Math.floor(span/by); if(n<1) return {err:'Change by is bigger than the range'}; last = lo + dir*n*by; note = 'The range does not divide evenly by '+by+', so the last step is rounded to '+last+' (the limit is 20-250).'; }
+    if(last>500 || last<1){ n = Math.floor(span/by); if(n<1) return {err:'Change by is bigger than the range'}; last = lo + dir*n*by; note = 'The range does not divide evenly by '+by+', so the last step is rounded to '+last+' (the limit is 20-250).'; }
     else note = 'The range does not divide evenly by '+by+', so the last step is rounded up to '+last+'.';
     if(dir<0 && !note.includes('limit')) note = note.replace('rounded up','rounded down');
   }
@@ -24265,7 +24274,7 @@ function talaPlanRenderBars(now){
 }
 function talaPlanRenderRows(){
   const stp = (i,k,v,d1,lab)=>'<div class="tp-st"><button type="button" data-i="'+i+'" data-k="'+k+'" data-d="-'+d1+'" aria-label="'+lab+' less">−</button><input type="number" inputmode="numeric" data-i="'+i+'" data-k="'+k+'" value="'+v+'" aria-label="'+lab+'"><button type="button" data-i="'+i+'" data-k="'+k+'" data-d="'+d1+'" aria-label="'+lab+' more">+</button></div>';
-  $('#talaPlanRows').innerHTML = talaPlan.steps.map((x,i)=>'<div class="tp-row"><span class="tp-n">'+(i+1)+'</span>'+stp(i,0,x[0],1,'Rounds')+'<span class="lab">rounds at</span>'+stp(i,1,x[1],5,'BPM')+'<button type="button" class="tp-x" data-del="'+i+'" aria-label="Remove step '+(i+1)+'">✕</button></div>').join('');
+  $('#talaPlanRows').innerHTML = talaPlan.steps.map((x,i)=>'<div class="tp-row"><span class="tp-n">'+(i+1)+'</span>'+stp(i,0,x[0],1,'Rounds')+'<span class="lab">rounds at</span>'+stp(i,1,x[1],1,'BPM')+'<button type="button" class="tp-x" data-del="'+i+'" aria-label="Remove step '+(i+1)+'">✕</button></div>').join('');
   talaPlanRenderBars(talaTrain.running ? talaTrain.idx : -1);
 }
 // shows the right controls for the chosen plan type
@@ -24295,7 +24304,7 @@ function talaPlanFinSync(){ $$('#talaPlanFin button').forEach(b=>b.classList.tog
 $('#talaPlanTiles').addEventListener('click', e=>{
   const b = e.target.closest('[data-kind]'); if(!b || b.dataset.kind===talaPlan.kind) return;
   const k = b.dataset.kind;
-  if(k==='mixed'){ talaPlan.steps = talaPlan.custom && talaPlan.custom.length ? talaPlan.custom : [[2, Math.max(20,Math.min(250,Math.round(+$('#talaTempo').value||80)))]]; talaPlan.kind = 'mixed'; talaPlanSave(); }
+  if(k==='mixed'){ talaPlan.steps = talaPlan.custom && talaPlan.custom.length ? talaPlan.custom : [[2, Math.max(1,Math.min(500,Math.round(+$('#talaTempo').value||80)))]]; talaPlan.kind = 'mixed'; talaPlanSave(); }
   else { talaPlan.kind = k; if(k==='updown' && talaPlan.ramp.from>talaPlan.ramp.to){ const f = talaPlan.ramp.from; talaPlan.ramp.from = talaPlan.ramp.to; talaPlan.ramp.to = f; } }
   talaPlanSync();
 });
@@ -24315,7 +24324,7 @@ $('#talaPlanAdd').addEventListener('click', ()=>{ if(talaPlan.steps.length>=40){
 $('#talaPlanFin').addEventListener('click', e=>{ const b = e.target.closest('[data-f]'); if(!b) return; talaPlan.finish = b.dataset.f; talaPlanSave(); talaPlanFinSync(); });
 $('#talaTrainBtn').addEventListener('click', ()=>{
   talaTrain.on = !talaTrain.on;
-  if(talaTrain.on && !talaPlan.saved && !talaPlaying){ const b = +$('#talaTempo').value; talaPlan.ramp.from = b; talaPlan.ramp.to = Math.min(250, b+40); }   // first time: the ramp starts from the tempo you have now
+  if(talaTrain.on && !talaPlan.saved && !talaPlaying){ const b = +$('#talaTempo').value; talaPlan.ramp.from = b; talaPlan.ramp.to = Math.min(500, b+40); }   // first time: the ramp starts from the tempo you have now
   if(talaTrain.on){ talaPlanSync(true); talaPlanFinSync(); }
   if(!talaTrain.on) talaTrainEnd();
   talaChipSync();
