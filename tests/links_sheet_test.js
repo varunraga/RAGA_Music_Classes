@@ -1,0 +1,27 @@
+const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)bad=1;};
+(async()=>{ const b=await chromium.launch();
+ for(const w of [390,1100]){ const p=await (await b.newContext({viewport:{width:w,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('http://localhost:8767/index.html'); await p.waitForTimeout(2500);
+  await p.evaluate(()=>{ S.notations=S.notations||[]; S.notations.push({id:'nt1',title:'Sample notation',name:'Sample notation',type:'varnam'}); S.recordings=S.recordings||[]; S.recordings.push({id:'rc1',title:'Sample notation',source:'teaching',createdAt:Date.now(),classIds:[]}); });
+  await p.evaluate(()=>openLinksManager(null,'teaching','class')); await p.waitForTimeout(600);
+  const g=async s=>p.evaluate(s);
+  ok(await g(()=>document.querySelector('#lkFilterFold')&&!document.querySelector('#lkFilterFold').open),w+' links: filters fold closed');
+  ok(await g(()=>document.querySelector('#lkSearch').offsetHeight>0),w+' links: search visible');
+  ok(await g(()=>document.querySelector('#lkAssistBtn').offsetHeight>0&&document.querySelector('#lkLinkSeg').offsetHeight>0),w+' links: To review and chips visible');
+  ok(await g(()=>!document.querySelector('#lkFilterFold').open),w+' links: dropdowns closed by default');
+  await p.screenshot({path:`/tmp/nc/lk-${w}-closed.png`});
+  await p.click('#lkFilterFold summary'); await p.waitForTimeout(300);
+  ok(await g(()=>['lkFStudent','lkFComp','lkFMonth','lkFStatus'].every(i=>document.getElementById(i).offsetHeight>0)&&!document.querySelector('#lkFAlbum').parentElement.offsetHeight),w+' links: labelled dropdowns shown when opened, empty Album one hidden with its label');
+  await p.selectOption('#lkFStatus','none'); await p.waitForTimeout(400);
+  ok((await g(()=>document.querySelector('#lkFoldSub').textContent)).startsWith('1'),w+' links: summary says 1 applied');
+  await p.screenshot({path:`/tmp/nc/lk-${w}-open.png`});
+  await p.selectOption('#lkFStatus',''); await p.waitForTimeout(400);
+  ok((await g(()=>document.querySelector('#lkFoldSub').textContent))==='No filters applied',w+' links: summary resets');
+  await p.click('#lkLinkSeg [data-v="unlinked"]'); await p.waitForTimeout(300);
+  ok(await g(()=>document.querySelector('#lkLinkSeg [data-v="unlinked"]').classList.contains('on')),w+' links: chip still filters');
+  await p.click('#lkViewSeg [data-v="rec"]'); await p.waitForTimeout(400);
+  ok(await g(()=>document.querySelector('#lkFComp').offsetHeight>0&&document.querySelector('#lkFAlbum').offsetHeight>0),w+' recordings view: Notation and Album filters shown');
+  await p.screenshot({path:`/tmp/nc/lk-${w}-recview.png`});
+  ok(await g(()=>document.querySelector('#m-links .modal-foot').offsetHeight>0),w+' footer visible');
+  ok(errs.length===0,w+' no page errors '+errs.join('|').slice(0,150)); }
+ console.log(bad?'SOME FAILED':'ALL PASSED'); await b.close(); })();

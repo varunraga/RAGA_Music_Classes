@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12y -->
+<!-- Build: 2027-01-12z -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2449,8 +2449,6 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .studio-pane[data-pane="notation"] .lib-bar{gap:6px}
   @media (max-width:600px){
     .lk-filters{grid-template-columns:1fr 1fr}
-    .lk-filters #lkSearch{grid-column:1/-1}
-    .lk-acts .nv-btn{flex:1 1 auto;justify-content:center}
     .studio-pane[data-pane="notation"] .lib-bar .lib-tbtn{padding:0 4px;gap:5px;font-size:.78rem;min-width:0}
     .studio-pane[data-pane="notation"] .lib-bar .lib-filter-wrap{min-width:0}
     .la-sug{flex-wrap:wrap} .la-sug .nv-btn{flex:1 1 100%;justify-content:center}
@@ -2522,7 +2520,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   [data-theme="dark"] .lk-new{border-color:#66BB6A} [data-theme="dark"] .lk-new .lk-sug-t{color:#81C784}
   .lk-recn{font-size:.72rem;font-weight:700;color:var(--gold-ink)}
   .lk-seg button{font-size:.84rem}
-  #m-links.lk-recview .lk-filters #lkFStudent,#m-links.lk-recview .lk-filters #lkFMonth,#m-links.lk-recview .lk-filters #lkFStatus{display:none}
+  #m-links.lk-recview .lk-filters .lkw-student,#m-links.lk-recview .lk-filters .lkw-month,#m-links.lk-recview .lk-filters .lkw-status{display:none}
   #m-links.lk-recview #lkCleanBtn,#m-links.lk-recview #lkAssistBtn{display:none!important}
   .rec-albhead-link{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
   .prof-rec{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;padding:9px 4px;border:none;border-top:1px solid var(--line-soft);background:none;color:var(--ink);cursor:pointer}
@@ -2670,6 +2668,30 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .pk-item.pk-m input{width:18px;height:18px;accent-color:var(--gold);flex:0 0 auto}
   .pk-item.pk-m.on{background:var(--gold-bg-subtle)}
   .lk-selrow{display:flex;justify-content:flex-end;margin:8px 0 -2px}
+
+  .lk-searchrow{display:flex;gap:8px;align-items:center;margin:0 0 8px;flex-wrap:wrap}
+  .lk-searchrow .rc-input{flex:1 1 150px;min-width:0;height:38px}
+  .lk-searchrow .lk-selrow{margin:0}
+  .lk-fold{margin:0 0 10px;background:var(--paper)}
+  .lk-fold .lk-filters{margin:0 0 10px;grid-template-columns:repeat(2,1fr)}
+  .lk-f{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .lk-f:has(>select[style*="none"]){display:none}
+  .lk-f>span{font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .lk-chiprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}
+  .lk-chiprow .lk-chipseg{margin:0}
+  .lk-review{height:32px;border-radius:999px;background:var(--gold-bg-subtle);border-color:var(--gold-bg);color:var(--gold-ink);font-weight:700}
+  .lk-review svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+  .modal-foot .right{flex-wrap:wrap;position:relative}
+  .modal-foot .right .nv-btn{height:36px}
+  .lk-menu{position:relative}
+  .lk-menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .lk-menu>summary::-webkit-details-marker{display:none}
+  .lk-menu>summary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+  .lk-menu-pop{position:absolute;left:0;bottom:calc(100% + 6px);min-width:250px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;z-index:5}
+  .lk-menu-i{display:block;width:100%;text-align:left;font:inherit;background:none;border:none;border-radius:8px;padding:9px 10px;cursor:pointer;color:var(--ink)}
+  .lk-menu-i:hover{background:var(--gold-bg-subtle)}
+  .lk-menu-i b{display:flex;gap:6px;align-items:center;font-size:.9rem}
+  .lk-menu-i small{display:block;color:var(--muted);font-size:.76rem;margin-top:1px}
   .lk-selbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
   .lk-selbtn.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
   .lk-selmode .lk-row[data-lkcid],.lk-selmode .rl-row[data-rlrid],.lk-selmode .lk-row[data-rlcid]{position:relative;padding-left:44px;cursor:pointer}
@@ -4587,27 +4609,30 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="nf-sub">Which notation each class covered, and which recordings go with them.</div>
     </div>
     <div class="lk-tabs" id="lkSrcSeg" role="group" aria-label="Classes"><button type="button" data-v="teaching">Teaching</button><button type="button" data-v="own-practice">My Lessons</button></div>
-    <div class="lk-acts">
-      <button type="button" class="nv-btn primary" id="lkAssistBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>To review<span class="lk-badge on" id="lkAssistCount"></span></button>
-      <button type="button" class="nv-btn" id="lkExactBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Link all clear matches<span class="lk-badge" id="lkExactCount"></span></button>
-      <button type="button" class="nv-btn tb-danger" id="lkCleanBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Remove unchecked auto links</button>
-    </div>
-    
     <div class="tp-seg nf-src lk-seg" id="lkViewSeg" role="group" aria-label="View"><button type="button" data-v="class">Classes</button><button type="button" data-v="comp">Notations</button><button type="button" data-v="rec">Recordings</button></div>
-    <div class="lk-selrow"><button type="button" class="nv-btn rc-sm lk-selbtn" id="lkSelBtn" title="Tick several classes, then link them in one go — or press and hold a class"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select classes</button></div>
-    <div class="lk-chipseg" id="lkLinkSeg" role="group" aria-label="Show"><button type="button" data-v="">All</button><button type="button" data-v="linked">Linked</button><button type="button" data-v="unlinked">Not linked</button><button type="button" data-v="nonote" title="Classes you marked as not needing a notation">No notation needed</button></div>
-    <div class="lk-filters">
+    <div class="lk-searchrow">
       <input id="lkSearch" class="rc-input" aria-label="Search classes" placeholder="Search topic, student, notation…" autocomplete="off">
-      <select id="lkFStudent" class="rc-select" aria-label="Student"></select>
-      <select id="lkFComp" class="rc-select" aria-label="Notation"></select>
-      <select id="lkFAlbum" class="rc-select" aria-label="Album"></select>
-      <select id="lkFMonth" class="rc-select" aria-label="Month"></select>
-      <select id="lkFStatus" class="rc-select" aria-label="Status"><option value="">All classes</option><option value="none">Not linked</option><option value="auto">Has auto links (unchecked)</option><option value="ok">All links checked</option><option value="sug">Has suggestions</option></select>
+      <div class="lk-selrow"><button type="button" class="nv-btn rc-sm lk-selbtn" id="lkSelBtn" title="Tick several classes, then link them in one go — or press and hold a class"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select classes</button></div>
     </div>
+    <details class="rc-fold lk-fold" id="lkFilterFold">
+      <summary><span class="rc-fold-t">Filters</span><span class="rc-fold-s" id="lkFoldSub">No filters applied</span></summary>
+      <div class="lk-filters">
+        <label class="lk-f lkw-student"><span>Student</span><select id="lkFStudent" class="rc-select" aria-label="Student"></select></label>
+        <label class="lk-f"><span>Notation</span><select id="lkFComp" class="rc-select" aria-label="Notation"></select></label>
+        <label class="lk-f"><span>Album</span><select id="lkFAlbum" class="rc-select" aria-label="Album"></select></label>
+        <label class="lk-f lkw-month"><span>Month</span><select id="lkFMonth" class="rc-select" aria-label="Month"></select></label>
+        <label class="lk-f lkw-status"><span>Show</span><select id="lkFStatus" class="rc-select" aria-label="Status"><option value="">All classes</option><option value="none">Not linked</option><option value="auto">Has auto links (unchecked)</option><option value="ok">All links checked</option><option value="sug">Has suggestions</option></select></label>
+      </div>
+    </details>
+    <div class="lk-chiprow">
+      <button type="button" class="nv-btn lk-review" id="lkAssistBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>To review<span class="lk-badge on" id="lkAssistCount"></span></button>
+      <div class="lk-chipseg" id="lkLinkSeg" role="group" aria-label="Show"><button type="button" data-v="">All</button><button type="button" data-v="linked">Linked</button><button type="button" data-v="unlinked">Not linked</button><button type="button" data-v="nonote" title="Classes you marked as not needing a notation">No notation needed</button></div>
+    </div>
+    <button type="button" class="nv-btn tb-danger" id="lkCleanBtn" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Remove unchecked auto links</button>
     <div class="lk-count" id="lkCount"></div>
     <div id="lkList" class="lk-list"></div>
     <div class="lk-selbar" id="lkSelBar"><span class="lk-selcount" id="lkSelCount"></span><button type="button" class="tp-linkbtn" id="lkSelAll">All shown</button><span class="lk-selacts"><button type="button" class="nv-btn primary rc-sm" id="lkSelNot">Link to notation…</button><button type="button" class="nv-btn rc-sm" id="lkSelNew">+ New notation…</button><button type="button" class="nv-btn rc-sm" id="lkSelCls">Link to classes…</button><button type="button" class="nv-btn rc-sm" id="lkSelRec">Attach recordings…</button><button type="button" class="nv-btn rc-sm" id="lkSelDone">Done</button></span></div>
-    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-links">Close</button></div></div>
+    <div class="modal-foot"><div class="right"><button type="button" class="nv-btn" id="lkExactBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Link all clear matches<span class="lk-badge" id="lkExactCount"></span></button><button class="btn" data-close="m-links">Close</button></div></div>
   </div>
 </div>
 
@@ -4618,24 +4643,26 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="nf-sub">Which notation each recording is of, and which class it was recorded in.</div>
     </div>
     <div class="lk-tabs" id="rlSrcSeg" role="group" aria-label="Recordings"><button type="button" data-v="teaching">Teaching</button><button type="button" data-v="own-practice">My Lessons</button></div>
-    <div class="lk-acts">
-      <button type="button" class="nv-btn" id="rlTitleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Link all by title<span class="lk-badge" id="rlTitleCount"></span></button>
-      <button type="button" class="nv-btn" id="rlTimeBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Link all by recording time<span class="lk-badge" id="rlTimeCount"></span></button>
-    </div>
-    
     <div class="tp-seg lk-seg" id="rlViewSeg" role="group" aria-label="View"><button type="button" data-v="rec">By recording</button><button type="button" data-v="class">By class</button></div>
-    <div class="lk-selrow"><button type="button" class="nv-btn rc-sm lk-selbtn" id="rlSelBtn" title="Tick several, then link them in one go — or press and hold one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span>Select</span></button></div>
-    <div class="lk-chipseg" id="rlShowSeg" role="group" aria-label="Show"></div>
-    <div class="lk-filters">
+    <div class="lk-searchrow">
       <input id="rlSearch" class="rc-input" aria-label="Search recordings" placeholder="Search…" autocomplete="off">
-      <select id="rlFAlbum" class="rc-select" aria-label="Album"></select>
-      <select id="rlFWho" class="rc-select" aria-label="Student"></select>
-      <select id="rlFMonth" class="rc-select" aria-label="Month"></select>
+      <div class="lk-selrow"><button type="button" class="nv-btn rc-sm lk-selbtn" id="rlSelBtn" title="Tick several, then link them in one go — or press and hold one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span>Select</span></button></div>
     </div>
+    <details class="rc-fold lk-fold" id="rlFilterFold">
+      <summary><span class="rc-fold-t">Filters</span><span class="rc-fold-s" id="rlFoldSub">No filters applied</span></summary>
+      <div class="lk-filters">
+        <label class="lk-f"><span>Album</span><select id="rlFAlbum" class="rc-select" aria-label="Album"></select></label>
+        <label class="lk-f"><span>Student</span><select id="rlFWho" class="rc-select" aria-label="Student"></select></label>
+        <label class="lk-f"><span>Month</span><select id="rlFMonth" class="rc-select" aria-label="Month"></select></label>
+      </div>
+    </details>
+    <div class="lk-chipseg" id="rlShowSeg" role="group" aria-label="Show"></div>
     <div class="lk-count" id="rlCount"></div>
     <div id="rlList" class="lk-list"></div>
     <div class="lk-selbar" id="rlSelBar"><span class="lk-selcount" id="rlSelCount"></span><button type="button" class="tp-linkbtn" id="rlSelAll">All shown</button><span class="lk-selacts"><button type="button" class="nv-btn primary rc-sm" id="rlSelNot">Link to notation…</button><button type="button" class="nv-btn rc-sm" id="rlSelNew">+ New notation…</button><button type="button" class="nv-btn rc-sm" id="rlSelCls">Link to classes…</button><button type="button" class="nv-btn primary rc-sm" id="rlSelRec">Attach recordings…</button><button type="button" class="nv-btn rc-sm" id="rlSelDone">Done</button></span></div>
-    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-rec-links">Close</button></div></div>
+    <div class="modal-foot"><div class="right"><details class="lk-menu" id="rlLinkAllMenu"><summary class="nv-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Link all…<span class="lk-badge on" id="rlAllCount"></span></summary><div class="lk-menu-pop">
+<button type="button" class="lk-menu-i" id="rlTitleBtn"><b>By title<span class="lk-badge" id="rlTitleCount"></span></b><small>Match recordings to notations</small></button>
+<button type="button" class="lk-menu-i" id="rlTimeBtn"><b>By recording time<span class="lk-badge" id="rlTimeCount"></span></b><small>Match recordings to classes</small></button></div></details><button class="btn" data-close="m-rec-links">Close</button></div></div>
   </div>
 </div>
 
@@ -20036,6 +20063,7 @@ function renderRecLinks(){
   const mn = rs0.filter(r=>!(r.classIds||[]).length && rlTime(r).filter(c=>!(r.classOff||[]).includes(c.cid)).length===1).length;
   $('#rlTitleBtn').style.display = tn ? '' : 'none'; $('#rlTitleCount').textContent = tn||''; $('#rlTitleCount').classList.toggle('on', !!tn);
   $('#rlTimeBtn').style.display = mn ? '' : 'none'; $('#rlTimeCount').textContent = mn||''; $('#rlTimeCount').classList.toggle('on', !!mn);
+  $('#rlLinkAllMenu').style.display = (tn||mn) ? '' : 'none'; $('#rlAllCount').textContent = (tn+mn)||'';
   const q = looseSearchKey($('#rlSearch').value), el = $('#rlList');
   if(rlView==='rec'){
     const alb = $('#rlFAlbum').value;
@@ -20118,6 +20146,23 @@ function rlListClick(e){
 }
 $('#rlList').addEventListener('click', rlListClick);
 $('#lkList').addEventListener('click', rlListClick);
+(function(){
+  function foldSum(foldId, subId, ids, hideCls){
+    const f=$('#'+foldId), sub=$('#'+subId); if(!f||!sub) return;
+    const rv=$('#m-links').classList.contains('lk-recview');
+    const n=ids.filter(id=>{ const e=$('#'+id); if(!e||!e.value) return false; if(hideCls&&rv&&/^(lkFStudent|lkFMonth|lkFStatus)$/.test(id)) return false; return true; }).length;
+    sub.textContent = n ? n+' applied' : 'No filters applied';
+    f.classList.toggle('on', !!n);
+  }
+  const L=['lkFStudent','lkFComp','lkFAlbum','lkFMonth','lkFStatus'], R=['rlFAlbum','rlFWho','rlFMonth'];
+  function upd(){ foldSum('lkFilterFold','lkFoldSub',L,true); foldSum('rlFilterFold','rlFoldSub',R,false); }
+  ['#lkFilterFold','#rlFilterFold'].forEach(q=>{ const e=$(q); if(e){ e.addEventListener('change',upd); } });
+  ['#lkCount','#rlCount'].forEach(q=>{ const e=$(q); if(e) new MutationObserver(upd).observe(e,{childList:true,characterData:true,subtree:true}); });
+  const m=$('#rlLinkAllMenu');
+  if(m){ m.addEventListener('click',e=>{ if(e.target.closest('.lk-menu-i')) m.removeAttribute('open'); });
+    document.addEventListener('click',e=>{ if(m.open && !m.contains(e.target)) m.removeAttribute('open'); }); }
+  upd();
+})();
 $('#rlTitleBtn').addEventListener('click', ()=>{
   const pairs = recExactPairs().filter(p=>(p.r.source||'teaching')===rlSrc); if(!pairs.length) return;
   if(!confirm('Link '+pairs.length+' recording'+(pairs.length===1?'':'s')+' to the notation named in their title?\n\nYou can undo straight after.')) return;
