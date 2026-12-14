@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12p -->
+<!-- Build: 2027-01-12q -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -4408,6 +4408,11 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <a href="#" class="db-row db-go" id="lnkDriveStorage"><div class="db-t"><b>Storage usage</b><span>Space used by each folder on Drive.</span></div><i>&rsaquo;</i></a>
     </div>
 
+    <div id="dlfRow" style="display:none">
+      <div class="db-sec">Download folder (PC)</div>
+      <div class="db-row"><div class="db-t"><b>Save notations and recordings to a folder</b><span id="dlfInfo"></span></div><span id="dlfBtns" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+    </div>
+
     <div id="dbStarRow" style="display:none">
       <div class="db-sec">Clean-up</div>
       <div class="db-row"><div class="db-t"><b>Remove stars from Drive</b><span>An earlier version starred some of your files in Google Drive. This removes those stars. <span id="dbStarCount"></span></span><span id="dbStarMsg" style="display:block;margin-top:4px"></span></div><button type="button" class="btn small gold" id="dbStarBtn">Remove stars</button></div>
@@ -6673,7 +6678,7 @@ const modalStack = [];                       // most recently opened last — Es
 const modalDirty = new Set();                // form pop-ups you've typed in since they opened
 const FORM_MODALS = new Set(['m-class','m-bulk','m-series','m-breaks','m-student','m-pay','m-wd','m-wdrecv','m-raganext','m-notation','m-recording-view','m-rec-album-edit','m-rec-album-pick','m-tala-save','m-drive']);
 function openModal(id, fromPop){
-  if(id==='m-data-backup'){ try{ dbStarRefresh(); }catch(_){} }
+  if(id==='m-data-backup'){ try{ dbStarRefresh(); }catch(_){} try{ dlfBoot().then(dlfRowRender); }catch(_){} }
   if(id==='m-reminder'){ huReturn = false; huPill(false); }
   const i = modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); modalStack.push(id); modalDirty.delete(id);
   if(modalOpenCount===0) _modalScrollY = window.scrollY; // save scroll position before the first modal locks the body
@@ -6762,8 +6767,7 @@ function openFileViewer(opts){
   loading.style.display = 'none';
   $('#fileViewerZoomBar').style.display = 'none';
   $('#fileViewerDownloadBtn').onclick = ()=>{
-    const a=document.createElement('a'); a.href=url; a.download=filename||'file';
-    document.body.appendChild(a); a.click(); a.remove();
+    saveMaterialUrl(url, filename||'file');
   };
   openModal('m-file-viewer');
   $('#fileViewerBody').scrollTop = 0;
@@ -19527,6 +19531,66 @@ function smNoteSize(it, size, name){
   if(before!==after){ if(after==='chg') it.on = true; smRender(); }
 }
 
+/* ---- One place for every notation / recording download: into the saved folder when there is one, else the browser's own download ---- */
+function dlfSheet(kind){
+  return new Promise(res=>{
+    const old = $('#dlfSheet'); if(old) old.remove();
+    const d = document.createElement('div'); d.className = 'sm-sheet open'; d.id = 'dlfSheet'; d.style.zIndex = 9999; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
+    d.innerHTML = '<div class="sm-sheet-card"><b>'+(kind==='allow' ? 'Folder needs your permission again' : 'Save to a folder?')+'</b><span class="sm-addnote">'+
+      (kind==='allow' ? 'Allow the folder '+esc(smDir ? smDir.name : '')+' once, and this download will be saved there.' : 'Pick a folder once. Notation and recording downloads will go there, replacing an older copy of the same file. You can change it later in Data &amp; Backup.')+'</span>'+
+      '<button type="button" class="btn gold" id="dlfGo">'+(kind==='allow' ? 'Allow' : 'Choose folder')+'</button><button type="button" class="btn" id="dlfNo">Just download</button></div>';
+    document.body.appendChild(d);
+    const done = v=>{ d.remove(); res(v); };
+    d.querySelector('#dlfNo').addEventListener('click', ()=>done('no'));
+    d.querySelector('#dlfGo').addEventListener('click', async()=>{
+      // the folder pick / permission needs this very tap, so it happens here before the sheet closes
+      if(kind==='allow') await smPermCheck(true); else { const r = await dlfChoose(); if(!r.ok && r.blocked) toast('The browser would not allow that folder — downloading normally'); }
+      done('go');
+    });
+  });
+}
+function dlfSafeName(n){ return String(n||'file').replace(/[\\/:*?"<>|]+/g,'_').trim() || 'file'; }
+async function saveMaterial(blob, name){
+  name = dlfSafeName(name);
+  if(SM_FOLDER_OK){
+    try{
+      await dlfBoot();
+      if(smDir && !smDirPerm && !(await smPermCheck(true))){ await dlfSheet('allow'); }   // one tap gives the browser the click it needs
+      if(!smDir && !dlfAsked){ dlfAsked = true; await dlfSheet('choose'); }                // asked once per visit
+      if(smDir && smDirPerm){
+        const fh = await smDir.getFileHandle(name, {create:true}), w = await fh.createWritable(); await w.write(blob); await w.close();
+        toast('Saved to '+smDir.name+' · '+name); try{ dlfRowRender(); }catch(_){}
+        return true;
+      }
+    }catch(err){ console.warn('Save to folder failed', err); toast('Could not save to the folder — downloading normally'); }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  return false;
+}
+async function saveMaterialUrl(url, name){
+  let blob = null; try{ blob = await (await fetch(url)).blob(); }catch(_){}
+  if(blob) return saveMaterial(blob, name);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function dlfRowRender(){
+  const row = $('#dlfRow'); if(!row) return;
+  if(!SM_FOLDER_OK){ row.style.display = 'none'; return; }
+  row.style.display = '';
+  const info = $('#dlfInfo'), btns = $('#dlfBtns');
+  if(!smDir){ info.innerHTML = '<b>No folder saved.</b> Notation and recording downloads go to the browser’s Downloads folder.'; btns.innerHTML = '<button type="button" class="btn small gold" data-dlf="choose">Choose folder</button>'; }
+  else if(smDirPerm){ info.innerHTML = 'Saving to: <b>'+esc(smDir.name)+'</b> &#10003; ready'; btns.innerHTML = '<button type="button" class="btn small" data-dlf="choose">Change folder</button><button type="button" class="btn small" data-dlf="stop">Stop using folder</button>'; }
+  else { info.innerHTML = 'Saved folder: <b>'+esc(smDir.name)+'</b> — needs your permission again'; btns.innerHTML = '<button type="button" class="btn small gold" data-dlf="allow">Allow</button><button type="button" class="btn small" data-dlf="choose">Change folder</button><button type="button" class="btn small" data-dlf="stop">Stop using folder</button>'; }
+}
+document.addEventListener('click', async e=>{
+  const b = e.target.closest('[data-dlf]'); if(!b) return; const act = b.dataset.dlf;
+  if(act==='allow'){ await smPermCheck(true); }
+  else if(act==='stop'){ await dlfStop(); toast('Downloads go to the browser’s Downloads folder again'); }
+  else if(act==='choose'){ const r = await dlfChoose(); if(!r.ok && r.blocked) toast('The browser would not allow that folder — pick a different one, not Downloads or Documents'); }
+  dlfRowRender(); try{ smFolderRender(); }catch(_){}
+});
+setTimeout(()=>{ dlfBoot().then(()=>{ try{ dlfRowRender(); }catch(_){} }); }, 0);
+
 /* ---- Add other files to this send (not linked to the class) ---- */
 let smAddOpen = false, smAddTab = 'not', smAddQ = '', smAddSel = new Set();
 function smNextClass(c){
@@ -19605,7 +19669,7 @@ $('#smAdd').addEventListener('input', e=>{ if(e.target.id==='smAddQ'){ smAddQ = 
 
 /* ---- Save to a folder (desktop Chrome and Edge only): downloads are written into one chosen folder, replacing a file of the same name ---- */
 const SM_FOLDER_OK = typeof window.showDirectoryPicker === 'function';
-let smDir = null, smDirLoaded = false, smDirPerm = false, smFolderInfo = new Map(), smNames = new Map(), smScanT = 0;
+let smDir = null, smDirLoaded = false, dlfBootP = null, dlfAsked = false, smDirPerm = false, smFolderInfo = new Map(), smNames = new Map(), smScanT = 0;
 function smIdb(){ return new Promise((res,rej)=>{ const q = indexedDB.open('raga-folder',1); q.onupgradeneeded = ()=>q.result.createObjectStore('h'); q.onsuccess = ()=>res(q.result); q.onerror = ()=>rej(q.error); }); }
 async function smHandleGet(){ const db = await smIdb(); return new Promise((res,rej)=>{ const q = db.transaction('h').objectStore('h').get('dir'); q.onsuccess = ()=>res(q.result||null); q.onerror = ()=>rej(q.error); }); }
 async function smHandlePut(h){ const db = await smIdb(); return new Promise((res,rej)=>{ const t = db.transaction('h','readwrite'); h ? t.objectStore('h').put(h,'dir') : t.objectStore('h').delete('dir'); t.oncomplete = ()=>res(); t.onerror = ()=>rej(t.error); }); }
@@ -19638,21 +19702,37 @@ async function smFolderScan(setTicks){
   if(setTicks) smItems.forEach(it=>{ if(it.off) return; const st = smState(it); if(st==='dl') it.on = false; else if(st==='chg') it.on = true; else if(smRecAll()[it.key]) it.on = true; });
   const keep = $('#smStatus').textContent; smRender(); if(!setTicks) $('#smStatus').textContent = keep;   // a re-check must not wipe the "Saved…" message
 }
+// the saved folder is loaded once, as soon as the app starts, and is shared by every material download
+function dlfBoot(){
+  if(!SM_FOLDER_OK) return Promise.resolve();
+  if(!dlfBootP) dlfBootP = (async()=>{
+    try{ smDir = await smHandleGet(); }catch(_){ smDir = null; }
+    smDirLoaded = true;
+    if(smDir) await smPermCheck(false);
+    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(_){}   // ask Chrome not to clear the saved folder
+  })();
+  return dlfBootP;
+}
+async function dlfChoose(){   // must be called from a tap
+  let h; try{ h = await window.showDirectoryPicker({id:'raga-shiksha-uploads', mode:'readwrite'}); }catch(err){ return {ok:false, blocked: !!(err && err.name!=='AbortError')}; }
+  smDir = h; smDirLoaded = true; dlfBootP = Promise.resolve(); try{ await smHandlePut(h); }catch(_){}
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(_){}
+  await smPermCheck(true); return {ok:true, name:h.name};
+}
+async function dlfStop(){ smDir = null; smDirPerm = false; smFolderInfo = new Map(); dlfBootP = Promise.resolve(); try{ await smHandlePut(null); }catch(_){} }
 async function smFolderInit(){
   if(!SM_FOLDER_OK){ smFolderRender(); return; }
-  if(!smDirLoaded){ smDirLoaded = true; try{ smDir = await smHandleGet(); }catch(_){ smDir = null; } }
-  if(smDir) await smPermCheck(false);
+  await dlfBoot();
   smFolderRender();
   if(smFolderActive()) await smFolderScan(true);
 }
 $('#smFolder').addEventListener('click', async e=>{
   const b = e.target.closest('[data-smfolder]'); if(!b) return; const act = b.dataset.smfolder;
-  if(act==='allow'){ if(await smPermCheck(true)){ smFolderRender(); await smFolderScan(true); } else toast('Folder access was not allowed'); return; }
-  if(act==='stop'){ smDir = null; smDirPerm = false; smFolderInfo = new Map(); try{ await smHandlePut(null); }catch(_){} smFolderRender(); smApplyRecord(); smRender(); toast('Downloads go to the browser’s Downloads folder again'); return; }
+  if(act==='allow'){ if(await smPermCheck(true)){ smFolderRender(); dlfRowRender(); await smFolderScan(true); } else toast('Folder access was not allowed'); return; }
+  if(act==='stop'){ await dlfStop(); smFolderRender(); dlfRowRender(); smApplyRecord(); smRender(); toast('Downloads go to the browser’s Downloads folder again'); return; }
   if(act==='choose'){
-    let h; try{ h = await window.showDirectoryPicker({id:'raga-shiksha-uploads', mode:'readwrite'}); }catch(err){ if(err && err.name!=='AbortError') $('#smStatus').textContent = 'The browser would not allow that folder. Pick a different one — for example a new folder named RAGA Shiksha uploads (not Downloads or Documents).'; return; }
-    smDir = h; smDirLoaded = true; try{ await smHandlePut(h); }catch(_){}
-    await smPermCheck(true); smFolderRender(); smItems.forEach(it=>{ if(!it.off){ const st = smState(it); if(st==='new' && smRecAll()[it.key]) it.on = true; } });
+    const ch = await dlfChoose(); if(!ch.ok){ if(ch.blocked) $('#smStatus').textContent = 'The browser would not allow that folder. Pick a different one — for example a new folder named RAGA Shiksha uploads (not Downloads or Documents).'; return; }
+    const h = smDir; dlfRowRender(); smFolderRender(); smItems.forEach(it=>{ if(!it.off){ const st = smState(it); if(st==='new' && smRecAll()[it.key]) it.on = true; } });
     await smFolderScan(true); toast('Downloads will be saved to '+h.name);
   }
 });
@@ -20327,7 +20407,7 @@ async function openNotationView(id){
       // Share needs the phone's share sheet; on a computer Download does the job
       if(navigator.share) $('#notSharePdfBtn').style.display = '';
       $('#notPdfOpenBtn').onclick = ()=> openFileViewer({title:n.title||'Notation PDF', url, mime:'application/pdf', filename:fname});
-      $('#notPdfDownloadBtn').onclick = ()=>{ const a=document.createElement('a'); a.href=url; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); };
+      $('#notPdfDownloadBtn').onclick = ()=>{ saveMaterialUrl(url, fname); };
     }).catch(e=>{
       if(viewingNotationId !== id) return;
       $('#notPdfViewStatus').textContent = 'Could not load the PDF ('+driveErrorDetail(e)+')';
@@ -20412,10 +20492,7 @@ $('#notSharePdfBtn').addEventListener('click', async ()=>{
     }
   }
   if(!shared){
-    const url = URL.createObjectURL(shareBlob);
-    const a=document.createElement('a'); a.href=url; a.download=n.pdfName||'notation.pdf';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    saveMaterial(shareBlob, n.pdfName||'notation.pdf');
     toast('Downloaded — attach it from your files');
   }
   } finally { btn.disabled = false; }
@@ -20523,10 +20600,7 @@ $('#notPracticeSheetBtn').addEventListener('click', async ()=>{
     try{
       const bytes = await buildPracticeSheetCoverPdfBytes(n);
       const blob = new Blob([bytes], {type:'application/pdf'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = (n.title||'practice-sheet').replace(/[^\w\-]+/g,'_')+'.pdf';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url), 4000);
+      saveMaterial(blob, (n.title||'practice-sheet').replace(/[^\w\-]+/g,'_')+'.pdf');
       toast('Downloaded — lyrics and meaning, with letterhead');
     }catch(e){
       toast('Could not build the practice sheet ('+((e&&e.message)||e)+')');
@@ -20538,10 +20612,7 @@ $('#notPracticeSheetBtn').addEventListener('click', async ()=>{
   try{
     const bytes = await buildCombinedPracticeSheetBytes(n);
     const blob = new Blob([bytes], {type:'application/pdf'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = (n.title||'practice-sheet').replace(/[^\w\-]+/g,'_')+'.pdf';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    saveMaterial(blob, (n.title||'practice-sheet').replace(/[^\w\-]+/g,'_')+'.pdf');
     toast('Downloaded — cover and notation PDF combined into one file');
   }catch(e){
     toast('Could not build the combined practice sheet ('+((e&&e.message)||e)+')');
@@ -20554,10 +20625,7 @@ $('#notStyledSheetBtn').addEventListener('click', async ()=>{
   try{
     const bytes = await buildStyledPracticeSheetBytes(n);
     const blob = new Blob([bytes], {type:'application/pdf'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = (n.title||'practice-sheet').replace(/[^\w\-]+/g,'_')+'-styled.pdf';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    saveMaterial(blob, (n.title||'practice-sheet').replace(/[^\w\-]+/g,'_')+'-styled.pdf');
     toast('Downloaded — banner and background repeated on every page');
   }catch(e){
     toast('Could not build the styled practice sheet ('+((e&&e.message)||e)+')');
@@ -20734,10 +20802,7 @@ $('#annotDownloadPdf').addEventListener('click', async ()=>{
   try{
     const bytes = await buildAnnotatedNotationPdfBytes(n);
     const blob = new Blob([bytes], {type:'application/pdf'});
-    const url = URL.createObjectURL(blob);
-    const a=document.createElement('a'); a.href=url; a.download=(n.title||'notation').replace(/[^\w\-]+/g,'_')+'-annotated.pdf';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    saveMaterial(blob, (n.title||'notation').replace(/[^\w\-]+/g,'_')+'-annotated.pdf');
     toast('Annotated PDF downloaded');
   }catch(e){
     toast('Could not build annotated PDF ('+(e.message||'')+')');
@@ -22213,10 +22278,7 @@ async function recDownloadOne(r){
   try{ rec = await recMenuFetch(r); }catch(e){ rec = null; }
   if(!rec){ recMenuBlob.delete(r.id); toast('Recording not found on this device or in Drive'); return; }
   const fname = (r.title||'recording').replace(/[^\w\-]+/g,'_')+'.'+audioExtFromType(rec.blob.type);
-  const url = URL.createObjectURL(rec.blob);
-  const a=document.createElement('a'); a.href=url; a.download=fname;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  saveMaterial(rec.blob, fname);
   toast('Downloaded');
 }
 async function recShareOne(r){
@@ -22469,10 +22531,7 @@ $('#recDownloadBtn').addEventListener('click', async ()=>{
   if(!rec){ toast('Recording not found on this device or in Drive'); return; }
   const ext = audioExtFromType(rec.blob.type);
   const fname = (r.title||'recording').replace(/[^\w\-]+/g,'_')+'.'+ext;
-  const url = URL.createObjectURL(rec.blob);
-  const a=document.createElement('a'); a.href=url; a.download=fname;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  saveMaterial(rec.blob, fname);
   toast('Downloaded');
 });
 $('#recShareBtn').addEventListener('click', ()=>{ const id = viewingRecordingId; setTimeout(()=>recOfferMat(id), 2500); });
@@ -22508,10 +22567,7 @@ $('#recShareBtn').addEventListener('click', async ()=>{
     }
   }
   if(!shared){
-    const url = URL.createObjectURL(shareBlob);
-    const a=document.createElement('a'); a.href=url; a.download=file.name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    saveMaterial(shareBlob, file.name);
     toast('Downloaded — attach it from your files');
   }
   } finally { btn.disabled = false; }
@@ -22618,10 +22674,7 @@ async function confirmSharePick(itemId){
       catch(e){ if(e && e.name==='AbortError') return; console.warn('Share failed:', e.name, e.message); }
     }
     if(!shared){
-      const url = URL.createObjectURL(rec.blob);
-      const a=document.createElement('a'); a.href=url; a.download=file.name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url), 4000);
+      saveMaterial(rec.blob, file.name);
       toast('Downloaded — attach it from your files');
     }
     if(sharePickerOnShared) sharePickerOnShared();
@@ -22642,10 +22695,7 @@ async function confirmSharePick(itemId){
       catch(e){ if(e && e.name==='AbortError') return; console.warn('Share failed:', e.name, e.message); }
     }
     if(!shared){
-      const url = URL.createObjectURL(rec.blob);
-      const a=document.createElement('a'); a.href=url; a.download=file.name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url), 4000);
+      saveMaterial(rec.blob, file.name);
       toast('Downloaded — attach it from your files');
     }
     if(sharePickerOnShared) sharePickerOnShared();
@@ -24362,10 +24412,7 @@ $('#talaVideoShareBtn').addEventListener('click', async ()=>{
   }
   if(!shared){
     try{
-      const url = URL.createObjectURL(rec.blob);
-      const a=document.createElement('a'); a.href=url; a.download=file.name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url), 4000);
+      saveMaterial(rec.blob, file.name);
       toast('Downloaded — attach it from your files');
     }catch(e){ toast('Could not share this video — try again'); }
   }
@@ -24597,9 +24644,7 @@ async function talaExportVideo(){
     try{ await mediaPut('tala-video:'+expId, blob, {size:blob.size}); }catch(e){ stored = false; }
     persist();
     if(!stored){   // it could not be kept inside the app: download it so it is never lost
-      const url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = talaVideoFileName(defaultTitle, vType); document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url), 5000);
+      saveMaterial(blob, talaVideoFileName(defaultTitle, vType));
     }
 
     $('#talaExportInProgress').style.display = 'none';
@@ -24657,10 +24702,7 @@ $('#talaExportShareBtn').addEventListener('click', async ()=>{
   }
   if(!shared){
     try{
-      const url = URL.createObjectURL(talaExportBlob);
-      const a=document.createElement('a'); a.href=url; a.download=file.name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url), 4000);
+      saveMaterial(talaExportBlob, file.name);
       toast('Downloaded — attach it from your files');
     }catch(e){ toast('Could not share this video — try again'); }
   }
