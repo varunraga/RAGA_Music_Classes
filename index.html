@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-12w -->
+<!-- Build: 2027-01-12x -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1070,6 +1070,25 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rc-switch:checked{background:var(--gold)}
   .rc-switch:checked::after{transform:translateX(18px)}
   .rc-switch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  /* New recording: grey Tanpura card, light-orange Metronome card (as on the Add notation tab) */
+  .rc-card.rec-tanpura-mix{background:var(--paper);border-color:var(--line)}
+  .rc-card.rec-metro-mix{background:var(--gold-bg-subtle);border-color:var(--gold-bg)}
+  .rc-tempo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .rc-tempo-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rc-bpm{width:70px;height:38px;text-align:center;font:inherit;font-weight:700;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px}
+  .rc-unit{font-size:.78rem;font-weight:700;color:var(--muted)}
+  .rc-tap{width:46px;height:46px;border-radius:9px;border:1.5px solid var(--gold);background:var(--gold-bg);color:var(--gold-ink);font:inherit;font-weight:800;font-size:.8rem;cursor:pointer;padding:0}
+  .rc-tap.hit{background:var(--gold);color:#111}
+  .rc-listen{height:38px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:.82rem;cursor:pointer}
+  .rc-listen.on{border-color:var(--gold);background:var(--gold-bg)}
+  .rc-fold{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+  .rc-fold>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:1px;padding:10px 24px 10px 0;position:relative}
+  .rc-fold>summary::-webkit-details-marker{display:none}
+  .rc-fold>summary::after{content:"\25B8";position:absolute;right:2px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .rc-fold[open]>summary::after{content:"\25BE"}
+  .rc-fold-t{font-weight:800;font-size:.88rem;color:var(--ink)}
+  .rc-fold-s{font-size:.74rem;color:var(--muted)}
+  .rc-fold .rc-row:first-of-type{border-top:1px solid var(--line-soft)}
   .rc-fields{flex-direction:column}
   .rc-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 0;border-top:1px solid var(--line-soft);margin:0}
   .rc-card-h+.rc-row,.rc-card-h+.rc-fields,.rc-card-h+.rc-group{margin-top:10px}
@@ -4746,6 +4765,10 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="nf-sub" id="recCapSub">Tap the mic to start.</div>
     </div>
 
+    <section class="nv-card rc-card rc-solo" id="recHeadphonesField">
+      <label class="rc-row rc-tog" for="recHeadphonesToggle"><span class="rc-card-text"><span class="rc-card-title">Using wired earphones</span><span class="rc-card-sub" style="color:var(--muted)">Hides the speaker mute options</span></span><input type="checkbox" class="rc-switch" id="recHeadphonesToggle" role="switch"></label>
+    </section>
+
     <section class="nv-card rc-card rec-tanpura-mix">
       <label class="rc-card-h" for="recTanpuraToggle">
         <span class="rc-card-text"><span class="rc-card-title">Tanpura in background</span><span class="rc-card-sub" id="recTanpuraSrcHint"></span></span>
@@ -4791,10 +4814,14 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <input type="checkbox" class="rc-switch" id="recMetroToggle" role="switch">
       </label>
       <div id="recMetroFields" class="rc-fields" style="display:none">
-        <div class="rc-row rc-slide"><label class="rc-lbl" for="recMetroBpm">Tempo <span class="rc-val" id="recMetroBpmLabel">80 BPM</span></label>
+        <div class="rc-row rc-tempo"><div class="rc-lbl">Tempo</div>
+          <div class="rc-tempo-ctl"><input type="number" inputmode="numeric" min="1" max="500" step="1" id="recMetroBpmNum" class="rc-bpm" aria-label="Tempo in beats per minute"><span class="rc-unit">BPM</span>
+            <button type="button" class="rc-tap" id="recMetroTap" aria-label="Tap to the beat to set the tempo">Tap</button>
+            <button type="button" class="rc-listen" id="recMetroListen" aria-label="Listen to the clicks at this tempo">&#9654; Listen</button></div></div>
+        <div class="rc-row rc-slide">
           <div class="rc-ctl rc-slider">
             <button type="button" class="rc-step" id="recMetroBpmDown" aria-label="Slower">&minus;</button>
-            <input type="range" id="recMetroBpm" min="1" max="500" value="80" step="1">
+            <input type="range" id="recMetroBpm" min="1" max="500" value="80" step="1" aria-label="Tempo slider">
             <button type="button" class="rc-step" id="recMetroBpmUp" aria-label="Faster">+</button>
           </div>
         </div>
@@ -4804,6 +4831,23 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
             <option value="high">Classic — high tick</option>
           </select></div>
         </div>
+        <div class="rc-row rc-slide"><label class="rc-lbl" for="recMetroVol">Recording volume</label>
+          <div class="rc-ctl rc-slider">
+            <button type="button" class="rc-step" id="recMetroVolDown" aria-label="Decrease metronome mix volume">&minus;</button>
+            <input type="range" id="recMetroVol" min="0" max="100" value="60" step="1">
+            <button type="button" class="rc-step" id="recMetroVolUp" aria-label="Increase metronome mix volume">+</button>
+          </div>
+        </div>
+        <div class="rc-row rc-slide" id="recMetroMonRow"><label class="rc-lbl" for="recMetroMonVol">Volume you hear</label>
+          <div class="rc-ctl rc-slider">
+            <button type="button" class="rc-step" id="recMetroMonDown" aria-label="Decrease metronome monitor volume">&minus;</button>
+            <input type="range" id="recMetroMonVol" min="0" max="100" value="40" step="1">
+            <button type="button" class="rc-step" id="recMetroMonUp" aria-label="Increase metronome monitor volume">+</button>
+          </div>
+        </div>
+        <label class="rc-row rc-tog" id="recMetroMuteRow" for="recMetroMuteSpk"><span class="rc-lbl">Mute metronome from speaker</span><input type="checkbox" class="rc-switch" id="recMetroMuteSpk" role="switch"></label>
+        <div class="rc-note" id="recMetroNote">Plain ticks only. Use earphones, or mute the speaker.</div>
+        <details class="rc-fold" id="recMetroSyncFold"><summary><span class="rc-fold-t">Sync and calibration</span><span class="rc-fold-s" id="recMetroFoldSub"></span></summary>
         <div class="rc-row rc-wide"><label class="rc-lbl" for="recMetroProfile">Sync profile<span class="rc-lsub">For each pair of earphones or speaker</span></label>
           <div class="rc-ctl">
             <select id="recMetroProfile" class="rc-select rc-grow"></select>
@@ -4827,27 +4871,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="rc-row rc-wide"><div class="rc-lbl">Auto-calibrate<span class="rc-lsub" id="recMetroCalMsg">Clap (or say "ta") on each of 14 ticks, with the earphones or speaker you will record with.</span></div>
           <div class="rc-ctl"><button type="button" class="nv-btn" id="recMetroCalBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Calibrate</button></div>
         </div>
-        <div class="rc-row rc-slide"><label class="rc-lbl" for="recMetroVol">Recording volume</label>
-          <div class="rc-ctl rc-slider">
-            <button type="button" class="rc-step" id="recMetroVolDown" aria-label="Decrease metronome mix volume">&minus;</button>
-            <input type="range" id="recMetroVol" min="0" max="100" value="60" step="1">
-            <button type="button" class="rc-step" id="recMetroVolUp" aria-label="Increase metronome mix volume">+</button>
-          </div>
-        </div>
-        <div class="rc-row rc-slide" id="recMetroMonRow"><label class="rc-lbl" for="recMetroMonVol">Volume you hear</label>
-          <div class="rc-ctl rc-slider">
-            <button type="button" class="rc-step" id="recMetroMonDown" aria-label="Decrease metronome monitor volume">&minus;</button>
-            <input type="range" id="recMetroMonVol" min="0" max="100" value="40" step="1">
-            <button type="button" class="rc-step" id="recMetroMonUp" aria-label="Increase metronome monitor volume">+</button>
-          </div>
-        </div>
-        <label class="rc-row rc-tog" for="recMetroMuteSpk"><span class="rc-lbl">Mute metronome from speaker</span><input type="checkbox" class="rc-switch" id="recMetroMuteSpk" role="switch"></label>
-        <div class="rc-note" id="recMetroNote">Plain ticks only. Use earphones, or mute the speaker.</div>
+        </details>
       </div>
-    </section>
-
-    <section class="nv-card rc-card rc-solo" id="recHeadphonesField">
-      <label class="rc-row rc-tog" for="recHeadphonesToggle"><span class="rc-lbl">Using wired earphones</span><input type="checkbox" class="rc-switch" id="recHeadphonesToggle" role="switch"></label>
     </section>
 
     <div class="rec-capture-body">
@@ -21626,19 +21651,23 @@ function recUpdateTanpuraHint(){
     ? ('Studio tanpura · '+pitch+' · '+tuningLabel)
     : ('Synthesized tanpura · '+pitch+' · '+tuningLabel);
 }
+// wired earphones on: nothing can reach the mic from a speaker, so the speaker-mute options are hidden and treated as off
+function recWired(){ const h=$('#recHeadphonesToggle'); return !!(h && h.checked); }
 function recEffectiveMonitorVol(){
   // Zero bleed mode: speaker output silenced entirely, regardless of whatever the Monitor
   // volume slider is set to. The recording itself is untouched either way — it's always fed by
   // recMixBus directly, never through this gain node — so muting here costs you the ability to
   // hear Tanpura as a pitch reference while singing, in exchange for guaranteeing nothing from
   // the speaker can possibly bleed into the mic at all.
-  if($('#recMuteSpeakerToggle') && $('#recMuteSpeakerToggle').checked) return 0;
+  if($('#recMuteSpeakerToggle') && $('#recMuteSpeakerToggle').checked && !recWired()) return 0;
   return (+$('#recMonitorVol').value)/100 * 0.88;
 }
 function recSyncMuteSpeakerUI(){
-  const muted = $('#recMuteSpeakerToggle') ? $('#recMuteSpeakerToggle').checked : false;
+  const wired = recWired();
+  const muted = !wired && ($('#recMuteSpeakerToggle') ? $('#recMuteSpeakerToggle').checked : false);
+  if($('#recMuteSpeakerCheck')) $('#recMuteSpeakerCheck').style.display = wired ? 'none' : '';
   if($('#recMonitorVolSliderRow')) $('#recMonitorVolSliderRow').style.display = muted ? 'none' : '';
-  if($('#recMonitorVolNote')) $('#recMonitorVolNote').textContent = muted
+  if($('#recMonitorVolNote')) $('#recMonitorVolNote').textContent = wired ? 'Playing through your earphones. It does not change what is recorded.' : muted
     ? 'Speaker muted: you won\'t hear the tanpura, and nothing leaks into the recording.'
     : 'Keep this low on the phone speaker to avoid echo. It does not change what is recorded.';
 }
@@ -21651,7 +21680,9 @@ function recSyncMetroUI(){
   const m=$('#recMetroToggle') ? $('#recMetroToggle').checked : false, t=$('#recTanpuraToggle') ? $('#recTanpuraToggle').checked : false;
   if($('#recMetroFields')) $('#recMetroFields').style.display = m ? 'flex' : 'none';
   if($('#recHeadphonesField')) $('#recHeadphonesField').style.display = (m||t) ? '' : 'none'; // only matters when something is going to play out loud
-  if($('#recMetroMonRow')) $('#recMetroMonRow').style.display = ($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked) ? 'none' : 'flex';
+  { const w = recWired(); if($('#recMetroMonRow')) $('#recMetroMonRow').style.display = (!w && $('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked) ? 'none' : 'flex';
+    if($('#recMetroMuteRow')) $('#recMetroMuteRow').style.display = w ? 'none' : ''; if($('#recMetroNote')) $('#recMetroNote').style.display = w ? 'none' : ''; }
+  try{ recMuteSyncAll(); recBpmShow(); recFoldSummary(); }catch(e){}
   if($('#recMetroBpmLabel')) $('#recMetroBpmLabel').textContent = $('#recMetroBpm').value+' BPM';
 }
 function recSyncTanpuraControls(){
@@ -21744,7 +21775,7 @@ function recMetroApplySync(){
   if(recMicDelay) recMicDelay.delayTime.value = Math.max(0, Math.min(0.95, -net));
   const lbl=$('#recMetroSyncLabel'); if(lbl) lbl.textContent = (manual? (manual>0?'+':'')+Math.round(manual*1000)+' ms · ' : '')+'auto'+(recMetroDelay? ' '+Math.round(auto*1000)+' ms':'');
 }
-function recMetroMonVolEff(){ if($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked) return 0; return (+$('#recMetroMonVol').value)/100; }
+function recMetroMonVolEff(){ if($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked && !recWired()) return 0; return (+$('#recMetroMonVol').value)/100; }
 async function recCalibrateSync(){
   const btn=$('#recMetroCalBtn'), msg=$('#recMetroCalMsg');
   if(recRecorder && recRecorder.state==='recording') return;
@@ -22070,6 +22101,55 @@ $('#recMetroMuteSpk').addEventListener('change',()=>{ recSyncMetroUI(); if(recMe
   $('#'+dn).addEventListener('click',()=>bump(id==='recMetroBpm'?-1:-st));
   $('#'+up).addEventListener('click',()=>bump(id==='recMetroBpm'?1:st));
 });
+
+/* ---- New recording: typeable tempo, Tap, Listen, sync fold, earphones ---- */
+function recMuteSyncAll(){ if(typeof recSyncMuteSpeakerUI==='function') recSyncMuteSpeakerUI(); }
+function recBpmShow(){ const n=$('#recMetroBpmNum'), b=$('#recMetroBpm'); if(n && b && document.activeElement!==n) n.value = b.value; }
+function recFoldSummary(){
+  const el=$('#recMetroFoldSub'); if(!el) return;
+  const sel=$('#recMetroProfile'), nm = sel && sel.selectedOptions && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent.trim() : '';
+  const c=$('#recMetroSyncLabel'); el.textContent = (nm && !/^(no profile|none)$/i.test(nm) ? 'Profile: '+nm+' \u00b7 ' : '')+'correction: '+(c?c.textContent:'auto');
+}
+(function(){
+  const bpm=$('#recMetroBpm'), num=$('#recMetroBpmNum');
+  const setBpm=v=>{ v=Math.max(1,Math.min(500,Math.round(v))); bpm.value=v; bpm.dispatchEvent(new Event('input',{bubbles:true})); recBpmShow(); };
+  bpm.addEventListener('input',recBpmShow);
+  num.addEventListener('input',()=>{ const v=Math.round(+num.value); if(v>=1 && v<=500){ bpm.value=v; bpm.dispatchEvent(new Event('input',{bubbles:true})); } });
+  num.addEventListener('change',()=>{ const v=+num.value; if(!isFinite(v)||num.value==='') { recBpmShow(); return; } setBpm(v); });
+  num.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); num.blur(); } });
+  // tap tempo: average of the last few taps; a pause of 2.5 s starts over
+  let taps=[];
+  $('#recMetroTap').addEventListener('click',e=>{
+    const now=performance.now(); if(taps.length && now-taps[taps.length-1]>2500) taps=[];
+    taps.push(now); if(taps.length>8) taps.shift();
+    if(taps.length>=2) setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)));
+    const b=e.currentTarget; b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'),110);
+  });
+  // listen to the clicks without recording
+  let ls=null; const btn=$('#recMetroListen');
+  const stop=()=>{ if(ls){ clearInterval(ls.t); clearInterval(ls.w); try{ ls.ctx.close(); }catch(e){} ls=null; } btn.classList.remove('on'); btn.innerHTML='&#9654; Listen'; };
+  window.recListenStop = stop;
+  const click=(c,g,t)=>{ const o=c.createOscillator(), e=c.createGain(); o.type='triangle'; o.frequency.value=($('#recMetroSound') && $('#recMetroSound').value==='high')?1650:950;
+    e.gain.setValueAtTime(0.0001,t); e.gain.exponentialRampToValueAtTime(0.9,t+0.004); e.gain.exponentialRampToValueAtTime(0.0001,t+0.05); o.connect(e); e.connect(g); o.start(t); o.stop(t+0.06); };
+  btn.addEventListener('click',()=>{
+    if(ls){ stop(); return; }
+    if($('#recMetroMuteSpk').checked && !recWired()){ toast('The metronome is muted from the speaker. Switch that off, or turn on wired earphones, to hear the clicks.'); return; }
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    const ctx=new AC(), g=ctx.createGain(); g.connect(ctx.destination);
+    ls={ctx:ctx,next:ctx.currentTime+0.08};
+    const tick=()=>{ if(!ls) return; g.gain.value=Math.max(0.05,(+$('#recMetroMonVol').value)/100); const spb=60/Math.max(1,Math.min(500,+$('#recMetroBpm').value||80));
+      if(ls.next<ctx.currentTime) ls.next=ctx.currentTime+0.05; while(ls.next<ctx.currentTime+0.3){ click(ctx,g,ls.next); ls.next+=spb; } };
+    tick(); ls.t=setInterval(tick,50);
+    // stops by itself when the pop-up closes, a recording starts or the metronome is switched off
+    ls.w=setInterval(()=>{ const m=$('#m-recording-capture'); const open=m && m.classList.contains('open'); const rec=$('#recActiveBlock') && $('#recActiveBlock').style.display!=='none';
+      if(!open || rec || !$('#recMetroToggle').checked) stop(); },400);
+    btn.classList.add('on'); btn.innerHTML='&#9632; Stop';
+  });
+  // earphones: re-evaluate the mute rows and the playing gains
+  $('#recHeadphonesToggle').addEventListener('change',()=>{ recSyncMetroUI(); if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); try{ if(typeof recMonitorGain!=='undefined' && recMonitorGain) recMonitorGain.gain.value=recEffectiveMonitorVol(); }catch(e){} });
+  $('#recMetroSyncFold').addEventListener('input',recFoldSummary); $('#recMetroSyncFold').addEventListener('change',recFoldSummary);
+  recBpmShow(); recFoldSummary();
+})();
 $('#recTpScale').addEventListener('change', recUpdateTanpuraHint);
 $('#recTpTuning').addEventListener('change', recUpdateTanpuraHint);
 $('#recTanpuraVol').addEventListener('input', ()=>{
