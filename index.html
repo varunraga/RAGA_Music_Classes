@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13p -->
+<!-- Build: 2027-01-13q -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -4966,7 +4966,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
             <button type="button" class="nv-btn rc-sm" id="recMetroProfCancel">Cancel</button>
           </div>
         </div>
-        <div class="rc-row rc-slide"><label class="rc-lbl" for="recMetroSync">Sync correction <span class="rc-val" id="recMetroSyncLabel">auto</span><span class="rc-lsub">Voice ahead of the ticks: go &minus;. Voice behind: go +.</span></label>
+        <div class="rc-row rc-slide"><label class="rc-lbl" for="recMetroSync">Sync correction <span class="rc-val" id="recMetroSyncLabel">auto</span><span class="rc-lsub">Voice ahead of the ticks: go &minus;. Voice behind: go +.</span><span class="rc-lsub" id="recMetroTempoNote" style="display:none;color:var(--gold-ink)"></span></label>
           <div class="rc-ctl rc-slider">
             <button type="button" class="rc-step" id="recMetroSyncDown" aria-label="Ticks earlier">&minus;</button>
             <input type="range" id="recMetroSync" min="-300" max="500" value="0" step="1">
@@ -21926,7 +21926,7 @@ function recSyncTanpuraOpts(){
   if($('#recTpListenField')) $('#recTpListenField').style.display = (on && listen) ? '' : 'none';
 }
 function recSyncMetroUI(){
-  recModeSegSync();
+  recModeSegSync(); try{ recTempoNote(); }catch(e){}
   recSyncTanpuraOpts();
   const m=$('#recMetroToggle') ? $('#recMetroToggle').checked : false, t=$('#recTanpuraToggle') ? $('#recTanpuraToggle').checked : false;
   if($('#recMetroFields')) $('#recMetroFields').style.display = m ? 'flex' : 'none';
@@ -22038,10 +22038,13 @@ function recMetroApplySync(){
   const lbl=$('#recMetroSyncLabel'); if(lbl) lbl.textContent = (manual? (manual>0?'+':'')+Math.round(manual*1000)+' ms · ' : '')+'auto'+(recMetroDelay? ' '+Math.round(auto*1000)+' ms':'');
 }
 function recMetroMonVolEff(){ if($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked && !recWired()) return 0; return (+$('#recMetroMonVol').value)/100; }
+var REC_CAL_MAX_BPM = 80;   // a clap can land ~0.4-0.5 s after its tick; the ticks must be further apart than that, or a clap gets matched to the wrong tick
 async function recCalibrateSync(){
   const btn=$('#recMetroCalBtn'), msg=$('#recMetroCalMsg');
   if(recRecorder && recRecorder.state==='recording') return;
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('Microphone not available here'); return; }
+  { const b0=Math.max(1,Math.min(500,+$('#recMetroBpm').value||80));
+    if(b0>REC_CAL_MAX_BPM){ msg.style.color='var(--ink)'; msg.textContent='The ticks are too close together at '+b0+' BPM to tell which tick each clap is for. Set the tempo to '+REC_CAL_MAX_BPM+' BPM or slower and calibrate again.'; return; } }
   btn.disabled=true; msg.style.color='var(--ink)'; msg.textContent='Starting the microphone…';
   let stream;
   try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
@@ -22077,14 +22080,17 @@ async function recCalibrateSync(){
   stream.getTracks().forEach(t=>t.stop());
   btn.disabled=false;
   const ds=[];
-  sched.slice(3).forEach(s=>{ let best=null; onsets.forEach(o=>{ const d=o-s; if(d>-0.25 && d<0.6 && (best===null || Math.abs(d)<Math.abs(best))) best=d; }); if(best!==null) ds.push(best); });
+  // each clap belongs to exactly one tick: the window starts a little before the tick and ends before the next tick's window starts
+  sched.slice(3).forEach(s=>{ let best=null; onsets.forEach(o=>{ const d=o-s; if(d>=-0.15 && d<spb-0.15 && (best===null || d<best)) best=d; }); if(best!==null) ds.push(best); });
   if(ds.length<6){ msg.textContent='Could not hear enough claps. Clap louder, closer to the mic, and try again.'; return; }
   ds.sort((a,b)=>a-b); const med=ds[Math.floor(ds.length/2)];
   const mad=ds.map(x=>Math.abs(x-med)).sort((a,b)=>a-b)[Math.floor(ds.length/2)];
-  let manual=Math.round(med*1000-auto*1000); manual=Math.max(-300,Math.min(500,manual));
+  let manual=Math.round(med*1000-auto*1000);
+  if(mad>0.05){ msg.textContent='Your claps were not steady enough ('+'\u00b1'+Math.round(mad*1000)+' ms), so nothing was saved. Clap on each tick and try again.'; return; }
+  if(manual<-300 || manual>500){ msg.textContent='The result ('+manual+' ms) is outside what the sync can use, so nothing was saved. Check that you clapped on each tick and try again.'; return; }
   $('#recMetroSync').value=manual; recMetroApplySync(); recPersistSync();
   msg.style.color='var(--ink)';
-  msg.textContent='Done. Sync set to '+manual+' ms (\u00b1'+Math.round(mad*1000)+' ms) and saved.'+(recProfSel()?'':' Tap + New to save it for these earphones.');
+  msg.textContent='Done at '+Math.round(bpm)+' BPM. Sync set to '+manual+' ms (\u00b1'+Math.round(mad*1000)+' ms) and saved.'+(recProfSel()?'':' Tap New to save it for these earphones.');
 }
 function recMetroClick(t){
   const o=tpCtx.createOscillator(), g=tpCtx.createGain();
@@ -22426,12 +22432,21 @@ $('#recMetroSyncUp').addEventListener('click',()=>{ const el=$('#recMetroSync');
 // ---- Sync profiles (per earphones / speaker), stored on this device ----
 var recProf={list:[],last:''};
 try{ const r=JSON.parse(localStorage.getItem('raga.metroProfiles')||'null'); if(r&&Array.isArray(r.list)) recProf={list:r.list.filter(x=>x&&x.id&&typeof x.name==='string'),last:r.last||''}; }catch(e){}
+function recSyncBaseBpm(){ const p=recProfSel(); if(p && p.bpm) return p.bpm; let v=null; try{ v=+localStorage.getItem('raga.metroSyncBpm'); }catch(e){} return v||0; }
+function recTempoNote(){
+  const el=$('#recMetroTempoNote'); if(!el) return;
+  const base=recSyncBaseBpm(), now=Math.round(+$('#recMetroBpm').value||80);
+  if(base && Math.abs(now-base)>=15){ el.style.display=''; el.textContent='This sync was set at '+base+' BPM. At '+now+' BPM it may be off. Calibrate again, or fine-tune after a test take.'; }
+  else { el.style.display='none'; el.textContent=''; }
+}
 function recProfSel(){ const id=$('#recMetroProfile')?$('#recMetroProfile').value:''; return recProf.list.find(x=>x.id===id)||null; }
 function recProfSave(){ try{ localStorage.setItem('raga.metroProfiles',JSON.stringify(recProf)); }catch(e){} }
 function recPersistSync(){
   const v=$('#recMetroSync').value;
-  try{ localStorage.setItem('raga.metroSync',v); }catch(e){}
-  const p=recProfSel(); if(p){ p.ms=+v; recProfSave(); recProfRender(); }
+  const bpmNow=Math.round(+$('#recMetroBpm').value||80);
+  try{ localStorage.setItem('raga.metroSync',v); localStorage.setItem('raga.metroSyncBpm',String(bpmNow)); }catch(e){}
+  const p=recProfSel(); if(p){ p.ms=+v; p.bpm=bpmNow; recProfSave(); recProfRender(); }
+  recTempoNote();
 }
 function recProfRender(){
   const sel=$('#recMetroProfile'); if(!sel) return;
@@ -22444,7 +22459,7 @@ function recProfRender(){
 function recProfApply(){
   const p=recProfSel(); recProf.last=p?p.id:''; recProfSave();
   if(p){ $('#recMetroSync').value=Math.max(-300,Math.min(500,+p.ms||0)); recMetroApplySync(); try{ localStorage.setItem('raga.metroSync',String(p.ms)); }catch(e){} }
-  recProfRender();
+  recProfRender(); recTempoNote();
 }
 var recProfMode='';
 function recProfEditOpen(mode){
@@ -22460,7 +22475,7 @@ $('#recMetroProfCancel').addEventListener('click',recProfEditClose);
 $('#recMetroProfOk').addEventListener('click',()=>{
   const name=$('#recMetroProfName').value.trim(); if(!name){ toast('Type a name first'); return; }
   if(recProfMode==='ren'){ const p=recProfSel(); if(p) p.name=name; }
-  else { const id='p'+Date.now().toString(36); recProf.list.push({id:id,name:name,ms:+$('#recMetroSync').value||0}); recProf.last=id; }
+  else { const id='p'+Date.now().toString(36); recProf.list.push({id:id,name:name,ms:+$('#recMetroSync').value||0,bpm:Math.round(+$('#recMetroBpm').value||80)}); recProf.last=id; }
   recProfSave(); recProfRender(); recProfEditClose();
 });
 $('#recMetroProfName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#recMetroProfOk').click(); } });
