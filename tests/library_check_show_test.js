@@ -1,0 +1,12 @@
+const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)bad=1;};
+(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:390,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('http://localhost:8767/index.html'); await p.waitForTimeout(2500);
+ const r = await p.evaluate(async()=>{ const o={};
+   S.notations=[{id:'n1',title:'Vatapi',type:'Kriti',source:'teaching',hasPdf:false}]; S.meta.libCheckHide='';
+   renderLibCheck(); const box=document.querySelector('#libCheck'); o.shown = box.style.display!=='none' && /Library check/.test(box.textContent);
+   box.querySelector('[data-lc=hide]').click(); o.hiddenText = box.textContent.trim(); o.hiddenCls = box.className;
+   box.querySelector('[data-lc=show]').click(); o.backText = box.textContent; o.stored = S.meta.libCheckHide;
+   return o; });
+ console.log(r);
+ ok(r.shown,'strip shown'); ok(r.hiddenText==='Show library check','after the cross: only a small "Show library check" link'); ok(/library check/i.test(r.backText) && r.stored==='','tapping it brings the strip back');
+ ok(errs.length===0,'no page errors'); console.log(bad?'SOME FAILED':'ALL PASSED'); await b.close(); })();

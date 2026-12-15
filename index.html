@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13h -->
+<!-- Build: 2027-01-13i -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2762,6 +2762,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rep-mk{padding:0 0 10px}
   .lib-check{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 16px 10px;padding:9px 12px;border:1px dashed var(--gold);border-radius:12px;background:var(--gold-bg-subtle);font-size:.84rem}
   .lib-check.on{border-style:solid}
+  .lib-check.off{border:0;background:none;padding:0 0 0 2px;margin:0 16px 6px}
   .lc-h{font-weight:800;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin-right:4px}
   .lc-item{font:inherit;font-size:.82rem;border:1px solid var(--gold-bg);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
   .lc-item:hover{border-color:var(--gold)}
@@ -19138,7 +19139,11 @@ function renderLibCheck(){
     box.innerHTML = '<span>Showing notations without a file ('+d.noFile.length+')</span><button type="button" class="tp-linkbtn" data-lc="all">Show all</button>'; return;
   }
   const any = d.noFile.length || d.noNot.length || d.unl.length;
-  if(!any || (S.meta && S.meta.libCheckHide===sig)){ box.style.display = 'none'; return; }
+  if(!any){ box.style.display = 'none'; return; }
+  if(S.meta && S.meta.libCheckHide===sig){   // hidden with the cross: keep a small way back
+    box.style.display = ''; box.className = 'lib-check off';
+    box.innerHTML = '<button type="button" class="tp-linkbtn" data-lc="show">Show library check</button>'; return;
+  }
   box.style.display = ''; box.className = 'lib-check';
   const item = (n, t, k, tip)=> n ? '<button type="button" class="lc-item" data-lc="'+k+'" title="'+tip+'"><b>'+n+'</b> '+t+'</button>' : '';
   box.innerHTML = '<span class="lc-h">Library check \u00b7 '+(d.src==='own-practice' ? 'My Lessons' : 'Teaching')+'</span>'+
@@ -19150,6 +19155,7 @@ function renderLibCheck(){
 $('#libCheck').addEventListener('click', e=>{
   const b = e.target.closest('[data-lc]'); if(!b) return; const k = b.dataset.lc;
   if(k==='hide'){ const d = libCheckData(); S.meta.libCheckHide = [d.src, d.noFile.length, d.noNot.length, d.unl.length].join('|'); persistLazy(); renderLibCheck(); return; }
+  if(k==='show'){ S.meta.libCheckHide = ''; persistLazy(); renderLibCheck(); return; }
   if(k==='file'){ notNoFileOnly = true; renderNotationList(); return; }
   if(k==='all'){ notNoFileOnly = false; renderNotationList(); return; }
   if(k==='cls'){ openLinksManager(null, notSourceFilter || 'teaching', 'class'); lkLinkF = 'unlinked'; renderLinksManager(); return; }
