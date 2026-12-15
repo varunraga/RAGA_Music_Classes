@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13b -->
+<!-- Build: 2027-01-13c -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2030,6 +2030,17 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .report-row .racts{margin-left:auto;display:flex;gap:8px}
   .dl-wrap .dd-menu{min-width:180px}
   .report-row .rlbl{font-size:.78rem;font-weight:700;color:var(--muted)}
+  .ea-ln{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line-soft)}
+  .ea-ln:first-of-type{border-top:none}
+  .ea-ln label{flex:1;font-size:.86rem;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500}
+  .ea-ln input{flex:0 0 auto;width:112px;text-align:center}
+  .ea-ln input[type=number]{width:84px}
+  .gc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .gc-status{font-size:.74rem;font-weight:700;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  .report-row .btn.gold{background:var(--card);border-color:var(--line);color:var(--ink);font-weight:700}
+  .report-row .btn.gold:hover{background:var(--gold-bg-subtle)}
+  .report-row .rf{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .report-row .rf>span{font-size:.64rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .report-row [data-report]{min-width:112px}
   .rep-group{padding:14px 20px 6px;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);background:var(--paper);border-bottom:1px solid var(--line-soft)}
   .ricon{color:var(--gold-ink);opacity:.85;flex:0 0 auto;display:flex;align-items:center}
@@ -2161,12 +2172,14 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
     .tl-block{min-height:58px}
     .report-row{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;padding:12px 14px}
     .report-row .ricon{display:none}
-    .report-row .rinfo{grid-column:1/-1;min-width:0}
+    .report-row .rinfo{grid-column:1;grid-row:1;min-width:0}
     .report-row .rinfo b{font-size:.92rem}
-    .report-row .rfilters{grid-column:1/-1;min-width:0;flex-wrap:nowrap}
+    .report-row .rfilters{grid-column:1/-1;grid-row:2;min-width:0;flex-wrap:nowrap;align-items:flex-end}
+    .report-row .rf{flex:1 1 0}
     .report-row .rfilters select{flex:1 1 0;min-width:0;padding:6px 6px}
     .report-row .rfilters:empty{display:none}
-    .report-row .racts{grid-column:1/-1;justify-self:end;margin-left:0}
+    .report-row .racts{grid-column:2;grid-row:1;justify-self:end;align-self:start;margin-left:0}
+    #view-reports .panel-head h3{display:none}
     .report-row [data-report]{min-width:0;padding:6px 12px}
     .rep-group{padding:12px 14px 5px}
     .panel-head{flex-wrap:wrap}
@@ -5449,27 +5462,25 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="sub">Never miss an early class.</div>
     <div class="panel" style="margin:14px 0 12px"><div class="panel-body">
       <b>Early classes</b>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:8px">
-        <div class="field"><label for="eaCutoff">Early = starts before</label><input id="eaCutoff" type="time" value="08:00"></div>
-        <div class="field"><label for="eaLead">Alarm (min before class)</label><input id="eaLead" type="number" min="5" max="240" value="45"></div>
-        <div class="field"><label for="eaEve">Reminder the evening before</label><input id="eaEve" type="time" value="22:00"></div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:4px">
-        <div class="field"><label for="eaAlerts">Calendar alerts — all classes (min before)</label><input id="eaAlerts" inputmode="numeric" placeholder="60, 30"></div>
-        <div class="field"><label for="eaEarlyAlerts">Calendar alerts — early classes (min before)</label><input id="eaEarlyAlerts" inputmode="numeric" placeholder="45, 30"></div>
-      </div>
-      <div class="tiny" style="color:var(--muted)">The Dashboard and Heads Up show a "set your alarm" card for these classes from 6 PM the evening before.</div>
+      <div class="ea-ln"><label for="eaCutoff">Count a class as early if it starts before</label><input id="eaCutoff" type="time" value="08:00"></div>
+      <div class="ea-ln"><label for="eaLead">Phone alarm, minutes before class</label><input id="eaLead" type="number" min="5" max="240" value="45"></div>
+      <div class="ea-ln"><label for="eaEve">Reminder the evening before, at</label><input id="eaEve" type="time" value="22:00"></div>
+      <div class="tiny" style="color:var(--muted);margin-top:6px">The Dashboard and Heads Up show a "set your alarm" card for these classes from 6 PM the evening before.</div>
     </div></div>
     <div class="panel" style="margin:0 0 12px"><div class="panel-body">
-      <b>Google Calendar</b>
-      <div class="tiny" id="gcalStatus" style="margin:6px 0 10px;color:var(--muted)">Not connected</div>
+      <b>Google Calendar alerts</b> <span class="tiny" style="color:var(--muted)">&middot; minutes before class</span>
+      <div class="ea-ln"><label for="eaAlerts">All classes</label><input id="eaAlerts" inputmode="numeric" placeholder="60, 30"></div>
+      <div class="ea-ln"><label for="eaEarlyAlerts">Early classes</label><input id="eaEarlyAlerts" inputmode="numeric" placeholder="45, 30"></div>
+    </div></div>
+    <div class="panel" style="margin:0 0 12px"><div class="panel-body">
+      <div class="gc-head"><b>Google Calendar</b><span class="gc-status" id="gcalStatus">Not connected</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="btn small gold" id="gcalConnect">Connect Google Calendar</button>
         <button type="button" class="btn small" id="gcalSyncNow" style="display:none">Sync now</button>
         <button type="button" class="btn small" id="gcalOff" style="display:none">Stop syncing</button>
         <a class="btn small" id="gcalOpen" href="https://calendar.google.com/" target="_blank" rel="noopener" style="display:none;text-decoration:none">Open Google Calendar</a>
       </div>
-      <div class="tiny" style="color:var(--muted);margin-top:8px">Your classes for the next 60 days go into a separate calendar called <b>RAGA Music Classes</b>, with the alerts set above. Changes you make here update it automatically. The app can only touch that one calendar.</div>
+      <div class="tiny" style="color:var(--muted);margin-top:8px">Classes for the next 60 days go into a separate calendar called <b>RAGA Music Classes</b>, using the alerts above. Changes you make here update it automatically. The app touches only that calendar.</div>
     </div></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-gcal">Close</button></div></div>
   </div>
@@ -11196,6 +11207,13 @@ function fillStudentOpts(sel, onlyPersonal, allowAll){
     sel.insertAdjacentHTML('beforeend','<option value="'+s.id+'">'+esc(s.name)+(s.archived?' (archived)':'')+'</option>'));
   if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
 }
+(function(){
+  document.querySelectorAll('#view-reports .rfilters select[aria-label]').forEach(sel=>{
+    if(sel.parentElement.classList.contains('rf') || sel.closest('.rfilters').querySelector('.rlbl')) return;
+    const w=document.createElement('label'); w.className='rf'; const t=document.createElement('span'); t.textContent=sel.getAttribute('aria-label');
+    sel.parentNode.insertBefore(w,sel); w.appendChild(t); w.appendChild(sel);
+  });
+})();
 function renderReports(){
   if(!document.getElementById('rClsMonth')) return;
   fillMonthOpts($('#rClsMonth')); fillMonthOpts($('#rBillMonth')); fillMonthOpts($('#rRagaMonth')); fillMonthOpts($('#rMyLessonsMonth')); fillMonthOpts($('#rStmtMonth'),'all'); fillFYOpts($('#rFYSel'));
