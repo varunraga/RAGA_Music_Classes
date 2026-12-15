@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13i -->
+<!-- Build: 2027-01-13j -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -4652,7 +4652,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <label class="lk-f"><span>Notation</span><select id="lkFComp" class="rc-select" aria-label="Notation"></select></label>
         <label class="lk-f"><span>Album</span><select id="lkFAlbum" class="rc-select" aria-label="Album"></select></label>
         <label class="lk-f lkw-month"><span>Month</span><select id="lkFMonth" class="rc-select" aria-label="Month"></select></label>
-        <label class="lk-f lkw-status"><span>Show</span><select id="lkFStatus" class="rc-select" aria-label="Status"><option value="">All classes</option><option value="none">Not linked</option><option value="auto">Has auto links (unchecked)</option><option value="ok">All links checked</option><option value="sug">Has suggestions</option></select></label>
+        <label class="lk-f lkw-status"><span>Show</span><select id="lkFStatus" class="rc-select" aria-label="Status"><option value="">All classes</option><option value="none">No notation yet</option><option value="auto">Has auto links (unchecked)</option><option value="ok">All links checked</option><option value="sug">Has suggestions</option></select></label>
       </div>
     </details>
     <div class="lk-chiprow">
@@ -18145,22 +18145,33 @@ function openLinksManager(compId, src, view){
 let lkSugCache = null;
 function lnkSugFor(c){ if(!lkSugCache) lkSugCache = new Map(); if(!lkSugCache.has(c.cid)) lkSugCache.set(c.cid, lnkSuggest(c).filter(x=>x.score>=50)); return lkSugCache.get(c.cid); }
 function lnkExactPairs(){ const out=[]; lnkClasses().forEach(c=>{ if(!(c.topic||'').trim()) return; lnkSuggest(c).forEach(x=>{ if(x.score>=100) out.push({c, id:x.id}); }); }); return out; }
+// how many recordings are linked to each class / notation (for the Links chips)
+function lkRecMaps(){
+  const byC = {}, byN = {};
+  recActive().filter(r=>(r.source||'teaching')===lkSrc).forEach(r=>{ (r.classIds||[]).forEach(id=>{ byC[id] = (byC[id]||0)+1; }); if(r.linkedNotationId && notById(r.linkedNotationId)) byN[r.linkedNotationId] = (byN[r.linkedNotationId]||0)+1; });
+  return {byC, byN};
+}
+// none = nothing linked · needs = has recordings but no notation/class · norec = has notation/class but no recording · full = both
+function lkState(hasLink, recN){ return hasLink ? (recN ? 'full' : 'norec') : (recN ? 'needs' : 'none'); }
 function lnkFiltered(){
   if(lkOnly) return lnkClasses().filter(c=>c.cid===lkOnly);
   const q = looseSearchKey($('#lkSearch').value), sid = $('#lkFStudent').value, comp = $('#lkFComp').value, m = $('#lkFMonth').value, st = $('#lkFStatus').value;
+  const RM = lkRecMaps();
   return lnkClasses().filter(c=>{
     const L = lnkLinked(c);
     if(sid && (sid.startsWith('g:') ? (c.withWhom||'')!==sid.slice(2) : !c.studentIds.includes(sid))) return false;
     if(m && c.date.slice(0,7)!==m) return false;
     if(comp && !L.includes(comp)) return false;
     if(st==='none' && L.length) return false;
-    if(lkView==='class' && lkLinkF==='linked' && !L.length) return false;
-    if(lkView==='class' && lkLinkF==='unlinked' && (L.length || c.noNotation)) return false;
-    if(lkView==='class' && lkLinkF==='nonote' && !c.noNotation) return false;
+    if(lkView==='class' && lkLinkF){
+      if(lkLinkF==='nonote'){ if(!c.noNotation) return false; }
+      else if(lkLinkF==='lacknot'){ if(L.length || c.noNotation) return false; }
+      else if(lkState(L.length>0 || !!c.noNotation, RM.byC[c.cid]||0)!==lkLinkF) return false;
+    }
     if(st==='auto' && !L.some(id=>lnkIsAuto(c,id))) return false;
     if(st==='ok' && (!L.length || L.some(id=>lnkIsAuto(c,id)))) return false;
     if(st==='sug' && !lnkSugFor(c).length) return false;
-    if(q){ const hay = looseSearchKey([c.topic, c.kind==='own-lesson' ? c.withWhom : sessionNames(c), ...L.map(id=>notById(id).title)].join(' ')); if(!hay.includes(q)) return false; }
+    if(q && lkView!=='comp'){ const hay = looseSearchKey([c.topic, c.kind==='own-lesson' ? c.withWhom : sessionNames(c), ...L.map(id=>notById(id).title)].join(' ')); if(!hay.includes(q)) return false; }
     return true;
   });
 }
@@ -18199,8 +18210,8 @@ function renderLinksManager(){
   const list = lnkFiltered(), el = $('#lkList');
   lkHdrSoon();
   const autoN = lnkAutoCount(); $('#lkCleanBtn').style.display = autoN ? '' : 'none';
-  const linkedN = list.filter(c=>lnkLinked(c).length).length, nnN = list.filter(c=>c.noNotation && !lnkLinked(c).length).length;
-  $('#lkCount').textContent = list.length+' class'+(list.length===1?'':'es')+' · '+linkedN+' linked · '+(list.length-linkedN-nnN)+' not linked'+(nnN?' · '+nnN+' no notation needed':'')+(autoN?' · '+autoN+' auto link'+(autoN===1?'':'s')+' to check':'');
+  const RMn = lkRecMaps(), fullN = list.filter(c=>(lnkLinked(c).length>0 || c.noNotation) && (RMn.byC[c.cid]||0)).length, nnN = list.filter(c=>c.noNotation && !lnkLinked(c).length).length;
+  $('#lkCount').textContent = list.length+' class'+(list.length===1?'':'es')+' · '+fullN+' fully linked'+(nnN?' · '+nnN+' no notation needed':'')+(autoN?' · '+autoN+' auto link'+(autoN===1?'':'s')+' to check':'');
   $('#m-links').classList.remove('lk-recview');
   if(lkView==='rec'){ lkRecView(el); }
   else if(lkView==='class'){
@@ -18222,7 +18233,9 @@ function renderLinksManager(){
       lnkLinked(c).forEach(id=>{ (linked[id] ||= []).push(c); });
       lnkSugFor(c).forEach(x=>{ (sugg[x.id] ||= []).push({c, why:x.why}); });
     });
-    const comps = lnkTeachingComps().filter(n=>(!comp || n.id===comp) && (lkLinkF!=='linked' || (linked[n.id]||[]).length) && (lkLinkF!=='unlinked' || !(linked[n.id]||[]).length)).sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+    const RMc = lkRecMaps(), qn = looseSearchKey($('#lkSearch').value), allComps = lnkTeachingComps();
+    const comps = allComps.filter(n=>(!comp || n.id===comp) && (!lkLinkF || lkState((linked[n.id]||[]).length>0, RMc.byN[n.id]||0)===lkLinkF) && (!qn || looseSearchKey([n.title, n.raga, n.type, n.composer].join(' ')).includes(qn))).sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+    $('#lkCount').textContent = comps.length+' of '+allComps.length+' notation'+(allComps.length===1?'':'s')+' · '+allComps.filter(n=>lkState((linked[n.id]||[]).length>0, RMc.byN[n.id]||0)==='full').length+' fully linked';
     el.innerHTML = comps.map(n=>{
       const id = n.id, cs = linked[id]||[], sg = sugg[id]||[], au = cs.filter(c=>lnkIsAuto(c,id)).length;
       const row = (c, auto)=>'<div class="lk-grow'+(auto?' auto':'')+'"><div class="lk-grow-main"><div class="lk-meta">'+lnkClassMeta(c)+(auto?' <span class="lk-auto" title="'+esc(lnkWhy(c,id))+'">auto</span>':'')+'</div>'+lnkTopicHTML(c)+'</div>'+
@@ -19158,7 +19171,7 @@ $('#libCheck').addEventListener('click', e=>{
   if(k==='show'){ S.meta.libCheckHide = ''; persistLazy(); renderLibCheck(); return; }
   if(k==='file'){ notNoFileOnly = true; renderNotationList(); return; }
   if(k==='all'){ notNoFileOnly = false; renderNotationList(); return; }
-  if(k==='cls'){ openLinksManager(null, notSourceFilter || 'teaching', 'class'); lkLinkF = 'unlinked'; renderLinksManager(); return; }
+  if(k==='cls'){ openLinksManager(null, notSourceFilter || 'teaching', 'class'); lkLinkF = 'lacknot'; renderLinksManager(); return; }
   if(k==='rec'){ openLinksManager(null, notSourceFilter || 'teaching', 'rec'); lkLinkF = 'nocomp'; renderLinksManager(); return; }
 });
 { const _rn = renderNotationList; renderNotationList = function(){ _rn.apply(this, arguments); try{ renderLibCheck(); }catch(e){} }; }
@@ -19199,12 +19212,12 @@ document.addEventListener('click', e=>{
 
 /* ===== Build 2027-01-03y: one Links pop-up ===== */
 var lkOnly = '';
-const LK_CHIPS = {class:[['','All','Every completed class'],['linked','Linked','Classes linked to a notation'],['unlinked','Not linked','Classes with no notation yet'],['nonote','No notation needed','Classes you marked as not needing a notation']],
-  comp:[['','All','Every notation'],['linked','Linked','Notations linked to at least one class'],['unlinked','Not linked','Notations not linked to any class yet']],
+const LK_CHIPS = {class:[['','All','Every completed class'],['none','Nothing linked','No notation and no recording'],['needs','Needs a notation','Has a recording but no notation'],['norec','Needs a recording','Has a notation but no recording'],['full','Fully linked','Has a notation and a recording'],['nonote','No notation needed','Classes you marked as not needing a notation']],
+  comp:[['','All','Every notation'],['none','Nothing linked','No class and no recording'],['needs','Needs a class','Has a recording but no class'],['norec','Needs a recording','Has a class but no recording'],['full','Fully linked','Has a class and a recording']],
   rec:[['','All','Every recording'],['nocomp','No notation','Recordings not linked to any notation yet'],['nocls','Needs a class','Recordings not linked to any class yet'],['done','Fully linked','Recordings linked to both a notation and a class']]};
 function lkChipsRender(){
   const ch = LK_CHIPS[lkView] || LK_CHIPS.class;
-  if(!ch.some(x=>x[0]===lkLinkF)) lkLinkF = '';
+  if(!ch.some(x=>x[0]===lkLinkF) && !(lkView==='class' && lkLinkF==='lacknot')) lkLinkF = '';
   $('#lkLinkSeg').innerHTML = ch.map(([v,t,tip])=>'<button type="button" data-v="'+v+'" class="'+(v===lkLinkF?'on':'')+'" title="'+tip+'" aria-pressed="'+(v===lkLinkF)+'">'+t+'</button>').join('');
   const show = (id, on)=>{ const el = $('#'+id); if(el) el.style.display = on ? '' : 'none'; };
   show('lkFStudent', lkView==='class'); show('lkFMonth', lkView==='class'); show('lkFStatus', lkView==='class'); show('lkFAlbum', lkView==='rec');
