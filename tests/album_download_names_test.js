@@ -28,8 +28,15 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
    const pairs = [{it:{kind:'rec', obj:rs[0], key:'r:r1'}, f:files[0]},{it:{kind:'rec', obj:rs[0], key:'r:r1b'}, f:files[1]},{it:{kind:'not', obj:{}, key:'n:1'}, f:files[2]}];
    const res = await smWriteToFolder(files, pairs); out.saved = res.saved.map(x=>x.name); out.failed = res.failed;
    const h = await smHandleAt('Sarali - with gamaka/Vatapi - with gamaka.mp3', false); out.found = (await h.getFile()).size;
+   // library (Select many) downloads: permission lapsed -> sheet; then files land in the folder
+   smDirPerm = false; const askP = {n:0}; smDir.queryPermission = async()=>'prompt'; smDir.requestPermission = async()=>{ askP.n++; return 'granted'; };
+   const lf = [{name:'Vatapi - with gamaka.mp3', blob:new Blob(['12345']), sub:'Sarali - with gamaka'},{name:'Other.mp3', blob:new Blob(['1']), sub:''}];
+   const pr = libSaveFiles(lf,'Recordings'); await new Promise(r=>setTimeout(r,300));
+   out.sheetShown = !!document.querySelector('#dlfSheet'); if(out.sheetShown) document.querySelector('#dlfGo').click();
+   out.how = await pr; out.asked = askP.n; out.libFiles = Object.keys(smDir.files);
+   out.msg = libSavedMsg(out.how, 2, 'recording', '');
    return out; });
- console.log(JSON.stringify(r,null,1));
+ console.log(JSON.stringify({sheetShown:r.sheetShown,asked:r.asked,how:r.how,libFiles:r.libFiles}));
  ok(r.names[0]==='Vatapi - with gamaka.mp3' && r.names[1]==='Vatapi - without gamaka.mp3','file names carry the album description');
  ok(r.names[2]==='Vatapi.mp3' && r.names[3]==='Vatapi.mp3' && r.subs[2]==='' && r.subs[3]==='','no description or no album: plain name, no subfolder');
  ok(r.subs[0]==='Sarali - with gamaka' && r.subs[1]==='Sarali - without gamaka','subfolders separate albums with the same name');
@@ -37,6 +44,8 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
  ok(!/[\\/:*?"<>|]/.test(r.odd),'unsafe characters removed: '+r.odd);
  ok(JSON.stringify(r.tree.dirs)==='{"Sarali - with gamaka":["Vatapi - with gamaka.mp3"],"Sarali - without gamaka":["Vatapi - without gamaka.mp3"]}' && r.tree.root.join()==='Vatapi.mp3','saveMaterial: subfolders created, plain file at top level');
  ok(r.saved.length===3 && r.failed.length===0 && r.saved[0]==='Sarali - with gamaka/Vatapi - with gamaka.mp3' && r.saved[1]==='Sarali - with gamaka/Vatapi - with gamaka - 2.mp3' && r.saved[2]==='Notation.pdf','send materials: paths, duplicate numbering inside a subfolder, notation at top');
+ ok(r.asked===1 && r.how==='folder' && r.libFiles.includes('Other.mp3'),'library download: asks the browser for permission once, then saves to the folder instead of the browser Downloads');
+ ok(/^Saved 2 recordings to /.test(r.msg),'message: '+r.msg);
  ok(r.found===4,'file can be found again by its path');
  ok(errs.length===0,'no page errors '+errs.join('|').slice(0,150));
  console.log(bad?'SOME FAILED':'ALL PASSED'); await b.close(); })();

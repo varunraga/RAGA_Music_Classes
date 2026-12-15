@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13e -->
+<!-- Build: 2027-01-13f -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -13830,9 +13830,34 @@ function libUniqueNamer(){
   return (base,ext)=>{ let name=base+ext, i=2; while(used.has(name.toLowerCase())){ name=base+' ('+i+')'+ext; i++; } used.add(name.toLowerCase()); return name; };
 }
 const libStamp = () => new Date().toISOString().slice(0,10);
+// Library downloads go into the chosen folder when there is one (recordings into an album subfolder), otherwise as before.
+async function dlfReady(){
+  if(!SM_FOLDER_OK) return false;
+  try{
+    await dlfBoot();
+    if(smDir && !smDirPerm && !(await smPermCheck(true))) await dlfSheet('allow');
+    if(!smDir && !dlfAsked){ dlfAsked = true; await dlfSheet('choose'); }
+  }catch(err){ console.warn('Folder not ready', err); }
+  return !!(smDir && smDirPerm);
+}
 async function libSaveFiles(files, zipBase){
-  if(files.length===1){ libSaveBlob(files[0].blob, files[0].name); return; }
+  if(await dlfReady()){
+    let n = 0;
+    for(const f of files){
+      try{
+        let dir = smDir; if(f.sub) dir = await smDir.getDirectoryHandle(dlfSafeName(f.sub), {create:true});
+        const fh = await dir.getFileHandle(dlfSafeName(f.name), {create:true}), w = await fh.createWritable(); await w.write(f.blob); await w.close(); n++;
+      }catch(err){ console.warn('Save to folder failed', err); }
+    }
+    if(n===files.length){ try{ dlfRowRender(); }catch(_){} return 'folder'; }
+    toast('Could not save every file to the folder — downloading normally');
+  }
+  if(files.length===1){ libSaveBlob(files[0].blob, files[0].name); return 'file'; }
   libSaveBlob(await buildZipBlob(files), zipBase+'-'+libStamp()+'.zip');
+  return 'zip';
+}
+function libSavedMsg(how, n, what, extra){
+  return how==='folder' ? 'Saved '+n+' '+what+(n===1?'':'s')+' to '+(smDir?smDir.name:'the folder')+(extra||'') : 'Downloaded '+n+' '+what+(n===1?'':'s')+(how==='zip'?' as a ZIP':'')+(extra||'');
 }
 const libSelectedItems = kind => [...libSel[kind].set].map(id=>libItem(kind,id)).filter(Boolean);
 
@@ -13847,11 +13872,12 @@ $('#libActDownload').addEventListener('click', async ()=>{
     for(const r of items){
       const blob=await libGetBlob('recording',r);
       if(!blob){ missing++; continue; }
-      files.push({name:namer(libSafeName(r.title), '.'+audioExtFromType(blob.type)), blob});
+      const tag = recAlbumTag(r);
+      files.push({name:namer(tag ? smSafe((r.title||'recording')+' - '+tag) : libSafeName(r.title), '.'+audioExtFromType(blob.type)), blob, sub:recSubdir(r)});
     }
     if(!files.length){ toast('None of the selected recordings could be read on this device or in Drive'); return; }
-    await libSaveFiles(files,'Recordings');
-    toast('Downloaded '+files.length+' recording'+(files.length===1?'':'s')+(files.length>1?' as a ZIP':'')+(missing?' · '+missing+' could not be read':''));
+    const how = await libSaveFiles(files,'Recordings');
+    toast(libSavedMsg(how, files.length, 'recording', missing?' · '+missing+' could not be read':''));
   }catch(e){ toast('Could not download ('+((e&&e.message)||e)+')'); }
   finally{ libUpdateBar(); }
 });
@@ -13916,9 +13942,9 @@ $('#libDlGo').addEventListener('click', async ()=>{
       toast('Sharing isn\'t available here — downloaded instead'); return;
     }
     status.textContent='Saving…';
-    await libSaveFiles(files,'Notations');
+    const how = await libSaveFiles(files,'Notations');
     closeModal('m-lib-download');
-    toast('Downloaded '+files.length+' file'+(files.length===1?'':'s')+(files.length>1?' as a ZIP':'')+(problems.length?' · '+problems.length+' skipped ('+problems[0]+(problems.length>1?'…':'')+')':''));
+    toast(libSavedMsg(how, files.length, 'file', problems.length?' · '+problems.length+' skipped ('+problems[0]+(problems.length>1?'…':'')+')':''));
   }catch(e){ status.textContent='Could not finish ('+((e&&e.message)||e)+')'; }
   finally{ go.disabled=false; }
 });
