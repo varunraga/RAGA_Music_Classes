@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13j -->
+<!-- Build: 2027-01-13k -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1103,6 +1103,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rc-wide .rc-ctl{flex:1 1 280px;flex-wrap:wrap}
   .rc-select,.rc-input{font:inherit;font-size:.88rem;height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-sizing:border-box;min-width:0}
   .rc-ctl>.rc-select:not(.rc-grow){width:170px}
+  #recTpTuningField .rc-ctl>.rc-select{width:104px}
   .rc-grow{flex:1 1 160px}
   .rc-slider input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--gold);margin:0}
   .rc-step{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:1rem;line-height:1;cursor:pointer;padding:0}
@@ -1128,6 +1129,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
     .rc-slide .rc-ctl{flex:1 1 100%}
     .rc-lbl{flex-basis:100px}
     .rc-ctl>.rc-select:not(.rc-grow){width:170px}
+    #recTpTuningField .rc-ctl>.rc-select{width:104px}
     .rv-tools .nv-btn{flex:1 1 calc(50% - 4px);justify-content:center}
     .rc-review-acts .nv-btn{flex:1 1 0;justify-content:center}
     #recViewTitle{font-size:1.3rem}
@@ -4844,7 +4846,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="rc-ctl"><select id="recTpTuning" class="rc-select">
           <option value="pa">Pa</option>
           <option value="ma">Ma</option>
-        </select></div>
+        </select><button type="button" class="rc-listen" id="recTpListen" aria-label="Listen to the tanpura in this scale">&#9654; Listen</button></div>
       </div>
       <div class="rc-row rc-slide" id="recTanpuraVolField"><label class="rc-lbl" for="recTanpuraVol">Recording volume</label>
         <div class="rc-ctl rc-slider">
@@ -21804,6 +21806,7 @@ function stopMicStream(){
 function openRecordingCapture(){
   resetCaptureUI();
   if(!(recRecorder && recRecorder.state==='recording')){ $('#recTanpuraToggle').checked=false; $('#recMetroToggle').checked=false; }   // always open plain: tick Tanpura / Metronome only when wanted
+  if(!(recRecorder && recRecorder.state==='recording')) recMixLoad();
   recSyncTanpuraControls();
   if(pendingRecordingTags && pendingRecordingTags.title){ $('#recTitleInput').value = pendingRecordingTags.title; }
   openModal('m-recording-capture');
@@ -21865,8 +21868,7 @@ function recSyncTanpuraControls(){
   recSyncMetroUI();
   recSyncMuteSpeakerUI();
 }
-async function recStartTanpuraMix(withTanpura){
-  if(withTanpura===undefined) withTanpura=true;
+function recEnsureTpCtx(){
   if(!tpCtx){
     // same mobile/Bluetooth-friendly settings as the live Tanpura tab — see tpStart for the full reasoning
     tpCtx = getSharedAudioCtx();
@@ -21880,6 +21882,11 @@ async function recStartTanpuraMix(withTanpura){
     tpSafety.curve=curve; tpSafety.oversample='2x';
     tpMasterGain.connect(tpLimiter); tpLimiter.connect(tpSafety); tpSafety.connect(tpCtx.destination);
   }
+}
+async function recStartTanpuraMix(withTanpura){
+  if(withTanpura===undefined) withTanpura=true;
+  recTpPreviewStop();
+  recEnsureTpCtx();
   if(tpCtx.state==='suspended') await tpCtx.resume();
   if(tpPlaying) tpStop(true); // avoid a doubled-up drone if the live Tanpura tab was already playing
 
@@ -22029,6 +22036,63 @@ function recStopMetronome(){
   if(recMetroDelay){ try{ recMetroDelay.disconnect(); }catch(e){} recMetroDelay=null; }
   if(recMicDelay){ try{ recMicDelay.disconnect(); }catch(e){} recMicDelay=null; }
 }
+// ---- Listen: hear the tanpura in the chosen scale without recording ----
+var recTpPrev = null, recTpPrevSeq = 0;
+function recTpPreviewBtn(on){ const b=$('#recTpListen'); if(!b) return; b.classList.toggle('on', on); b.innerHTML = on ? '&#9632; Stop' : '&#9654; Listen'; }
+function recTpPreviewStop(){
+  recTpPrevSeq++;
+  const pv = recTpPrev; recTpPrev = null;
+  if(pv){
+    if(pv.timer) clearInterval(pv.timer); if(pv.watch) clearInterval(pv.watch);
+    if(pv.src){ try{ pv.src.stop(); }catch(e){} }
+    if(pv.out){ try{ pv.out.disconnect(); }catch(e){} }
+  }
+  recTpPreviewBtn(false);
+}
+async function recTpPreviewStart(){
+  recTpPreviewStop(); const seq = recTpPrevSeq;
+  recEnsureTpCtx(); if(tpCtx.state==='suspended') await tpCtx.resume();
+  if(seq!==recTpPrevSeq) return;
+  if(tpPlaying) tpStop(true);
+  const pitch = $('#recTpScale').value, tuning = $('#recTpTuning').value;
+  const pv = recTpPrev = {}; pv.out = tpCtx.createGain(); pv.out.gain.value = 1; pv.out.connect(tpCtx.destination);
+  recTpPreviewBtn(true);
+  let done = false;
+  if(recTanpuraShouldUseStudio()){
+    await tpEnsureStudioLoaded(pitch, tuning); if(seq!==recTpPrevSeq) return;
+    const buf = tpStudioBufferFor(pitch, tuning);
+    if(buf){ const src = tpCtx.createBufferSource(), g = tpCtx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0.7; src.connect(g); g.connect(pv.out); src.start(); pv.src = src; done = true; }
+  }
+  if(!done){
+    const cfg = {tuning, pitch, pause:'last', character:'mellow', fixedVol:0.25}, st = {nextTime: tpCtx.currentTime+0.05, nextStringIdx:0};
+    tpRunScheduler(st, tpCtx, pv.out, cfg); pv.timer = setInterval(()=>tpRunScheduler(st, tpCtx, pv.out, cfg), TP_SCHED_INTERVAL);
+  }
+  // stops by itself when the pop-up closes, a recording starts or the tanpura is switched off
+  pv.watch = setInterval(()=>{ const m=$('#m-recording-capture'), open=m && m.classList.contains('open'), rec=$('#recActiveBlock') && $('#recActiveBlock').style.display!=='none';
+    if(!open || rec || !$('#recTanpuraToggle').checked) recTpPreviewStop(); }, 400);
+}
+$('#recTpListen').addEventListener('click', ()=>{ recTpPrev ? recTpPreviewStop() : recTpPreviewStart(); });
+['recTpScale','recTpTuning'].forEach(id=>$('#'+id).addEventListener('change', ()=>{ if(recTpPrev) recTpPreviewStart(); }));
+// ---- remembered from last time (this device only) ----
+const REC_MIX_KEY = 'raga.recMix', REC_MIX_IDS = ['recTpScale','recTpTuning','recTanpuraVol','recMonitorVol','recMetroBpm','recMetroVol','recMetroSound','recMetroMonVol'];
+var recMixLoading = false;
+function recMixLoad(){
+  let o = null; try{ o = JSON.parse(localStorage.getItem(REC_MIX_KEY)||'null'); }catch(e){}
+  if(!o || typeof o!=='object') return;
+  recMixLoading = true;
+  try{
+    REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(!el || o[id]===undefined) return; const v = String(o[id]);
+      if(el.tagName==='SELECT'){ if([...el.options].some(x=>x.value===v)) el.value = v; } else { const n = +v; if(isFinite(n)) el.value = Math.max(+el.min||0, Math.min(+el.max||1000, n)); }
+      el.dispatchEvent(new Event('input',{bubbles:true})); if(el.tagName==='SELECT') el.dispatchEvent(new Event('change',{bubbles:true})); });
+  }catch(e){} finally{ recMixLoading = false; }
+  try{ recBpmShow(); recUpdateTanpuraHint(); }catch(e){}
+}
+function recMixSave(){
+  if(recMixLoading) return; const o = {};
+  REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(el) o[id] = el.value; });
+  try{ localStorage.setItem(REC_MIX_KEY, JSON.stringify(o)); }catch(e){}
+}
+REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(!el) return; el.addEventListener('input', recMixSave); el.addEventListener('change', recMixSave); });
 function recStopTanpuraMix(){
   recStopMetronome();
   if(recMixSynthTimer){ clearInterval(recMixSynthTimer); recMixSynthTimer=null; }
