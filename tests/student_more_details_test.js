@@ -4,11 +4,11 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
   await p.goto('http://localhost:8767/index.html'); await p.waitForTimeout(2500); const g=f=>p.evaluate(f);
   await g(()=>openStudentModal()); await p.waitForTimeout(500);
   ok(await g(()=>!document.querySelector('#stuMore').open),w+' new student: More details closed');
+  ok(await g(()=>!document.querySelector('#stuMore').contains(document.querySelector('#fShruti'))&&document.querySelector('#stuMore').contains(document.querySelector('#slotFinderBtn'))&&document.querySelector('#stuMore').contains(document.querySelector('#fNotes'))),w+' shruti outside fold; free slots and notes inside');
   await p.fill('#fName','Test one'); await p.fill('#fFee','800'); await p.screenshot({path:`/tmp/nc/stu-${w}.png`});
-  await p.click('#stuMore summary'); await p.waitForTimeout(200);
   const hasShruti=await g(()=>document.querySelectorAll('#fShruti option').length>1); 
   if(hasShruti) await g(()=>{const s=document.querySelector('#fShruti'); s.value=s.options[2].value;});
-  await p.fill('#fNotes','Some note'); await p.screenshot({path:`/tmp/nc/stu-${w}-open.png`});
+  await p.click('#stuMore summary'); await p.waitForTimeout(200); await p.fill('#fNotes','Some note'); await p.screenshot({path:`/tmp/nc/stu-${w}-open.png`});
   await p.click('#stuSave'); await p.waitForTimeout(700);
   ok(await p.evaluate(h=>{const s=S.students.find(x=>x.name==='Test one'); return s&&s.notes==='Some note'&&(!h||s.shruti);},hasShruti),w+' saved notes'+(hasShruti?' and shruti':''));
   const id=await g(()=>S.students.find(x=>x.name==='Test one').id);

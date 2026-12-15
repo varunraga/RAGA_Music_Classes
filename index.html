@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13c -->
+<!-- Build: 2027-01-13d -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2033,12 +2033,14 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .ea-ln{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line-soft)}
   .ea-ln:first-of-type{border-top:none}
   .ea-ln label{flex:1;font-size:.86rem;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500}
-  .ea-ln input{flex:0 0 auto;width:112px;text-align:center}
+  .ea-ln input{flex:0 0 auto;width:112px;text-align:center;font:inherit;font-size:.9rem;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+  .ea-ln input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
   .ea-ln input[type=number]{width:84px}
+  .ea-ln input[type=time]{width:140px;padding:9px 8px}
   .gc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
   .gc-status{font-size:.74rem;font-weight:700;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
-  .report-row .btn.gold{background:var(--card);border-color:var(--line);color:var(--ink);font-weight:700}
-  .report-row .btn.gold:hover{background:var(--gold-bg-subtle)}
+  .report-row .btn.gold{background:var(--gold-bg-subtle);border-color:var(--gold-bg);color:var(--gold-ink);font-weight:700}
+  .report-row .btn.gold:hover{background:var(--gold-bg)}
   .report-row .rf{display:flex;flex-direction:column;gap:2px;min-width:0}
   .report-row .rf>span{font-size:.64rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .report-row [data-report]{min-width:112px}
@@ -4239,6 +4241,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="field span2"><label for="fName">Name *</label><input id="fName" placeholder="Full name"></div>
       <div class="field"><label for="fCat">Category *</label><select id="fCat"><option>Personal</option><option>RAGA</option></select></div>
       <div class="field"><label for="fLevel">Level</label><select id="fLevel"><option>Fundamental</option><option>Intermediate</option><option>Advanced</option></select></div>
+      <div class="field span2"><label for="fShruti">Shruti (tanpura) <span class="tiny" style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+        <div style="display:flex;gap:8px"><select id="fShruti" style="flex:1 1 auto"><option value="">&mdash; not set &mdash;</option></select><select id="fShrutiStr" style="flex:0 0 auto;width:auto" aria-label="First string"><option value="pa">Pa</option><option value="ma">Ma</option><option value="sa">Sa</option></select></div></div>
       <div class="form-sec span2">Contact &amp; WhatsApp</div>
       <div class="field"><label for="fMobile">Mobile</label><input id="fMobile" placeholder="10-digit mobile"></div>
       <div class="field"><label for="fWaApp">Send messages from</label><select id="fWaApp"><option value="">WhatsApp</option><option value="business">WhatsApp Business</option></select></div>
@@ -4260,19 +4264,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="time-flex"><input id="fTime" type="time" aria-label="Class time" value="17:00"><span id="fTimeFlexTxt" style="display:none">Any time</span><label class="check"><input type="checkbox" id="fFlex"> Flexible</label></div>
       </div>
       <div class="field"><label for="fDur">Duration (min)</label><select id="fDur"><option>30</option><option>45</option><option selected>60</option><option>90</option><option>120</option><option>150</option><option>180</option></select></div>
-      <div class="field span2" id="slotFinderWrap">
-        <button type="button" class="btn small" id="slotFinderBtn">&#128269; Find free slots in my week</button>
-        <div id="slotFinderPanel" style="display:none;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.82rem;margin-bottom:6px">
-            <span>Between</span><input type="time" id="slotFrom" aria-label="Earliest start time" style="width:auto"><span>and</span><input type="time" id="slotTo" aria-label="Latest end time" style="width:auto">
-            <span>&middot; gap between classes</span>
-            <select id="slotGap" aria-label="Gap between classes" style="width:auto"><option value="0">none</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select>
-          </div>
-          <div class="slot-summary" id="slotFinderSummary"></div>
-          <div class="tiny" id="slotFinderNote" style="color:var(--muted);margin-bottom:6px"></div>
-          <div id="slotFinderList"></div>
-        </div>
-      </div>
       <div class="form-sec span2">Fees</div>
       <div class="field" id="feeField"><label for="fFee">Offline fee per class (₹) *</label><input id="fFee" type="number" min="0" placeholder="e.g. 800"></div>
       <div class="field" id="feeOnlineField"><label for="fFeeOnline">Online fee per class (₹)</label><input id="fFeeOnline" type="number" min="0" placeholder="same as offline"></div>
@@ -4293,10 +4284,21 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       </div>
       <div class="tiny" style="grid-column:1/-1;color:var(--muted);font-size:.78rem">New fees apply to future classes only; completed classes keep their rate.</div>
       <details class="rc-fold" id="stuMore" style="grid-column:1/-1">
-        <summary><span class="rc-fold-t">More details</span><span class="rc-fold-s">Shruti (tanpura), notes</span></summary>
+        <summary><span class="rc-fold-t">More options</span><span class="rc-fold-s">Free slots finder, notes</span></summary>
         <div class="form-grid2" style="margin:0 0 10px">
-      <div class="field span2"><label for="fShruti">Shruti (tanpura) <span class="tiny" style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
-        <div style="display:flex;gap:8px"><select id="fShruti" style="flex:1 1 auto"><option value="">&mdash; not set &mdash;</option></select><select id="fShrutiStr" style="flex:0 0 auto;width:auto" aria-label="First string"><option value="pa">Pa</option><option value="ma">Ma</option><option value="sa">Sa</option></select></div></div>
+      <div class="field span2" id="slotFinderWrap">
+        <button type="button" class="btn small" id="slotFinderBtn">&#128269; Find free slots in my week</button>
+        <div id="slotFinderPanel" style="display:none;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.82rem;margin-bottom:6px">
+            <span>Between</span><input type="time" id="slotFrom" aria-label="Earliest start time" style="width:auto"><span>and</span><input type="time" id="slotTo" aria-label="Latest end time" style="width:auto">
+            <span>&middot; gap between classes</span>
+            <select id="slotGap" aria-label="Gap between classes" style="width:auto"><option value="0">none</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select>
+          </div>
+          <div class="slot-summary" id="slotFinderSummary"></div>
+          <div class="tiny" id="slotFinderNote" style="color:var(--muted);margin-bottom:6px"></div>
+          <div id="slotFinderList"></div>
+        </div>
+      </div>
       <div class="field span2"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="e.g. prefers evening slots, exam in Dec, parent: 98xxx xxxxx"></textarea></div>
         </div>
       </details>
@@ -7269,7 +7271,7 @@ function openStudentModal(id){
   $('#fFeeOnline').value = st && st.cat==='Personal' && typeof st.feeOnline==='number' ? st.feeOnline : '';
   $('#fFeeRaga').value = st && st.cat==='RAGA' && st.feeRaga ? st.feeRaga : '';
   $('#fNotes').value = st ? (st.notes||'') : '';
-  $('#stuMore').open = !!(st && ((st.notes||'').trim() || (st.shruti && st.shruti.pitch)));
+  $('#stuMore').open = !!(st && (st.notes||'').trim());
   $('#fCurrency').value = st ? (st.currency||'INR') : 'INR';
   const cv0 = st && st.conv && st.conv.hist && st.conv.hist.length ? st.conv : null;
   $('#fConvOn').checked = !!cv0;
