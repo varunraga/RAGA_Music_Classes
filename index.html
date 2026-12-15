@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13q -->
+<!-- Build: 2027-01-13r -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -4883,7 +4883,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="rc-row rc-slide" id="recTanpuraVolField"><label class="rc-lbl" for="recTanpuraVol">Recording volume</label>
         <div class="rc-ctl rc-slider">
           <button type="button" class="rc-step" id="recTanpuraVolDown" aria-label="Decrease mix volume">&minus;</button>
-          <input type="range" id="recTanpuraVol" min="0" max="100" value="18" step="1">
+          <input type="range" id="recTanpuraVol" min="0" max="100" value="42" step="1">
           <button type="button" class="rc-step" id="recTanpuraVolUp" aria-label="Increase mix volume">+</button>
         </div>
       </div>
@@ -4902,7 +4902,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="rc-row rc-slide" id="recMonitorVolSliderRow"><label class="rc-lbl" for="recMonitorVol">Volume you hear</label>
           <div class="rc-ctl rc-slider">
             <button type="button" class="rc-step" id="recMonitorVolDown" aria-label="Decrease monitor volume">&minus;</button>
-            <input type="range" id="recMonitorVol" min="0" max="100" value="8" step="1">
+            <input type="range" id="recMonitorVol" min="0" max="100" value="30" step="1">
             <button type="button" class="rc-step" id="recMonitorVolUp" aria-label="Increase monitor volume">+</button>
           </div>
         </div>
@@ -4938,7 +4938,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="rc-row rc-slide" id="recMetroVolRow"><label class="rc-lbl" for="recMetroVol">Recording volume</label>
           <div class="rc-ctl rc-slider">
             <button type="button" class="rc-step" id="recMetroVolDown" aria-label="Decrease metronome mix volume">&minus;</button>
-            <input type="range" id="recMetroVol" min="0" max="100" value="60" step="1">
+            <input type="range" id="recMetroVol" min="0" max="100" value="55" step="1">
             <button type="button" class="rc-step" id="recMetroVolUp" aria-label="Increase metronome mix volume">+</button>
           </div>
         </div>
@@ -16137,7 +16137,7 @@ function tpSchedParams(cfg){
   const pitch = cfg.pitch !== undefined ? cfg.pitch : undefined; // undefined -> tpTuningFreqs falls back to the live tab
   const fineMul = cfg.cents ? Math.pow(2, cfg.cents/1200) : 1;
   return { freqs: tpTuningFreqs(tuning, pitch).map(f=>f*fineMul), pause, character: cfg.character, gap: tpGapSeconds(cfg.tempo),
-    vol: cfg.fixedVol!=null ? cfg.fixedVol : (+$(cfg.volElId).value)/100 * 0.35 }; // headroom so 4 partial-stacks don't clip
+    vol: cfg.fixedVol!=null ? cfg.fixedVol : cfg.volFn ? cfg.volFn() : (+$(cfg.volElId).value)/100 * 0.35 }; // headroom so 4 partial-stacks don't clip
 }
 function tpRunScheduler(state, ctx, destGain, cfg){
   // used by the recording mix (its own scale/tuning/volume); the Tanpura tab plays loops (see the engine below)
@@ -21213,6 +21213,7 @@ let recStream = null, recRecorder = null, recChunks = [], recTimerHandle = null,
 let recMixDest = null;          // MediaStreamAudioDestinationNode — recorder captures from here
 let recMixMicSrc = null;        // wraps the mic stream so it can be routed alongside the tanpura
 let recMixBus = null;           // routing/fan-out node (speaker + recorder), gain always 1 — the quick on/off mute point
+let recMonBus = null, recMonSynthState = null, recMonSynthTimer = null;   // what you hear: its own feed of the tanpura, independent of the recording volume
 let recMonitorGain = null;      // independent speaker-only volume, sits between recMixBus and the speaker — recMixDest (what's recorded) is untouched by this
 let recMixStudioGain = null;    // volume control when the studio recording is the source
 let recMixStudioSrc = null;     // looped AudioBufferSourceNode, when using the studio recording
@@ -21904,7 +21905,7 @@ function recEffectiveMonitorVol(){
   // hear Tanpura as a pitch reference while singing, in exchange for guaranteeing nothing from
   // the speaker can possibly bleed into the mic at all.
   if($('#recMuteSpeakerToggle') && $('#recMuteSpeakerToggle').checked && !recWired()) return 0;
-  return (+$('#recMonitorVol').value)/100 * 0.88;
+  return (+$('#recMonitorVol').value)/100 * 1.2;
 }
 function recTpMode(){ const e=$('#recTpMode'); return e && e.value==='listen' ? 'listen' : 'mix'; }
 function recMetroModeV(){ const e=$('#recMetroMode'); return e && e.value==='listen' ? 'listen' : 'mix'; }
@@ -21979,7 +21980,7 @@ async function recStartTanpuraMix(withTanpura){
   recMixBus.gain.value = 1; // pure routing/fan-out node — this is the quick mute point for the on/off switch
   recMonitorGain = tpCtx.createGain();
   recMonitorGain.gain.value = recEffectiveMonitorVol(); // independent, speaker-only — doesn't touch what's recorded
-  recMixBus.connect(recMonitorGain);
+  recMonBus = tpCtx.createGain(); recMonBus.gain.value = 1; recMonBus.connect(recMonitorGain);
   recMonitorGain.connect(tpCtx.destination); // audible while recording, as a pitch reference — at the (usually quieter) monitor level
   recMixBus.connect(recMixDest);             // captured into the take at the full Mix level, regardless of monitor volume
 
@@ -21992,8 +21993,9 @@ async function recStartTanpuraMix(withTanpura){
       const src = tpCtx.createBufferSource();
       src.buffer = buf; src.loop = true;
       const g = tpCtx.createGain();
-      g.gain.value = (+$('#recTanpuraVol').value)/100 * 0.88;
+      g.gain.value = recTpRecLevel();
       src.connect(g); g.connect(recMixBus);
+      const mg = tpCtx.createGain(); mg.gain.value = 0.7; src.connect(mg); mg.connect(recMonBus);   // what you hear: its own path, not scaled by the recording volume
       src.start();
       recMixStudioSrc = src; recMixStudioGain = g;
     } else {
@@ -22009,7 +22011,7 @@ function recStartSynthForMix(){
   // Pause/Tone controls — its own scale+tuning selectors above, and pause/tone are fixed:
   // "after last string" pause and a mellow tone, so the drone stays gentle and unobtrusive behind a voice
   const cfg = {
-    volElId: '#recTanpuraVol',
+    volFn: recTpSynthLevel,
     tuning: $('#recTpTuning').value,
     pitch: $('#recTpScale').value,
     pause: 'last',
@@ -22018,8 +22020,16 @@ function recStartSynthForMix(){
   recMixSynthState = { nextTime: tpCtx.currentTime+0.05, nextStringIdx: 0 };
   tpRunScheduler(recMixSynthState, tpCtx, recMixBus, cfg);
   recMixSynthTimer = setInterval(()=> tpRunScheduler(recMixSynthState, tpCtx, recMixBus, cfg), TP_SCHED_INTERVAL);
+  // the same drone again at a fixed level for your ears only
+  const mcfg = {tuning: cfg.tuning, pitch: cfg.pitch, pause:'last', character:'mellow', fixedVol:0.25};
+  recMonSynthState = { nextTime: tpCtx.currentTime+0.05, nextStringIdx: 0 };
+  tpRunScheduler(recMonSynthState, tpCtx, recMonBus, mcfg);
+  recMonSynthTimer = setInterval(()=> tpRunScheduler(recMonSynthState, tpCtx, recMonBus, mcfg), TP_SCHED_INTERVAL);
 }
-function recMetroMixLevel(){ return (+$('#recMetroVol').value)/100*3.5; }   // slider 0–100 → up to 3.5× so the ticks can stand clear of a voice at full level
+// Recording volumes: a squared curve, so the low numbers are fine steps and 100 is the loudest CLEAN level (no clipping).
+function recMetroMixLevel(){ const v=(+$('#recMetroVol').value||0)/100; return v*v*1.05; }
+function recTpRecLevel(){ const v=(+$('#recTanpuraVol').value||0)/100; return v*v*0.88; }
+function recTpSynthLevel(){ const v=(+$('#recTanpuraVol').value||0)/100; return v*v*0.35; }
 var recMetroTimer=null, recMetroNext=0, recMetroMix=null, recMetroMon=null, recMetroDelay=null;
 // What you hear comes out of the device late (output latency), and your voice then reaches the mic a little later still (input latency).
 // The recorded copy of each tick is therefore delayed by that same amount, so it sits where you actually sang against it.
@@ -22205,16 +22215,16 @@ async function recMixPrevStart(){
     if(recTanpuraShouldUseStudio()){
       await tpEnsureStudioLoaded(pitch, tuning); if(seq!==recMixPrevSeq) return;
       const buf = tpStudioBufferFor(pitch, tuning);
-      if(buf){ const src = tpCtx.createBufferSource(), g = tpCtx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = (+$('#recTanpuraVol').value)/100*0.88; src.connect(g); g.connect(pv.out); src.start(); pv.src = src; pv.tg = g; done = true; }
+      if(buf){ const src = tpCtx.createBufferSource(), g = tpCtx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = recTpRecLevel(); src.connect(g); g.connect(pv.out); src.start(); pv.src = src; pv.tg = g; done = true; }
     }
-    if(!done){ const cfg = {volElId:'#recTanpuraVol', tuning, pitch, pause:'last', character:'mellow'}, st = {nextTime: tpCtx.currentTime+0.05, nextStringIdx:0};
+    if(!done){ const cfg = {volFn:recTpSynthLevel, tuning, pitch, pause:'last', character:'mellow'}, st = {nextTime: tpCtx.currentTime+0.05, nextStringIdx:0};
       tpRunScheduler(st, tpCtx, pv.out, cfg); pv.tpTimer = setInterval(()=>tpRunScheduler(st, tpCtx, pv.out, cfg), TP_SCHED_INTERVAL); }
   }
   pv.watch = setInterval(()=>{ const m=$('#m-recording-capture'), open=m && m.classList.contains('open'), rec=$('#recActiveBlock') && $('#recActiveBlock').style.display!=='none';
     if(!open || rec || !($('#recTanpuraToggle').checked || $('#recMetroToggle').checked)) recMixPrevStop(); }, 400);
 }
 $$('.rc-mixprev-btn').forEach(b=>b.addEventListener('click', ()=>{ recMixPrev ? recMixPrevStop() : recMixPrevStart(); }));
-$('#recTanpuraVol').addEventListener('input', ()=>{ if(recMixPrev){ if(recMixPrev.tg) recMixPrev.tg.gain.value = (+$('#recTanpuraVol').value)/100*0.88; recMixPrevArm(); } });
+$('#recTanpuraVol').addEventListener('input', ()=>{ if(recMixPrev){ if(recMixPrev.tg) recMixPrev.tg.gain.value = recTpRecLevel(); recMixPrevArm(); } });
 $('#recMetroVol').addEventListener('input', ()=>{ if(recMixPrev){ if(recMixPrev.mg) recMixPrev.mg.gain.value = recMetroMixLevel(); recMixPrevArm(); } });
 // ---- remembered from last time (this device only) ----
 const REC_MIX_KEY = 'raga.recMix', REC_MIX_IDS = ['recTpScale','recTpTuning','recTanpuraVol','recMonitorVol','recMetroBpm','recMetroVol','recMetroSound','recMetroMonVol','recTpMode','recMetroMode','recTpListenVol'];
@@ -22222,6 +22232,12 @@ var recMixLoading = false;
 function recMixLoad(){
   let o = null; try{ o = JSON.parse(localStorage.getItem(REC_MIX_KEY)||'null'); }catch(e){}
   if(!o || typeof o!=='object') return;
+  if(o.v!==2){   // older settings used a straight scale: convert to the new curve so they sound the same (the metronome's top end could clip)
+    if(o.recTanpuraVol!==undefined) o.recTanpuraVol = String(Math.round(Math.sqrt(Math.min(1,(+o.recTanpuraVol||0)/100))*100));
+    if(o.recMetroVol!==undefined) o.recMetroVol = String(Math.round(Math.sqrt(Math.min(1,(+o.recMetroVol||0)/100*3.5/1.05))*100));
+    o.recMonitorVol = '30'; o.v = 2;
+    try{ localStorage.setItem(REC_MIX_KEY, JSON.stringify(o)); }catch(e){}
+  }
   recMixLoading = true;
   try{
     REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(!el || o[id]===undefined) return; const v = String(o[id]);
@@ -22232,7 +22248,7 @@ function recMixLoad(){
 }
 function recMixSave(){
   if(recMixLoading) return; const o = {};
-  REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(el) o[id] = el.value; });
+  REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(el) o[id] = el.value; }); o.v = 2;
   try{ localStorage.setItem(REC_MIX_KEY, JSON.stringify(o)); }catch(e){}
 }
 REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(!el) return; el.addEventListener('input', recMixSave); el.addEventListener('change', recMixSave); });
@@ -22241,6 +22257,8 @@ function recStopTanpuraMix(){
   recTpPreviewStop(); try{ if(window.recListenStop) window.recListenStop(); }catch(e){}
   recStopMetronome();
   if(recMixSynthTimer){ clearInterval(recMixSynthTimer); recMixSynthTimer=null; }
+  if(recMonSynthTimer){ clearInterval(recMonSynthTimer); recMonSynthTimer=null; } recMonSynthState=null;
+  if(recMonBus){ try{ recMonBus.disconnect(); }catch(e){} recMonBus=null; }
   if(recMixStudioSrc){ try{ recMixStudioSrc.stop(); }catch(e){} recMixStudioSrc=null; }
   recMixStudioGain = null;
   if(recMonitorGain){ try{ recMonitorGain.disconnect(); }catch(e){} recMonitorGain=null; }
@@ -22419,7 +22437,7 @@ $('#recTanpuraToggle').addEventListener('change', ()=>{
   const on = $('#recTanpuraToggle').checked;
   recSyncMetroUI();
   // quick off-switch: if a recording is already in progress and the mix engine is running, mute/unmute it live
-  if(recRecorder && recRecorder.state==='recording' && recMixBus) recMixBus.gain.value = on ? 1 : 0;
+  if(recRecorder && recRecorder.state==='recording' && recMixBus){ recMixBus.gain.value = on ? 1 : 0; if(recMonBus) recMonBus.gain.value = on ? 1 : 0; }
 });
 $('#recMetroToggle').addEventListener('change',()=>{ recSyncMetroUI(); if(recRecorder && recRecorder.state==='recording' && recMetroMix){ recMetroMix.gain.value = $('#recMetroToggle').checked ? recMetroMixLevel() : 0; if(recMetroMon) recMetroMon.gain.value = $('#recMetroToggle').checked ? recMetroMonVolEff() : 0; } });
 $('#recMetroBpm').addEventListener('input', recSyncMetroUI);
@@ -22552,7 +22570,7 @@ function recFoldSummary(){
 $('#recTpScale').addEventListener('change', recUpdateTanpuraHint);
 $('#recTpTuning').addEventListener('change', recUpdateTanpuraHint);
 $('#recTanpuraVol').addEventListener('input', ()=>{
-  if(recMixStudioGain) recMixStudioGain.gain.value = (+$('#recTanpuraVol').value)/100 * 0.88;
+  if(recMixStudioGain) recMixStudioGain.gain.value = recTpRecLevel();
 });
 function recAdjustTanpuraVol(delta){
   const el = $('#recTanpuraVol');

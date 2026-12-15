@@ -20,8 +20,8 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
  s=await p.evaluate(()=>({on:!!recMixPrev, tpv:recMixPrev&&recMixPrev.tg&&recMixPrev.tg.gain.value, tv:$('#recTanpuraVol').value, mg:recMixPrev&&recMixPrev.mg.gain.value, mv:$('#recMetroVol').value}));
  console.log(s);
  ok(s.on,'still playing 4.2 s in because the volume was changed (timer restarted)');
- ok(Math.abs(s.mg-s.mv/100*3.5)<1e-4,'metronome gain follows its recording volume live');
- if(s.tpv!=null) ok(Math.abs(s.tpv-s.tv/100*0.88)<1e-6,'tanpura gain follows its recording volume live');
+ ok(Math.abs(s.mg-Math.pow(s.mv/100,2)*1.05)<1e-4,'metronome gain follows its recording volume live');
+ if(s.tpv!=null) ok(Math.abs(s.tpv-Math.pow(s.tv/100,2)*0.88)<1e-6,'tanpura gain follows its recording volume live');
  await w(2500); ok(await p.evaluate(()=>!!recMixPrev),'still playing 2.5 s after the change');
  await w(3000);
  ok(await p.evaluate(()=>!recMixPrev && [...document.querySelectorAll('.rc-mixprev-btn')].every(b=>/Hear/.test(b.textContent))),'stops by itself 5 s after the last change');
