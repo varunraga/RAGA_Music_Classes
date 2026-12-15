@@ -5,4 +5,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
    return [fmtWhen(d.getTime()), fmtWhen(e.getTime()), fmtWhen(y.getTime()), fmtWhen(0)]; });
  console.log(r);
  ok(r[0]==='4:22 PM','4:22 PM for 16:22'); ok(r[1]==='12:05 AM','12:05 AM after midnight'); ok(r[2]==='yesterday 9:07 AM','yesterday 9:07 AM'); ok(r[3]==='not yet','not yet');
+ const st = await p.evaluate(()=>{ gToken='x'; S.meta.driveModified=new Date(Date.now()-7*3600000).toISOString(); lastSyncAt=Date.now()-2*60000; renderBackupStatus(); const a=document.querySelector('#backupStatus').textContent; noteSynced(); return [a, document.querySelector('#backupStatus').textContent]; });
+ console.log(st);
+ ok(/2 minutes ago/.test(st[0]) && !/7 hours/.test(st[0]),'status uses this device last sync, not the old shared file'); ok(/just now/.test(st[1]),'updates right after a sync');
  ok(errs.length===0,'no page errors'); console.log(bad?'SOME FAILED':'ALL PASSED'); await b.close(); })();
