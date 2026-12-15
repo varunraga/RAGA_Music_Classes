@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13d -->
+<!-- Build: 2027-01-13e -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -19714,7 +19714,7 @@ function dlfSheet(kind){
   });
 }
 function dlfSafeName(n){ return String(n||'file').replace(/[\\/:*?"<>|]+/g,'_').trim() || 'file'; }
-async function saveMaterial(blob, name){
+async function saveMaterial(blob, name, sub){
   name = dlfSafeName(name);
   if(SM_FOLDER_OK){
     try{
@@ -19722,8 +19722,9 @@ async function saveMaterial(blob, name){
       if(smDir && !smDirPerm && !(await smPermCheck(true))){ await dlfSheet('allow'); }   // one tap gives the browser the click it needs
       if(!smDir && !dlfAsked){ dlfAsked = true; await dlfSheet('choose'); }                // asked once per visit
       if(smDir && smDirPerm){
-        const fh = await smDir.getFileHandle(name, {create:true}), w = await fh.createWritable(); await w.write(blob); await w.close();
-        toast('Saved to '+smDir.name+' · '+name); try{ dlfRowRender(); }catch(_){}
+        let dir = smDir; if(sub) dir = await smDir.getDirectoryHandle(dlfSafeName(sub), {create:true});
+        const fh = await dir.getFileHandle(name, {create:true}), w = await fh.createWritable(); await w.write(blob); await w.close();
+        toast('Saved to '+smDir.name+(sub ? ' / '+sub : '')+' · '+name); try{ dlfRowRender(); }catch(_){}
         return true;
       }
     }catch(err){ console.warn('Save to folder failed', err); toast('Could not save to the folder — downloading normally'); }
@@ -19852,7 +19853,9 @@ function smFolderRender(){
   else if(smDirPerm) box.innerHTML = '<span class="sm-fn">&#128193; Saving downloads to folder: <b>'+esc(smDir.name)+'</b></span><button type="button" class="btn small" data-smfolder="choose">Change folder</button><button type="button" class="btn small" data-smfolder="stop">Stop using folder</button>';
   else box.innerHTML = '<span class="sm-fn">&#128193; Folder <b>'+esc(smDir.name)+'</b> needs your permission again</span><button type="button" class="btn small gold" data-smfolder="allow">Allow</button><button type="button" class="btn small" data-smfolder="choose">Change folder</button><button type="button" class="btn small" data-smfolder="stop">Stop using folder</button>';
 }
-function smExpectName(it){ const rec = smRecAll()[it.key]; return smNames.get(it.key) || (rec && rec.name) || (it.kind==='not' && it.obj.pdfName ? smSafe(it.obj.pdfName) : null); }
+function smExpectName(it){ const rec = smRecAll()[it.key]; let n = smNames.get(it.key) || (rec && rec.name) || (it.kind==='not' && it.obj.pdfName ? smSafe(it.obj.pdfName) : null);
+  if(n && it.kind==='rec' && n.indexOf('/')<0){ const sub = recSubdir(it.obj); if(sub) n = sub+'/'+n; }
+  return n; }
 function smFolderScanSoon(){ clearTimeout(smScanT); smScanT = setTimeout(smFolderScan, 120); }
 // look for each file in the folder by name; a file counts as downloaded only if it is really there
 async function smFolderScan(setTicks){
@@ -19860,7 +19863,7 @@ async function smFolderScan(setTicks){
   const info = new Map();
   for(const it of smItems){
     const name = smExpectName(it); if(!name || it.off){ continue; }
-    try{ const f = await (await smDir.getFileHandle(name)).getFile(); info.set(it.key, {size:f.size, mtime:f.lastModified, name}); }catch(_){ /* not in the folder */ }
+    try{ const f = await (await smHandleAt(name,false)).getFile(); info.set(it.key, {size:f.size, mtime:f.lastModified, name}); }catch(_){ /* not in the folder */ }
   }
   smFolderInfo = info;
   // starting ticks follow what is really in the folder; later checks never undo a tick you made
@@ -19904,10 +19907,11 @@ $('#smFolder').addEventListener('click', async e=>{
 // two files with the same name in one batch would overwrite each other in the folder, so the second one gets " - 2"
 function smUniqueNames(files){ const used = new Set(); return files.map(f=>{ let n = f.name, k = 2; const dot = n.lastIndexOf('.'), base = dot>0 ? n.slice(0,dot) : n, ext = dot>0 ? n.slice(dot) : ''; while(used.has(n.toLowerCase())) n = base+' - '+(k++)+ext; used.add(n.toLowerCase()); return n; }); }
 async function smWriteToFolder(files, pairs){
-  const names = smUniqueNames(files), saved = [], failed = [];
+  const subs = files.map((f,i)=>{ const it = pairs[i] && pairs[i].it; return it && it.kind==='rec' ? recSubdir(it.obj) : ''; });
+  const names = smUniqueNames(files.map((f,i)=>({name:(subs[i] ? subs[i]+'/' : '')+f.name}))), saved = [], failed = [];
   for(let i=0;i<files.length;i++){
     $('#smStatus').textContent = 'Saving '+(i+1)+' of '+files.length+' to the folder…';
-    try{ const fh = await smDir.getFileHandle(names[i], {create:true}); const w = await fh.createWritable(); await w.write(files[i]); await w.close(); saved.push({...pairs[i], name:names[i]}); }
+    try{ const fh = await smHandleAt(names[i], true); const w = await fh.createWritable(); await w.write(files[i]); await w.close(); saved.push({...pairs[i], name:names[i]}); }
     catch(err){ failed.push(names[i]); }
   }
   return {saved, failed};
@@ -19917,9 +19921,32 @@ function smDirect(c){ return recActive().filter(r=>(r.classIds||[]).includes(c.c
 function smViaPiece(c){ const ids = smPieces(c).map(n=>n.id), d = new Set(smDirect(c).map(r=>r.id)); return recActive().filter(r=>!d.has(r.id) && r.linkedNotationId && ids.includes(r.linkedNotationId)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); }
 function smHasMaterial(c){ return !!(c && c.kind!=='own-lesson' && (smPieces(c).some(n=>n.hasPdf) || smDirect(c).length || smViaPiece(c).length)); }
 function smSafe(name){ return String(name||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim() || 'file'; }
+// Recordings that sit in an album with a description: the description short-form goes into the file name
+// and the file is saved in a subfolder named after the album, so same-titled recordings never replace each other.
+function recAlbumTag(r){
+  const a = r && r.albumId && (S.recordingAlbums||[]).find(x=>x.id===r.albumId && !x.deletedAt);
+  let t = a ? String(a.description||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim() : '';
+  if(t.length>40){ t = t.slice(0,40); const i = t.lastIndexOf(' '); if(i>20) t = t.slice(0,i); t = t.replace(/[\s.,;:\-]+$/,''); }
+  return t;
+}
+function recSubdir(r){
+  const tag = recAlbumTag(r); if(!tag) return '';
+  const a = (S.recordingAlbums||[]).find(x=>x.id===r.albumId);
+  return smSafe(((a && a.name) || 'Album')+' - '+tag).slice(0,80).replace(/[. ]+$/,'');
+}
+function recDlName(r, ext){
+  const tag = recAlbumTag(r);
+  return tag ? smSafe((r.title||'recording')+' - '+tag)+'.'+ext : (r.title||'recording').replace(/[^\w\-]+/g,'_')+'.'+ext;
+}
 function smFileName(it, blob){
+  if(it.kind==='rec') return recDlName(it.obj, audioExtFromType(blob.type));
   if(it.kind==='not'){ const n = it.obj; if(n.pdfName) return smSafe(n.pdfName); const ext = /png/.test(blob.type)?'png':(/jpe?g/.test(blob.type)?'jpg':'pdf'); return smSafe(n.title||'notation')+'.'+ext; }
   return smSafe(it.obj.title||'recording')+'.'+audioExtFromType(blob.type);
+}
+async function smHandleAt(path, create){   // 'Sub/Name.mp3' inside the chosen folder
+  const parts = path.split('/'); let d = smDir;
+  for(let i=0;i<parts.length-1;i++) d = await d.getDirectoryHandle(parts[i], {create:!!create});
+  return d.getFileHandle(parts[parts.length-1], {create:!!create});
 }
 function smTodo(c){ const out=[]; c.studentIds.forEach(sid=>{ const m = matStatus(c,sid); if(c.att[sid]==='Completed' && m!=='sent' && m!=='na') out.push(sid); }); return out; }
 function openSendMaterials(c){
@@ -22515,8 +22542,8 @@ async function recDownloadOne(r){
   let rec;
   try{ rec = await recMenuFetch(r); }catch(e){ rec = null; }
   if(!rec){ recMenuBlob.delete(r.id); toast('Recording not found on this device or in Drive'); return; }
-  const fname = (r.title||'recording').replace(/[^\w\-]+/g,'_')+'.'+audioExtFromType(rec.blob.type);
-  saveMaterial(rec.blob, fname);
+  const fname = recDlName(r, audioExtFromType(rec.blob.type));
+  saveMaterial(rec.blob, fname, recSubdir(r));
   toast('Downloaded');
 }
 async function recShareOne(r){
@@ -22768,8 +22795,8 @@ $('#recDownloadBtn').addEventListener('click', async ()=>{
   catch(e){ toast('Could not read the recording from storage ('+driveErrorDetail(e)+')'); return; }
   if(!rec){ toast('Recording not found on this device or in Drive'); return; }
   const ext = audioExtFromType(rec.blob.type);
-  const fname = (r.title||'recording').replace(/[^\w\-]+/g,'_')+'.'+ext;
-  saveMaterial(rec.blob, fname);
+  const fname = recDlName(r, ext);
+  saveMaterial(rec.blob, fname, recSubdir(r));
   toast('Downloaded');
 });
 $('#recShareBtn').addEventListener('click', ()=>{ const id = viewingRecordingId; setTimeout(()=>recOfferMat(id), 2500); });
@@ -22793,7 +22820,7 @@ $('#recShareBtn').addEventListener('click', async ()=>{
   const ext = audioExtFromType(shareBlob.type);
   const mimeMap = {mp3:'audio/mpeg', wav:'audio/wav', m4a:'audio/mp4', webm:'audio/webm'};
   const mime = mimeMap[ext] || shareBlob.type || 'audio/mpeg';
-  const file = new File([shareBlob], (r.title||'recording').replace(/[^\w\-]+/g,'_')+'.'+ext, {type: mime});
+  const file = new File([shareBlob], recDlName(r, ext), {type: mime});
   let shared = false;
   if(navigator.share){
     try{
@@ -22805,7 +22832,7 @@ $('#recShareBtn').addEventListener('click', async ()=>{
     }
   }
   if(!shared){
-    saveMaterial(shareBlob, file.name);
+    saveMaterial(shareBlob, file.name, recSubdir(r));
     toast('Downloaded — attach it from your files');
   }
   } finally { btn.disabled = false; }
@@ -22926,14 +22953,14 @@ async function confirmSharePick(itemId){
     const ext = audioExtFromType(rec.blob.type);
     const mimeMap = {mp3:'audio/mpeg', wav:'audio/wav', m4a:'audio/mp4', webm:'audio/webm'};
     const mime = mimeMap[ext] || rec.blob.type || 'audio/mpeg';
-    const file = new File([rec.blob], (r.title||'recording').replace(/[^\w\-]+/g,'_')+'.'+ext, {type: mime});
+    const file = new File([rec.blob], recDlName(r, ext), {type: mime});
     let shared = false;
     if(navigator.share){
       try{ waShareHint(); await navigator.share({files:[file], title:r.title}); shared = true; }
       catch(e){ if(e && e.name==='AbortError') return; console.warn('Share failed:', e.name, e.message); }
     }
     if(!shared){
-      saveMaterial(rec.blob, file.name);
+      saveMaterial(rec.blob, file.name, recSubdir(r));
       toast('Downloaded — attach it from your files');
     }
     if(sharePickerOnShared) sharePickerOnShared();
