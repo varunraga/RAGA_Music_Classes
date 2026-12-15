@@ -1,0 +1,21 @@
+const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)bad=1;};
+(async()=>{ const b=await chromium.launch();
+ for(const w of [390,1100]){ const p=await (await b.newContext({viewport:{width:w,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('http://localhost:8767/index.html'); await p.waitForTimeout(2500); const g=f=>p.evaluate(f);
+  await g(()=>openStudentModal()); await p.waitForTimeout(500);
+  ok(await g(()=>!document.querySelector('#stuMore').open),w+' new student: More details closed');
+  await p.fill('#fName','Test one'); await p.fill('#fFee','800'); await p.screenshot({path:`/tmp/nc/stu-${w}.png`});
+  await p.click('#stuMore summary'); await p.waitForTimeout(200);
+  const hasShruti=await g(()=>document.querySelectorAll('#fShruti option').length>1); 
+  if(hasShruti) await g(()=>{const s=document.querySelector('#fShruti'); s.value=s.options[2].value;});
+  await p.fill('#fNotes','Some note'); await p.screenshot({path:`/tmp/nc/stu-${w}-open.png`});
+  await p.click('#stuSave'); await p.waitForTimeout(700);
+  ok(await p.evaluate(h=>{const s=S.students.find(x=>x.name==='Test one'); return s&&s.notes==='Some note'&&(!h||s.shruti);},hasShruti),w+' saved notes'+(hasShruti?' and shruti':''));
+  const id=await g(()=>S.students.find(x=>x.name==='Test one').id);
+  await p.evaluate(i=>openStudentModal(i),id); await p.waitForTimeout(400);
+  ok(await g(()=>document.querySelector('#stuMore').open&&document.querySelector('#fNotes').value==='Some note'),w+' edit: fold opens because notes exist');
+  await g(()=>closeModal('m-student'));
+  await g(()=>openStudentModal()); await p.waitForTimeout(300);
+  ok(await g(()=>!document.querySelector('#stuMore').open&&document.querySelector('#fNotes').value===''),w+' next new student: closed and empty');
+  ok(errs.length===0,w+' no page errors '+errs.join('|').slice(0,150)); }
+ console.log(bad?'SOME FAILED':'ALL PASSED'); await b.close(); })();

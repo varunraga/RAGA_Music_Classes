@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13a -->
+<!-- Build: 2027-01-13b -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -4226,8 +4226,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="field span2"><label for="fName">Name *</label><input id="fName" placeholder="Full name"></div>
       <div class="field"><label for="fCat">Category *</label><select id="fCat"><option>Personal</option><option>RAGA</option></select></div>
       <div class="field"><label for="fLevel">Level</label><select id="fLevel"><option>Fundamental</option><option>Intermediate</option><option>Advanced</option></select></div>
-      <div class="field span2"><label for="fShruti">Shruti (tanpura) <span class="tiny" style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
-        <div style="display:flex;gap:8px"><select id="fShruti" style="flex:1 1 auto"><option value="">&mdash; not set &mdash;</option></select><select id="fShrutiStr" style="flex:0 0 auto;width:auto" aria-label="First string"><option value="pa">Pa</option><option value="ma">Ma</option><option value="sa">Sa</option></select></div></div>
       <div class="form-sec span2">Contact &amp; WhatsApp</div>
       <div class="field"><label for="fMobile">Mobile</label><input id="fMobile" placeholder="10-digit mobile"></div>
       <div class="field"><label for="fWaApp">Send messages from</label><select id="fWaApp"><option value="">WhatsApp</option><option value="business">WhatsApp Business</option></select></div>
@@ -4281,8 +4279,14 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="tiny" style="color:var(--muted);margin-top:4px">When scheduling either of them, the other is added automatically — swap to solo any time in the class form.</div>
       </div>
       <div class="tiny" style="grid-column:1/-1;color:var(--muted);font-size:.78rem">New fees apply to future classes only; completed classes keep their rate.</div>
-      <div class="form-sec span2">Notes</div>
-      <div class="field span2"><textarea id="fNotes" aria-label="Notes" placeholder="e.g. prefers evening slots, exam in Dec, parent: 98xxx xxxxx"></textarea></div>
+      <details class="rc-fold" id="stuMore" style="grid-column:1/-1">
+        <summary><span class="rc-fold-t">More details</span><span class="rc-fold-s">Shruti (tanpura), notes</span></summary>
+        <div class="form-grid2" style="margin:0 0 10px">
+      <div class="field span2"><label for="fShruti">Shruti (tanpura) <span class="tiny" style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+        <div style="display:flex;gap:8px"><select id="fShruti" style="flex:1 1 auto"><option value="">&mdash; not set &mdash;</option></select><select id="fShrutiStr" style="flex:0 0 auto;width:auto" aria-label="First string"><option value="pa">Pa</option><option value="ma">Ma</option><option value="sa">Sa</option></select></div></div>
+      <div class="field span2"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="e.g. prefers evening slots, exam in Dec, parent: 98xxx xxxxx"></textarea></div>
+        </div>
+      </details>
     </div>
     <div class="modal-foot">
       <div class="right">
@@ -7254,6 +7258,7 @@ function openStudentModal(id){
   $('#fFeeOnline').value = st && st.cat==='Personal' && typeof st.feeOnline==='number' ? st.feeOnline : '';
   $('#fFeeRaga').value = st && st.cat==='RAGA' && st.feeRaga ? st.feeRaga : '';
   $('#fNotes').value = st ? (st.notes||'') : '';
+  $('#stuMore').open = !!(st && ((st.notes||'').trim() || (st.shruti && st.shruti.pitch)));
   $('#fCurrency').value = st ? (st.currency||'INR') : 'INR';
   const cv0 = st && st.conv && st.conv.hist && st.conv.hist.length ? st.conv : null;
   $('#fConvOn').checked = !!cv0;
