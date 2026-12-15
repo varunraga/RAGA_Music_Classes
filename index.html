@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13f -->
+<!-- Build: 2027-01-13g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -14720,7 +14720,7 @@ try{ lastSyncAt=+localStorage.getItem(KEY+'.lastSync')||0; }catch(e){}
 function noteSynced(){ lastSyncAt=Date.now(); lastSyncErr=''; try{ localStorage.setItem(KEY+'.lastSync', String(lastSyncAt)); }catch(e){} }
 function fmtWhen(t){
   if(!t) return 'not yet';
-  const d=new Date(t), hm=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false}), now=new Date();
+  const d=new Date(t), hm=d.toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',hour12:true}), now=new Date();
   if(d.toDateString()===now.toDateString()) return hm;
   const y=new Date(now.getTime()-86400000); if(d.toDateString()===y.toDateString()) return 'yesterday '+hm;
   return d.toLocaleDateString([], {day:'numeric',month:'short'})+' '+hm;
