@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13m -->
+<!-- Build: 2027-01-13n -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -702,6 +702,18 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
     #m-file-viewer.fv-full{padding:0}
     #m-file-viewer.fv-full .modal{max-width:100vw!important;width:100vw;height:100vh;max-height:100vh;border-radius:0;margin:0;display:flex;flex-direction:column}
     #m-file-viewer.fv-full #fileViewerBody{flex:1 1 auto;height:auto!important;min-height:0}
+  }
+  @media (orientation:landscape) and (max-height:600px){   /* phone held sideways: the viewer takes the whole screen, title, zoom and buttons share one row */
+    #m-file-viewer{padding:0;align-items:stretch}
+    #m-file-viewer .modal{max-width:100vw!important;width:100vw;height:100vh;height:100dvh;max-height:100dvh;border-radius:0;margin:0;padding:6px 12px 8px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:12px;overflow:hidden}
+    #m-file-viewer .modal::before{display:none}
+    #fileViewerTitle{grid-column:1;grid-row:1;margin:0!important;font-size:.95rem;max-width:28vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #fileViewerZoomBar{grid-column:2;grid-row:1;margin:0!important;padding:0!important;justify-content:center}
+    #m-file-viewer .modal-foot{grid-column:3;grid-row:1;margin:0;padding:0}
+    #m-file-viewer .modal-foot .sub{display:none}
+    #m-file-viewer .modal-foot .btn,#fileViewerZoomBar .btn{padding:6px 12px;min-height:0}
+    #fileViewerFullBtn{display:none!important}
+    #fileViewerBody{grid-column:1/-1;grid-row:2;height:100%!important;max-height:none!important;min-height:0!important;margin-top:6px!important}
   }
   #fileViewerFitBtn.on{background:var(--gold-bg-subtle,#fdf3d8);border-color:var(--gold);color:var(--gold-ink,#7a5a00);font-weight:600}
   #m-notation-view{z-index:75} #m-file-viewer,#m-notation-annotate,#m-notation-versions{z-index:80}
