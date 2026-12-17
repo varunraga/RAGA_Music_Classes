@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13r -->
+<!-- Build: 2027-01-13s -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -6235,18 +6235,17 @@ function matCellHTML(c, sid, statusOnly){
   if(statusOnly) return tag;   // student profile: just the status (mark it from the Dashboard or the class)
   return tag+
     '<span class="mat-quick lbl"><button data-mq-sent title="Mark material sent">♪ Sent</button><button data-mq-na title="Material not required for this class">– Not needed</button>'+
-    '<button data-mq-notation title="Share a notation (marks it sent)">&#128214; Notation</button><button data-mq-recording title="Share a recording (marks it sent)">&#127908; Recording</button></span>';
+    '<button data-mq-send title="Send notations and recordings for this class \u2014 pick several, grouped by album">&#128228; Send material</button></span>';
 }
 function wireMatQuick(container, cid, sid, extraRefresh){
   const sentBtn = container.querySelector('[data-mq-sent]');
   const naBtn = container.querySelector('[data-mq-na]');
-  const notBtn = container.querySelector('[data-mq-notation]');
-  const recBtn = container.querySelector('[data-mq-recording]');
+  const sendBtn = container.querySelector('[data-mq-send]');
   if(sentBtn) sentBtn.addEventListener('click',e=>{ e.stopPropagation(); setMatStatus(cid,sid,'sent'); renderAll(); if(extraRefresh) extraRefresh(); offerMatWhatsApp([{cid,sid}]); });
   if(naBtn) naBtn.addEventListener('click',e=>{ e.stopPropagation(); setMatStatus(cid,sid,'na'); renderAll(); if(extraRefresh) extraRefresh(); });
   const markSentAfterShare = ()=>{ setMatStatus(cid,sid,'sent'); renderAll(); if(extraRefresh) extraRefresh(); offerMatWhatsApp([{cid,sid}]); };
-  if(notBtn) notBtn.addEventListener('click',e=>{ e.stopPropagation(); openSharePicker('notation', sid, markSentAfterShare); });
-  if(recBtn) recBtn.addEventListener('click',e=>{ e.stopPropagation(); openSharePicker('recording', sid, markSentAfterShare); });
+  // the same Send class materials pop-up as in the class: notations and recordings by album with their descriptions, several at once
+  if(sendBtn) sendBtn.addEventListener('click',e=>{ e.stopPropagation(); const cl=S.classes.find(x=>x.cid===cid); if(cl) openSendMaterials(cl, sid); });
 }
 function setMatStatus(cid, sid, val){
   const cl=S.classes.find(x=>x.cid===cid); if(!cl) return;
@@ -7782,7 +7781,7 @@ function renderProfile(){
   $('#profClasses').style.display = hist.length?'':'none';
   $('#profOlder').style.display = 'none';
   const prevM = (()=>{ const d = new Date(+CURM.slice(0,4), +CURM.slice(5,7)-2, 1); return d.getFullYear()+'-'+pad(d.getMonth()+1); })();
-  if(profHistFor!==st.id){ profHistFor = st.id; profUpOpen = false; profHistF = ''; profMonthOpen = new Set([CURM, prevM]); profFYOpen = new Set(); }
+  if(profHistFor!==st.id){ profHistFor = st.id; profUpOpen = false; profHistF = ''; profMonthOpen = new Set(); profFYOpen = new Set(); }   // every month starts folded; it opens only when tapped
   const isUp = c=>{ const v = c.att[st.id]; return c.date>=TODAY && v!=='Completed' && v!=='Absent' && !CANC.includes(v); };
   const upcoming = hist.filter(isUp).sort((a,b)=> a.date===b.date ? toMin(a.time)-toMin(b.time) : (a.date<b.date?-1:1));
   const past = hist.filter(c=>!isUp(c));
@@ -11361,8 +11360,9 @@ function joinClasses(){
   return S.classes.filter(c=>{
     if(c.date!==today || !c.time || !/^\d\d:\d\d$/.test(c.time) || !sessionScheduled(c) || c.startedAt) return false;
     const st=toMin(c.time), teach=c.kind!=='own-lesson';
-    if(c.mode==='Online') return (st-nowMin)<=15 && (nowMin-st) <= (teach ? Math.max(10, c.dur||60) : 10);
-    return teach && nowMin>=st && nowMin-st <= (c.dur||60);       // offline: only from the class time, to start it
+    // a teaching class stays on the Now card until 15 minutes after its scheduled end
+    if(c.mode==='Online') return (st-nowMin)<=15 && (nowMin-st) <= (teach ? (c.dur||60)+15 : 10);
+    return teach && nowMin>=st && nowMin-st <= (c.dur||60)+15;       // offline: only from the class time, to start it
   }).sort((a,b)=>toMin(a.time)-toMin(b.time));
 }
 // Where "Join" goes: RAGA Shiksha classes open the RAGA Shiksha dashboard; Personal classes and your own lessons open the class link.
@@ -13203,6 +13203,18 @@ function unupdatedClasses(){
   return S.classes.filter(c=>sessionScheduled(c) && classEndDate(c).getTime()<=nowMs)
     .sort((a,b)=> a.date===b.date ? toMin(a.time)-toMin(b.time) : (a.date<b.date?-1:1));
 }
+// Completed classes of students abroad (paid in dollars) where the rupee amount credited was never entered
+function inrMissingClasses(){
+  return S.classes.filter(c=>c.kind!=='own-lesson' && c.studentIds.some(sid=>isUSD(sById(sid)) && c.att[sid]==='Completed' && classINR(c,sid)==null))
+    .sort((a,b)=> a.date===b.date ? toMin(a.time||'00:00')-toMin(b.time||'00:00') : (a.date<b.date?-1:1));
+}
+function inrMissingNames(c){ return c.studentIds.filter(sid=>isUSD(sById(sid)) && c.att[sid]==='Completed' && classINR(c,sid)==null).map(firstName).join(' & '); }
+function inrMissingItemHTML(c){
+  return '<div class="unupd-item" data-unupd="'+c.cid+'" role="button" tabindex="0">'+
+    '<div class="when"><b>'+esc(fmtD(c.date))+'</b><span class="num">'+classTimeRange12(c)+'</span></div>'+
+    '<div class="who"><b>'+esc(inrMissingNames(c))+'</b></div><span class="go">Add \u20b9 \u203a</span></div>';
+}
+var huInrAll=false;
 function classTimeRange12(c){
   const e=toMin(c.time)+(c.dur||60);
   return fmtTime12(c.time)+' – '+fmtTime12(pad(Math.floor(e/60)%24)+':'+pad(e%60));
@@ -13543,13 +13555,13 @@ function reminderState(){
   const needCount = dow!==1 ? studentsNeedingSchedule(mon0).length : 0; // quiet Mon only; visible Tue through Sun
   const needUrgent = dow===5||dow===6||dow===0; // Fri, Sat, Sun
   const matP = materialPending();
-  return {t,tm,un,bOver,needCount,needUrgent,matP,rsTodo:ragaSiteTodo(),rsNo:ragaSiteNoCredit()};
+  return {t,tm,un,inr:inrMissingClasses(),bOver,needCount,needUrgent,matP,rsTodo:ragaSiteTodo(),rsNo:ragaSiteNoCredit()};
 }
 // Number on the Dashboard's Heads Up button: how many kinds of thing currently need attention.
 function renderHeadsUpBtn(){
   const b=$('#headsUpCount'); if(!b) return;
   const r=reminderState();
-  const n=(syncAlerts().length?1:0)+(r.un.length?1:0)+(r.bOver?1:0)+(r.needCount?1:0)+((r.matP.overdue||r.matP.today)?1:0)+((r.rsTodo.length||r.rsNo.length)?1:0);
+  const n=(syncAlerts().length?1:0)+(r.un.length?1:0)+(r.inr.length?1:0)+(r.bOver?1:0)+(r.needCount?1:0)+((r.matP.overdue||r.matP.today)?1:0)+((r.rsTodo.length||r.rsNo.length)?1:0);
   b.style.display = n ? '' : 'none';
   b.textContent = n;
 }
@@ -13601,8 +13613,8 @@ function hmOpen(btn){
 { const _cmHm = closeModal; closeModal = function(id){ if(id==='m-reminder') hmClose(); return _cmHm.apply(this, arguments); }; }
 function fillReminder(manual){
   try{ const q = $('#remQuiet'); if(q){ const pend = huKeys().some(k=>!k.startsWith('day:')); q.style.display = pend && huQuietDay()!==TODAY ? '' : 'none'; } }catch(e){}
-  const {t,tm,un,bOver,needCount,needUrgent,matP,rsTodo,rsNo} = reminderState();
-  const nothing = !syncAlerts().length && !earlyClasses().length && !t.length && !tm.length && !bOver && !needCount && !matP.today && !matP.overdue && !un.length && !rsTodo.length && !rsNo.length;
+  const {t,tm,un,inr,bOver,needCount,needUrgent,matP,rsTodo,rsNo} = reminderState();
+  const nothing = !syncAlerts().length && !earlyClasses().length && !t.length && !tm.length && !bOver && !needCount && !matP.today && !matP.overdue && !un.length && !inr.length && !rsTodo.length && !rsNo.length;
   if(nothing && !manual) return false;
   $('#remSub').textContent = fmtDFull(TODAY);
   const item = c => '<div class="rem-item rem-cls"><span class="t">'+fmtTime12(c.time)+'</span>'+
@@ -13612,7 +13624,7 @@ function fillReminder(manual){
   let html='';
   if(driveCfg() && !driveSyncedThisSession && !startupHeadsUpPending)
     html += '<div class="rem-item" style="border-color:var(--gold)"><span class="t i">&#9888;</span><span><b>Not synced with Drive yet</b> \u2014 these entries may be out of date.</span><button type="button" class="btn tiny" id="remSyncNow" style="margin-left:auto">Sync now</button></div>';
-  if(manual && !un.length && !bOver && !needCount && !matP.today && !matP.overdue && !rsTodo.length && !rsNo.length)
+  if(manual && !un.length && !inr.length && !bOver && !needCount && !matP.today && !matP.overdue && !rsTodo.length && !rsNo.length)
     html += '<div class="rem-item" style="border-color:var(--green)"><span class="t i">&#10003;</span><span><b>All clear</b> \u2014 nothing pending right now.</span></div>';
   // Order: what is happening soonest first, then housekeeping, then website scheduling, then the occasional extras.
   if(syncAlerts().length) html += remHead('Sync needs attention','var(--red)')+'<div class="rem-list">'+syncAlertsHTML()+'</div>';
@@ -13626,6 +13638,13 @@ function fillReminder(manual){
     html += remHead('Status not updated \u2014 '+un.length+' class'+(un.length===1?'':'es'),'var(--red)')+
       '<div class="rem-list" id="remUnupd">'+shown.map(c=>unupdatedItemHTML(c)).join('')+'</div>'+
       '<button type="button" class="btn tiny" id="remUnupdAll" style="margin-bottom:4px">'+(un.length>shown.length ? '+ '+(un.length-shown.length)+' more \u2014 view all &amp; ' : '')+'Update in bulk</button>';
+  }
+  if(inr.length){
+    const shown = huInrAll ? inr : inr.slice(0,4);
+    html += remHead('Rupee amount not updated \u2014 '+inr.length+' class'+(inr.length===1?'':'es'),'var(--red)')+
+      '<div style="color:var(--muted);font-size:.8rem;line-height:1.35;margin:-2px 0 8px">The rupee amount credited has not been entered for these completed classes, so they are not counted in your earnings yet.</div>'+
+      '<div class="rem-list" id="remInr">'+shown.map(inrMissingItemHTML).join('')+'</div>'+
+      (inr.length>4 ? '<button type="button" class="btn tiny" id="remInrMore" style="margin-bottom:4px">'+(huInrAll ? 'Show fewer' : '+ '+(inr.length-4)+' more')+'</button>' : '');
   }
   const mats=(matP.overdue||matP.today) ? materialPendingByStudent() : [];
   if(mats.length){
@@ -13660,6 +13679,7 @@ function fillReminder(manual){
   if(un.length){
     wireUnupdatedItems($('#remBody'));
     const ga=$('#remUnupdAll'); if(ga) ga.addEventListener('click',openUnupdatedList);
+    const gi=$('#remInrMore'); if(gi) gi.addEventListener('click',()=>{ huInrAll=!huInrAll; fillReminder(true); });
     unupdatedMarkSeen(un.map(c=>c.cid));
   }
   const rb=$('#remBody');
@@ -19127,6 +19147,7 @@ function huKeys(){
   try{ syncAlerts().forEach(a=>k.push('sync:'+a.k)); }catch(e){}
   try{ earlyClasses().forEach(c=>k.push('early:'+c.cid)); }catch(e){}
   r.un.forEach(c=>k.push('un:'+c.cid));
+  r.inr.forEach(c=>k.push('inr:'+c.cid));
   if(r.bOver) k.push('backup:'+TODAY);
   if(r.needCount) k.push('need:'+mondayOf(0));
   S.classes.forEach(c=>c.studentIds.forEach(sid=>{ if(c.att[sid]==='Completed' && !matStatus(c,sid) && c.date<=TODAY && sById(sid)) k.push('mat:'+c.cid+'|'+sid); }));
@@ -19602,12 +19623,12 @@ function recGroupHTML(recs, o){
     return '<div class="rg-row">'+play+'<button type="button" class="rg-open" data-rgopen="'+r.id+'" title="Open this recording">'+main+'</button>'+(o.unlink ? '<button type="button" class="lk-x" data-rgx="'+r.id+'" title="Unlink from this class">&#10005;</button>' : '')+seek+'</div>';
   };
   const sorted = recs.slice().sort((a,b)=>(a.title||'').localeCompare(b.title||'', undefined, {numeric:true}) || (a.createdAt||0)-(b.createdAt||0));
-  if(o.flat || (!o.check && !sorted.some(r=>r.albumId && (S.recordingAlbums||[]).some(a=>a.id===r.albumId)))) return '<div class="rg-list">'+sorted.map(row).join('')+'</div>';
+  if(o.flat || !sorted.some(r=>r.albumId && (S.recordingAlbums||[]).some(a=>a.id===r.albumId))) return '<div class="rg-list">'+sorted.map(row).join('')+'</div>';
   const groups = new Map();
   sorted.forEach(r=>{ const a = r.albumId && (S.recordingAlbums||[]).find(x=>x.id===r.albumId); const k = a ? a.id : ''; if(!groups.has(k)) groups.set(k, {a, recs:[]}); groups.get(k).recs.push(r); });
   const keys = [...groups.keys()].sort((x,y)=>(x?0:1)-(y?0:1) || ((groups.get(x).a||{}).name||'').localeCompare((groups.get(y).a||{}).name||''));
   return keys.map(k=>{ const g = groups.get(k), allOn = o.check && g.recs.every(o.check);
-    return '<div class="rg-alb"><div class="rg-ah">'+(o.check ? '<label class="rg-all" title="Tick or untick every recording in this group"><input type="checkbox" data-smalb="'+(k||'-')+'"'+(allOn?' checked':'')+'> All</label>' : '')+
+    return '<div class="rg-alb"><div class="rg-ah">'+(o.check ? '<label class="rg-all" title="Tick or untick every recording in this group"><input type="checkbox" data-smalb="'+(o.grp ? o.grp+'|' : '')+(k||'-')+'"'+(allOn?' checked':'')+'> All</label>' : '')+
       '<span class="rg-at"><b>'+(g.a ? '&#128193; '+esc(g.a.name) : 'Not in an album')+'</b>'+(g.a && g.a.description ? '<small>'+esc(g.a.description)+'</small>' : '')+'</span><span class="rg-n">'+g.recs.length+'</span></div>'+
       '<div class="rg-list">'+g.recs.map(row).join('')+'</div></div>'; }).join('');
 }
@@ -19704,7 +19725,7 @@ function askSent(todo, what){
   openModal('m-asksent');
 }
 $('#asYes').addEventListener('click', ()=>{ const t = asTodo; asTodo = null; closeModal('m-asksent'); if(!t) return;
-  t.forEach(x=>setMatStatus(x.c.cid, x.sid, 'sent')); renderAll();
+  t.forEach(x=>setMatStatus(x.c.cid, x.sid, 'sent')); renderAll(); try{ if($('#m-allcompleted').classList.contains('open')) renderAllCompletedList(); }catch(e){}
   t.forEach(x=>{ if(editingClassId===x.c.cid && $('#m-class').classList.contains('open')){ const g = $('#m-class [data-matgroup="'+x.sid+'"]'); if(g){ g.dataset.selected = 'sent'; g.querySelectorAll('[data-matval]').forEach(b=>b.classList.toggle('on', b.dataset.matval==='sent')); } } });
   try{ const oc = S.classes.find(x=>x.cid===editingClassId); if(oc && $('#m-class').classList.contains('open')) renderClsRecs(oc); }catch(e){}
   toast('Material marked sent — '+[...new Set(t.map(x=>firstName(x.sid)))].join(' & ')); });
@@ -20066,9 +20087,10 @@ async function smHandleAt(path, create){   // 'Sub/Name.mp3' inside the chosen f
   for(let i=0;i<parts.length-1;i++) d = await d.getDirectoryHandle(parts[i], {create:!!create});
   return d.getFileHandle(parts[parts.length-1], {create:!!create});
 }
-function smTodo(c){ const out=[]; c.studentIds.forEach(sid=>{ const m = matStatus(c,sid); if(c.att[sid]==='Completed' && m!=='sent' && m!=='na') out.push(sid); }); return out; }
-function openSendMaterials(c){
-  smClass = c; smBatch = 0; smBlobs = new Map(); smSizes = new Map(); smSkip = new Set(); smSheetDone = false; smSheetHide(); smFolderInfo = new Map(); smNames = new Map(); smAddOpen = false; smAddSel = new Set(); smAddQ = '';
+function smTodo(c){ const out=[]; c.studentIds.forEach(sid=>{ if(smOnlySid && sid!==smOnlySid) return; const m = matStatus(c,sid); if(c.att[sid]==='Completed' && m!=='sent' && m!=='na') out.push(sid); }); return out; }
+var smOnlySid = null;   // opened from one student's row in a class list: only that student is asked about
+function openSendMaterials(c, onlySid){
+  smOnlySid = onlySid || null; smClass = c; smBatch = 0; smBlobs = new Map(); smSizes = new Map(); smSkip = new Set(); smSheetDone = false; smSheetHide(); smFolderInfo = new Map(); smNames = new Map(); smAddOpen = false; smAddSel = new Set(); smAddQ = '';
   smItems = [];
   smPieces(c).forEach(n=>smItems.push({key:'n:'+n.id, kind:'not', obj:n, on:false, off:!n.hasPdf}));
   smDirect(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'class', obj:r, on:true}));
@@ -20089,9 +20111,9 @@ function smRender(){
   const pids = [...new Set(pc.map(x=>x.obj.linkedNotationId))], pieceName = pids.length===1 ? notById(pids[0]).title : 'these notations';
   $('#smBody').innerHTML =
     (nots.length ? '<div class="sm-sect"><div class="sm-h">Notation</div>'+nots.map(nrow).join('')+'</div>' : '')+
-    (cls.length ? '<div class="sm-sect"><div class="sm-h">Recordings from this class</div>'+recGroupHTML(cls.map(x=>x.obj), {flat:true, check:on, tag:smRecTag})+'</div>' : '')+
+    (cls.length ? '<div class="sm-sect"><div class="sm-h">Recordings from this class</div>'+recGroupHTML(cls.map(x=>x.obj), {grp:'class', check:on, tag:smRecTag})+'</div>' : '')+
     (pc.length ? '<div class="sm-sect"><div class="sm-h">Other recordings of '+esc(pieceName)+' <span class="sm-hn">'+pc.length+'</span></div>'+recGroupHTML(pc.map(x=>x.obj), {check:on, tag:smRecTag})+'</div>' : '')+
-    (ex.length ? '<div class="sm-sect"><div class="sm-h">Added for this send <span class="sm-hn">not linked to the class</span></div>'+exN.map(nrow).join('')+(exR.length ? recGroupHTML(exR.map(x=>x.obj), {flat:true, check:on, tag:smRecTag}) : '')+'</div>' : '')+
+    (ex.length ? '<div class="sm-sect"><div class="sm-h">Added for this send <span class="sm-hn">not linked to the class</span></div>'+exN.map(nrow).join('')+(exR.length ? recGroupHTML(exR.map(x=>x.obj), {grp:'extra', check:on, tag:smRecTag}) : '')+'</div>' : '')+
     (!it.length ? '<div class="nv-empty">Nothing linked to this class yet. Use &ldquo;Add other files to this send&rdquo; below.</div>' : '');
   smUpdateBtns();
 }
@@ -20113,8 +20135,9 @@ $('#smBody').addEventListener('click', e=>{
   if(rm){ e.preventDefault(); e.stopPropagation(); const k = rm.dataset.smremove; smItems = smItems.filter(x=>x.key!==k); smBlobs.delete(k); smBatch = 0; smSkip = new Set(); smSheetDone = false; smRender(); smAddRender(); return; }
   const f = e.target.closest('[data-smforget]'); if(!f) return; e.preventDefault(); e.stopPropagation(); const all = smRecAll(); delete all[f.dataset.smforget]; smRecSave(all); smRender(); });
 $('#smBody').addEventListener('change', e=>{
-  const ak = e.target.dataset.smalb;
-  if(ak){ const ids = smItems.filter(x=>x.group==='piece' && (x.obj.albumId && (S.recordingAlbums||[]).some(a=>a.id===x.obj.albumId) ? x.obj.albumId : '-')===ak); ids.forEach(x=>{ x.on = e.target.checked; if(x.on) smFetch(x); }); smBatch = 0; smSkip = new Set(); smSheetDone = false; smRender(); return; }
+  const ak0 = e.target.dataset.smalb;
+  if(ak0){ const gp = ak0.includes('|') ? ak0.split('|')[0] : 'piece', ak = ak0.includes('|') ? ak0.split('|').slice(1).join('|') : ak0;
+    const ids = smItems.filter(x=>x.group===gp && (x.obj.albumId && (S.recordingAlbums||[]).some(a=>a.id===x.obj.albumId) ? x.obj.albumId : '-')===ak); ids.forEach(x=>{ x.on = e.target.checked; if(x.on) smFetch(x); }); smBatch = 0; smSkip = new Set(); smSheetDone = false; smRender(); return; }
   const k = e.target.dataset.smk; if(!k) return; const it = smItems.find(x=>x.key===k); it.on = e.target.checked; smBatch = 0; smSkip = new Set(); smSheetDone = false; if(it.on) smFetch(it); smUpdateBtns(); });
 
 function smPick(){ return smChosen().filter(x=>!smSkip.has(x.key)); }
