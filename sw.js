@@ -1,12 +1,12 @@
-const CACHE_NAME = 'raga-v20261218r';
+const CACHE_NAME = 'raga-v20261219a';
 // the tala hand pictures (img/hand/): clap, finger, wave and palm frames
 const HAND_FRAMES = [];
 (function(){
   const pad = n => String(n).padStart(2,'0');
-  for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand/h_'+pad(i)+'.webp');
-  ['little','ring','middle','index','thumb'].forEach(f=>{ for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand/g_'+f+'_'+pad(i)+'.webp'); });
-  for(let i=0;i<24;i++){ HAND_FRAMES.push('./img/hand/wu_'+pad(i)+'.webp'); HAND_FRAMES.push('./img/hand/wd_'+pad(i)+'.webp'); }
-  for(let i=0;i<8;i++) HAND_FRAMES.push('./img/hand/pb_'+pad(i)+'.webp');
+  for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand2/h_'+pad(i)+'.webp');
+  ['little','ring','middle','index','thumb'].forEach(f=>{ for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand2/g_'+f+'_'+pad(i)+'.webp'); });
+  for(let i=0;i<24;i++){ HAND_FRAMES.push('./img/hand2/wu_'+pad(i)+'.webp'); HAND_FRAMES.push('./img/hand2/wd_'+pad(i)+'.webp'); }
+  for(let i=0;i<8;i++) HAND_FRAMES.push('./img/hand2/pb_'+pad(i)+'.webp');
 })();
 const PRECACHE_URLS = [
   './',
