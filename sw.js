@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raga-v20261218f';
+const CACHE_NAME = 'raga-v20261218g';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -9,6 +9,9 @@ const PRECACHE_URLS = [
   './raga-app-512-maskable.png',
   './raga-app-180.png',
   './raga-app-64.png',
+  './img/snd-classic-v1.webp',
+  './img/snd-manjira-v1.webp',
+  './img/snd-mridangam-v1.webp',
   './audio/manjira-closed-v2.mp3',
   './audio/manjira-open-v2.mp3',
   './audio/mridangam-b-v1.mp3',
