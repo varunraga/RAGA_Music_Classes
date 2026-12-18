@@ -3753,13 +3753,14 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
-          <div class="rinfo"><b>Repertoire</b><span>Notations each student has been taught, with their stage and dates</span></div>
-          <div class="rfilters"><select id="rRepStudent" aria-label="Student"></select></div>
+          <div class="rinfo"><b>Repertoire</b><span>Teaching: notations each student has been taught, with stage and dates. My Lessons: what you have learnt from your Gurus</span></div>
+          <div class="rfilters"><select id="rRepSrc" aria-label="Teaching or My Lessons"><option value="teaching">Teaching</option><option value="own-practice">My Lessons</option></select><select id="rRepStudent" aria-label="Student"></select></div>
           <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="repertoire">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="repertoire">&#128196; PDF</button></span></span></div>
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>
-          <div class="rinfo"><b>Material link check</b><span>Classes, notations and recordings: what is linked, what is not and what is fully linked (as in the Links pop-ups), and the notations you teach most</span></div>
+          <div class="rinfo"><b>Material link check</b><span>Classes, notations and recordings: what is linked, what is not and what is fully linked (as in the Links pop-ups), and the notations you teach most (Teaching)</span></div>
+          <div class="rfilters"><select id="rLibSrc" aria-label="Teaching or My Lessons"><option value="teaching">Teaching</option><option value="own-practice">My Lessons</option></select></div>
           <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="libcheck">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="libcheck">&#128196; PDF</button></span></span></div>
         </div>
         <div class="rep-group">Money</div>
@@ -12694,7 +12695,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-reportpdf]'); if(!b) return;
   const k=b.dataset.reportpdf;
   if(k==='statement'){ const st=sById($('#rStmtStudent').value); if(!st){ toast('Pick a student'); return; } openStatementPDF(st,$('#rStmtMonth').value||'all'); return; }
-  const builders={master:repMaster,classes:repClasses,mylessons:repMyLessons,billing:repBilling,raga:repRaga,fysummary:repFYSummary,monthlyreview:repMirRange,everything:repEverything,repertoire:()=>repRepertoire($('#rRepStudent').value),libcheck:repLibCheck};
+  const builders={master:repMaster,classes:repClasses,mylessons:repMyLessons,billing:repBilling,raga:repRaga,fysummary:repFYSummary,monthlyreview:repMirRange,everything:repEverything,repertoire:()=>($('#rRepSrc').value==='own-practice' ? repMyRepertoire() : repRepertoire($('#rRepStudent').value)),libcheck:()=>repLibCheck($('#rLibSrc').value)};
   const r=builders[k] && builders[k](); if(!r) return;
   showPrintDoc(r.title, reportDocHTML(r), r.file||r.title);
 });
@@ -12715,8 +12716,9 @@ function repEverything(){
   ids.forEach(id=>$('#'+id).value=keep[id]); $('#rMasterArch').checked=keepArch;
   return {name:'raga-complete-export', file:'Complete data export \u2013 '+(fy?per:'All time \u2013 '+fmtDMY(TODAY)), title:'Complete Data Export \u2014 '+per, sheets};
 }
+{ const sync=()=>{ const st=$('#rRepStudent'); if(st) st.style.display = $('#rRepSrc').value==='own-practice' ? 'none' : ''; }; $('#rRepSrc').addEventListener('change',sync); sync(); }
 $$('#view-reports [data-report]').forEach(b=>b.addEventListener('click',()=>{
-  const builders={master:repMaster,classes:repClasses,mylessons:repMyLessons,billing:repBilling,payments:repPayments,raga:repRaga,statement:repStatement,fysummary:repFYSummary,monthlyreview:repMirRange,everything:repEverything,repertoire:()=>repRepertoire($('#rRepStudent').value),libcheck:repLibCheck};
+  const builders={master:repMaster,classes:repClasses,mylessons:repMyLessons,billing:repBilling,payments:repPayments,raga:repRaga,statement:repStatement,fysummary:repFYSummary,monthlyreview:repMirRange,everything:repEverything,repertoire:()=>($('#rRepSrc').value==='own-practice' ? repMyRepertoire() : repRepertoire($('#rRepStudent').value)),libcheck:()=>repLibCheck($('#rLibSrc').value)};
   const r=builders[b.dataset.report]();
   if(r) aoaDownload((r.file||(r.name+'-'+TODAY)).replace(/[\\/:*?"<>|]+/g,'-'), r.title, r.sheets);
 }));
@@ -19281,10 +19283,11 @@ function maSave(again){
 }
 $('#maSave').addEventListener('click', ()=>maSave(false)); $('#maSaveMore').addEventListener('click', ()=>maSave(true)); $('#mrAdd').addEventListener('click', ()=>maOpen(''));
 $('#maDel').addEventListener('click', ()=>{ const en = (S.myRep||[]).find(x=>x.id===mrEditId); if(!en) return; const snap = JSON.parse(JSON.stringify(en)); S.myRep = S.myRep.filter(x=>x.id!==mrEditId); persist(); closeModal('m-myrep-add'); renderMyRep(); undoToast((snap.title||'Item')+' removed', ()=>{ S.myRep.push(snap); persist(); try{ renderMyRep(); }catch(x){} }); });
-$('#mrPdf').addEventListener('click', ()=>{ const items = myRepItems().sort((a,b)=>repTypeRank(a.type)-repTypeRank(b.type) || (a.title||'').localeCompare(b.title||'')); if(!items.length){ toast('Nothing in my repertoire yet'); return; }
+function repMyRepertoire(){ const items = myRepItems().sort((a,b)=>repTypeRank(a.type)-repTypeRank(b.type) || (a.title||'').localeCompare(b.title||'')); if(!items.length){ toast('Nothing in my repertoire yet'); return null; }
   const aoa = [['Type','Notation','Raga','Guru','Last lesson','Earlier lessons']].concat(items.map(it=>[it.type, it.title, it.raga, it.guru, it.last ? fmtDMY(it.last) : '', it.earlier ? ['Yes', it.earlier.when].filter(Boolean).join(' \u00b7 ') : '']));
   const r = {name:'myrepertoire', file:'My repertoire \u2013 '+fmtDMY(TODAY), title:'My repertoire', sheets:[{name:'My repertoire', title:'My repertoire \u2014 '+items.length+' item'+(items.length===1?'':'s'), aoa}]};
-  showPrintDoc(r.title, reportDocHTML(r), r.file); });
+  return r; }
+$('#mrPdf').addEventListener('click', ()=>{ const r=repMyRepertoire(); if(r) showPrintDoc(r.title, reportDocHTML(r), r.file); });
 
 // ---- Repertoire report (Reports and the profile) ----
 function repRepertoire(sid){
@@ -19907,7 +19910,7 @@ $('#libCheck').addEventListener('click', e=>{
   if(k==='rec'){ openLinksManager(null, notSourceFilter || 'teaching', 'rec'); lkLinkF = 'nocomp'; renderLinksManager(); return; }
 });
 { const _rn = renderNotationList; renderNotationList = function(){ _rn.apply(this, arguments); try{ renderLibCheck(); }catch(e){} }; }
-function repLibCheck(){
+function repLibCheck(only){
   const who = c=> c.kind==='own-lesson' ? 'My lesson'+(c.withWhom?' with '+c.withWhom:'') : c.studentIds.map(s=>(sById(s)||{}).name||'').filter(Boolean).join(', ');
   const cnt = {}; S.classes.forEach(c=>{ if(c.kind==='own-lesson') return; const done = c.studentIds.filter(s=>c.att[s]==='Completed'); if(!done.length) return;
     lnkLinked(c).forEach(id=>{ const o = cnt[id] || (cnt[id] = {sids:new Set(), n:0, last:''}); o.n++; done.forEach(s=>o.sids.add(s)); if(c.date>o.last) o.last = c.date; }); });
@@ -19915,7 +19918,7 @@ function repLibCheck(){
   const sum = [], sheets = [];
   const SRC = [['teaching','Teaching','students'],['own-practice','My Lessons','Gurus']];
   const label = {none:'Nothing linked', norec:'Needs a recording', full:'Fully linked'};
-  SRC.forEach(([src, lbl, whoLbl])=>{
+  SRC.filter(x=>!only||x[0]===only).forEach(([src, lbl, whoLbl])=>{
     const own = src==='own-practice', unit = own ? 'lesson' : 'class', units = own ? 'lessons' : 'classes';
     const recs = recActive().filter(r=>(r.source||'teaching')===src);
     const byC = {}, byN = {};
@@ -19950,8 +19953,9 @@ function repLibCheck(){
     ['Nothing linked','Needs a notation','Needs a '+unit,'Fully linked'].forEach(k=>sum.push([lbl, 'Recordings', k, n(rs2,x=>x===k)]));
   });
   sheets.unshift({name:'Summary', title:'Summary \u2014 how many classes, notations and recordings are linked, not linked and fully linked', aoa:[['Section','Material','State','Count']].concat(sum)});
-  sheets.push({name:'Most taught', title:'Notations you teach most (by number of students)', aoa:[['Notation','Type','Raga','Students','Classes','Last taught']].concat(most.map(x=>[x.n.title, x.n.type||'', x.n.raga||'', x.o.sids.size, x.o.n, fmtDMY(x.o.last)]))});
-  return {name:'libcheck', file:'Material link check \u2013 '+fmtDMY(TODAY), title:'Material link check', sheets};
+  if(only!=='own-practice') sheets.push({name:'Most taught', title:'Notations you teach most (by number of students)', aoa:[['Notation','Type','Raga','Students','Classes','Last taught']].concat(most.map(x=>[x.n.title, x.n.type||'', x.n.raga||'', x.o.sids.size, x.o.n, fmtDMY(x.o.last)]))});
+  const tag = only ? (only==='own-practice' ? 'My Lessons' : 'Teaching') : '';
+  return {name:'libcheck', file:'Material link check'+(tag?' '+tag:'')+' \u2013 '+fmtDMY(TODAY), title:'Material link check'+(tag?' \u2014 '+tag:''), sheets};
 }
 
 /* class pop-up: mark a linked notation learnt for the class's students */
