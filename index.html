@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13v -->
+<!-- Build: 2027-01-13w -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -840,6 +840,9 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .cls-notchip button{font:inherit;font-size:.78rem;font-weight:700;border:none;background:none;color:var(--gold-ink);padding:3px 4px 3px 10px;cursor:pointer}
   .cls-notchip button+button{padding:3px 9px 3px 5px;font-weight:800}
   /* Repertoire */
+  .rep-mrsel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line-soft)}
+  .rep-mrsel .rsb-n{font-weight:800;font-size:.86rem;margin-right:auto}
+  .rep-mrsel .rsb-note{flex-basis:100%;font-size:.74rem;color:var(--muted)}
   .rep-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px 0}
   .rep-bar:empty{display:none}
   .rep-chip{font:inherit;font-size:.78rem;font-weight:700;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
@@ -2597,6 +2600,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .lk-new .lk-sug-t{color:#2E7D32} .lk-new i{font-style:normal;font-size:.68rem;color:var(--muted);font-weight:600}
   [data-theme="dark"] .lk-new{border-color:#66BB6A} [data-theme="dark"] .lk-new .lk-sug-t{color:#81C784}
   .lk-recn{font-size:.72rem;font-weight:700;color:var(--gold-ink)}
+  .lk-recdet{flex:1 0 100%;margin:4px 0 0}
   .lk-seg button{font-size:.84rem}
   #m-links.lk-recview .lk-filters .lkw-student,#m-links.lk-recview .lk-filters .lkw-month,#m-links.lk-recview .lk-filters .lkw-status{display:none}
   #m-links.lk-recview #lkCleanBtn,#m-links.lk-recview #lkAssistBtn{display:none!important}
@@ -3857,6 +3861,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           <div class="not-toolbar lib-bar">
             <input id="notSearch" class="search-input" aria-label="Search notations" placeholder="Search title, raga, tala, composer, lyrics…" title="Tip: press and hold a notation to select several">
             <button type="button" class="lib-tbtn" id="btnAddNotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add<span class="lt-long"> notation</span></button>
+            <button type="button" class="lib-tbtn" style="display:none" id="notMyRepBtn" title="Everything I have learnt from my Gurus">My repertoire</button>
             <button type="button" class="lib-tbtn" id="notLinksBtn" title="Links: which classes each notation was taught in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Links<span class="lt-long"> to classes</span><span class="lk-badge" id="notLinksBadge"></span></button>
             <button type="button" class="lib-tbtn" style="display:none" id="notSelectBtn" title="Tick several notations — or press and hold any one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select<span class="lt-long"> many</span></button>
             <span class="row-more lib-filter-wrap"><button type="button" class="lib-tbtn" id="notFilterBtn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<span class="lt-long"> &amp; sort</span> <span id="notFilterCount"></span></button>
@@ -4643,6 +4648,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <button type="button" class="nv-btn tb-btn" id="libActNewNot" disabled style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New notation</button>
     <button type="button" class="nv-btn tb-btn" id="libActLinkCls" disabled style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Link to class</button>
     <button type="button" class="nv-btn tb-btn" id="libActAlbum" disabled style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>Move to album</button>
+    <button type="button" class="nv-btn tb-btn" id="libActEarlier" disabled>Earlier classes</button>
     <button type="button" class="nv-btn tb-btn tb-danger" id="libActDelete" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Delete</button>
   </div>
   <div class="row" id="libEnhanceRow" style="display:none">
@@ -4650,6 +4656,46 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <span class="tp-seg lib-enh-seg"><button type="button" data-bulk-preset="natural">Natural</button><button type="button" data-bulk-preset="clear">Clear</button><button type="button" data-bulk-preset="warm">Warm</button></span>
   </div>
   <div class="row" id="libSelStatusRow" style="display:none"><span class="tiny" id="libSelStatus" style="color:var(--muted)"></span></div>
+</div>
+
+<div class="modal-backdrop" id="m-earlier">
+  <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="erTitle" style="max-width:460px">
+    <div class="nf-head"><h3 id="erTitle">Earlier classes</h3><div class="nf-sub" id="erSub"></div></div>
+    <section class="nv-card nf-card">
+      <div class="nf-grid">
+        <div class="field nf-full"><label for="erWhen">Roughly when (optional)</label><input id="erWhen" autocomplete="off"></div>
+        <div class="field nf-full"><label for="erWho" id="erWhoLbl">Student (optional)</label><input id="erWho" autocomplete="off"></div>
+      </div>
+      <div class="nf-note">These were taught or learnt in earlier classes, from before the app, so there is no class to link. They count as linked and stay out of the not-linked lists.</div>
+    </section>
+    <div class="modal-foot"><button class="btn" id="erClear" style="display:none;color:var(--red)">Remove mark</button><div class="right"><button class="btn" data-close="m-earlier">Cancel</button><button class="btn gold" id="erSave">Save</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-myrep">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mrTitle" style="max-width:640px">
+    <h3 id="mrTitle">My repertoire</h3><div class="sub" id="mrSub"></div>
+    <div class="rep-bar" id="mrBar" style="padding:8px 0 0"></div>
+    <div id="mrList" style="margin:10px 0;max-height:46vh;overflow-y:auto"></div>
+    <div class="rep-mrsel" id="mrSelBar" style="display:none"></div>
+    <div class="modal-foot"><button class="btn" id="mrPdf">PDF</button><div class="right"><button class="btn" id="mrAdd">Add to my repertoire</button><button class="btn" data-close="m-myrep">Close</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-myrep-add">
+  <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="maTitle" style="max-width:520px">
+    <div class="nf-head"><h3 id="maTitle">Add to my repertoire</h3></div>
+    <section class="nv-card nf-card">
+      <div class="nf-grid">
+        <div class="field nf-full"><label for="maName">Name</label><input id="maName" autocomplete="off"></div>
+        <div class="field"><label for="maType">Type</label><select id="maType"></select></div>
+        <div class="field"><label for="maRaga">Raga</label><input id="maRaga" list="dlRaga" placeholder="optional" autocomplete="off"></div>
+        <div class="field nf-full"><label for="maGuru">Guru</label><input id="maGuru" list="dlMrGuru" placeholder="optional" autocomplete="off"><datalist id="dlMrGuru"></datalist></div>
+        <label class="nf-full" id="maLibRow" style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" id="maLib"> Also add it to my Notation library</label>
+      </div>
+    </section>
+    <div class="modal-foot"><button class="btn" id="maDel" style="display:none;color:var(--red)">Remove</button><div class="right"><button class="btn" data-close="m-myrep-add">Cancel</button><button class="btn" id="maSaveMore">Add and add another</button><button class="btn gold" id="maSave">Add</button></div></div>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="m-lib-download">
@@ -5953,6 +5999,7 @@ S.recordings ||= []; S.seq.rec ||= 1;
 S.recordings.forEach(r=>{ r.raga ||= ''; r.tala ||= ''; r.composer ||= ''; });
 S.talaPatterns ||= []; S.seq.tala ||= 1;
 S.recordingAlbums ||= [];
+S.myRep ||= [];
 S.meta.weekSkip ||= {};
 S.classes.forEach(cl=>cl.mat ||= {});
 // fees are stamped once the fee rules further down have loaded (calling it this early could stop the app from starting)
@@ -13863,6 +13910,7 @@ function libUpdateBar(){
   enh.disabled = !n || libEnhanceBusy;
   const albBtn=$('#libActAlbum'); albBtn.style.display = isRec ? '' : 'none'; albBtn.disabled = !n || libEnhanceBusy;
   ['libActLinkNot','libActNewNot','libActLinkCls'].forEach(id=>{ const b=$('#'+id); b.style.display = isRec ? '' : 'none'; b.disabled = !n || libEnhanceBusy; });
+  { const eb = $('#libActEarlier'); eb.disabled = !n || libEnhanceBusy; eb.textContent = earlierLabel(kind==='notation' ? notSourceFilter : recSourceFilter); }
   if(!n) libEnhanceOpen=false;
   enh.classList.toggle('gold', isRec && libEnhanceOpen);
   $('#libEnhanceRow').style.display = (isRec && libEnhanceOpen && n) ? 'flex' : 'none';
@@ -14494,7 +14542,7 @@ $('#fullRestoreFile').addEventListener('change', async ()=>{
 
 let pendingImport=null;
 function normalizeData(d){
-  d.students ||= []; d.classes ||= []; d.payments ||= []; d.withdrawals ||= []; d.notations ||= []; d.recordings ||= []; d.talaPatterns ||= []; d.talaExports ||= []; d.recordingAlbums ||= [];
+  d.students ||= []; d.classes ||= []; d.payments ||= []; d.withdrawals ||= []; d.notations ||= []; d.recordings ||= []; d.talaPatterns ||= []; d.talaExports ||= []; d.recordingAlbums ||= []; d.myRep ||= [];
   d.seq ||= {}; d.seq.stu ||= 1; d.seq.cls ||= 1; d.seq.pay ||= 1; d.seq.wd ||= 1; d.seq.not ||= 1; d.seq.rec ||= 1; d.seq.tala ||= 1; d.seq.talaExport ||= 1;
   d.meta ||= {};
   (d.classes||[]).forEach(cl=>cl.mat ||= {});
@@ -14553,6 +14601,7 @@ function mergeData(inc){
   mergeArr(S.notations, inc.notations, 'id');
   mergeArr(S.recordings, inc.recordings, 'id');
   S.recordingAlbums ||= []; mergeArr(S.recordingAlbums, inc.recordingAlbums, 'id');
+  S.myRep ||= []; mergeArr(S.myRep, inc.myRep, 'id');
   mergeArr(S.talaPatterns, inc.talaPatterns, 'id');
   mergeArr(S.talaExports, inc.talaExports, 'id');
   ['stu','cls','pay','wd','not','rec','tala','talaExport'].forEach(k=>{ S.seq[k]=Math.max(S.seq[k]||1,(inc.seq&&inc.seq[k])||1); });
@@ -14728,7 +14777,7 @@ function canonOf(o){ return canonJSON(JSON.parse(syncJSONOf(o))); }
    accident. Two devices that change DIFFERENT fields of the same class both keep their change. Stamps are written
    centrally when data is saved (by comparing with the previous saved copy), so no edit screen can forget one. */
 var STAMP_SEP='\u001f';
-var STAMP_COLS=[['students','id'],['classes','cid'],['payments','pid'],['withdrawals','wid'],['notations','id'],['recordings','id'],['recordingAlbums','id'],['talaPatterns','id'],['talaExports','id']];
+var STAMP_COLS=[['students','id'],['classes','cid'],['payments','pid'],['withdrawals','wid'],['notations','id'],['recordings','id'],['recordingAlbums','id'],['myRep','id'],['talaPatterns','id'],['talaExports','id']];
 var META_LWW=['tpPrefs','slotFrom','slotTo','slotGap','ragaNextWithdrawOverride','pieceIgnore','libCheckHide'];   // settings that follow the newest change
 var _stampPrev=null, _metaPrev=null, hlcLast=0, clockOffset=0;
 try{ hlcLast=+localStorage.getItem(KEY+'.hlc')||0; clockOffset=+localStorage.getItem(KEY+'.clkoff')||0; }catch(e){}
@@ -17948,13 +17997,21 @@ function renderNotationFilters(){
   notRagaFilter = keep($('#notFilterRaga'), vals('raga'), 'All ragas', notRagaFilter);
   notTalaFilter = keep($('#notFilterTala'), vals('tala'), 'All talas', notTalaFilter);
   notComposerFilter = keep($('#notFilterComposer'), vals('composer'), 'All composers', notComposerFilter);
-  const taughtIds = new Set(); pool.forEach(n=>notTaughtInfo(n.id).forEach(o=>taughtIds.add(o.sid)));
+  const ownSrc = notSourceFilter==='own-practice', taughtIds = new Set(), gurus = new Set();
+  if(ownSrc) pool.forEach(n=>notLessonsInfo(n.id).forEach(l=>{ if(l.withWhom) gurus.add(l.withWhom); }));
+  else pool.forEach(n=>notTaughtInfo(n.id).forEach(o=>taughtIds.add(o.sid)));
   const tsel = $('#notFilterTaught');
   if(tsel){
-    const studs = [...taughtIds].map(sById).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
-    tsel.innerHTML = '<option value="">Any student</option>'+studs.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');
-    if(taughtIds.has(notTaughtFilter)) tsel.value = notTaughtFilter; else { tsel.value=''; notTaughtFilter=''; }
+    if(ownSrc){
+      tsel.innerHTML = '<option value="">Any Guru</option>'+[...gurus].sort().map(g=>'<option value="g:'+esc(g)+'">'+esc(g)+'</option>').join('');
+      if((notTaughtFilter||'').startsWith('g:') && gurus.has(notTaughtFilter.slice(2))) tsel.value = notTaughtFilter; else { tsel.value=''; notTaughtFilter=''; }
+    } else {
+      const studs = [...taughtIds].map(sById).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
+      tsel.innerHTML = '<option value="">Any student</option>'+studs.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');
+      if(taughtIds.has(notTaughtFilter)) tsel.value = notTaughtFilter; else { tsel.value=''; notTaughtFilter=''; }
+    }
   }
+  const mrb = $('#notMyRepBtn'); if(mrb) mrb.style.display = ownSrc ? '' : 'none';
   $('#notSortBy').value = notSortBy;
   // counts on the library switch
   const cnt = src=>(S.notations||[]).filter(n=>!n.deletedAt && (n.source||'teaching')===src).length;
@@ -17969,7 +18026,7 @@ function matchesNotationFilters(n){
   if(notRagaFilter && n.raga!==notRagaFilter) return false;
   if(notTalaFilter && n.tala!==notTalaFilter) return false;
   if(notComposerFilter && n.composer!==notComposerFilter) return false;
-  if(notTaughtFilter && !notTaughtInfo(n.id).some(o=>o.sid===notTaughtFilter)) return false;
+  if(notTaughtFilter){ if(notTaughtFilter.startsWith('g:')){ const g = notTaughtFilter.slice(2); if(!notLessonsInfo(n.id).some(l=>l.withWhom===g)) return false; } else if(!notTaughtInfo(n.id).some(o=>o.sid===notTaughtFilter)) return false; }
   if(notSearchQuery){
     const q = looseSearchKey(notSearchQuery);
     const hay = looseSearchKey([n.title,n.raga,n.tala,n.composer,n.deity,n.type,n.lyrics,n.meaning].filter(Boolean).join(' '));
@@ -18016,6 +18073,8 @@ function renderNotationList(){
     if((n.lyrics||'').trim()) tags.push('<span class="nt-tag">Lyrics &#10003;</span>');
     if(recCount[n.id]) tags.push('<span class="nt-tag">&#127925; '+recCount[n.id]+' recording'+(recCount[n.id]===1?'':'s')+'</span>');
     if(taught.length) tags.push('<span class="nt-tag taught">Taught to '+taught.length+' &middot; last '+fmtD(taught[0].last)+'</span>');
+    if((n.source||'teaching')==='own-practice'){ const ls = notLessonsInfo(n.id); if(ls.length) tags.push('<span class="nt-tag taught">Lesson &middot; '+fmtD(ls[0].date)+(ls[0].withWhom ? ' &middot; '+esc(ls[0].withWhom) : '')+'</span>'); }
+    if(n.earlier) tags.push('<span class="nt-tag">'+earlierLabel(n.source)+earlierTail(n.earlier)+'</span>');
     card.innerHTML =
       (n.type ? '<div class="not-type-tag">'+esc(n.type)+'</div>' : '') +
       '<div class="not-title">'+esc(n.title||'(untitled)')+'</div>'+
@@ -18039,7 +18098,7 @@ function notMenuHTML(n){
   };
   const b=(act,svg,label,cls)=>'<button type="button"'+(cls?' class="'+cls+'"':'')+' data-notact="'+act+'" data-id="'+n.id+'">'+svg+label+'</button>';
   return '<span class="row-more rec-more"><button type="button" class="rec-more-btn" data-billmore aria-expanded="false" aria-label="More actions" title="More">'+ic.more+'</button><span class="dd-menu">'+
-    (n.hasPdf ? b('openpdf',ic.pdf,'Open PDF') : '')+b('edit',ic.edit,'Edit')+(navigator.share ? b('share',ic.share,'Share') : '')+b('download',ic.dl,'Download')+b('link',ic.cal,'Link to class…')+b('delete',ic.bin,'Delete','dd-danger')+'</span></span>';
+    (n.hasPdf ? b('openpdf',ic.pdf,'Open PDF') : '')+b('edit',ic.edit,'Edit')+(navigator.share ? b('share',ic.share,'Share') : '')+b('download',ic.dl,'Download')+b('link',ic.cal,'Link to class…')+b('earlier',ic.cal,earlierLabel(n.source)+'…')+b('delete',ic.bin,'Delete','dd-danger')+'</span></span>';
 }
 // "Open PDF" from the card's menu: straight into the PDF viewer, without opening the notation first.
 async function notOpenPdfDirect(id){
@@ -18075,6 +18134,7 @@ $('#notationList').addEventListener('click', e=>{
   else if(act==='share') notOpenDlOne(id,'share');
   else if(act==='download') notOpenDlOne(id,'download');
   else if(act==='link') openLinksManager(id);
+  else if(act==='earlier') erOpen('notation',[id]);
   else if(act==='delete'){
     if(!confirm('Delete "'+(n.title||'(untitled)')+'"? It moves to Recently Deleted and is permanently removed after 30 days — restorable any time before that.')) return;
     n.deletedAt = Date.now(); n.updatedAt = n.deletedAt; persist();
@@ -18316,7 +18376,8 @@ function lnkAddResults(){
   let list = lnkTeachingComps().filter(n=>!L.includes(n.id));
   if(q) list = list.filter(n=>looseSearchKey(n.title+' '+(n.raga||'')).includes(q));
   else { const sug = lnkSuggest(c).map(x=>x.id); list = [...sug.map(notById).filter(Boolean), ...list.filter(n=>!sug.includes(n.id))]; }
-  box.innerHTML = list.slice(0,6).map(n=>'<button type="button" data-lkpick="'+c.cid+'|'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('') || '<div class="lk-none">No match</div>';
+  const typed = inp.value.trim(), exact = typed && notActive().some(n=>looseSearchKey(n.title)===looseSearchKey(typed) && (n.source||'teaching')===(c.kind==='own-lesson'?'own-practice':'teaching'));
+  box.innerHTML = list.slice(0,6).map(n=>'<button type="button" data-lkpick="'+c.cid+'|'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('') + (typed && !exact ? '<button type="button" data-lknewname="'+c.cid+'"><b>+ New notation: '+esc(typed)+'</b></button>' : '') || '<div class="lk-none">No match</div>';
 }
 var lkHdrT = 0;
 function lkHdrSoon(){ clearTimeout(lkHdrT); lkHdrT = setTimeout(()=>{ try{ if(!$('#m-links').classList.contains('open')) return;
@@ -18358,19 +18419,19 @@ function renderLinksManager(){
       lnkSugFor(c).forEach(x=>{ (sugg[x.id] ||= []).push({c, why:x.why}); });
     });
     const RMc = lkRecMaps(), qn = looseSearchKey($('#lkSearch').value), allComps = lnkTeachingComps();
-    const comps = allComps.filter(n=>(!comp || n.id===comp) && (!lkLinkF || lkState((linked[n.id]||[]).length>0, RMc.byN[n.id]||0)===lkLinkF) && (!qn || looseSearchKey([n.title, n.raga, n.type, n.composer].join(' ')).includes(qn))).sort((a,b)=>(a.title||'').localeCompare(b.title||''));
-    $('#lkCount').textContent = comps.length+' of '+allComps.length+' notation'+(allComps.length===1?'':'s')+' · '+allComps.filter(n=>lkState((linked[n.id]||[]).length>0, RMc.byN[n.id]||0)==='full').length+' fully linked';
+    const comps = allComps.filter(n=>(!comp || n.id===comp) && (!lkLinkF || lkState(((linked[n.id]||[]).length>0 || !!n.earlier), RMc.byN[n.id]||0)===lkLinkF) && (!qn || looseSearchKey([n.title, n.raga, n.type, n.composer].join(' ')).includes(qn))).sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+    $('#lkCount').textContent = comps.length+' of '+allComps.length+' notation'+(allComps.length===1?'':'s')+' · '+allComps.filter(n=>lkState(((linked[n.id]||[]).length>0 || !!n.earlier), RMc.byN[n.id]||0)==='full').length+' fully linked';
     el.innerHTML = comps.map(n=>{
       const id = n.id, cs = linked[id]||[], sg = sugg[id]||[], au = cs.filter(c=>lnkIsAuto(c,id)).length;
       const row = (c, auto)=>'<div class="lk-grow'+(auto?' auto':'')+'"><div class="lk-grow-main"><div class="lk-meta">'+lnkClassMeta(c)+(auto?' <span class="lk-auto" title="'+esc(lnkWhy(c,id))+'">auto</span>':'')+'</div>'+lnkTopicHTML(c)+'</div>'+
         '<span class="lk-gacts">'+(auto?'<button type="button" class="lk-ok" data-lkok="'+c.cid+'|'+id+'" title="Looks right — keep it">&#10003;</button>':'')+'<button type="button" class="lk-x" data-lkx="'+c.cid+'|'+id+'" title="Remove this link">&#10005;</button></span></div>';
       const srow = x=>'<div class="lk-grow sug"><div class="lk-grow-main"><div class="lk-meta">'+lnkClassMeta(x.c)+' <span class="lk-sugtag">suggested</span></div>'+lnkTopicHTML(x.c)+'<div class="lk-sugwhy">'+esc(x.why)+'</div></div>'+
         '<span class="lk-gacts"><button type="button" class="lk-linkbtn" data-lksug="'+x.c.cid+'|'+id+'">Link</button><button type="button" class="lk-x" data-lksugx="'+x.c.cid+'|'+id+'" title="Not this">&#10005;</button></span></div>';
-      return '<div class="lk-group'+(!cs.length&&!sg.length?' empty':'')+'"><div class="lk-ghead"><button type="button" class="lk-gtitle" data-opennot="'+id+'">'+esc(n.title)+'</button><span class="lk-gsub">'+[n.type,n.raga].filter(Boolean).map(esc).join(' · ')+'</span>'+
-        '<span class="lk-gcount">'+cs.length+' linked'+(au?' · <b>'+au+' auto</b>':'')+(sg.length?' · <b>'+sg.length+' suggested</b>':'')+'</span>'+
-        (sg.length ? '<button type="button" class="nv-btn lk-linkall" data-lklinkall="'+id+'">Link all '+sg.length+'</button>' : '')+'<button type="button" class="nv-btn lk-linkall" data-lklinkcls="'+id+'" title="Tick several classes to link to this notation">+ Classes\u2026</button><button type="button" class="nv-btn lk-linkall" data-lkrecs="'+id+'" title="Tick several recordings of this notation">+ Recordings\u2026</button></div>'+lkCompRecs(n)+
+      return '<div class="lk-group'+(!cs.length&&!sg.length&&!n.earlier?' empty':'')+'"><div class="lk-ghead"><button type="button" class="lk-gtitle" data-opennot="'+id+'">'+esc(n.title)+'</button><span class="lk-gsub">'+[n.type,n.raga].filter(Boolean).map(esc).join(' · ')+'</span>'+
+        '<span class="lk-gcount">'+(!cs.length && n.earlier ? earlierLabel(n.source)+earlierTail(n.earlier) : cs.length+' linked')+(au?' · <b>'+au+' auto</b>':'')+(sg.length?' · <b>'+sg.length+' suggested</b>':'')+'</span>'+
+        (sg.length ? '<button type="button" class="nv-btn lk-linkall" data-lklinkall="'+id+'">Link all '+sg.length+'</button>' : '')+'<button type="button" class="nv-btn lk-linkall" data-lklinkcls="'+id+'" title="Tick several classes to link to this notation">+ Classes\u2026</button><button type="button" class="nv-btn lk-linkall" data-lkearl="'+id+'" title="Taught or learnt before the app, so there is no class to link">'+earlierLabel(n.source)+'</button><button type="button" class="nv-btn lk-linkall" data-lkrecs="'+id+'" title="Tick several recordings of this notation">+ Recordings\u2026</button></div>'+lkCompRecs(n)+
         cs.map(c=>row(c, lnkIsAuto(c,id))).join('')+sg.map(srow).join('')+
-        (!cs.length && !sg.length ? '<div class="lk-gnone">No classes linked or suggested yet.</div>' : '')+'</div>';
+        (!cs.length && !sg.length && !n.earlier ? '<div class="lk-gnone">No classes linked or suggested yet.</div>' : '')+'</div>';
     }).join('') || '<div class="nv-empty">No notations.</div>';
   }
   if(lkAddFor){ const i=$('#lkAddInput'); if(i && _typed) i.value = _typed; lnkAddResults(); if(i) setTimeout(()=>i.focus(),30); }
@@ -18396,7 +18457,9 @@ $('#lkList').addEventListener('click', e=>{
   if((b=g('[data-lkadd]'))){ lkAddFor = b.dataset.lkadd; renderLinksManager(); return; }
   if((b=g('[data-lknn]'))){ const [cid,on] = b.dataset.lknn.split('|'), c = S.classes.find(x=>x.cid===cid); if(c){ if(on==='1') c.noNotation = true; else delete c.noNotation; c.updatedAt = Date.now(); persist(); renderLinksManager();
       if(on==='1') undoToast('Marked: no notation needed', ()=>{ delete c.noNotation; c.updatedAt = Date.now(); persist(); renderLinksManager(); }); } return; }
+  if((b=g('[data-lkearl]'))){ erOpen('notation',[b.dataset.lkearl]); return; }
   if((b=g('[data-lknew]'))){ openNewNotationFor(S.classes.find(x=>x.cid===b.dataset.lknew)); return; }
+  if((b=g('[data-lknewname]'))){ const c = S.classes.find(x=>x.cid===b.dataset.lknewname), nm = ($('#lkAddInput')||{}).value||''; if(c && nm.trim()){ const n = pieceAdd({title:nm.trim(), source:c.kind==='own-lesson'?'own-practice':'teaching'}, [c]); lkAddFor = ''; lnkChanged(); toast(n.title+' added and linked'); } return; }
   if((b=g('[data-lkrecopen]'))){ openRecordingView(b.dataset.lkrecopen); return; }
   if((b=g('[data-lkrecatt]'))){ const c = S.classes.find(x=>x.cid===b.dataset.lkrecatt); if(c) clsAttachRecording(c, ()=>renderLinksManager()); return; }
   if((b=g('[data-lkpiece]'))){ const [cid,i]=b.dataset.lkpiece.split('|'), c=S.classes.find(x=>x.cid===cid), cand=c && pieceCandsFor(c)[+i]; if(cand){ const n = pieceAdd(cand, [c]); lnkChanged(); toast('Added '+n.title+' as a notation and linked it'); } return; }
@@ -18572,7 +18635,7 @@ function pieceCandidates(topic){
 }
 function pieceIgnored(key){ return ((S.meta && S.meta.pieceIgnore) || []).includes(key); }
 function pieceIgnore(key){ S.meta.pieceIgnore = [...new Set([...(S.meta.pieceIgnore||[]), key])]; persist(); }
-function pieceCandsFor(c){ return (c && c.kind!=='own-lesson') ? pieceCandidates(c.topic).filter(x=>!pieceIgnored(x.key)) : []; }
+function pieceCandsFor(c){ return c ? pieceCandidates(c.topic).filter(x=>!pieceIgnored(x.key)).map(x=> c.kind==='own-lesson' ? Object.assign({}, x, {source:'own-practice'}) : x) : []; }
 // add a lesson piece to the library (no notation file) and link it to the given classes (and, as auto, to other classes naming it)
 function pieceAdd(cand, classes){
   const id = 'NOT'+pad(S.seq.not||1).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.not = (S.seq.not||1)+1;
@@ -18837,6 +18900,117 @@ function repAction(act){
     }, {multi:true, done:'Link'});
   }
 }
+// ---- Earlier classes / lessons: material from before the app (no class to link) ----
+var erKind = '', erIds = [];
+function erItems(){ return erIds.map(id=> erKind==='notation' ? notById(id) : (S.recordings||[]).find(r=>r.id===id)).filter(Boolean); }
+function erOpen(kind, ids){
+  erKind = kind; erIds = ids.slice(); const items = erItems(); if(!items.length) return;
+  const src = items[0].source || 'teaching', own = src==='own-practice';
+  $('#erTitle').textContent = earlierLabel(src);
+  $('#erSub').textContent = items.length===1 ? (items[0].title||'(untitled)') : items.length+' '+(kind==='notation' ? 'notations' : 'recordings')+' selected';
+  const cur = items.length===1 ? items[0].earlier : null;
+  $('#erWhen').value = cur ? cur.when||'' : ''; $('#erWho').value = cur ? cur.who||'' : '';
+  $('#erWhoLbl').textContent = own ? 'Guru (optional)' : 'Student (optional)';
+  $('#erClear').style.display = items.some(x=>x.earlier) ? '' : 'none';
+  openModal('m-earlier'); setTimeout(()=>{ if(window.innerWidth>700) $('#erWhen').focus(); }, 120);
+}
+function erDone(msg){ persist(); closeModal('m-earlier'); try{ libExitAll(); }catch(e){} try{ renderAll(true); }catch(e){} try{ if($('#m-links').classList.contains('open')) renderLinksManager(); }catch(e){} toast(msg); }
+$('#erSave').addEventListener('click', ()=>{ const items = erItems(), when = $('#erWhen').value.trim(), who = $('#erWho').value.trim();
+  items.forEach(x=>{ x.earlier = {when, who}; x.updatedAt = Date.now(); }); erDone(items.length+' marked as '+earlierLabel(items[0] && items[0].source).toLowerCase()); });
+$('#erClear').addEventListener('click', ()=>{ const items = erItems(); items.forEach(x=>{ delete x.earlier; x.updatedAt = Date.now(); }); erDone('Mark removed'); });
+$('#libActEarlier').addEventListener('click', ()=>{ const k = libActiveKind(); if(!k || !libSel[k].set.size) return; erOpen(k, [...libSel[k].set]); });
+
+// ---- My repertoire (My Lessons): everything learnt from your Gurus ----
+var mrGuru = '', mrSort = (()=>{ try{ return localStorage.getItem('raga.mrSort')||'type'; }catch(e){ return 'type'; } })(), mrSelOn = false, mrSel = new Set(), mrEditId = '';
+function myRepItems(){
+  const byN = new Map();
+  S.classes.filter(c=>c.kind==='own-lesson' && c.ownStatus==='Completed').forEach(c=>lnkLinked(c).forEach(id=>{ const n = notById(id); if(!n || (n.source||'teaching')!=='own-practice') return; const o = byN.get(id) || {n, ls:[]}; o.ls.push(c); byN.set(id, o); }));
+  notActive().filter(n=>(n.source||'teaching')==='own-practice' && n.earlier && !byN.has(n.id)).forEach(n=>byN.set(n.id, {n, ls:[]}));
+  const items = [];
+  byN.forEach(o=>{ const ls = o.ls.sort((a,b)=>a.date<b.date?1:-1), last = ls[0], ent = (S.myRep||[]).find(e=>e.nid===o.n.id);
+    items.push({key:o.n.id, kind:'not', title:o.n.title, type:o.n.type||'', raga:o.n.raga||'', guru:(last && last.withWhom) || (o.n.earlier && o.n.earlier.who) || (ent && ent.guru) || '', last:last ? last.date : '', earlier:o.n.earlier || null, entry:ent ? ent.id : ''}); });
+  (S.myRep||[]).forEach(e=>{
+    if(e.nid){ if(byN.has(e.nid)) return; const n = notById(e.nid); if(!n) return; items.push({key:n.id, kind:'not', title:n.title, type:n.type||'', raga:n.raga||'', guru:e.guru||'', last:'', earlier:n.earlier||null, entry:e.id}); }
+    else items.push({key:e.id, kind:'own', title:e.title, type:e.type||'', raga:e.raga||'', guru:e.guru||'', last:'', earlier:null, entry:e.id}); });
+  return items;
+}
+function myRepRemovable(it){ return !!it.entry && it.kind==='own' ? true : (!!it.entry && !it.last && !it.earlier); }
+function renderMyRep(){
+  const all = myRepItems(), gurus = [...new Set(all.map(x=>x.guru).filter(Boolean))].sort();
+  if(mrGuru && !gurus.includes(mrGuru)) mrGuru = '';
+  let items = all.filter(x=>!mrGuru || x.guru===mrGuru);
+  items = mrSort==='name' ? items.slice().sort((a,b)=>(a.title||'').localeCompare(b.title||'', undefined, {numeric:true})) : items.slice().sort((a,b)=>repTypeRank(a.type)-repTypeRank(b.type) || (a.title||'').localeCompare(b.title||''));
+  const keys = new Set(items.map(x=>x.key)); mrSel.forEach(k=>{ if(!keys.has(k)) mrSel.delete(k); });
+  $('#mrSub').textContent = all.length ? all.length+' item'+(all.length===1?'':'s')+' from my Gurus' : 'Nothing yet';
+  $('#mrBar').innerHTML = all.length ? '<button type="button" class="rep-chip'+(!mrGuru?' on':'')+'" data-mrg="">All '+all.length+'</button>'+gurus.map(g=>'<button type="button" class="rep-chip'+(mrGuru===g?' on':'')+'" data-mrg="'+esc(g)+'">'+esc(g)+' '+all.filter(x=>x.guru===g).length+'</button>').join('')+
+    '<div class="rep-bar-r"><label class="hint" for="mrSortSel">Sort</label><select class="rep-sort" id="mrSortSel"><option value="type"'+(mrSort==='type'?' selected':'')+'>By type</option><option value="name"'+(mrSort==='name'?' selected':'')+'>By name</option></select><button type="button" class="nv-btn rep-hbtn" id="mrSelBtn">'+(mrSelOn?'Done selecting':'Select')+'</button></div>' : '';
+  const row = it=>{ const on = mrSel.has(it.key), small = [it.type && mrSort==='name' ? it.type : '', it.raga, it.guru].filter(Boolean).map(esc).join(' \u00b7 ');
+    const meta = it.last ? 'Lesson '+fmtD(it.last) : it.earlier ? earlierLabel('own-practice')+earlierTail(it.earlier) : 'Added by you';
+    return '<div class="rep-item'+(on?' sel':'')+'" data-mrkey="'+esc(it.key)+'"><div class="rep-row"><span class="rep-ck" aria-hidden="true">&#10003;</span><button type="button" class="rep-title" data-mropen="'+esc(it.key)+'">'+esc(it.title)+'<small>'+small+'</small></button><span class="rep-meta">'+meta+'</span></div>'+
+      (it.kind==='own' ? '<div class="rep-mk"><button type="button" class="nv-btn rc-sm" data-mrmk="'+esc(it.key)+'">&#128196; Make this a notation</button></div>' : '')+'</div>'; };
+  let html = '', last = null;
+  items.forEach(it=>{ if(mrSort==='type'){ const g = it.type || 'Other'; if(g!==last){ last = g; html += '<div class="rep-type">'+esc(g)+'</div>'; } } html += row(it); });
+  $('#mrList').innerHTML = html || '<div class="rep-empty">Nothing yet. Notations learnt in your lessons appear here by themselves, or tap <b>Add to my repertoire</b> for pieces you learnt before the app.</div>';
+  $('#mrList').classList.toggle('rep-selmode', mrSelOn);
+  const bar = $('#mrSelBar'); bar.style.display = mrSelOn ? '' : 'none';
+  if(mrSelOn){ const ch = items.filter(x=>mrSel.has(x.key)), n = ch.length, rem = n>0 && ch.every(myRepRemovable), own = n>0 && ch.every(x=>x.kind==='own');
+    bar.innerHTML = '<span class="rsb-n">'+(n ? n+' selected' : 'Tap or press & hold to select')+'</span><button type="button" class="nv-btn rc-sm" data-mract="all">Select all</button><button type="button" class="nv-btn rc-sm" data-mract="remove"'+(rem?'':' disabled')+'>Remove</button><button type="button" class="nv-btn rc-sm" data-mract="lib"'+(own?'':' disabled')+'>Add to library</button><button type="button" class="nv-btn rc-sm" data-mract="done">Done</button>'+(n && !(rem||own) ? '<span class="rsb-note">Remove and Add to library are only for items added directly.</span>' : ''); }
+}
+function myRepOpen(){ mrSelOn = false; mrSel = new Set(); renderMyRep(); openModal('m-myrep'); }
+$('#notMyRepBtn').addEventListener('click', myRepOpen);
+$('#mrBar').addEventListener('click', e=>{ const g = e.target.closest('[data-mrg]'); if(g){ mrGuru = g.dataset.mrg; renderMyRep(); return; } if(e.target.closest('#mrSelBtn')){ mrSelOn = !mrSelOn; mrSel = new Set(); renderMyRep(); } });
+$('#mrBar').addEventListener('change', e=>{ if(e.target.id==='mrSortSel'){ mrSort = e.target.value; try{ localStorage.setItem('raga.mrSort', mrSort); }catch(x){} renderMyRep(); } });
+(function(){ const list = $('#mrList'); let t = 0, fired = false;
+  const keyOf = el=>{ const r = el.closest && el.closest('[data-mrkey]'); return r ? r.dataset.mrkey : null; };
+  list.addEventListener('pointerdown', e=>{ const k = keyOf(e.target); if(!k || (e.pointerType==='mouse' && e.button!==0)) return; fired = false; clearTimeout(t); t = setTimeout(()=>{ t = 0; fired = true; try{ navigator.vibrate && navigator.vibrate(15); }catch(x){} if(!mrSelOn){ mrSelOn = true; mrSel = new Set([k]); } else { if(mrSel.has(k)) mrSel.delete(k); else mrSel.add(k); } renderMyRep(); }, 480); });
+  ['pointerup','pointercancel','pointerleave','pointermove'].forEach(ev=>list.addEventListener(ev, ()=>{ clearTimeout(t); setTimeout(()=>{ fired = false; }, 150); }));
+  list.addEventListener('contextmenu', e=>{ if(keyOf(e.target)) e.preventDefault(); });
+  list.addEventListener('click', e=>{
+    if(fired){ e.preventDefault(); return; }
+    const k = keyOf(e.target); if(!k) return;
+    const mk = e.target.closest('[data-mrmk]');
+    if(mrSelOn && !mk){ e.preventDefault(); if(mrSel.has(k)) mrSel.delete(k); else mrSel.add(k); renderMyRep(); return; }
+    if(mk){ const en = (S.myRep||[]).find(x=>x.id===k); if(!en) return; const n = pieceAdd({title:en.title, type:en.type||'', raga:en.raga||'', source:'own-practice'}, []); en.nid = n.id; delete en.title; delete en.type; delete en.raga; persist(); renderMyRep(); toast(n.title+' is now in your Notation library'); return; }
+    const o = e.target.closest('[data-mropen]'); if(!o) return;
+    const it = myRepItems().find(x=>x.key===k); if(!it) return;
+    if(it.kind==='own') maOpen(it.entry); else { closeModal('m-myrep'); openNotationView(it.key); }
+  });
+})();
+$('#mrSelBar').addEventListener('click', e=>{ const b = e.target.closest('[data-mract]'); if(!b) return; const act = b.dataset.mract, all = myRepItems(), vis = [...document.querySelectorAll('#mrList [data-mrkey]')].map(x=>x.dataset.mrkey);
+  if(act==='done'){ mrSelOn = false; mrSel = new Set(); renderMyRep(); return; }
+  if(act==='all'){ const on = vis.length && vis.every(k=>mrSel.has(k)); vis.forEach(k=>{ if(on) mrSel.delete(k); else mrSel.add(k); }); renderMyRep(); return; }
+  const ch = all.filter(x=>mrSel.has(x.key)); if(!ch.length) return;
+  if(act==='remove'){ const snap = JSON.parse(JSON.stringify((S.myRep||[]).filter(en=>ch.some(x=>x.entry===en.id)))); S.myRep = (S.myRep||[]).filter(en=>!ch.some(x=>x.entry===en.id)); persist(); mrSelOn = false; mrSel = new Set(); renderMyRep();
+    undoToast(ch.length+' removed from my repertoire', ()=>{ (S.myRep = S.myRep||[]).push(...snap); persist(); try{ renderMyRep(); }catch(x){} }); return; }
+  if(act==='lib'){ ch.forEach(it=>{ const en = (S.myRep||[]).find(x=>x.id===it.entry); if(!en) return; const n = pieceAdd({title:en.title, type:en.type||'', raga:en.raga||'', source:'own-practice'}, []); en.nid = n.id; delete en.title; delete en.type; delete en.raga; }); persist(); mrSelOn = false; mrSel = new Set(); renderMyRep(); toast(ch.length+' added to your Notation library'); }
+});
+$('#maType').innerHTML = '<option value="">— type —</option>'+NOTATION_TYPES.map(t=>'<option>'+esc(t)+'</option>').join('');
+function maOpen(id){
+  mrEditId = id || ''; const en = id ? (S.myRep||[]).find(x=>x.id===id) : null;
+  $('#dlMrGuru').innerHTML = [...new Set(S.classes.filter(c=>c.kind==='own-lesson').map(c=>c.withWhom).filter(Boolean).concat((S.myRep||[]).map(e=>e.guru).filter(Boolean)))].sort().map(g=>'<option value="'+esc(g)+'">').join('');
+  $('#maName').value = en ? en.title||'' : ''; $('#maType').value = en ? en.type||'' : ''; $('#maRaga').value = en ? en.raga||'' : ''; $('#maGuru').value = en ? en.guru||'' : (mrGuru||''); $('#maLib').checked = false;
+  $('#maTitle').textContent = en ? 'Edit' : 'Add to my repertoire'; $('#maSave').textContent = en ? 'Save' : 'Add'; $('#maSaveMore').style.display = en ? 'none' : ''; $('#maDel').style.display = en ? '' : 'none'; $('#maLibRow').style.display = en ? 'none' : 'flex';
+  openModal('m-myrep-add'); setTimeout(()=>$('#maName').focus(), 120);
+}
+function maSave(again){
+  const name = $('#maName').value.trim(); if(!name){ toast('Type a name'); return; }
+  const type = $('#maType').value, raga = $('#maRaga').value.trim(), guru = $('#maGuru').value.trim(); S.myRep = S.myRep || [];
+  if(mrEditId){ const en = S.myRep.find(x=>x.id===mrEditId); if(en){ en.title = name; en.type = type; en.raga = raga; en.guru = guru; en.updatedAt = Date.now(); } closeModal('m-myrep-add'); persist(); renderMyRep(); toast(name+' updated'); return; }
+  const same = notActive().find(n=>(n.source||'teaching')==='own-practice' && looseSearchKey(n.title)===looseSearchKey(name));
+  const id = 'mr_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), now = Date.now();
+  if(same) S.myRep.push({id, nid:same.id, guru, createdAt:now, updatedAt:now});
+  else if($('#maLib').checked){ const n = pieceAdd({title:name, type, raga, source:'own-practice'}, []); S.myRep.push({id, nid:n.id, guru, createdAt:now, updatedAt:now}); }
+  else S.myRep.push({id, title:name, type, raga, guru, createdAt:now, updatedAt:now});
+  persist(); renderMyRep(); toast(name+' added to my repertoire');
+  if(again){ mrEditId = ''; $('#maName').value = ''; $('#maRaga').value = ''; $('#maName').focus(); } else closeModal('m-myrep-add');
+}
+$('#maSave').addEventListener('click', ()=>maSave(false)); $('#maSaveMore').addEventListener('click', ()=>maSave(true)); $('#mrAdd').addEventListener('click', ()=>maOpen(''));
+$('#maDel').addEventListener('click', ()=>{ const en = (S.myRep||[]).find(x=>x.id===mrEditId); if(!en) return; const snap = JSON.parse(JSON.stringify(en)); S.myRep = S.myRep.filter(x=>x.id!==mrEditId); persist(); closeModal('m-myrep-add'); renderMyRep(); undoToast((snap.title||'Item')+' removed', ()=>{ S.myRep.push(snap); persist(); try{ renderMyRep(); }catch(x){} }); });
+$('#mrPdf').addEventListener('click', ()=>{ const items = myRepItems().sort((a,b)=>repTypeRank(a.type)-repTypeRank(b.type) || (a.title||'').localeCompare(b.title||'')); if(!items.length){ toast('Nothing in my repertoire yet'); return; }
+  const aoa = [['Type','Notation','Raga','Guru','Last lesson','Earlier lessons']].concat(items.map(it=>[it.type, it.title, it.raga, it.guru, it.last ? fmtDMY(it.last) : '', it.earlier ? ['Yes', it.earlier.when].filter(Boolean).join(' \u00b7 ') : '']));
+  const r = {name:'myrepertoire', file:'My repertoire \u2013 '+fmtDMY(TODAY), title:'My repertoire', sheets:[{name:'My repertoire', title:'My repertoire \u2014 '+items.length+' item'+(items.length===1?'':'s'), aoa}]};
+  showPrintDoc(r.title, reportDocHTML(r), r.file); });
+
 // ---- Repertoire report (Reports and the profile) ----
 function repRepertoire(sid){
   const studs = sid ? [sById(sid)].filter(Boolean) : S.students.filter(x=>!x.archived).sort((a,b)=>a.name.localeCompare(b.name));
@@ -19429,7 +19603,7 @@ function renderLibCheck(){
   const d = libCheckData(), sig = [d.src, d.noFile.length, d.noNot.length, d.unl.length].join('|');
   if(notNoFileOnly){
     box.style.display = ''; box.className = 'lib-check on';
-    box.innerHTML = '<span>Showing notations without a file ('+d.noFile.length+')</span><button type="button" class="tp-linkbtn" data-lc="all">Show all</button>'; return;
+    box.innerHTML = '<span>Showing notations without a PDF ('+d.noFile.length+')</span><button type="button" class="tp-linkbtn" data-lc="all">Show all</button>'; return;
   }
   const any = d.noFile.length || d.noNot.length || d.unl.length;
   if(!any){ box.style.display = 'none'; return; }
@@ -19478,13 +19652,13 @@ function repLibCheck(){
     // ---- notations ----
     const nots = notActive().filter(n=>(n.source||'teaching')===src).sort((a,b)=>(a.title||'').localeCompare(b.title||''));
     const nClasses = {}; cls.forEach(c=>lnkLinked(c).forEach(id=>{ nClasses[id] = (nClasses[id]||0)+1; }));
-    const nState = n=>{ const st = lkState((nClasses[n.id]||0)>0, byN[n.id]||0); return st==='needs' ? 'Needs a '+unit : (st==='norec' ? 'Needs a recording' : (st==='full' ? 'Fully linked' : 'Nothing linked')); };
-    sheets.push({name:lbl+' - Notations', title:lbl+' \u2014 every notation and what it is linked to ('+nots.length+')', aoa:[['Notation','Type','Raga','PDF attached','Linked '+units,'Recordings linked','Link state']].concat(nots.map(n=>[n.title, n.type||'', n.raga||'', n.hasPdf?'Yes':'No', nClasses[n.id]||0, byN[n.id]||0, nState(n)]))});
+    const nState = n=>{ const st = lkState((nClasses[n.id]||0)>0 || !!n.earlier, byN[n.id]||0); return st==='needs' ? 'Needs a '+unit : (st==='norec' ? 'Needs a recording' : (st==='full' ? 'Fully linked' : 'Nothing linked')); };
+    sheets.push({name:lbl+' - Notations', title:lbl+' \u2014 every notation and what it is linked to ('+nots.length+')', aoa:[['Notation','Type','Raga','PDF attached','Linked '+units,'Recordings linked','Link state','Earlier '+units]].concat(nots.map(n=>[n.title, n.type||'', n.raga||'', n.hasPdf?'Yes':'No', nClasses[n.id]||0, byN[n.id]||0, nState(n), n.earlier ? ['Yes', n.earlier.when, n.earlier.who].filter(Boolean).join(' · ') : '']))});
     // ---- recordings ----
-    const rState = r=>{ const hasN = !!(r.linkedNotationId && notById(r.linkedNotationId)), hasC = recClassesOf(r).length>0; return hasN && hasC ? 'Fully linked' : (hasN ? 'Needs a '+unit : (hasC ? 'Needs a notation' : 'Nothing linked')); };
+    const rState = r=>{ const hasN = !!(r.linkedNotationId && notById(r.linkedNotationId)), hasC = recClassesOf(r).length>0 || !!r.earlier; return hasN && hasC ? 'Fully linked' : (hasN ? 'Needs a '+unit : (hasC ? 'Needs a notation' : 'Nothing linked')); };
     const rSorted = recs.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    sheets.push({name:lbl+' - Recordings', title:lbl+' \u2014 every recording and what it is linked to ('+recs.length+')', aoa:[['Recording','Album','Recorded','Length','Notation linked',own?'Lessons linked':'Classes linked','Link state']].concat(rSorted.map(r=>{ const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId), n = r.linkedNotationId && notById(r.linkedNotationId);
-      return [r.title||'(untitled)', alb ? alb.name+(alb.description?' \u2014 '+alb.description:'') : '', fmtRecDate(r.createdAt), fmtDuration(r.durationSec), n ? n.title : '', recClassesOf(r).map(c=>fmtDMY(c.date)+' '+who(c)).join('\n'), rState(r)]; }))});
+    sheets.push({name:lbl+' - Recordings', title:lbl+' \u2014 every recording and what it is linked to ('+recs.length+')', aoa:[['Recording','Album','Recorded','Length','Notation linked',own?'Lessons linked':'Classes linked','Link state','Earlier '+units]].concat(rSorted.map(r=>{ const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId), n = r.linkedNotationId && notById(r.linkedNotationId);
+      return [r.title||'(untitled)', alb ? alb.name+(alb.description?' \u2014 '+alb.description:'') : '', fmtRecDate(r.createdAt), fmtDuration(r.durationSec), n ? n.title : '', recClassesOf(r).map(c=>fmtDMY(c.date)+' '+who(c)).join('\n'), rState(r), r.earlier ? ['Yes', r.earlier.when, r.earlier.who].filter(Boolean).join(' · ') : '']; }))});
     // ---- summary counts ----
     const n = (arr,f)=>arr.filter(f).length;
     const cs = cls.map(cState), ns = nots.map(nState), rs2 = recs.map(rState);
@@ -19542,14 +19716,14 @@ function lkRecView(el){
   const q = looseSearchKey($('#lkSearch').value), comp = $('#lkFComp').value, alb = $('#lkFAlbum').value;
   const all = rlRecs();
   const list = all.filter(r=>{
-    const n = r.linkedNotationId && notById(r.linkedNotationId), hasC = recClassesOf(r).length;
+    const n = r.linkedNotationId && notById(r.linkedNotationId), hasC = recClassesOf(r).length || (r.earlier ? 1 : 0);
     if(alb==='-' ? r.albumId : (alb && r.albumId!==alb)) return false;
     if(comp && r.linkedNotationId!==comp) return false;
     if(lkLinkF==='nocomp' && n) return false; if(lkLinkF==='nocls' && hasC) return false; if(lkLinkF==='done' && !(n && hasC)) return false;
     if(q && !looseSearchKey([r.title, r.notes, n?n.title:'', ...recClassesOf(r).map(c=>c.topic||'')].join(' ')).includes(q)) return false;
     return true;
   }).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  const nc = all.filter(r=>!(r.linkedNotationId && notById(r.linkedNotationId))).length, ncl = all.filter(r=>!recClassesOf(r).length).length;
+  const nc = all.filter(r=>!(r.linkedNotationId && notById(r.linkedNotationId))).length, ncl = all.filter(r=>!(recClassesOf(r).length || r.earlier)).length;
   $('#lkCount').textContent = list.length+' of '+all.length+' recording'+(all.length===1?'':'s')+' \u00b7 '+nc+' without a notation \u00b7 '+ncl+' without a class';
   el.innerHTML = list.slice(0,lkLimit).map(rlRecRow).join('') + (list.length>lkLimit ? '<button type="button" class="nv-btn lk-more" id="lkMore">Show more ('+(list.length-lkLimit)+')</button>' : '') || '<div class="nv-empty">No recordings match.</div>';
 }
@@ -19557,7 +19731,7 @@ function lkCompRecs(n){
   const linked = rlRecs().filter(r=>r.linkedNotationId===n.id);
   const sug = rlRecs().filter(r=>!(r.linkedNotationId && notById(r.linkedNotationId)) && rlComp(r).some(x=>x.id===n.id && x.score>=65)).slice(0,6);
   if(!linked.length && !sug.length) return '';
-  return '<div class="lk-crecs">'+(linked.length ? '<span class="lk-recn">&#9835; '+linked.length+' recording'+(linked.length===1?'':'s')+'</span>' : '')+
+  return '<div class="lk-crecs">'+(linked.length ? '<details class="rg-more lk-recdet"><summary>&#9835; '+linked.length+' recording'+(linked.length===1?'':'s')+'</summary>'+recGroupHTML(linked, {})+'</details>' : '')+
     sug.map(r=>'<span class="lk-sug" title="Its title names this notation"><button type="button" class="lk-sug-t" data-rlnlink="'+r.id+'|'+n.id+'">&#9835; '+esc(r.title||'(untitled)')+'?</button><button type="button" class="lk-sug-x" data-rlnoff="'+r.id+'|'+n.id+'" title="Not this">&#10005;</button></span>').join('')+'</div>';
 }
 function lkPickRecsFor(nid){
@@ -20514,13 +20688,13 @@ function renderRecLinks(){
   if(rlView==='rec'){
     const alb = $('#rlFAlbum').value;
     const list = rlRecs().filter(r=>{
-      const n = r.linkedNotationId && notById(r.linkedNotationId), hasC = recClassesOf(r).length;
+      const n = r.linkedNotationId && notById(r.linkedNotationId), hasC = recClassesOf(r).length || (r.earlier ? 1 : 0);
       if(alb==='-' ? r.albumId : (alb && r.albumId!==alb)) return false;
       if(rlShow==='nocomp' && n) return false; if(rlShow==='nocls' && hasC) return false; if(rlShow==='done' && !(n && hasC)) return false;
       if(q && !looseSearchKey([r.title, r.notes, n?n.title:'', ...recClassesOf(r).map(c=>c.topic||'')].join(' ')).includes(q)) return false;
       return true;
     }).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    const all = rlRecs(), nc = all.filter(r=>!(r.linkedNotationId && notById(r.linkedNotationId))).length, ncl = all.filter(r=>!recClassesOf(r).length).length;
+    const all = rlRecs(), nc = all.filter(r=>!(r.linkedNotationId && notById(r.linkedNotationId))).length, ncl = all.filter(r=>!(recClassesOf(r).length || r.earlier)).length;
     $('#rlCount').textContent = list.length+' of '+all.length+' recording'+(all.length===1?'':'s')+' · '+nc+' without a notation · '+ncl+' without a class';
     el.innerHTML = list.slice(0,rlLimit).map(rlRecRow).join('') + (list.length>rlLimit ? '<button type="button" class="nv-btn lk-more" id="rlMore">Show more ('+(list.length-rlLimit)+')</button>' : '') || '<div class="nv-empty">No recordings match.</div>';
   } else {
@@ -20915,12 +21089,26 @@ async function notToggleRecPlay(rid, btn){
   }catch(e){ btn.innerHTML='&#9654;'; toast('Could not play the recording ('+(e&&e.message||e)+')'); }
 }
 var notTaughtAll = false;
+function notLessonsInfo(nid){ return S.classes.filter(c=>c.kind==='own-lesson' && c.ownStatus==='Completed' && (c.notationIds||[]).includes(nid)).sort((a,b)=>a.date<b.date?1:-1); }
+function earlierLabel(src){ return src==='own-practice' ? 'Earlier lessons' : 'Earlier classes'; }
+function earlierTail(e){ return e ? [e.when, e.who].filter(Boolean).map(x=>' \u00b7 '+esc(x)).join('') : ''; }
 function notRenderTaught(id){
+  const n = notById(id) || {}, own = (n.source||'teaching')==='own-practice', wrap = $('#notTaughtWrap'), ttl = wrap.querySelector('.nv-card-t');
+  const earl = n.earlier ? '<div class="nv-trow"><span class="nv-tname">'+earlierLabel(n.source)+'</span><span class="nv-tmeta">'+[n.earlier.when, n.earlier.who].filter(Boolean).map(esc).join(' \u00b7 ')+'</span></div>' : '';
+  if(own){
+    const ls = notLessonsInfo(id), info = notTaughtAll ? ls : ls.slice(0,5);
+    ttl.textContent = 'Lessons'; $('#notLinksOpen').textContent = 'Manage lesson links'; $('#notLearntAll').style.display = 'none';
+    wrap.style.display = (ls.length || n.earlier) ? '' : 'none';
+    $('#notTaughtList').innerHTML = earl + info.map(c=>'<div class="nv-trow"><span class="nv-tname">'+esc(c.withWhom||'Lesson')+'</span><span class="nv-tmeta">'+fmtD(c.date)+(c.topic ? ' \u00b7 '+esc(c.topic) : '')+'</span></div>').join('') +
+      (ls.length>5 ? '<button type="button" class="tp-linkbtn" data-nvtaughtall style="margin-top:6px">'+(notTaughtAll ? 'Show the latest 5' : 'Show all ('+ls.length+')')+'</button>' : '');
+    return;
+  }
+  ttl.textContent = 'Taught to'; $('#notLinksOpen').textContent = 'Manage class links'; $('#notLearntAll').style.display = '';
   const all = notTaughtInfo(id), info = notTaughtAll ? all : all.slice(0,5);
-  $('#notTaughtWrap').style.display = all.length ? '' : 'none';
+  wrap.style.display = (all.length || n.earlier) ? '' : 'none';
   const allOn = all.length && all.every(o=>notLearnt(sById(o.sid), id));
-  $('#notLearntAll').textContent = allOn ? 'Unmark all' : 'Mark all learnt';
-  $('#notTaughtList').innerHTML = info.map(o=>{ const st = sById(o.sid), on = notLearnt(st, id);
+  $('#notLearntAll').textContent = allOn ? 'Unmark all' : 'Mark all learnt'; $('#notLearntAll').style.display = all.length ? '' : 'none';
+  $('#notTaughtList').innerHTML = earl + info.map(o=>{ const st = sById(o.sid), on = notLearnt(st, id);
     return '<div class="nv-trow"><button type="button" class="nv-tname" data-nvstu="'+o.sid+'">'+esc(st.name)+'</button>'+
       '<span class="nv-tmeta">'+o.n+' class'+(o.n===1?'':'es')+' &middot; '+(o.first===o.last ? fmtD(o.first) : fmtD(o.first)+' &rarr; '+fmtD(o.last))+'</span>'+
       '<button type="button" class="nv-learnt'+(on?' on':'')+'" data-nvlearnt="'+o.sid+'" aria-pressed="'+on+'">'+(on?'&#10003; Learnt':'Learnt?')+'</button></div>'; }).join('') +
@@ -21760,6 +21948,7 @@ function renderRecordingsList(){
         '<div class="rec-row-meta">'+(isPlaying ? '<span class="rec-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : '')+'<span class="rec-dur" data-recdur="'+r.id+'">'+(isPlaying && recSharedAudio.duration ? fmtDuration(recSharedAudio.currentTime)+' / '+fmtDuration(r.durationSec||recSharedAudio.duration) : fmtDuration(r.durationSec))+'</span>'+
           '<span>&middot;</span><span>'+fmtRecDate(r.createdAt)+'</span>'+
           (alb ? '<span>&middot;</span><span class="rec-inalb">'+REC_ICO.folder+esc(alb.name)+'</span>' : '')+'</div>'+
+        (r.earlier ? '<div class="nt-tags"><span class="nt-tag">'+earlierLabel(r.source)+earlierTail(r.earlier)+'</span></div>' : '')+
         (linkedN ? '<div class="nt-tags"><button type="button" class="nt-tag pdf rec-notlink" data-opennotation="'+linkedN.id+'" title="Open the linked notation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>'+esc(linkedN.title||'(untitled)')+'</button></div>' : '')+
         '<div class="rec-waveform-wrap'+(isPlaying?' on':'')+'" data-recid="'+r.id+'"><canvas></canvas><div class="rec-waveform-progress"></div></div>'+
       '</div>'+
@@ -21768,6 +21957,7 @@ function renderRecordingsList(){
         '<button type="button" data-recact="download" data-id="'+r.id+'">'+REC_ICO.dl+'Download</button>'+
         '<button type="button" data-recact="linkn" data-id="'+r.id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Link to notation…</button>'+
         '<button type="button" data-recact="linkc" data-id="'+r.id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Link to class…</button>'+
+        '<button type="button" data-recact="earlier" data-id="'+r.id+'">'+earlierLabel(r.source)+'…</button>'+
         '<button type="button" data-recact="album" data-id="'+r.id+'">'+REC_ICO.folder+'Move to album</button>'+
         '<button type="button" class="dd-danger" data-recact="delete" data-id="'+r.id+'">'+REC_ICO.bin+'Delete</button>'+
       '</span></span>';
@@ -23107,6 +23297,7 @@ document.addEventListener('click', e=>{
   else if(act==='album'){ libSel.recording.set = new Set([r.id]); renderAlbumPick(); openModal('m-rec-album-pick'); }
   else if(act==='linkn') recPickComposition([r.id]);
   else if(act==='linkc') recPickClass([r.id]);
+  else if(act==='earlier') erOpen('recording',[r.id]);
   else if(act==='delete'){
     if(!confirm('Delete "'+(r.title||'(untitled)')+'"? It moves to Recently Deleted and is permanently removed after 30 days — restorable any time before that.')) return;
     if(recPlayingId===r.id){ recSharedAudio.pause(); recPlayingId=null; }
