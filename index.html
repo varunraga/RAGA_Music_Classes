@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13u -->
+<!-- Build: 2027-01-13v -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -15,7 +15,7 @@
 <meta name="twitter:description" content="Carnatic music teaching, organized with care.">
 <meta name="twitter:image" content="https://varunraga.github.io/RAGA_Music_Classes/og-image.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0D3B2B">
+<meta name="theme-color" content="#F7D9A0">
 <link rel="icon" type="image/png" sizes="64x64" href="raga-app-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="raga-app-180.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6826,6 +6826,7 @@ const darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dar
 function applyTheme(){
   const eff = themePref==='auto' ? (darkMQ && darkMQ.matches ? 'dark' : 'light') : themePref;
   document.documentElement.dataset.theme = eff;
+  try{ const tc = document.querySelector('meta[name=theme-color]'); if(tc) tc.setAttribute('content', eff==='dark' ? '#090D14' : '#F7D9A0'); }catch(e){}
   $('#iconMoon').style.display = themePref==='light' ? '' : 'none';
   $('#iconSun').style.display  = themePref==='dark' ? '' : 'none';
   $('#iconAuto').style.display = themePref==='auto' ? '' : 'none';
