@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13s -->
+<!-- Build: 2027-01-13t -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3500,7 +3500,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         </div>
       </div>
       <div class="panel" id="profRepPanel" style="display:none">
-        <div class="panel-head"><h3>Repertoire</h3><div class="rep-head-acts"><span class="hint" id="profRepHint"></span><button type="button" class="nv-link" id="profRepLinks" title="Review this student's class and recording links">Review links</button><button type="button" class="nv-link" id="profRepAll">Mark all learnt</button><button type="button" class="nv-btn rep-hbtn" id="profRepAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add notation</button><button type="button" class="nv-btn rep-hbtn" id="profRepPdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>PDF</button></div></div>
+        <div class="panel-head"><h3>Repertoire</h3><div class="rep-head-acts"><span class="hint" id="profRepHint"></span><button type="button" class="nv-link" id="profRepLinks" title="Review this student's class and recording links">Review links</button><button type="button" class="nv-link" id="profRepAll">Mark all learnt</button><button type="button" class="nv-btn rep-hbtn" id="profRepAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to repertoire</button><button type="button" class="nv-btn rep-hbtn" id="profRepPdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>PDF</button></div></div>
         <div class="panel-body" id="profRepList"></div>
       </div>
       <div class="panel" id="profRecPanel" style="display:none">
@@ -3663,7 +3663,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         </div>
         <div class="report-row">
           <span class="ricon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>
-          <div class="rinfo"><b>Library check</b><span>Notations without a file, classes without a notation, recordings not linked, and the notations you teach most</span></div>
+          <div class="rinfo"><b>Material link check</b><span>Classes, notations and recordings: what is linked, what is not and what is fully linked (as in the Links pop-ups), and the notations you teach most</span></div>
           <div class="racts"><span class="row-more dl-wrap"><button type="button" class="btn small gold" data-billmore aria-expanded="false">&#11015; Download &#9662;</button><span class="dd-menu"><button type="button" data-report="libcheck">&#128202; Excel (.xlsx)</button><button type="button" data-reportpdf="libcheck">&#128196; PDF</button></span></span></div>
         </div>
         <div class="rep-group">Money</div>
@@ -4791,15 +4791,15 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="nf-head"><h3 id="raTitle">Add to repertoire</h3><div class="nf-sub" id="raSub"></div></div>
     <section class="nv-card nf-card">
       <div class="nf-grid">
-        <div class="field nf-full"><label for="raName">Notation</label><input id="raName" placeholder="Pick from your library or type a new name" autocomplete="off"><div class="lk-addres" id="raRes"></div><div class="nf-hint" id="raPicked"></div></div>
+        <div class="field nf-full"><label for="raName">Name</label><input id="raName" placeholder="Type a name, or pick one from your Notation library" autocomplete="off"><div class="lk-addres" id="raRes"></div><div class="nf-hint" id="raPicked"></div></div>
         <div class="field ra-new"><label for="raType">Type</label><select id="raType"></select></div>
         <div class="field ra-new"><label for="raRaga">Raga</label><input id="raRaga" list="dlRaga" placeholder="optional" autocomplete="off"></div>
         <div class="field"><label for="raStage">Stage</label><select id="raStage"><option value="learning">Learning</option><option value="learnt">Learnt</option></select></div>
-        <div class="field"><label for="raDate">Since</label><input id="raDate" type="date"></div>
+        <label class="nf-full ra-new" id="raLibRow" style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" id="raLib"> Also add it to my Notation library</label>
       </div>
-      <div class="nf-note">A new name is added to your Notation library without a file — you can add the file later.</div>
+      <div class="nf-note" id="raNote">A typed name is kept only in this student\u2019s repertoire list. Tick the box above to add it to your Notation library as well.</div>
     </section>
-    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-rep-add">Cancel</button><button class="btn gold" id="raSave">Add</button></div></div>
+    <div class="modal-foot"><button class="btn" id="raDel" style="display:none;color:var(--red)">Remove</button><div class="right"><button class="btn" data-close="m-rep-add">Cancel</button><button class="btn" id="raSaveMore">Add and add another</button><button class="btn gold" id="raSave">Add</button></div></div>
   </div>
 </div>
 
@@ -12022,16 +12022,32 @@ async function aoaDownload(name, title, sheets){
           c.font={bold:true,color:{argb:CREAM},size:11};
           c.fill={type:'pattern',pattern:'solid',fgColor:{argb:GREEN}};
           c.border={top:thin,left:thin,right:thin,bottom:thin};
-          c.alignment={vertical:'middle'};
+          c.alignment={vertical:'middle',wrapText:true};
         });
-        hr.height=22;
+        // Column widths: wide enough for the longest line in each column (header included), so nothing is cut off or needs dragging
+        const shown = (x, ci)=>{ x=cellVal(x); if(x==null) return ''; if(typeof x==='number') return (s.money && s.money.includes(ci+1)) ? '\u20b9'+x.toLocaleString('en-IN') : String(x); return String(x); };
+        const widths=[];
+        for(let ci=1;ci<=cols;ci++){
+          let longest=0;
+          String(s.aoa[0][ci-1]==null?'':s.aoa[0][ci-1]).split('\n').forEach(l=>{ longest=Math.max(longest,l.length); });
+          s.aoa.slice(1).forEach(row=>{ shown(row[ci-1], ci-1).split('\n').forEach(l=>{ longest=Math.max(longest,l.length); }); });
+          widths[ci-1]=Math.min(Math.max(Math.ceil(longest*1.12)+3,11),60);
+          ws.getColumn(ci).width=widths[ci-1];
+        }
+        // The two heading rows span the sheet: if the text is wider than all the columns together, it wraps and the row grows
+        { const total=widths.reduce((a,b)=>a+b,0), mergedTo=Math.max(cols,4);
+          let spanW=0; for(let i=0;i<mergedTo;i++) spanW+=(widths[i]||11);
+          const t2=String(ws.getCell(2,1).value||'');
+          ws.getCell(2,1).alignment={vertical:'middle',wrapText:true};
+          ws.getRow(2).height=Math.max(24, Math.ceil(t2.length*1.25/Math.max(spanW,20))*20); }
+        hr.height=24;
         const rows=s.aoa.slice(1);
         const totalIdx=rows.map(isTotalLabel);
         const ft=totalIdx.indexOf(true);
         const dataEnd=3+(ft<0 ? rows.length : ft);          // last data row (data starts on row 4)
         const dataRows=rows.slice(0,dataEnd-3);
         rows.forEach((row,ri)=>{
-          const rr=4+ri, r=ws.getRow(rr);
+          const rr=4+ri, r=ws.getRow(rr); let lineMax=1;
           const isTotal=row.some(x=>{ x=cellVal(x); return typeof x==='string' && /total|outstanding/i.test(x); });
           row.forEach((raw,ci)=>{
             const c=r.getCell(ci+1), L=colLetter(ci+1), v=cellVal(raw);
@@ -12048,19 +12064,16 @@ async function aoaDownload(name, title, sheets){
             if(ri%2===1 && !isTotal) c.fill={type:'pattern',pattern:'solid',fgColor:{argb:BAND}};
             if(s.money && s.money.includes(ci+1) && typeof v==='number'){
               c.numFmt='"₹"#,##0';
-              c.alignment={horizontal:'right'};
-            }
+              c.alignment={horizontal:'right',vertical:'top',wrapText:true};
+            } else c.alignment={vertical:'top',wrapText:true};
+            { const w=Math.max(4,(widths[ci]||11)-2); let n=0; shown(raw,ci).split('\n').forEach(l=>{ n+=Math.max(1,Math.ceil(l.length*1.1/w)); }); if(n>lineMax) lineMax=n; }
             if(isTotal){
               c.font={bold:true};
               c.border={top:{style:'medium',color:{argb:GOLD}},left:thin,right:thin,bottom:thin};
             }
           });
+          r.height=Math.max(18, lineMax*15+4);   // tall enough for every wrapped line
         });
-        for(let ci=1;ci<=cols;ci++){
-          let w=String(s.aoa[0][ci-1]||'').length+3;
-          s.aoa.slice(1).forEach(row=>{ const x=cellVal(row[ci-1]); w=Math.max(w, String(x==null?'':x).length+3); });
-          ws.getColumn(ci).width=Math.min(Math.max(w,11),42);
-        }
         // Filter buttons on the header, so SUBTOTALs follow whatever rows are filtered in
         if(dataEnd>=4) ws.autoFilter='A3:'+colLetter(cols)+dataEnd;
       });
@@ -18582,17 +18595,20 @@ function renderRepertoire(st){
   items.forEach(it=>{
     const g = it.kind==='rec' ? 'Recordings without a notation' : (it.n.type || 'Other');
     if(g!==last){ last = g; html += '<div class="rep-type">'+esc(g)+'</div>'; }
-    const d = repStageDates(st, it.key), t = it.t, when = it.sg==='learnt' ? d.learnt : (d.learning || (t && t.first) || '');
-    const title = it.kind==='not'
-      ? '<button type="button" class="rep-title" data-opennot="'+it.n.id+'">'+esc(it.title)+(it.n.lessonPiece && !it.n.hasPdf ? ' <span class="rep-lp">no file</span>':'')+'<small>'+[it.n.raga,it.n.tala].filter(Boolean).map(esc).join(' · ')+'</small></button>'
+    const t = it.t;
+    const title = it.kind==='own'
+      ? '<button type="button" class="rep-title" data-repown="'+esc(it.key)+'" title="Edit or remove">'+esc(it.title)+'<small>'+[it.n.raga].filter(Boolean).map(esc).join(' \u00b7 ')+'</small></button>'
+      : it.kind==='not'
+      ? '<button type="button" class="rep-title" data-opennot="'+it.n.id+'">'+esc(it.title)+(it.n.lessonPiece && !it.n.hasPdf ? ' <span class="rep-lp">no PDF</span>':'')+'<small>'+[it.n.raga,it.n.tala].filter(Boolean).map(esc).join(' · ')+'</small></button>'
       : '<button type="button" class="rep-title" data-rgopen="'+it.recs[0].id+'">&#9835; '+esc(it.title)+'<small>'+esc(it.sub||'')+'</small></button>';
     html += '<div class="rep-item"><div class="rep-row">'+title+
-      '<span class="rep-meta">'+(t ? t.n+' class'+(t.n===1?'':'es')+' · '+(t.first===t.last?fmtD(t.first):fmtD(t.first)+' → '+fmtD(t.last)) : 'Added by you')+(when ? '<br><b>'+REP_STAGES[it.sg]+'</b> since '+fmtD(when) : '')+'</span>'+
+      '<span class="rep-meta">'+(t ? t.n+' class'+(t.n===1?'':'es')+' · '+(t.first===t.last?fmtD(t.first):fmtD(t.first)+' → '+fmtD(t.last)) : 'Added by you')+'</span>'+
       '<select class="rep-stage s-'+it.sg+'" data-repstage="'+esc(it.key)+'" aria-label="Stage for '+esc(it.title)+'" title="Learning from the first class; mark Learnt when it\u2019s done">'+Object.entries(REP_STAGES).map(([k,v])=>'<option value="'+k+'"'+(k===it.sg?' selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
-      (it.kind==='rec' ? '<div class="rep-mk"><button type="button" class="nv-btn rc-sm" data-repmk="'+esc(it.key)+'" title="Add it to your Notation library (no file needed) and link its recordings and classes">&#128196; Make this a notation</button></div>' : '')+
+      (it.kind==='rec' ? '<div class="rep-mk"><button type="button" class="nv-btn rc-sm" data-repmk="'+esc(it.key)+'" title="Add it to your Notation library (no PDF needed) and link its recordings and classes">&#128196; Make this a notation</button></div>'
+        : it.kind==='own' ? '<div class="rep-mk"><button type="button" class="nv-btn rc-sm" data-repownmk="'+esc(it.key)+'" title="Add it to your Notation library (no PDF needed) so classes and recordings can be linked to it">&#128196; Make this a notation</button></div>' : '')+
       ((it.recs||[]).length ? '<details class="rg-more rep-recs"><summary>&#9835; '+it.recs.length+' recording'+(it.recs.length===1?'':'s')+'</summary>'+recGroupHTML(it.recs, {})+'</details>' : '')+'</div>';
   });
-  if(!items.length) html = '<div class="rep-empty">Nothing yet. Notations appear here when classes are linked to them, recordings when they are attached to a class, or tap <b>Add notation</b>.</div>';
+  if(!items.length) html = '<div class="rep-empty">Nothing yet. Notations appear here when classes are linked to them, recordings when they are attached to a class, or tap <b>Add to repertoire</b> to list what the student has learnt.</div>';
   if(found.length){
     html += '<div class="rep-type rep-found-h">Found in class topics <span>not in your library yet</span></div>'+found.map(f=>{
       const ds = f.classes.map(c=>c.date).sort();
@@ -18624,40 +18640,80 @@ $('#raType').innerHTML = '<option value="">— type —</option>'+NOTATION_TYPES
 function raRender(){
   const q = looseSearchKey($('#raName').value), box = $('#raRes');
   $$('#m-rep-add .ra-new').forEach(el=>el.style.display = raPickId ? 'none' : '');
-  $('#raPicked').textContent = raPickId ? 'From your library' : ($('#raName').value.trim() ? 'New notation (no file)' : '');
+  $('#raPicked').textContent = raPickId ? 'From your library' : ($('#raName').value.trim() ? 'New name \u2014 kept in this student\u2019s repertoire only' : '');
   if(raPickId || !q){ box.innerHTML = ''; return; }
   const st = sById(profileId), have = new Set(repItems(st).map(x=>x.n.id));
+  if(raEditId){ box.innerHTML=''; return; }
   const list = notActive().filter(n=>(n.source||'teaching')==='teaching' && !have.has(n.id) && looseSearchKey(n.title+' '+(n.raga||'')).includes(q)).slice(0,6);
   box.innerHTML = list.map(n=>'<button type="button" data-rapick="'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('');
 }
-$('#profRepAdd').addEventListener('click', ()=>{
+var raEditId = '';
+function raOpen(editId){
   const st = sById(profileId); if(!st) return;
-  raPickId = ''; $('#raName').value=''; $('#raType').value=''; $('#raRaga').value=''; $('#raStage').value='learning'; $('#raDate').value=TODAY;
-  $('#raSub').textContent = 'For '+st.name; raRender(); openModal('m-rep-add'); setTimeout(()=>$('#raName').focus(),120);
-});
+  raEditId = editId || ''; raPickId = '';
+  const o = raEditId ? (st.repOwn||[]).find(x=>x.id===raEditId) : null;
+  $('#raName').value = o ? o.title : ''; $('#raType').value = o ? (o.type||'') : ''; $('#raRaga').value = o ? (o.raga||'') : '';
+  $('#raStage').value = o ? (repStageOf(st,o.id)==='learnt'?'learnt':'learning') : 'learning'; $('#raLib').checked = false;
+  $('#raTitle').textContent = o ? 'Edit repertoire item' : 'Add to repertoire'; $('#raSub').textContent = 'For '+st.name;
+  $('#raSave').textContent = o ? 'Save' : 'Add'; $('#raSaveMore').style.display = o ? 'none' : ''; $('#raDel').style.display = o ? '' : 'none';
+  raRender();
+  $('#raLibRow').style.display = o ? 'none' : ''; $('#raNote').style.display = o ? 'none' : '';
+  openModal('m-rep-add'); setTimeout(()=>$('#raName').focus(),120);
+}
+$('#profRepAdd').addEventListener('click', ()=>raOpen(''));
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-repown]'); if(b && profileId) raOpen(b.dataset.repown); });
 $('#raName').addEventListener('input', ()=>{ raPickId=''; raRender(); });
 $('#raRes').addEventListener('click', e=>{ const b=e.target.closest('[data-rapick]'); if(!b) return; raPickId=b.dataset.rapick; $('#raName').value=notById(raPickId).title; raRender(); });
-$('#raSave').addEventListener('click', ()=>{
-  const st = sById(profileId); if(!st) return;
-  const name = $('#raName').value.trim(); if(!raPickId && !name){ toast('Pick or type a notation'); return; }
-  let nid = raPickId;
-  if(!nid){
-    const same = notActive().find(n=>looseSearchKey(n.title)===looseSearchKey(name));
-    nid = same ? same.id : pieceAdd({title:name, type:$('#raType').value, raga:$('#raRaga').value.trim()}, []).id;
+function repAddLibrary(st, nid, stage){ st.repExtra = [...new Set([...(st.repExtra||[]), nid])]; repSetStage(st, nid, stage); }
+function raSave(again){
+  const st = sById(profileId); if(!st) return false;
+  const name = $('#raName').value.trim(); if(!raPickId && !name){ toast('Type a name or pick one from your library'); return false; }
+  const stage = $('#raStage').value, type = $('#raType').value, raga = $('#raRaga').value.trim();
+  st.repOwn = st.repOwn || [];
+  if(raEditId){
+    const o = st.repOwn.find(x=>x.id===raEditId); if(!o) return false;
+    o.title = name; o.type = type; o.raga = raga; repSetStage(st, o.id, stage);
+    closeModal('m-rep-add'); renderRepertoire(st); toast(name+' updated'); return true;
   }
-  st.repExtra = [...new Set([...(st.repExtra||[]), nid])];
-  repSetStage(st, nid, $('#raStage').value, $('#raDate').value || TODAY);
-  closeModal('m-rep-add'); renderRepertoire(st); toast(notById(nid).title+' added to '+firstName(st.id)+'’s repertoire');
+  let label = name;
+  if(raPickId){ repAddLibrary(st, raPickId, stage); label = notById(raPickId).title; }
+  else {
+    const same = notActive().find(n=>looseSearchKey(n.title)===looseSearchKey(name));
+    const own = st.repOwn.find(x=>looseSearchKey(x.title)===looseSearchKey(name));
+    if(same){ repAddLibrary(st, same.id, stage); label = same.title; }
+    else if($('#raLib').checked){ const n = pieceAdd({title:name, type, raga}, []); repAddLibrary(st, n.id, stage); }
+    else if(own){ own.type = own.type || type; own.raga = own.raga || raga; repSetStage(st, own.id, stage); }
+    else { const id = 'ro_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); st.repOwn.push({id, title:name, type, raga}); repSetStage(st, id, stage); }
+  }
+  st.updatedAt = Date.now(); persist(); renderRepertoire(st);
+  toast(label+' added to '+firstName(st.id)+'\u2019s repertoire');
+  if(again){ raPickId=''; $('#raName').value=''; $('#raRaga').value=''; raRender(); $('#raName').focus(); } else closeModal('m-rep-add');
+  return true;
+}
+$('#raSave').addEventListener('click', ()=>raSave(false));
+$('#raSaveMore').addEventListener('click', ()=>raSave(true));
+$('#raDel').addEventListener('click', ()=>{
+  const st = sById(profileId); if(!st || !raEditId) return;
+  const o = (st.repOwn||[]).find(x=>x.id===raEditId); if(!o) return;
+  st.repOwn = st.repOwn.filter(x=>x.id!==raEditId); repSetStage(st, raEditId, ''); st.updatedAt = Date.now(); persist();
+  closeModal('m-rep-add'); renderRepertoire(st); toast(o.title+' removed from the repertoire');
+});
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-repownmk]'); if(!b || !profileId) return;
+  const st = sById(profileId), o = (st.repOwn||[]).find(x=>x.id===b.dataset.repownmk); if(!o) return;
+  const n = pieceAdd({title:o.title, type:o.type||'', raga:o.raga||''}, []); const stg = repStageOf(st,o.id);
+  st.repOwn = st.repOwn.filter(x=>x.id!==o.id); repSetStage(st, o.id, ''); repAddLibrary(st, n.id, stg==='learnt'?'learnt':'learning');
+  renderRepertoire(st); toast(n.title+' is now in your Notation library');
 });
 // ---- Repertoire report (Reports and the profile) ----
 function repRepertoire(sid){
   const studs = sid ? [sById(sid)].filter(Boolean) : S.students.filter(x=>!x.archived).sort((a,b)=>a.name.localeCompare(b.name));
-  const head = ['Type','Notation','Raga','Tala','Stage','Classes','First class','Last class','Learning since','Learnt on'];
+  const head = ['Type','Notation','Raga','Tala','Stage','Classes','First class','Last class'];
   const sheets = [];
   studs.forEach(st=>{
     const items = repAllItems(st); if(!items.length) return;
-    const aoa = [head].concat(items.map(it=>{ const {t, sg} = it, n = it.n || {}, d = repStageDates(st, it.key), since = d.learning || (t ? t.first : '');
-      return [it.kind==='rec' ? 'Recording' : (n.type||''), it.title||'', n.raga||'', n.tala||'', REP_STAGES[sg], t?t.n:'', t?fmtDMY(t.first):'', t?fmtDMY(t.last):'', since?fmtDMY(since):'', sg==='learnt' && d.learnt ? fmtDMY(d.learnt) : '']; }));
+    const aoa = [head].concat(items.map(it=>{ const {t, sg} = it, n = it.n || {};
+      return [it.kind==='rec' ? 'Recording' : (n.type||''), it.title||'', n.raga||'', n.tala||'', REP_STAGES[sg], t?t.n:'', t?fmtDMY(t.first):'', t?fmtDMY(t.last):'']; }));
     sheets.push({name:(st.name||'Student').replace(/[\\/?*\[\]:]/g,'').slice(0,31), title:st.name+' — '+items.length+' item'+(items.length===1?'':'s'), aoa});
   });
   if(!sheets.length){ toast(sid ? 'No repertoire for this student yet' : 'No repertoire yet'); return null; }
@@ -19272,15 +19328,46 @@ function repLibCheck(){
   const cnt = {}; S.classes.forEach(c=>{ if(c.kind==='own-lesson') return; const done = c.studentIds.filter(s=>c.att[s]==='Completed'); if(!done.length) return;
     lnkLinked(c).forEach(id=>{ const o = cnt[id] || (cnt[id] = {sids:new Set(), n:0, last:''}); o.n++; done.forEach(s=>o.sids.add(s)); if(c.date>o.last) o.last = c.date; }); });
   const most = Object.entries(cnt).map(([id,o])=>({n:notById(id), o})).filter(x=>x.n).sort((a,b)=>b.o.sids.size-a.o.sids.size || b.o.n-a.o.n);
-  const sheets = [{name:'Most taught', title:'Notations you teach most', aoa:[['Notation','Type','Raga','Students','Classes','Last taught']].concat(most.map(x=>[x.n.title, x.n.type||'', x.n.raga||'', x.o.sids.size, x.o.n, fmtDMY(x.o.last)]))}];
-  [['teaching','Teaching'],['own-practice','My Lessons']].forEach(([src, lbl])=>{
-    const d = libCheckData(src);
-    sheets.push({name:lbl+' - no file', title:lbl+': notations without a file ('+d.noFile.length+')', aoa:[['Notation','Type','Raga']].concat(d.noFile.map(n=>[n.title, n.type||'', n.raga||'']))});
-    sheets.push({name:lbl+' - no notation', title:lbl+': '+(src==='own-practice'?'lessons':'classes')+' without a notation ('+d.noNot.length+')', aoa:[['Date','Time','With','Topic','Recordings']].concat(d.noNot.sort((a,b)=>a.date<b.date?1:-1).map(c=>[fmtDMY(c.date), fmtTime12(c.time), who(c), c.topic||'', recActive().filter(r=>(r.classIds||[]).includes(c.cid)).length]))});
-    sheets.push({name:lbl+' - recordings', title:lbl+': recordings not linked to a notation ('+d.unl.length+')', aoa:[['Recording','Recorded','Length','Album','Class']].concat(d.unl.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(r=>{ const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId), c = recClassesOf(r)[0];
-      return [r.title||'(untitled)', fmtRecDate(r.createdAt), fmtDuration(r.durationSec), alb ? alb.name : '', c ? fmtDMY(c.date)+' '+who(c) : '']; }))});
+  const sum = [], sheets = [];
+  const SRC = [['teaching','Teaching','students'],['own-practice','My Lessons','Gurus']];
+  const label = {none:'Nothing linked', norec:'Needs a recording', full:'Fully linked'};
+  SRC.forEach(([src, lbl, whoLbl])=>{
+    const own = src==='own-practice', unit = own ? 'lesson' : 'class', units = own ? 'lessons' : 'classes';
+    const recs = recActive().filter(r=>(r.source||'teaching')===src);
+    const byC = {}, byN = {};
+    recs.forEach(r=>{ (r.classIds||[]).forEach(id=>{ byC[id] = (byC[id]||0)+1; }); if(r.linkedNotationId && notById(r.linkedNotationId)) byN[r.linkedNotationId] = (byN[r.linkedNotationId]||0)+1; });
+    // ---- classes ----
+    const cls = lnkClasses(src);
+    const cState = c=>{ const L = lnkLinked(c), nn = !!c.noNotation && !L.length, st = lkState(L.length>0 || nn, byC[c.cid]||0);
+      return st==='needs' ? 'Needs a notation' : (nn ? (st==='full' ? 'Fully linked (no notation needed)' : 'Needs a recording (no notation needed)') : label[st]); };
+    const cRows = cls.map(c=>{ const rs = recs.filter(r=>(r.classIds||[]).includes(c.cid));
+      return [fmtDMY(c.date), fmtTime12(c.time), who(c), c.topic||'', lnkLinked(c).map(id=>notById(id).title).join('\n'), rs.length, rs.map(r=>r.title||'(untitled)').join('\n'), cState(c)]; });
+    sheets.push({name:lbl+' - Classes', title:lbl+' \u2014 every completed '+unit+' and what it is linked to ('+cls.length+')', aoa:[['Date','Time',own?'With':'Students','Topic','Notations linked','Recordings linked','Recording titles','Link state']].concat(cRows)});
+    // ---- notations ----
+    const nots = notActive().filter(n=>(n.source||'teaching')===src).sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+    const nClasses = {}; cls.forEach(c=>lnkLinked(c).forEach(id=>{ nClasses[id] = (nClasses[id]||0)+1; }));
+    const nState = n=>{ const st = lkState((nClasses[n.id]||0)>0, byN[n.id]||0); return st==='needs' ? 'Needs a '+unit : (st==='norec' ? 'Needs a recording' : (st==='full' ? 'Fully linked' : 'Nothing linked')); };
+    sheets.push({name:lbl+' - Notations', title:lbl+' \u2014 every notation and what it is linked to ('+nots.length+')', aoa:[['Notation','Type','Raga','PDF attached','Linked '+units,'Recordings linked','Link state']].concat(nots.map(n=>[n.title, n.type||'', n.raga||'', n.hasPdf?'Yes':'No', nClasses[n.id]||0, byN[n.id]||0, nState(n)]))});
+    // ---- recordings ----
+    const rState = r=>{ const hasN = !!(r.linkedNotationId && notById(r.linkedNotationId)), hasC = recClassesOf(r).length>0; return hasN && hasC ? 'Fully linked' : (hasN ? 'Needs a '+unit : (hasC ? 'Needs a notation' : 'Nothing linked')); };
+    const rSorted = recs.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    sheets.push({name:lbl+' - Recordings', title:lbl+' \u2014 every recording and what it is linked to ('+recs.length+')', aoa:[['Recording','Album','Recorded','Length','Notation linked',own?'Lessons linked':'Classes linked','Link state']].concat(rSorted.map(r=>{ const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId), n = r.linkedNotationId && notById(r.linkedNotationId);
+      return [r.title||'(untitled)', alb ? alb.name+(alb.description?' \u2014 '+alb.description:'') : '', fmtRecDate(r.createdAt), fmtDuration(r.durationSec), n ? n.title : '', recClassesOf(r).map(c=>fmtDMY(c.date)+' '+who(c)).join('\n'), rState(r)]; }))});
+    // ---- summary counts ----
+    const n = (arr,f)=>arr.filter(f).length;
+    const cs = cls.map(cState), ns = nots.map(nState), rs2 = recs.map(rState);
+    sum.push([lbl, 'Classes'.replace('Classes', own?'Lessons':'Classes'), 'All '+units, cls.length]);
+    ['Nothing linked','Needs a notation','Needs a recording','Fully linked'].forEach(k=>sum.push([lbl, own?'Lessons':'Classes', k, n(cs,x=>x===k)]));
+    sum.push([lbl, own?'Lessons':'Classes', 'No notation needed (marked)', n(cls,c=>c.noNotation && !lnkLinked(c).length)]);
+    sum.push([lbl, 'Notations', 'All notations', nots.length]);
+    ['Nothing linked','Needs a '+unit,'Needs a recording','Fully linked'].forEach(k=>sum.push([lbl, 'Notations', k, n(ns,x=>x===k)]));
+    sum.push([lbl, 'Notations', 'No PDF attached', n(nots,x=>!x.hasPdf)]);
+    sum.push([lbl, 'Recordings', 'All recordings', recs.length]);
+    ['Nothing linked','Needs a notation','Needs a '+unit,'Fully linked'].forEach(k=>sum.push([lbl, 'Recordings', k, n(rs2,x=>x===k)]));
   });
-  return {name:'libcheck', file:'Library check \u2013 '+fmtDMY(TODAY), title:'Library check', sheets};
+  sheets.unshift({name:'Summary', title:'Summary \u2014 how many classes, notations and recordings are linked, not linked and fully linked', aoa:[['Section','Material','State','Count']].concat(sum)});
+  sheets.push({name:'Most taught', title:'Notations you teach most (by number of students)', aoa:[['Notation','Type','Raga','Students','Classes','Last taught']].concat(most.map(x=>[x.n.title, x.n.type||'', x.n.raga||'', x.o.sids.size, x.o.n, fmtDMY(x.o.last)]))});
+  return {name:'libcheck', file:'Material link check \u2013 '+fmtDMY(TODAY), title:'Material link check', sheets};
 }
 
 /* class pop-up: mark a linked notation learnt for the class's students */
@@ -19559,6 +19646,8 @@ function repAllItems(st){
   const done = S.classes.filter(c=>c.kind!=='own-lesson' && c.studentIds.includes(st.id) && c.att[st.id]==='Completed');
   const span = cs=>{ const ds = cs.map(c=>c.date).sort(); return ds.length ? {n:ds.length, first:ds[0], last:ds[ds.length-1]} : null; };
   const items = repItems(st).map(x=>({key:x.n.id, kind:'not', n:x.n, t:x.t, sg:x.sg, title:x.n.title}));
+  // names you added straight to this student's repertoire (taught before the app, or no notation needed)
+  (st.repOwn||[]).forEach(o=>items.push({key:o.id, kind:'own', n:{type:o.type||'', raga:o.raga||'', tala:''}, t:null, sg:repStageOf(st,o.id)==='learnt'?'learnt':'learning', title:o.title, recs:[]}));
   const byKey = new Map(items.map(x=>[x.key, x]));
   const extraRecs = new Map();   // notation id -> recordings from this student's classes
   const recOnly = new Map();
@@ -19579,6 +19668,7 @@ function repAllItems(st){
     });
   });
   items.forEach(it=>{
+    if(it.kind==='own'){ it.recs = []; return; }
     if(it.viaRec){ it.t = span([...new Set(it.viaRec)]); delete it.viaRec; }
     const rs = new Set(recActive().filter(r=>r.linkedNotationId===it.n.id).map(r=>r.id));
     (extraRecs.get(it.n.id)||[]).forEach(id=>rs.add(id));
