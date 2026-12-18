@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-14f -->
+<!-- Build: 2027-01-14g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2160,9 +2160,9 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
 
   #tpFloatBar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:9px 10px 9px 18px;max-width:calc(100vw - 32px)}
   #talaFloatBar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:9px 10px 9px 18px;max-width:calc(100vw - 32px)}
-  #tpFloatBar.has-tala-too{bottom:70px}
+  #tpFloatBar.has-tala-too{bottom:82px}
   .tp-float-label{font-size:.82rem;font-weight:700;color:var(--gold-ink);white-space:nowrap}
-  @media (max-width:760px){ #tpFloatBar{bottom:100px} #talaFloatBar{bottom:100px} #tpFloatBar.has-tala-too{bottom:146px} }
+  @media (max-width:760px){ #tpFloatBar{bottom:100px} #talaFloatBar{bottom:100px} #tpFloatBar.has-tala-too{bottom:176px} }
   @media (max-width:360px){ .tp-float-label{font-size:.72rem} #tpFloatBar,#talaFloatBar{gap:8px;padding:7px 8px 7px 14px} }
 
   .bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.10);padding:5px 2px calc(5px + env(safe-area-inset-bottom));justify-content:space-around}
@@ -3021,7 +3021,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   #tpFloatBar,#talaFloatBar{z-index:66}
   #talaDock{z-index:65}
   #tpFloatBar.has-dock{bottom:92px}
-  @media (max-width:760px){ #tpFloatBar.has-dock{bottom:168px} }
+  @media (max-width:760px){ #tpFloatBar.has-dock{bottom:180px} }
   /* ===== Tala full-screen Play view (phones) ===== */
   body.tpv-lock{overflow:hidden}
   .tpv{position:fixed;inset:0;z-index:72;background:var(--paper);color:var(--ink);display:none;flex-direction:column;height:100dvh;overflow:hidden}
@@ -3302,6 +3302,9 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .tab-add-menu button:hover{background:var(--line-soft)}
   .gsearch .gs-h{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 12px 3px;font-weight:700}
   .gsearch .res .gs-ic{width:30px;height:30px;border-radius:8px;background:var(--line-soft);display:grid;place-items:center;font-size:.9rem;flex:0 0 auto}
+
+  /* Sliders: a touch area of about 40 px tall (the track and thumb look the same); rows keep space so two sliders never overlap */
+  input[type=range]{height:40px !important;min-height:40px !important;margin-top:4px !important;margin-bottom:4px !important}
 </style>
 </head>
 <body>
@@ -17291,6 +17294,14 @@ var TP_KATTAI = {'C':'1','C#':'1½','D':'2','D#':'2½','E':'3','F':'4','F#':'4½
 var TP_STR_LABEL = {pa:'Pa', ma:'Ma', sa:'Sa'};
 var tpForceStudio = false, tpPreparing = false, tpStudioFailed = {};
 function tpPrefs(){ S.meta.tpPrefs = S.meta.tpPrefs || {}; return S.meta.tpPrefs; }
+// What went wrong with the microphone, in words: not found, not allowed, or busy
+function micErrorText(e, deniedText){
+  const n = e && e.name || '';
+  if(n==='NotFoundError' || n==='DevicesNotFoundError') return 'No microphone was found on this device';
+  if(n==='NotReadableError' || n==='TrackStartError' || n==='AbortError') return 'The microphone is in use by another app. Close it there and try again';
+  if(n==='NotAllowedError' || n==='PermissionDeniedError' || n==='SecurityError') return deniedText;
+  return 'The microphone could not be started';
+}
 function tpFineCents(pitch){ const f = (S.meta.tpPrefs && S.meta.tpPrefs.fine) || {}; const v = +f[pitch || ($('#tpPitch') ? $('#tpPitch').value : 'C')]; return isFinite(v) ? Math.max(-50, Math.min(50, v)) : 0; }
 var tpTempShruti = false;   // a student's shruti is playing: it is temporary and never becomes your default
 function tpSavePrefs(){
@@ -17449,7 +17460,7 @@ async function tpMicMatch(){
   tpMicBusy = true; btn.disabled = true; btn.textContent = 'Allow the microphone…';
   let stream = null;
   try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
-  catch(e){ toast('Microphone permission is needed to match your Sa'); tpMicBusy = false; btn.disabled = false; btn.innerHTML = label; return; }
+  catch(e){ toast(micErrorText(e, 'Microphone permission is needed to match your Sa')); tpMicBusy = false; btn.disabled = false; btn.innerHTML = label; return; }
   tpEnsureGraph(); try{ await tpCtx.resume(); }catch(e){}
   const muted = tpPlaying;                    // the tanpura would be heard by the mic: quieten it while listening
   if(muted){ tpFadeParam(tpSynthBus.gain, 0, 0.2); tpFadeParam(tpStudioBus.gain, 0, 0.2); }
@@ -22765,7 +22776,7 @@ async function recCalibrateSync(){
   btn.disabled=true; msg.style.color='var(--ink)'; msg.textContent='Starting the microphone…';
   let stream;
   try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
-  catch(e){ btn.disabled=false; msg.textContent='Microphone access was blocked — check your browser site settings.'; return; }
+  catch(e){ btn.disabled=false; msg.textContent=micErrorText(e, 'Microphone access was blocked — check your browser site settings.'); return; }
   if(!tpCtx) tpCtx=getSharedAudioCtx();
   if(tpCtx.state==='suspended') await tpCtx.resume();
   const sr=tpCtx.sampleRate, bpm=Math.max(1,Math.min(500,+$('#recMetroBpm').value||80)), spb=60/bpm, N=14;
@@ -23019,7 +23030,7 @@ async function startRecording(){
       audioConstraints.echoCancellationType = { ideal: 'system' };
     }
     recStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
-  }catch(e){ toast('Microphone access was blocked — check your browser site settings'); return; }
+  }catch(e){ toast(micErrorText(e, 'Microphone access was blocked — check your browser site settings')); return; }
 
   let captureStream = recStream;
   try{
