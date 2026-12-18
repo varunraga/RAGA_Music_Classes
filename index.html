@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-14e -->
+<!-- Build: 2027-01-14f -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -8196,7 +8196,9 @@ function renderProfile(){
     const rs=$('#profRagaSummary');
     rs.style.display='';
     rs.innerHTML='<table><tbody>'+
-      '<tr><td>Rate per class</td><td class="r num">'+fmtFee(st,ragaRate(st))+'</td></tr>'+
+      (histOf(st) ? st.hist.map((e,i)=>{ const nx=st.hist[i+1], cur=!nx||nx.from>TODAY;
+          return '<tr><td>Rate per class \u2014 '+(e.from?'from '+fmtD(e.from):'since the start')+(nx?', until '+fmtD(addDaysS(nx.from,-1)):'')+(cur&&e.from<=TODAY?' (now)':'')+'</td><td class="r num">'+fmtFee(st,e.feeRaga||0)+'</td></tr>'; }).join('')
+        : '<tr><td>Rate per class</td><td class="r num">'+fmtFee(st,ragaRate(st))+'</td></tr>')+
       '<tr><td>Completed classes (all time)</td><td class="r num">'+compl.length+'</td></tr>'+
       '<tr><td>Earned — '+monthLabel(CURM)+'</td><td class="r num">'+RUPEE.format(earnedM)+'</td></tr>'+
       '<tr><td><b>Earned all time</b></td><td class="r num"><b>'+RUPEE.format(earnedAll)+'</b></td></tr>'+
