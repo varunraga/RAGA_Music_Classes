@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-14k -->
+<!-- Build: 2027-01-14l -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -25389,6 +25389,8 @@ function updateTalaFloatBar(){
   const dockOn = talaDockUpdate();
   const tpBar = $('#tpFloatBar');
   if(tpBar){ tpBar.classList.toggle('has-tala-too', floatOn || dockOn); tpBar.classList.toggle('has-dock', !!dockOn); }
+  // the Tanpura pill sits a small, fixed gap (8 px) above whichever bar is under it, measured from where that bar really is
+  if(tpBar){ const low = dockOn ? $('#talaDock') : (floatOn ? bar : null); tpBar.style.bottom = low ? Math.round(window.innerHeight - low.getBoundingClientRect().top + 8)+'px' : ''; }
 }
 { let _raf = 0; const kick = ()=>{ if(_raf) return; _raf = requestAnimationFrame(()=>{ _raf = 0; updateTalaFloatBar(); }); };
   document.addEventListener('scroll', kick, true); window.addEventListener('resize', kick);
