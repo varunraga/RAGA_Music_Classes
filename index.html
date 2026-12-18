@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-14i -->
+<!-- Build: 2027-01-14j -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -4324,6 +4324,17 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
 </div>
 
 <!-- ============ MODALS ============ -->
+<div class="modal-backdrop" id="m-data-problem">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dpTitle">
+    <h3 id="dpTitle">Saved data needs a look</h3>
+    <div class="sub" id="dpSub"></div>
+    <div id="dpBody" style="font-size:.9rem;line-height:1.5"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="dpKeep">Keep what the app has now</button>
+      <div class="right"><button type="button" class="btn gold" id="dpRestore">Restore the safety copy</button></div>
+    </div>
+  </div>
+</div>
 <div class="modal-backdrop" id="m-sound">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sndTitle">
     <h3 id="sndTitle">Click sound</h3>
@@ -5953,19 +5964,67 @@ function bannerDoc(){ return '<img class="pbanner" src="'+BANNER+'" alt="RAGA Mu
 
 /* ---------- storage (graceful if unavailable) ---------- */
 let storageOK = true;
+/* Damaged or lost saved data. If what is saved on this device cannot be read, or a main part is the wrong kind, the app
+   keeps the original untouched (under KEY.unreadable and in the safety-copy store) before anything is saved over it,
+   starts with what it can use, and at start-up offers to bring back the safety copy. Nothing is restored without asking. */
+let DATA_FOUND = false, DATA_PROBLEM = '', DATA_FIXED = 0;   // DATA_PROBLEM: '' | 'unreadable' | 'repaired'
+const DATA_MIRROR = 'raga-data-v1', DATA_MIRROR_URL = 'https://raga-data.invalid/';   // keys only, never fetched
+function dataCounts(d){ const n = k=>Array.isArray(d && d[k]) ? d[k].length : 0; return {students:n('students'), classes:n('classes'), payments:n('payments')}; }
+function dataKeepOriginal(raw){
+  try{ localStorage.setItem(KEY+'.unreadable', String(raw).slice(0, 4000000)); }catch(e){}
+  try{ if(window.caches) caches.open(DATA_MIRROR).then(c=>c.put(DATA_MIRROR_URL+'unreadable', new Response(String(raw), {headers:{'x-saved':String(Date.now())}}))).catch(()=>{}); }catch(e){}
+}
+function dataFixShape(d){   // wrong-kind main parts are reset and empty or broken entries dropped; returns how many things were changed
+  let n = 0;
+  ['students','classes','payments'].forEach(k=>{
+    if(k in d && !Array.isArray(d[k])){ d[k] = []; n++; }
+    else if(Array.isArray(d[k])){ const f = d[k].filter(x=>x && typeof x==='object' && !Array.isArray(x)); n += d[k].length - f.length; d[k] = f; }
+  });
+  if('seq' in d && (!d.seq || typeof d.seq!=='object' || Array.isArray(d.seq))){ d.seq = {}; n++; }
+  if('meta' in d && (!d.meta || typeof d.meta!=='object' || Array.isArray(d.meta))){ d.meta = {}; n++; }
+  return n;
+}
 function loadState(){
-  try{ const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }
-  catch(e){ storageOK = false; return null; }
+  let raw = null;
+  try{ raw = localStorage.getItem(KEY); }catch(e){ storageOK = false; return null; }
+  if(!raw) return null;
+  DATA_FOUND = true;
+  let d = null; try{ d = JSON.parse(raw); }catch(e){ d = null; }
+  if(!d || typeof d!=='object' || Array.isArray(d)){ DATA_PROBLEM = 'unreadable'; dataKeepOriginal(raw); return null; }
+  const fixed = dataFixShape(d);
+  if(fixed){ DATA_PROBLEM = 'repaired'; DATA_FIXED = fixed; dataKeepOriginal(raw); try{ normalizeData(d); }catch(e){} }
+  return d;
 }
 var _persistQuiet = false, _noticeT = 0;
 // A save that cannot reach the browser's storage (full, blocked, private mode) is no longer silent: you get a message
 // (at most once a minute), the Drive pill turns red with "Not saved here", and it clears itself on the next good save.
 let saveFailing = false, _saveWarnAt = 0;
 function saveHealthChanged(){ try{ if(typeof setDriveStatus==='function') setDriveStatus((typeof driveStatusTxt==='string' && driveStatusTxt) || 'not connected'); else if(typeof updateDriveBtn==='function') updateDriveBtn(); if(window.updMSync) updMSync(); }catch(e){} }
+/* Second copy of the saved data, in a separate part of the app's storage (it survives the app's own clean-up). If the copy that
+   is about to be replaced has far more records than the new one, the old one is also kept as 'before-drop'. */
+let _dmT = 0, _dmJson = '', _dmCounts = null, DATA_MIRROR_READY = false;   // ready: the start-up check has finished
+function dataMirrorSave(json, counts){
+  _dmJson = json; _dmCounts = counts; clearTimeout(_dmT);
+  _dmT = setTimeout(async function write(){
+    if(!DATA_MIRROR_READY){ _dmT = setTimeout(write, 500); return; }   // never replace the copy before the start-up check has looked at it
+    try{
+      if(!window.caches) return;
+      const c = await caches.open(DATA_MIRROR), old = await c.match(DATA_MIRROR_URL+'state');
+      if(old){
+        let oc = null; try{ oc = dataCounts(JSON.parse(await old.clone().text())); }catch(e){}
+        const tot = x=>x.students+x.classes+x.payments;
+        if(oc && tot(oc) > 0 && tot(_dmCounts) < tot(oc)*0.5) await c.put(DATA_MIRROR_URL+'before-drop', old.clone());
+      }
+      await c.put(DATA_MIRROR_URL+'state', new Response(_dmJson, {headers:{'content-type':'application/json','x-saved':String(Date.now())}}));
+    }catch(e){ try{ debugLog('safety copy not saved: '+e); }catch(_){} }
+  }, 800);
+}
 function persist(){
   try{ if(typeof stampChanges==='function') stampChanges(); }catch(e){ logErr('stamp changes',e); }
   try{
-    localStorage.setItem(KEY, JSON.stringify(S));
+    const _json = JSON.stringify(S);
+    localStorage.setItem(KEY, _json);
+    try{ dataMirrorSave(_json, dataCounts(S)); }catch(e){}
     if(saveFailing){ saveFailing = false; storageOK = true; saveHealthChanged(); try{ toast('Saving works again on this device'); }catch(e){} }
   }
   catch(e){
@@ -26683,6 +26742,53 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     const t = g; g = null;
     if(!t.drag) t.el.value = t.v;   // the browser took the touch for scrolling: the slider stays as it was
   }, true);
+})();
+</script>
+<script>
+/* Start-up check of the saved data (see "Damaged or lost saved data"). It only ever asks; it never restores by itself. */
+(function(){
+  const done = ()=>{ DATA_MIRROR_READY = true; };
+  async function run(){
+    try{
+      let best = null;
+      if(window.caches){
+        const c = await caches.open(DATA_MIRROR);
+        for(const name of ['state','before-drop']){
+          const r = await c.match(DATA_MIRROR_URL+name); if(!r) continue;
+          let txt = '', obj = null; try{ txt = await r.text(); obj = JSON.parse(txt); }catch(e){ continue; }
+          if(!obj || typeof obj!=='object' || Array.isArray(obj)) continue;
+          const cn = dataCounts(obj), tot = cn.students+cn.classes+cn.payments;
+          if(!best || tot > best.tot) best = {txt, counts:cn, tot, at:+r.headers.get('x-saved') || 0};
+        }
+      }
+      const cur = dataCounts(S), curTot = cur.students+cur.classes+cur.payments;
+      let kind = DATA_PROBLEM || (!DATA_FOUND && best && best.tot>0 ? 'missing' : '');
+      let again = ''; try{ again = sessionStorage.getItem('raga_data_restored'); }catch(e){}
+      if(!kind || again){ done(); return; }
+      if(!best || best.tot <= curTot){
+        if(kind==='unreadable') toast('Your saved data could not be read, so the app started empty. The unreadable copy is kept safe on this device. You can bring your data back from Google Drive in Data & Backup.');
+        else if(kind==='repaired') toast('Some damaged entries in the saved data were removed. A copy of the original is kept on this device.');
+        else toast('Nothing was found saved on this device.');
+        const t = $('#toast'); if(t){ clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 10000); }
+        done(); return;
+      }
+      const when = best.at ? new Date(best.at).toLocaleString('en-IN', {day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit'}) : 'an earlier time';
+      const line = c=>c.students+' students, '+c.classes+' classes, '+c.payments+' payments';
+      $('#dpSub').textContent = kind==='unreadable' ? 'The saved copy on this device could not be read, so the app started empty.'
+        : kind==='repaired' ? 'Some of the saved data was damaged. The app removed '+DATA_FIXED+' broken '+(DATA_FIXED===1?'entry':'entries')+' and carried on.'
+        : 'Nothing was found saved on this device, but the app has a safety copy.';
+      $('#dpBody').innerHTML = '<div>Safety copy from <b>'+when+'</b>: '+line(best.counts)+'.</div><div>The app has now: '+line(cur)+'.</div>'
+        + '<div style="margin-top:8px;color:var(--muted)">Restoring replaces what the app has now with the safety copy. The unreadable copy is kept either way. Nothing changes until you choose.</div>';
+      $('#dpRestore').onclick = ()=>{
+        try{ const now = localStorage.getItem(KEY); if(now) localStorage.setItem(KEY+'.before-restore', now); }catch(e){}
+        try{ localStorage.setItem(KEY, best.txt); sessionStorage.setItem('raga_data_restored', '1'); }catch(e){ toast('Could not restore on this device'); return; }
+        location.reload();
+      };
+      $('#dpKeep').onclick = ()=>{ closeModal('m-data-problem'); done(); };
+      openModal('m-data-problem');
+    }catch(e){ try{ debugLog('data check failed: '+e); }catch(_){} done(); }
+  }
+  run();
 })();
 </script>
 </body>

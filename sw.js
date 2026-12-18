@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raga-v20261218n';
+const CACHE_NAME = 'raga-v20261218o';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -61,8 +61,8 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
       // Only RAGA's own old app copies. Other apps on varunraga.github.io (e.g. Svara Raga Laya)
-      // share this storage, and RAGA's prepared tanpura loops (raga-tanpura-loops-*) are kept too.
-      keys.filter(k => k !== CACHE_NAME && k.startsWith('raga-') && !k.startsWith('raga-tanpura-loops-')).map(k => caches.delete(k))
+      // share this storage, RAGA's prepared tanpura loops (raga-tanpura-loops-*) and the safety copy of its data (raga-data-*) are kept too.
+      keys.filter(k => k !== CACHE_NAME && k.startsWith('raga-') && !k.startsWith('raga-tanpura-loops-') && !k.startsWith('raga-data-')).map(k => caches.delete(k))
     )).then(() => self.clients.claim())
   );
 });
