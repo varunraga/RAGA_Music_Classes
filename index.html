@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-14g -->
+<!-- Build: 2027-01-14h -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -15243,7 +15243,7 @@ async function renderSyncInfo(){
   h+='<div class="db-sec">Sync log</div>';
   h+='<div style="font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);white-space:pre-wrap;word-break:break-word">'+(syncLogArr.length?syncLogArr.slice().reverse().map(l=>esc(fmtWhen(l.t)+'  '+l.m)).join('\n'):'Nothing yet.')+'</div>';
   el.innerHTML=h;
-  const sn=$('#siSyncNow'); if(sn) sn.addEventListener('click',()=>{ clearTimeout(syncTimer); pushToDrive(); setTimeout(renderSyncInfo,1500); });
+  const sn=$('#siSyncNow'); if(sn) sn.addEventListener('click',()=>{ syncNowManual(); setTimeout(renderSyncInfo,1500); });
   const ub=$('#siUndo'); if(ub && undo) ub.addEventListener('click',()=>{ if(confirm('Undo the last sync?\n\nThis device goes back to how it was at '+fmtWhen(undo.ts)+'. Anything added or changed since then is replaced, also on your other devices. The current state is kept as a safety copy.')){ if(applyLocalCopy(undo.json,fmtWhen(undo.ts))) renderSyncInfo(); } });
   el.querySelectorAll('[data-bk]').forEach(b=>b.addEventListener('click',()=>{
     const c=copies.find(x=>String(x.ts)===b.dataset.bk); if(!c) return;
@@ -16054,8 +16054,19 @@ function scheduleSync(){
   clearTimeout(syncTimer); syncPending=true;
   syncTimer=setTimeout(pushToDrive, 4000);
 }
+// Sync now: always say what happened, instead of silently doing nothing
+async function syncNowManual(){
+  if(!gToken) return;
+  if(navigator.onLine===false){ toast('You are offline \u2014 it will sync when you are back online'); return; }
+  clearTimeout(syncTimer);
+  if(driveBusy || initialSyncBusy){ toast('A sync is already running \u2014 it will check again when it finishes'); pushToDrive(); return; }
+  const formWasOpen = typeof formOpen==='function' && formOpen();
+  await pushToDrive();
+  if(syncHeld || formWasOpen){ toast('Close the open form, then changes from other devices will come in'); return; }
+  const t=(typeof driveStatusTxt==='string'?driveStatusTxt:'')||'';
+  if(/^Synced/.test(t)) toast('Synced just now'); else if(/error|Offline|decision/i.test(t)) toast('Sync did not finish \u2014 see the Drive status'); }
 $('#btnDrive').addEventListener('click',()=>{
-  if(gToken){ clearTimeout(syncTimer); pushToDrive(); return; }
+  if(gToken){ syncNowManual(); return; }
   connectDrive(true); // embedded Client ID — straight to Google sign-in, no setup screen
 });
 $('#lnkChangeClientId').addEventListener('click', e=>{
