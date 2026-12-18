@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13x -->
+<!-- Build: 2027-01-13y -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -132,7 +132,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .nav-btn[data-view="students"] svg{color:var(--green)}
   .nav-btn[data-view="calendar"] svg{color:var(--purple)}
   .nav-btn[data-view="earnings"] svg{color:var(--gold)}
-  .nav-btn[data-view="mylessons"] svg{color:var(--yellow)}
+  .nav-btn[data-view="mylessons"] svg{color:var(--maroon)}
   .nav-btn[data-view="analytics"] svg{color:var(--teal)}
   .nav-btn[data-view="studio"] svg{color:var(--rose)}
   .nav-btn svg{width:17px;height:17px;flex:none}
@@ -146,8 +146,8 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .nav-btn[data-view="calendar"].active svg{color:var(--purple-ink)}
   .nav-btn[data-view="earnings"].active{background:var(--gold-bg)}
   .nav-btn[data-view="earnings"].active svg{color:var(--gold-ink)}
-  .nav-btn[data-view="mylessons"].active{background:var(--yellow-bg)}
-  .nav-btn[data-view="mylessons"].active svg{color:var(--yellow-ink)}
+  .nav-btn[data-view="mylessons"].active{background:var(--maroon-bg)}
+  .nav-btn[data-view="mylessons"].active svg{color:var(--maroon-ink)}
   .nav-btn[data-view="analytics"].active{background:var(--teal-bg)}
   .nav-btn[data-view="analytics"].active svg{color:var(--teal-ink)}
   .nav-btn[data-view="studio"].active{background:var(--rose-bg)}
@@ -870,6 +870,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rep-title small{display:block;font-weight:500;font-size:.76rem;color:var(--muted);margin-top:1px}
   .rep-meta{font-size:.8rem;color:var(--muted)}
   #notSrcSeg,#recSrcSeg,#lkSrcSeg{display:none!important}
+  #view-mylessons .studio-banner-wrap{display:none}
   #notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{min-width:170px}
   #notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{white-space:nowrap}
   @media(max-width:480px){#notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{flex:1 1 auto;min-width:0;padding:9px 8px;font-size:.82rem}}
@@ -989,7 +990,8 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
     .lib-sel-bar .lib-acts .tb-btn{flex:1 1 auto;justify-content:center;padding:0 10px}
   }
   /* sliders: one style everywhere (Build 2027-01-03h) */
-  :root{--range-track:#E1E7EE}
+  :root{--range-track:#E1E7EE;--maroon:#8A2B2B;--maroon-bg:#F6E4E1;--maroon-ink:#6E1F1F}
+  [data-theme="dark"]{--maroon:#E58A84;--maroon-bg:#3A1E1D;--maroon-ink:#F2B6B1}
   [data-theme="dark"]{--range-track:#2E3A47}
   input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;padding:0;background:transparent;cursor:pointer;--p:50%;accent-color:auto}
   input[type=range]:focus{outline:none}
@@ -2155,7 +2157,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .bnav[data-view="students"] svg{color:var(--green)}
   .bnav[data-view="calendar"] svg{color:var(--purple)}
   .bnav[data-view="earnings"] svg{color:var(--gold)}
-  .bnav[data-view="mylessons"] svg{color:var(--yellow)}
+  .bnav[data-view="mylessons"] svg{color:var(--maroon)}
   .bnav[data-view="analytics"] svg{color:var(--teal)}
   .bnav[data-view="studio"] svg{color:var(--rose)}
   .bnav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2}
@@ -2168,8 +2170,8 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .bnav[data-view="calendar"].active svg{color:var(--purple-ink)}
   .bnav[data-view="earnings"].active{background:var(--gold-bg)}
   .bnav[data-view="earnings"].active svg{color:var(--gold-ink)}
-  .bnav[data-view="mylessons"].active{background:var(--yellow-bg)}
-  .bnav[data-view="mylessons"].active svg{color:var(--yellow-ink)}
+  .bnav[data-view="mylessons"].active{background:var(--maroon-bg)}
+  .bnav[data-view="mylessons"].active svg{color:var(--maroon-ink)}
   .bnav[data-view="analytics"].active{background:var(--teal-bg)}
   .bnav[data-view="analytics"].active svg{color:var(--teal-ink)}
   .bnav[data-view="studio"].active{background:var(--rose-bg)}
@@ -3332,11 +3334,11 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
       Calendar <span class="nav-badge" id="calBadge" style="display:none">0</span></button>
     <button class="nav-btn" data-view="earnings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10M7 9.5h10M7 5c4.5 0 6 1.6 6 4.2S11.500 13.500 7 13.500h-.5l6.500 6.500"/></svg>
       Earnings</button>
     <button class="nav-btn" data-view="mylessons">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/></svg>
-      My Lessons</button>
+      Learning</button>
     <button class="nav-btn" data-view="studio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
       Studio</button>
@@ -5729,8 +5731,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   <button class="bnav" data-view="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v10h12V10"/></svg>Home</button>
   <button class="bnav" data-view="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c2.4.2 4.2 1.7 4.9 4.7"/></svg>Students</button>
   <button class="bnav" data-view="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Calendar</button>
-  <button class="bnav" data-view="earnings"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Earnings</button>
-  <button class="bnav" data-view="mylessons"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/></svg>My Lessons</button>
+  <button class="bnav" data-view="earnings"><svg viewBox="0 0 24 24"><path d="M7 5h10M7 9.5h10M7 5c4.5 0 6 1.6 6 4.2S11.500 13.500 7 13.500h-.5l6.500 6.500"/></svg>Earnings</button>
+  <button class="bnav" data-view="mylessons"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/></svg>Learning</button>
   <button class="bnav" data-view="studio"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>Studio</button>
   <button class="bnav" data-view="analytics"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg>Analytics</button>
 </nav>
@@ -6815,7 +6817,7 @@ function daysUntil(s){ return Math.round((parseD(s)-parseD(TODAY))/86400000); }
 
 /* ---------- shell / nav / theme / toast ---------- */
 $('#todayLine').textContent = parseD(TODAY).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const titles = {dashboard:'Dashboard', students:'Students', student:'Student profile', calendar:'Master calendar', earnings:'Earnings', reports:'Analytics', insights:'Analytics', analytics:'Analytics', mylessons:'My Lessons', studio:'Studio'};
+const titles = {dashboard:'Dashboard', students:'Students', student:'Student profile', calendar:'Master calendar', earnings:'Earnings', reports:'Analytics', insights:'Analytics', analytics:'Analytics', mylessons:'Learning', studio:'Studio'};
 const TOPBAR_SEARCH_VIEWS = ['dashboard','students','calendar','student'];
 const TOPBAR_ACTIONS_VIEWS = ['dashboard','students','calendar','student'];
 var VIEW_ALIAS = {reports:['analytics','reports'], insights:['analytics','insights']};
@@ -6879,6 +6881,8 @@ function libPlace(section){
     section.appendChild(p); if(old) panesSync(old);
   });
   panesSync(section);
+  { const hs = [['#notPane','Notation library','your notation library','My notations','your lesson notations'],['#recPane','Recordings','your recording library','My recordings','your lesson recordings']];
+    hs.forEach(a=>{ const h = document.querySelector(a[0]+' .panel-head h3'), t = document.querySelector(a[0]+' .panel-head .hint'); if(h) h.textContent = own ? a[3] : a[1]; if(t) t.textContent = own ? a[4] : a[2]; }); }
   const want = own ? 'own-practice' : 'teaching';
   try{ if(notSourceFilter!==want) setNotSourceFilter(want); }catch(e){}
   try{ if(recSourceFilter!==want) setRecSourceFilter(want); }catch(e){}
@@ -19221,9 +19225,9 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
   add('Main tabs','Analytics','“analytics”',['analytics','analysis'],()=>goAnalytics('insights'));
   add('Main tabs','Reports','“reports”',['reports','report'],()=>goAnalytics('reports'));
   add('Main tabs','Insights','“insights”',['insights'],()=>goAnalytics('insights'));
-  add('Main tabs','My Lessons','“my lessons”',['my lessons','my lesson','my lessons tab'],()=>goMyLessons('lessons'));
-  add('My Lessons sections','My Lessons → Notations','“my notations”',['my notations','lesson notations'],()=>goMyLessons('notation'));
-  add('My Lessons sections','My Lessons → Recordings','“my lesson recordings”',['my lesson recordings','lesson recordings'],()=>goMyLessons('recordings'));
+  add('Main tabs','Learning','“learning”',['learning','my lessons','my lesson','my lessons tab'],()=>goMyLessons('lessons'));
+  add('Learning sections','Learning → Notations','“my notations”',['my notations','lesson notations'],()=>goMyLessons('notation'));
+  add('Learning sections','Learning → Recordings','“my lesson recordings”',['my lesson recordings','lesson recordings'],()=>goMyLessons('recordings'));
   add('Main tabs','Studio','“studio”',['studio'],V('studio'));
   add('Earnings sections','Earnings → Personal','“personal”',['personal','personal earnings'],E('personal'));
   add('Earnings sections','Earnings → Raga Shiksha','“raga shiksha”',['raga shiksha','raga siksha','raga shikha','raga shikshak','raga shiksha earnings'],E('raga'));
@@ -20783,7 +20787,7 @@ function rlRecRow(r){
   if(n) comp = '<span class="lk-chip"><button type="button" class="lk-chip-t" data-opennot="'+n.id+'">'+esc(n.title)+'</button><button type="button" class="lk-x" data-rlnx="'+r.id+'" title="Unlink">&#10005;</button></span>';
   else { const sg = rlComp(r).filter(x=>x.score>=65)[0];
     comp = (sg ? '<span class="lk-sug" title="'+esc(sg.why)+'"><button type="button" class="lk-sug-t" data-rlnlink="'+r.id+'|'+sg.id+'">'+esc(notById(sg.id).title)+'?</button><button type="button" class="lk-sug-x" data-rlnoff="'+r.id+'|'+sg.id+'" title="Not this">&#10005;</button></span>' : '')+
-      '<button type="button" class="lk-add" data-rlnpick="'+r.id+'" title="Pick the notation this recording is of">'+(sg?'Other…':'+ Link…')+'</button>'; }
+      '<button type="button" class="lk-add" data-rlnpick="'+r.id+'" title="Pick the notation this recording is of">'+(sg?'Other…':'+ Link…')+'</button><button type="button" class="lk-add" data-rlnnew="'+r.id+'" title="Create a notation for this recording and link it">+ New notation…</button>'; }
   let cls = cs.map(c=>'<span class="lk-chip"><button type="button" class="lk-chip-t" data-rlcopen="'+c.cid+'">'+esc(recClassLabel(c))+'</button><button type="button" class="lk-x" data-rlcx="'+r.id+'|'+c.cid+'" title="Unlink">&#10005;</button></span>').join('');
   if(!cs.length){ const m = rlTime(r).filter(c=>!(r.classOff||[]).includes(c.cid))[0];
     if(m) cls += '<span class="lk-sug" title="Recorded during this class"><button type="button" class="lk-sug-t" data-rlclink="'+r.id+'|'+m.cid+'">'+esc(recClassLabel(m))+'?</button><button type="button" class="lk-sug-x" data-rlcoff="'+r.id+'|'+m.cid+'" title="Not this class">&#10005;</button></span>'; }
@@ -20815,6 +20819,7 @@ function rlListClick(e){
   if((b=g('[data-rlopen]'))){ openRecordingView(b.dataset.rlopen); return; }
   if((b=g('[data-rlcopen]'))){ openClassModal(b.dataset.rlcopen); return; }
   if((b=g('[data-rlnpick]'))){ recPickComposition([b.dataset.rlnpick]); return; }
+  if((b=g('[data-rlnnew]'))){ openNewNotationForSel({recs:[b.dataset.rlnnew]}); return; }
   if((b=g('[data-rlcpick]'))){ recPickClass([b.dataset.rlcpick]); return; }
   if((b=g('[data-rlnx]'))){ const r = rec(b.dataset.rlnx), nid = r.linkedNotationId; r.notationOff = [...new Set([...(r.notationOff||[]), nid])]; const undo = recSetComp([r.id], null); undoToast('Unlinked from '+(notById(nid)||{}).title, ()=>{ r.notationOff = (r.notationOff||[]).filter(x=>x!==nid); undo(); }); return; }
   if((b=g('[data-rlnlink]'))){ const [rid,nid] = b.dataset.rlnlink.split('|'); recSetComp([rid], nid); toast('Linked to '+notById(nid).title); return; }
@@ -22020,6 +22025,7 @@ function renderRecordingsList(){
         (navigator.share ? '<button type="button" data-recact="share" data-id="'+r.id+'">'+REC_ICO.share+'Share</button>' : '')+
         '<button type="button" data-recact="download" data-id="'+r.id+'">'+REC_ICO.dl+'Download</button>'+
         '<button type="button" data-recact="linkn" data-id="'+r.id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Link to notation…</button>'+
+        (r.linkedNotationId && notById(r.linkedNotationId) ? '' : '<button type="button" data-recact="newn" data-id="'+r.id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New notation…</button>')+
         '<button type="button" data-recact="linkc" data-id="'+r.id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Link to class…</button>'+
         '<button type="button" data-recact="earlier" data-id="'+r.id+'">'+earlierLabel(r.source)+'…</button>'+
         '<button type="button" data-recact="album" data-id="'+r.id+'">'+REC_ICO.folder+'Move to album</button>'+
@@ -23360,6 +23366,7 @@ document.addEventListener('click', e=>{
   else if(act==='share') recShareOne(r);
   else if(act==='album'){ libSel.recording.set = new Set([r.id]); renderAlbumPick(); openModal('m-rec-album-pick'); }
   else if(act==='linkn') recPickComposition([r.id]);
+  else if(act==='newn') openNewNotationForSel({recs:[r.id]});
   else if(act==='linkc') recPickClass([r.id]);
   else if(act==='earlier') erOpen('recording',[r.id]);
   else if(act==='delete'){
