@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-14h -->
+<!-- Build: 2027-01-14i -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -18131,6 +18131,7 @@ const NOT_VARIANTS = (()=>{ const m = {}; [
   ['sarali','sarale','saralee'],
   ['janti','janta','jantai','jante'],
   ['alankara','alankaram','alankaramu'],
+  ['datu','dhatu','dhaatu','datuu'],
   ['mandrastayi','mandrastai'],
   ['tarastayi','tarastai'],
   ['madyastayi','madyastai']
@@ -18458,12 +18459,44 @@ function clsLinksUnsaved(c){
   const live = clsEffIds(c), saved = (c.notationIds||[]).filter(id=>notById(id));
   return live.length!==saved.length || live.some(id=>!saved.includes(id));
 }
+// the words of the topic that could name a piece: no filler (Revised, and, 1st \u2026), taken from the last part that has any
+const CLS_FILLER = new Set(['and','the','of','with','revised','revise','revision','contd','continued','continue','same','repeat','again','recap','practice','practise','lesson','class','new','next','from','till','upto','to','in','on','at','a','an'].map(looseKey));
+function clsTopicQueryWords(v){
+  const pieces = String(v||'').split(/[,;\u2014\u2013]| - |\n/);
+  for(let i=pieces.length-1;i>=0;i--){
+    const ws = notWords(pieces[i]).filter(w=>w.length>=2 && !CLS_FILLER.has(w) && !/^[0-9]+(st|nd|rd|th|s)?$/.test(w));
+    if(ws.length) return ws;
+  }
+  return [];
+}
+// does a typed word match a word of a title? same spelling family, the start of it (still typing), or one letter off
+function clsWordHit(q, tw, last){
+  if(q===tw) return true;
+  if(last && q.length>=2 && tw.startsWith(q)) return true;
+  if(q.length>=4 && tw.length>=4 && lnkEdit(q,tw)<=1) return true;
+  return false;
+}
+function clsSugMatches(topic, linked, src){
+  const qw = clsTopicQueryWords(topic); if(!qw.length) return [];
+  const raw = looseKey(clsTopicSegment(topic));
+  const scored = [];
+  notActive().forEach(n=>{
+    if((n.source||'teaching')!==src || linked.includes(n.id)) return;
+    const tw = notWordsC(n.title); if(!tw.length) return;
+    let score = 0;
+    if(raw.length>=2 && looseKey(n.title).includes(raw)) score = 3;   // the old way: what you typed is inside the title
+    const lastIdx = qw.length-1;
+    const okAll = qw.every((q,i)=>tw.some(w=>clsWordHit(q,w,i===lastIdx)));
+    if(okAll) score = Math.max(score, 2 + (qw.length>=2?1:0));
+    else if(qw.length>=2){ const k = qw.filter((q,i)=>tw.some(w=>clsWordHit(q,w,i===lastIdx))).length; if(k===qw.length-1 && qw.some(q=>q.length>=4 && !LNK_GENERIC.has(q) && tw.some(w=>w===q||clsWordHit(q,w,false)))) score = Math.max(score,1); }
+    if(score) scored.push({n,score});
+  });
+  return scored.sort((a,b)=>b.score-a.score || (a.n.title||'').localeCompare(b.n.title||'')).slice(0,5).map(x=>x.n);
+}
 function clsRenderTopicSug(){
   const box = $('#cTopicSug'); if(!box) return;
-  const seg = clsTopicSegment($('#cTopic').value), q = looseKey(seg);
-  if(q.length<2){ box.innerHTML = ''; return; }
   const linked = clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff, clsNotOk);
-  const hits = notActive().filter(n=>(n.source||'teaching')===clsSrc() && !linked.includes(n.id) && looseKey(n.title).includes(q)).slice(0,5);
+  const hits = clsSugMatches($('#cTopic').value, linked, clsSrc());
   box.innerHTML = hits.map(n=>'<button type="button" data-clsnotpick="'+n.id+'"><b>'+esc(n.title)+'</b>'+[n.type,n.raga,n.tala].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</button>').join('');
 }
 document.addEventListener('click', e=>{
