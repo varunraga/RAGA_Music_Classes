@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raga-v20261218h';
+const CACHE_NAME = 'raga-v20261218i';
 const PRECACHE_URLS = [
   './',
   './index.html',
