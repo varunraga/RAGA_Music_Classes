@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-14d -->
+<!-- Build: 2027-01-14e -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -486,7 +486,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   /* Student list: a table on wider screens (Edit + ⋯ only; the row opens the profile), cards on a phone */
   #studentsTable tbody tr{cursor:pointer}
   #studentsTable .row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
-  #studentsTable tr:not(.more-open) .row-actions [data-stmt],#studentsTable tr:not(.more-open) .row-actions [data-arch],#studentsTable tr:not(.more-open) .row-actions [data-del],#studentsTable tr:not(.more-open) .row-actions [data-react]{display:none}
+  #studentsTable tr:not(.more-open) .row-actions [data-stmt],#studentsTable tr:not(.more-open) .row-actions [data-lvl],#studentsTable tr:not(.more-open) .row-actions [data-arch],#studentsTable tr:not(.more-open) .row-actions [data-del],#studentsTable tr:not(.more-open) .row-actions [data-react]{display:none}
   #studentsTable .m-more{display:inline-flex;font-weight:800;letter-spacing:1px}
   #studentsTable td.r{white-space:nowrap}
   @media (min-width:761px){
@@ -4349,6 +4349,31 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="modal-foot"><div class="left"><button class="btn" id="sndReset">Back to the defaults</button></div><div class="right"><button class="btn" data-close="m-sound-strokes">Close</button></div></div>
   </div>
 </div>
+<div class="modal-backdrop" id="m-lvl">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
+    <h3 id="lvTitle">Change level / rate</h3>
+    <div class="sub" id="lvSub"></div>
+    <div class="form-grid2">
+      <div class="field"><label for="lvLevel">Level</label><select id="lvLevel"><option>Fundamental</option><option>Intermediate</option><option>Advanced</option></select></div>
+      <div class="field"><label for="lvFrom" id="lvFromLbl">Applies from</label><input id="lvFrom" type="date"></div>
+      <div class="field" id="lvFeeF"><label for="lvFee" id="lvFeeLbl">Offline fee per class</label><input id="lvFee" type="number" min="0"></div>
+      <div class="field" id="lvFeeOnF"><label for="lvFeeOn" id="lvFeeOnLbl">Online fee per class</label><input id="lvFeeOn" type="number" min="0" placeholder="same as offline"></div>
+      <div class="field" id="lvFeeRF" style="display:none"><label for="lvFeeR" id="lvFeeRLbl">Rate per class (via RAGA)</label><input id="lvFeeR" type="number" min="0"></div>
+    </div>
+    <div class="lv-note" id="lvNote" style="margin:10px 0"></div>
+    <div class="lv-note" id="lvAffects" style="margin:0 0 10px;font-weight:600"></div>
+    <div id="lvHistWrap">
+      <div class="form-sec" style="margin:8px 0 4px">History</div>
+      <div id="lvHist"></div>
+      <button type="button" class="btn small" id="lvEarlier" style="margin-top:8px">Add earlier level / rate</button>
+    </div>
+    <div class="modal-foot"><div class="right">
+      <button type="button" class="btn" id="lvCancelEdit" style="display:none">Back</button>
+      <button type="button" class="btn" data-close="m-lvl" id="lvClose">Close</button>
+      <button type="button" class="btn primary" id="lvSave">Save</button>
+    </div></div>
+  </div>
+</div>
 <div class="modal-backdrop" id="m-student">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stuModalTitle">
     <h3 id="stuModalTitle">Add student</h3>
@@ -4384,6 +4409,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="form-sec span2">Fees</div>
       <div class="field" id="feeField"><label for="fFee">Offline fee per class (₹) *</label><input id="fFee" type="number" min="0" placeholder="e.g. 800"></div>
       <div class="field" id="feeOnlineField"><label for="fFeeOnline">Online fee per class (₹)</label><input id="fFeeOnline" type="number" min="0" placeholder="same as offline"></div>
+      <div class="field span2" id="lvlLinkRow" style="display:none"><div class="lv-note" style="margin:0 0 8px">Level and fee here only correct today's value. To change them from a date, so earlier classes keep theirs, use <b>Change level / rate</b>.</div><button type="button" class="btn small" id="stuLvlLink">Change level / rate from a date…</button></div>
       <div id="convField" style="display:none;grid-column:1/-1">
         <label class="check" style="font-weight:600"><input type="checkbox" id="fConvOn"> Monthly conveyance / travel charge</label>
         <div id="fConvFields" style="display:none;margin-top:8px">
@@ -6285,6 +6311,7 @@ const TOMORROW = addDaysS(TODAY,1);
    Worked out from the clock at the moment the message is made, so a message never says 'today' for a day that has passed. */
 function relDayWord(date){ const t=dstr(new Date()); return date===t ? 'today' : (date===addDaysS(t,1) ? 'tomorrow' : (date===addDaysS(t,-1) ? 'yesterday' : '')); }
 const CURM = TODAY.slice(0,7);
+try{ S.students.forEach(histApplyNow); }catch(e){}   // a level/rate change dated today or earlier takes effect
 const monthKey = s => s.slice(0,7);
 /* Financial year (India: April to March). fyStartOf('2026-04-10') -> 2026, fyStartOf('2027-02') -> 2026; fyLabel(2026) = 'FY 2026-27'. */
 const fyStartOf = s => { const y=+s.slice(0,4), m=+s.slice(5,7); return m>=4 ? y : y-1; };
@@ -6693,10 +6720,21 @@ const paidAllTime = st => S.payments.filter(p=>p.studentId===st.id).reduce((t,p)
 const outstandingFor = st => dueAllTime(st)-paidAllTime(st);
 /* ---------- currency (USD students: INR typed per completed class) ---------- */
 const isUSD = st => !!st && st.currency==='USD';
-const unitFee = (st, mode) => {
-  if(st.cat==='RAGA') return st.feeRaga||0;
-  if(mode==='Online' && typeof st.feeOnline==='number') return st.feeOnline;
-  return st.fee;
+/* ---------- Level and rate history (per student) ----------
+   st.hist = [{from:'' | 'YYYY-MM-DD', level, fee, feeOnline, feeRaga}], oldest first. An entry applies from its date until the next entry's date
+   (the first entry has from '' = since the start). The student's own level / fee / feeOnline / feeRaga always equal the entry in force today,
+   so every screen that wants "now" keeps working; screens about a past or future class ask for the entry in force on that class's date. */
+function histOf(st){ return (st && Array.isArray(st.hist) && st.hist.length) ? st.hist : null; }
+function histEntryAt(st,date){ const h=histOf(st); if(!h) return null; let e=null; for(let i=0;i<h.length;i++){ if((h[i].from||'')<=date) e=h[i]; else break; } return e||h[0]; }
+function stAt(st,date){ const e=date ? histEntryAt(st,date) : null; return e ? Object.assign({},st,{level:e.level,fee:e.fee,feeOnline:e.feeOnline,feeRaga:e.feeRaga}) : st; }
+function histApplyNow(st){ const e=histEntryAt(st,TODAY); if(e){ st.level=e.level; st.fee=e.fee; st.feeOnline=e.feeOnline; st.feeRaga=e.feeRaga; } }
+function histVals(st){ return {level:st.level, fee:st.fee, feeOnline:(typeof st.feeOnline==='number')?st.feeOnline:null, feeRaga:st.feeRaga||0}; }
+const histSame = (a,b) => a.level===b.level && a.fee===b.fee && (a.feeOnline==null?null:a.feeOnline)===(b.feeOnline==null?null:b.feeOnline) && (a.feeRaga||0)===(b.feeRaga||0);
+const unitFee = (st, mode, date) => {
+  const s = date ? stAt(st,date) : st;
+  if(s.cat==='RAGA') return s.feeRaga||0;
+  if(mode==='Online' && typeof s.feeOnline==='number') return s.feeOnline;
+  return s.fee;
 };
 const fmtFee = (st,amt) => isUSD(st) ? '$'+amt : RUPEE.format(amt);
 const classINR = (c,sid) => (c.inr && typeof c.inr[sid]==='number') ? c.inr[sid] : null;
@@ -6712,7 +6750,33 @@ const usdEstimateINR = sid => {
   return best ? best.v : null;
 };
 const makeEstCache = () => { const m={}; return sid => (sid in m) ? m[sid] : (m[sid]=usdEstimateINR(sid)); };
-const classAmount = (st,c) => { const v=classINR(c,st.id); return v!=null ? v : (isUSD(st) ? 0 : unitFee(st,c.mode)); };
+const classAmount = (st,c) => { const v=classINR(c,st.id); return v!=null ? v : (isUSD(st) ? 0 : unitFee(st,c.mode,c.date)); };
+// What to show as "the fee" on a class: the amount already billed for a Completed class, otherwise the rate in force on that class's date.
+function classFeeShown(st,c){
+  const v = (!isUSD(st) && c.att && c.att[st.id]==='Completed') ? classINR(c,st.id) : null;
+  return v!=null ? RUPEE.format(v) : fmtFee(st, unitFee(st,c.mode,c.date));
+}
+const monthLastDay = m => dstr(new Date(+m.slice(0,4), +m.slice(5,7), 0));
+// Level / fee text for a whole month (statements, billing rows): a single value, or "old \u2192 new" when it changed inside the month.
+function levelLabelFor(st,m){
+  if(!m || m==='all' || !histOf(st)) return st.level||'';
+  const a=stAt(st,m+'-01').level, b=stAt(st,monthLastDay(m)).level;
+  if(a===b) return a||'';
+  const e=st.hist.find(x=>x.from>m+'-01' && x.from<=monthLastDay(m) && x.level===b);
+  return (a||'')+' \u2192 '+(b||'')+(e?' (from '+fmtD(e.from)+')':'');
+}
+function feeLabelFor(st,m,raga){
+  const get=x=>raga?(x.feeRaga||0):x.fee;
+  if(!m || m==='all' || !histOf(st)) return fmtFee(st,get(st));
+  const a=get(stAt(st,m+'-01')), b=get(stAt(st,monthLastDay(m)));
+  return a===b ? fmtFee(st,b) : fmtFee(st,a)+' \u2192 '+fmtFee(st,b);
+}
+function feeCellFor(st,m,raga){   // same, for Excel cells
+  const get=x=>raga?(x.feeRaga||0):x.fee, usd=isUSD(st), f=v=>usd?'$'+v:v;
+  if(!m || m==='all' || !histOf(st)) return f(get(st));
+  const a=get(stAt(st,m+'-01')), b=get(stAt(st,monthLastDay(m)));
+  return a===b ? f(b) : (usd?'$':'')+a+' \u2192 '+(usd?'$':'')+b;
+}
 function stampFees(d){
   (d.classes||[]).forEach(cl=>{
     Object.keys(cl.att||{}).forEach(sid=>{
@@ -6720,7 +6784,7 @@ function stampFees(d){
       const st=(d.students||[]).find(s=>s.id===sid);
       if(!st || st.currency==='USD') return;
       cl.inr ||= {};
-      if(cl.inr[sid]==null) cl.inr[sid] = unitFee(st, cl.mode);
+      if(cl.inr[sid]==null) cl.inr[sid] = unitFee(st, cl.mode, cl.date);
     });
   });
 }
@@ -6795,7 +6859,7 @@ function carriedForward(st,m){
 
 /* ---------- RAGA earnings math ---------- */
 const ragaStudents = () => S.students.filter(s=>s.cat==='RAGA');
-const ragaRate = st => st.feeRaga || 0;
+const ragaRate = (st,date) => (date ? stAt(st,date) : st).feeRaga || 0;
 const ragaCompletedAll = st => S.classes.filter(c=>c.att[st.id]==='Completed').length;
 const ragaAccruedAll = () => ragaStudents().reduce((t,s)=> t + sumCompleted(s,null), 0);
 const ragaWithdrawnAll = () => S.withdrawals.reduce((t,w)=>t+w.amount,0);
@@ -7468,6 +7532,105 @@ $('#slotFinderList').addEventListener('click',e=>{
   $('#fTime').value=pad(Math.floor(a/60))+':'+pad(a%60);
   renderSlotFinder();
 });
+/* ---------- Change level / rate (dated history) ---------- */
+let lvlId=null, lvlMode='new', lvlEditIdx=-1;
+function lvlFeeTxt(st,e){ return st.cat==='RAGA' ? fmtFee(st,e.feeRaga||0)+' via RAGA' : fmtFee(st,e.fee)+(typeof e.feeOnline==='number'?' offline / '+fmtFee(st,e.feeOnline)+' online':''); }
+function openLevelRate(id){ const st=sById(id); if(!st) return; lvlId=id; lvlMode='new'; lvlEditIdx=-1; lvlRender(); openModal('m-lvl'); }
+function lvlFill(st,v){
+  $('#lvLevel').value=v.level||'Fundamental';
+  $('#lvFee').value=v.fee==null?'':v.fee; $('#lvFeeOn').value=(typeof v.feeOnline==='number')?v.feeOnline:''; $('#lvFeeR').value=v.feeRaga||0;
+}
+function lvlRender(){
+  const st=sById(lvlId); if(!st) return;
+  const raga=st.cat==='RAGA', cur=isUSD(st)?'$':'\u20b9';
+  $('#lvFeeF').style.display=raga?'none':''; $('#lvFeeOnF').style.display=raga?'none':''; $('#lvFeeRF').style.display=raga?'':'none';
+  $('#lvFeeLbl').textContent='Offline fee per class ('+cur+')'; $('#lvFeeOnLbl').textContent='Online fee per class ('+cur+', optional)'; $('#lvFeeRLbl').textContent='Rate per class via RAGA ('+cur+')';
+  const h=histOf(st);
+  $('#lvSub').textContent=st.name+' \u00b7 '+st.cat+' \u00b7 now '+(st.level||'')+', '+lvlFeeTxt(st,st);
+  const dt=$('#lvFrom'); dt.disabled=false;
+  if(lvlMode==='new'){
+    $('#lvTitle').textContent='Change level / rate'; $('#lvFromLbl').textContent='Applies from'; dt.value=TODAY; lvlFill(st,histVals(st));
+    $('#lvNote').textContent='Classes on or after this date use the new level and rate. Earlier classes keep theirs. Totals already worked out do not change.';
+    $('#lvSave').textContent='Save change';
+  } else if(lvlMode==='earlier'){
+    $('#lvTitle').textContent='Add earlier level / rate'; $('#lvFromLbl').textContent='Last day at this level / rate'; dt.value=''; lvlFill(st,histVals(st));
+    $('#lvNote').textContent='Enter the level and rate this student had before. The current level and rate then apply from the next day.';
+    $('#lvSave').textContent='Save earlier level / rate';
+  } else {
+    const e=h[lvlEditIdx]; $('#lvTitle').textContent='Edit history line'; $('#lvFromLbl').textContent=e.from?'Applies from':'Applies from (since the start)';
+    dt.value=e.from||''; dt.disabled=!e.from; lvlFill(st,e);
+    $('#lvNote').textContent='This corrects the line. Amounts already billed on completed classes do not change.';
+    $('#lvSave').textContent='Save line';
+  }
+  $('#lvCancelEdit').style.display = lvlMode==='new' ? 'none' : '';
+  $('#lvClose').style.display = lvlMode==='new' ? '' : 'none';
+  $('#lvEarlier').style.display = (lvlMode==='new' && !h) ? '' : 'none';
+  $('#lvHistWrap').style.display = lvlMode==='new' ? '' : 'none';
+  const box=$('#lvHist');
+  if(!h) box.innerHTML='<div class="tiny" style="color:var(--muted)">No history yet. The current level and rate apply to all classes.</div>';
+  else box.innerHTML=h.map((e,i)=>{
+    const nx=h[i+1], until=nx?addDaysS(nx.from,-1):'';
+    const stat = (nx && nx.from<=TODAY) ? '' : (e.from>TODAY ? '<span class="badge hold">Upcoming</span>' : '<span class="badge">Current</span>');
+    return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line,#e5e5e5)"><div><b>'+(e.from?'From '+fmtD(e.from):'Since the start')+(until?' \u2014 until '+fmtD(until):'')+'</b> '+stat+'<div class="tiny" style="color:var(--muted)">'+esc(e.level||'')+' \u00b7 '+esc(lvlFeeTxt(st,e))+'</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><button type="button" class="btn tiny" data-lvedit="'+i+'">Edit</button><button type="button" class="btn tiny" data-lvdel="'+i+'">Remove</button></div></div>';
+  }).join('');
+  lvlAffects();
+}
+function lvlAffects(){
+  const st=sById(lvlId), el=$('#lvAffects'); if(!st||lvlMode!=='new'){ el.textContent=''; return; }
+  const d=$('#lvFrom').value; if(!d){ el.textContent=''; return; }
+  const cl=S.classes.filter(c=>c.kind!=='own-lesson' && c.studentIds.includes(st.id) && c.date>=d);
+  const done=cl.filter(c=>c.att[st.id]==='Completed').length, up=cl.filter(c=>c.att[st.id]!=='Completed' && c.att[st.id]!=='Cancelled').length;
+  el.textContent='Affects: '+up+' scheduled class'+(up===1?'':'es')+' (the rate used in the forecast) \u00b7 '+done+' completed class'+(done===1?'':'es')+' (already billed, unchanged)';
+}
+function lvlRead(st){
+  const raga=st.cat==='RAGA', level=$('#lvLevel').value;
+  if(raga){ const r=parseInt($('#lvFeeR').value,10); if(isNaN(r)||r<0){ toast('Enter the rate per class'); return null; } return {level,fee:st.fee,feeOnline:(typeof st.feeOnline==='number')?st.feeOnline:null,feeRaga:r}; }
+  const f=parseInt($('#lvFee').value,10); if(isNaN(f)||f<=0){ toast('Enter the offline fee per class'); return null; }
+  const ov=$('#lvFeeOn').value.trim(); let o=null; if(ov!==''){ o=parseInt(ov,10); if(isNaN(o)||o<0){ toast('Enter a valid online fee, or leave it blank'); return null; } }
+  return {level,fee:f,feeOnline:o,feeRaga:st.feeRaga||0};
+}
+function lvlSortApply(st){
+  st.hist.sort((a,b)=>(a.from||'').localeCompare(b.from||'')); st.hist[0].from='';
+  histApplyNow(st); st.updatedAt=Date.now();
+}
+function lvlSave(){
+  const st=sById(lvlId); if(!st) return; const v=lvlRead(st); if(!v) return; const d=$('#lvFrom').value;
+  if(lvlMode==='new'){
+    if(!d){ toast('Choose the date it applies from'); return; }
+    if(!histOf(st)) st.hist=[Object.assign({from:''},histVals(st))];
+    if(histSame(histEntryAt(st,d),v)){ if(!histOf(st)||st.hist.length===1) delete st.hist; toast('Nothing changed for that date'); return; }
+    const ex=st.hist.find(e=>e.from===d);
+    if(ex) Object.assign(ex,v); else st.hist.push(Object.assign({from:d},v));
+    lvlSortApply(st); renderAll(); lvlMode='new'; lvlRender(); toast('Saved: '+(st.level||'')+', '+lvlFeeTxt(st,st)+' from '+fmtD(d));
+  } else if(lvlMode==='earlier'){
+    if(!d){ toast('Choose the last day at the earlier level / rate'); return; }
+    const cur=histVals(st); if(histSame(cur,v)){ toast('That is the same as the current level and rate'); return; }
+    st.hist=[Object.assign({from:''},v), Object.assign({from:addDaysS(d,1)},cur)];
+    lvlSortApply(st); renderAll(); lvlMode='new'; lvlRender(); toast('Earlier level / rate saved');
+  } else {
+    const e=st.hist[lvlEditIdx]; if(!e) return;
+    if(e.from){ if(!d){ toast('Choose the date'); return; } if(st.hist.some((x,i)=>i!==lvlEditIdx&&x.from===d)){ toast('There is already a line from that date'); return; } e.from=d; }
+    Object.assign(e,v); lvlSortApply(st); renderAll(); lvlMode='new'; lvlRender(); toast('History line saved');
+  }
+}
+function lvlRemove(i){
+  const st=sById(lvlId), h=histOf(st); if(!h||!h[i]) return;
+  if(!confirm('Remove this line from the history?\n\nClasses from that period will use the line before it. Amounts already billed on completed classes do not change.')) return;
+  h.splice(i,1);
+  if(h.length<=1){ if(h.length){ Object.assign(st,{level:h[0].level,fee:h[0].fee,feeOnline:h[0].feeOnline,feeRaga:h[0].feeRaga}); } delete st.hist; st.updatedAt=Date.now(); }
+  else lvlSortApply(st);
+  renderAll(); lvlMode='new'; lvlRender();
+}
+$('#lvSave').addEventListener('click',lvlSave);
+$('#lvFrom').addEventListener('input',lvlAffects);
+$('#lvEarlier').addEventListener('click',()=>{ lvlMode='earlier'; lvlRender(); });
+$('#lvCancelEdit').addEventListener('click',()=>{ lvlMode='new'; lvlRender(); });
+$('#lvHist').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.lvedit!=null){ lvlMode='edit'; lvlEditIdx=+b.dataset.lvedit; lvlRender(); }
+  else if(b.dataset.lvdel!=null) lvlRemove(+b.dataset.lvdel);
+});
+$('#stuLvlLink').addEventListener('click',()=>{ const id=editingStudentId; closeModal('m-student'); if(!$('#m-student').classList.contains('open') && id) openLevelRate(id); });
 function openStudentModal(id){
   editingStudentId = id || null;
   const st = id ? sById(id) : null;
@@ -7486,6 +7649,7 @@ function openStudentModal(id){
   $('#fTimezone').value = st ? (st.timezone||'') : '';
   updateTimezoneHint();
   $('#fLevel').value = st ? st.level : 'Fundamental';
+  $('#lvlLinkRow').style.display = st ? '' : 'none';
   $('#fShruti').value = st && st.shruti && st.shruti.pitch ? st.shruti.pitch : '';
   $('#fShrutiStr').value = st && st.shruti && st.shruti.tuning ? st.shruti.tuning : 'pa';
   $('#fDay').value = st ? String(st.day) : '1';
@@ -7599,6 +7763,7 @@ $('#stuSave').addEventListener('click',()=>{
   let newId;
   if(editingStudentId){
     Object.assign(sById(editingStudentId), data);
+    { const st0=sById(editingStudentId), e0=histEntryAt(st0,TODAY); if(e0) Object.assign(e0,{level:data.level,fee:data.fee,feeOnline:(typeof data.feeOnline==='number')?data.feeOnline:null,feeRaga:data.feeRaga}); }   // Edit only corrects the entry in force today
     newId = editingStudentId;
     toast('Student updated — '+name);
   }else{
@@ -7744,6 +7909,7 @@ function renderStudents(){
       '<td><div class="row-actions">'+
 
         '<button class="btn tiny" data-edit="'+s.id+'">Edit</button>'+
+        '<button class="btn tiny" data-lvl="'+s.id+'">Change level / rate</button>'+
         '<button class="btn tiny" data-stmt="'+s.id+'">&#129534; Statement</button>'+
         (s.archived
           ? '<button class="btn tiny" data-react="'+s.id+'">Reactivate</button>'
@@ -7757,6 +7923,7 @@ function renderStudents(){
   tb.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.open)));
   tb.querySelectorAll('[data-sched]').forEach(b=>b.addEventListener('click',()=>openClassModal(null,null,b.dataset.sched)));
   tb.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openStudentModal(b.dataset.edit)));
+  tb.querySelectorAll('[data-lvl]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); openLevelRate(b.dataset.lvl); }));
   tb.querySelectorAll('[data-stmt]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); openStmtPick(b.dataset.stmt); }));
   tb.querySelectorAll('[data-arch]').forEach(b=>b.addEventListener('click',()=>archiveStudent(b.dataset.arch)));
   tb.querySelectorAll('[data-react]').forEach(b=>b.addEventListener('click',()=>reactivateStudent(b.dataset.react)));
@@ -7895,10 +8062,12 @@ function renderProfile(){
     '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
       '<button class="btn small" id="profBack">← Students</button>'+
       '<button class="btn small" id="profEdit">Edit</button>'+
+      '<button class="btn small" id="profLvl">Change level / rate</button>'+
 
     '</div>';
   $('#profBack').addEventListener('click',()=>go('students'));
   $('#profEdit').addEventListener('click',()=>openStudentModal(st.id));
+  $('#profLvl').addEventListener('click',()=>openLevelRate(st.id));
   const ps=$('#profSched'); if(ps) ps.addEventListener('click',()=>openClassModal(null,null,st.id));
   $('#profileNotesWrap').style.display = st.notes ? '' : 'none';
   $('#profileNotes').textContent = st.notes || '';
@@ -8361,7 +8530,7 @@ function clsBadgesHTML(c){
   if(c.kind==='own-lesson') return '<span class="badge own-lesson">My lesson</span><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+esc(c.mode||'')+'</span>';
   const prim=sById(c.studentIds[0]), st=sessionStatus(c);
   const stLabel={completed:'Completed',cancelled:'Cancelled',scheduled:'Scheduled'}[st] || (isAbsentClass(c)?'Absent':'Scheduled');
-  const fees = c.studentIds.map(id=>{ const s0=sById(id); if(!s0) return ''; return s0.cat==='RAGA' ? fmtFee(s0,ragaRate(s0))+' via RAGA' : fmtFee(s0,unitFee(s0,c.mode)); }).filter(Boolean);
+  const fees = c.studentIds.map(id=>{ const s0=sById(id); if(!s0) return ''; return s0.cat==='RAGA' ? classFeeShown(s0,c)+' via RAGA' : classFeeShown(s0,c); }).filter(Boolean);
   return '<span class="badge '+(prim&&prim.cat==='RAGA'?'raga':'personal')+'">'+(prim?prim.cat:'')+'</span>'+
     '<span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+esc(c.mode||'')+'</span>'+
     (fees.length===1 ? '<span class="badge archived">'+fees[0]+'</span>' : '');
@@ -8488,7 +8657,7 @@ function renderAttRows(c){
     const opts = STATUSES.map(x=>'<option value="'+x+'"'+(c.att[sid]===x?' selected':'')+'>'+attLabel(x)+'</option>').join('');
     const mv = matStatus(c,sid);
     row.innerHTML =
-      '<div class="who"><b>'+esc(st?st.name:sid)+'</b><span>'+(st?st.cat+' · '+fmtFee(st,unitFee(st,c.mode))+'/class':'')+'</span></div>'+
+      '<div class="who"><b>'+esc(st?st.name:sid)+'</b><span>'+(st?st.cat+' · '+classFeeShown(st,c)+'/class':'')+'</span></div>'+
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
       '<select data-att="'+sid+'" aria-label="Status for '+esc(st?st.name:sid)+'">'+opts+'</select>'+
       (usd ? '<input type="number" min="0" data-inr="'+sid+'" placeholder="₹ for this class" title="INR amount for this class (as credited/charged)" value="'+(cur==null?'':cur)+'" style="width:140px;font:inherit;font-size:.82rem;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:'+(c.att[sid]==='Completed'?'':'none')+'">' : '')+
@@ -8795,7 +8964,7 @@ function addWeeklyRepeats(c, dates){
         seriesId:sid, date:d, time:c.time, dur:c.dur, mode:c.mode, link:c.link||'', topic:'', hw:'', updatedAt:Date.now()});
     }else{
       const att={}; c.studentIds.forEach(x=>att[x]= d < TODAY ? 'Completed' : 'Scheduled');
-      const inr0={}; c.studentIds.forEach(x=>{ const st=sById(x); if(st && !isUSD(st) && att[x]==='Completed') inr0[x]=unitFee(st,c.mode); });
+      const inr0={}; c.studentIds.forEach(x=>{ const st=sById(x); if(st && !isUSD(st) && att[x]==='Completed') inr0[x]=unitFee(st,c.mode,d); });
       S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), kind:'teaching', studentIds:c.studentIds.slice(), att, date:d, time:c.time, dur:c.dur,
         mode:c.mode, link:c.link||'', inr:inr0, mat:{}, topic:'', hw:'', seriesId:sid, updatedAt:Date.now()});
     }
@@ -8912,9 +9081,9 @@ $('#clsSave').addEventListener('click', async ()=>{
           if(overrideOpen){
             const raw = inp.value.trim();
             const v = raw==='' ? null : parseInt(raw,10);
-            newInr[sid] = (v!=null && !isNaN(v) && v>=0) ? v : (newInr[sid]!=null ? newInr[sid] : unitFee(st,mode));
+            newInr[sid] = (v!=null && !isNaN(v) && v>=0) ? v : (newInr[sid]!=null ? newInr[sid] : unitFee(st,mode,date));
           } else if(newInr[sid]==null){
-            newInr[sid]=unitFee(st,mode);
+            newInr[sid]=unitFee(st,mode,date);
           }
           // else: already billed and the override was never opened — leave the existing amount untouched
         }
@@ -8984,7 +9153,7 @@ $('#clsSave').addEventListener('click', async ()=>{
   const teachingSeriesId = dates.length>1 ? 'SR'+Date.now().toString(36)+Math.random().toString(36).slice(2,6) : null;
   dates.forEach((d,di)=>{
     const att={}; ids.forEach(sid=>att[sid]= d < TODAY ? 'Completed' : 'Scheduled');
-    const inr0={}; ids.forEach(sid=>{ const st=sById(sid); if(st && !isUSD(st) && att[sid]==='Completed') inr0[sid]=unitFee(st,mode); });
+    const inr0={}; ids.forEach(sid=>{ const st=sById(sid); if(st && !isUSD(st) && att[sid]==='Completed') inr0[sid]=unitFee(st,mode,d); });
     S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), kind:'teaching', studentIds:ids, att, date:d, time, dur, mode,
       link, inr:inr0, mat:{}, rs:(di===0 ? rsCollect(ids,{}) : {}), topic:'', hw:'', seriesId:teachingSeriesId, updatedAt:Date.now()});
     S.seq.cls++;
@@ -9178,7 +9347,7 @@ function calExportRangeData(from, to){
       const partner=c.studentIds.filter(x=>x!==sid).map(firstName).join(', ');
       const stat=c.att[sid]||'Scheduled';
       // Only Completed classes are billed. Scheduled ones show the expected rate; Absent / Cancelled show 0 (not billed).
-      const rate = isUSD(st) ? '$'+unitFee(st,c.mode) : unitFee(st,c.mode);
+      const rate = isUSD(st) ? '$'+unitFee(st,c.mode,c.date) : unitFee(st,c.mode,c.date);
       let fee;
       if(stat==='Completed'){ const actual=classINR(c,sid); fee = actual!=null ? actual : rate; }
       else if(stat==='Scheduled'){ const e = isUSD(st) ? estX(sid) : null; if(e!=null){ fee=e; nEst++; } else fee = rate; }   // USD: estimated from their last class
@@ -9208,7 +9377,7 @@ function calExportSeriesData(asOf){
     const nx=rem[0], isOwn=nx.kind==='own-lesson', raga=sessionCategory(nx)==='raga';
     let fee='';
     if(!isOwn){
-      const parts=nx.studentIds.map(id=>{ const st=sById(id); if(!st) return null; if(!isUSD(st)) return {usd:false, v:unitFee(st,nx.mode)}; const e=estS(id); return e!=null ? {usd:false, v:e} : {usd:true, v:unitFee(st,nx.mode)}; }).filter(Boolean);   // USD: rupee amount of their last class
+      const parts=nx.studentIds.map(id=>{ const st=sById(id); if(!st) return null; if(!isUSD(st)) return {usd:false, v:unitFee(st,nx.mode,nx.date)}; const e=estS(id); return e!=null ? {usd:false, v:e} : {usd:true, v:unitFee(st,nx.mode,nx.date)}; }).filter(Boolean);   // USD: rupee amount of their last class
       fee = (parts.length===1 && !parts[0].usd) ? parts[0].v : parts.map(x=>x.usd?'$'+x.v:RUPEE.format(x.v)).join(' + ');
     }
     const lastTopic=sr.list.filter(c=>c.date<=asOf && (c.topic||'').trim()).pop();
@@ -9359,7 +9528,7 @@ function forecastScheduled(){
     r.n++; if(c.date<TODAY) r.unmarked++;     // happened already but not marked Completed yet
     c.studentIds.forEach(sid=>{
       const stu=sById(sid); if(!stu || c.att[sid]!=='Scheduled') return;
-      const amt = isUSD(stu) ? est(sid) : unitFee(stu,c.mode);          // USD: same rupee amount as their last class
+      const amt = isUSD(stu) ? est(sid) : unitFee(stu,c.mode,c.date);          // USD: same rupee amount as their last class
       if(amt==null){ r.usd++; return; }
       if(isUSD(stu)) r.est++;
       r[stu.cat==='RAGA'?'r':'p']+=amt;
@@ -9382,12 +9551,12 @@ function incomeWorkingRows(mode, from, toExcl, useFilter){
       const stu=sById(sid); if(!stu) return;
       const a=c.att[sid]; let fee=null, basis='';
       if(a==='Completed' && mode==='cal'){
-        const v=classINR(c,sid), rate=isUSD(stu)?null:unitFee(stu,c.mode);
+        const v=classINR(c,sid), rate=isUSD(stu)?null:unitFee(stu,c.mode,c.date);
         fee = v!=null ? v : rate;
         basis = v!=null ? 'Billed amount' : (rate!=null ? 'Rate (amount not recorded yet)' : 'Pending \u2014 rupee amount not entered yet');
       } else if(a==='Scheduled'){
         if(isUSD(stu)){ const e=est(sid); fee=e; basis = e!=null ? 'USD student \u2014 rupee amount of their last class' : 'Not counted \u2014 no earlier class to estimate from'; }
-        else { fee=unitFee(stu,c.mode); basis='Rate'; }
+        else { fee=unitFee(stu,c.mode,c.date); basis='Rate'; }
         if(c.date<TODAY) basis+=' \u00b7 held, not marked Completed';
       } else return;
       rows.push({c,sid,stu,status:a,fee,basis});
@@ -9709,7 +9878,7 @@ function quickStatus(cid, status, openManage){
     const st=sById(sid);
     if(status==='Completed' && st){
       cl.inr ||= {};
-      if(!isUSD(st)) cl.inr[sid]=unitFee(st,cl.mode);
+      if(!isUSD(st)) cl.inr[sid]=unitFee(st,cl.mode,cl.date);
       else if(cl.inr[sid]==null) usdPend++;
     }
   });
@@ -9729,7 +9898,7 @@ $('#btnAllDone').addEventListener('click',()=>{
     cl.att[sid]='Completed';
     const st=sById(sid);
     cl.inr ||= {};
-    if(st && !isUSD(st)) cl.inr[sid]=unitFee(st,cl.mode);
+    if(st && !isUSD(st)) cl.inr[sid]=unitFee(st,cl.mode,cl.date);
     else if(st && cl.inr[sid]==null) usdPend++;
     cl.updatedAt=Date.now();
   });
@@ -10259,7 +10428,7 @@ function calPeriodStats(from,to){
     c.studentIds.forEach(id=>r.stu.add(id));      // who has a class in this period
     c.studentIds.forEach(sid=>{
       const stu=sById(sid); if(!stu) return;
-      const a=c.att[sid], k=stu.cat==='RAGA'?'r':'p', rate=isUSD(stu)?null:unitFee(stu,c.mode);
+      const a=c.att[sid], k=stu.cat==='RAGA'?'r':'p', rate=isUSD(stu)?null:unitFee(stu,c.mode,c.date);
       if(a==='Completed'){ const v=classINR(c,sid), amt=(v!=null?v:rate); if(amt==null) r.usd++; else r.earned[k]+=amt; }
       else if(a==='Scheduled'){ const e = isUSD(stu) ? estC(sid) : rate; if(e==null) r.usd++; else { r.toCome[k]+=e; if(isUSD(stu)) r.est++; } }
     });
@@ -10650,7 +10819,7 @@ function renderBilling(){
       '<td class="b-pick"><input type="checkbox" data-billpick="'+s.id+'" aria-label="Select '+esc(s.name)+'"'+(billPicked.has(s.id)?' checked':'')+'></td>'+
       '<td class="b-name">'+clTogHTML('b:'+s.id,s.name)+'<b>'+esc(s.name)+'</b>'+(s.archived?'<div class="muted" style="font-size:.75rem">archived</div>':'')+'</td>'+
       '<td class="r num b-sm" data-l="Classes">'+done+(bPend?' <span class="badge hold" title="awaiting ₹ entry">'+bPend+' ₹?</span>':'')+'</td>'+
-      '<td class="r num b-sm" data-l="Fee">'+fmtFee(s,s.fee)+'</td>'+
+      '<td class="r num b-sm" data-l="Fee">'+feeLabelFor(s,bAll?null:m,false)+'</td>'+
       '<td class="r num b-sm" data-l="Due">'+RUPEE.format(due)+convNoteHTML(s,m)+'</td>'+
       '<td class="r num b-sm'+((bAll||cf===0)?' b-zero':'')+'" data-l="Carried">'+(bAll?'<span class="muted">—</span>':(cf===0?'—':(cf<0?RUPEE.format(-cf)+' adv.':RUPEE.format(cf))))+'</td>'+
       '<td class="r num b-sm" data-l="Paid">'+RUPEE.format(paid)+'</td>'+
@@ -10708,7 +10877,7 @@ function invoiceHTML(st,m){
   const usd=isUSD(st);
   const iPend = usd ? sessions.filter(c=>classINR(c,st.id)==null).length : 0;
   const due = sessions.reduce((t,c)=>t+classAmount(st,c),0);
-  const uniform = !usd && sessions.every(x=>classAmount(st,x)===unitFee(st));
+  const amts = new Set(sessions.map(x=>classAmount(st,x))), uniform = !usd && amts.size<=1, uFee = amts.size ? [...amts][0] : unitFee(st);
   const cf=carriedForward(st,m), paid=paidMonth(st.id,m), cvs=convState(st,m), cvA=cvs?cvs.amt:0;
   const payable=due+cvA+cf, bal=payable-paid;
   const rows = sessions.map((c,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmtDFull(c.date)+'</td><td>'+fmtTime12(c.time)+'</td>'+
@@ -10718,14 +10887,14 @@ function invoiceHTML(st,m){
   return bannerDoc()+
     '<div class="stamp '+(bal<=0?'paid':'due')+'">'+(bal<=0?'PAID':'BALANCE DUE')+'</div>'+
     '<div style="color:#666;font-size:.85rem;margin-bottom:8px">Invoice · '+monthLabel(m)+' · generated '+fmtDFull(TODAY)+'</div>'+
-    '<p><b>'+esc(st.name)+'</b> · '+esc(st.level||'')+' · '+esc(st.mobile||'')+'</p>'+
+    '<p><b>'+esc(st.name)+'</b> · '+esc(levelLabelFor(st,m))+' · '+esc(st.mobile||'')+'</p>'+
     '<table><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Topic</th><th class="r">Fee</th></tr></thead>'+
     '<tbody>'+(rows||'<tr><td colspan="5">No completed classes this month.</td></tr>')+'</tbody></table>'+
     '<table style="margin-top:10px"><tbody>'+
     '<tr><td>'+(usd
         ? 'Completed classes ('+sessions.length+' × $'+st.fee+') — INR as credited'+(iPend?', '+iPend+' pending':'')
         : (uniform
-            ? 'Completed classes × fee ('+sessions.length+' × '+RUPEE.format(unitFee(st))+')'
+            ? 'Completed classes × fee ('+sessions.length+' × '+RUPEE.format(uFee)+')'
             : 'Completed classes ('+sessions.length+') — at the rates applicable when taught'))+
       '</td><td class="r num">'+RUPEE.format(due)+'</td></tr>'+
     (cvA?'<tr><td>Conveyance / travel charge ('+cvs.min+'+ Offline classes this month)</td><td class="r num">'+RUPEE.format(cvA)+'</td></tr>':'')+
@@ -11279,7 +11448,7 @@ function renderRaga(){
     etb.insertAdjacentHTML('beforeend','<tr'+(s.archived?' style="opacity:.55"':'')+'>'+
       '<td class="o1"><div class="name-cell">'+clTogHTML('r:'+s.id,s.name)+avatarHTML(s.name)+'<div><b class="stu-link" data-ropen="'+s.id+'">'+esc(s.name)+'</b>'+(s.archived?' <span class="badge archived">Archived</span>':'')+'</div></div></td>'+
       '<td class="r num o6" data-l="Classes">'+done+'</td>'+
-      '<td class="r num o7" data-l="Rate">'+fmtFee(s,ragaRate(s))+'</td>'+
+      '<td class="r num o7" data-l="Rate">'+feeLabelFor(s,rAll?null:m,true)+'</td>'+
       '<td class="r num o8" data-l="Earned">'+RUPEE.format(earned)+(rPend?' <span class="badge hold" title="awaiting ₹ entry">'+rPend+' ₹?</span>':'')+'</td>'+
       '<td class="r num muted o9" data-l="Withdrawn">'+RUPEE.format(withdrawn)+'</td>'+
       '<td class="r num o2'+(balance>0?' amount-ok':'')+'">'+RUPEE.format(balance)+'</td></tr>'+
@@ -11363,7 +11532,7 @@ function statementHTML(m){
     const done = sAll ? ragaCompletedAll(s) : completedCount(s.id,m);
     const earned = sAll ? sumCompleted(s,null) : sumCompleted(s,m);
     const p = pendingINR(s, sAll?null:m);
-    return '<tr><td>'+esc(s.name)+'</td><td class="r">'+done+'</td><td class="r">'+fmtFee(s,ragaRate(s))+'</td><td class="r">'+RUPEE.format(earned)+(p?' <i>('+p+' ₹ pending)</i>':'')+'</td></tr>';
+    return '<tr><td>'+esc(s.name)+'</td><td class="r">'+done+'</td><td class="r">'+feeLabelFor(s,sAll?null:m,true)+'</td><td class="r">'+RUPEE.format(earned)+(p?' <i>('+p+' ₹ pending)</i>':'')+'</td></tr>';
   }).join('');
   const mTotal=ragaStudents().reduce((t,s)=>t+(sAll?sumCompleted(s,null):sumCompleted(s,m)),0);
   const lw=lastWithdrawal(), nd=nextWithdrawDate();
@@ -12336,7 +12505,7 @@ function repBilling(mSet, mSetLabel){
     if(!done && !paid) return;
     const cvM=convAmt(s,mm);
     tDone+=done; tBilled+=billed; tPaid+=paid; tConv+=cvM;
-    aoa.push([monthLabel(mm),s.name,done,isUSD(s)?'$'+s.fee:s.fee,cvM||'',billed,paid,{f:'F{rr}-G{rr}',v:billed-paid}]);
+    aoa.push([monthLabel(mm),s.name,done,feeCellFor(s,mm,false),cvM||'',billed,paid,{f:'F{rr}-G{rr}',v:billed-paid}]);
   }));
   aoa.push(['Total','',tDone,'',tConv||'',tBilled,tPaid,tBilled-tPaid]);
   // Payments made FOR the month(s) chosen — whenever they were actually paid
@@ -12368,7 +12537,7 @@ function repRaga(mSet, mSetLabel){
     const earned=mSet?sumIn(s,(x,mm)=>sumCompleted(x,mm)):(rAll?sumCompleted(s,null):sumCompleted(s,m));
     const wd=its.reduce((t,it)=>t+it.wd,0);
     if(!done && !earned) return;
-    e.push([s.name,isUSD(s)?'$'+ragaRate(s):ragaRate(s),done,earned,wd,{f:'D{rr}-E{rr}',v:earned-wd},pendingINR(s,rAll?null:m)||'']);
+    e.push([s.name,feeCellFor(s,(mSet||rAll)?null:m,true),done,earned,wd,{f:'D{rr}-E{rr}',v:earned-wd},pendingINR(s,rAll?null:m)||'']);
   });
   e.push(['Total','',e.slice(1).reduce((t,r)=>t+(r[2]||0),0),e.slice(1).reduce((t,r)=>t+(r[3]||0),0),e.slice(1).reduce((t,r)=>t+(r[4]||0),0),e.slice(1).reduce((t,r)=>t+cellVal(r[5]),0),'']);
   const wdr=[['Withdrawn on','Withdrawal (₹)','Applied to '+((rAll||mSet)?'these classes':monthLabel(m)+' classes')+' (₹)','Received in bank','Mode','Reference','Remarks']];
@@ -12462,7 +12631,7 @@ function statementDocHTML(st,m){
   const bal=billed-paid;
   return bannerDoc()+
     '<div style="color:#666;font-size:.85rem;margin-bottom:8px">Statement \u00b7 '+(all?'All classes':monthLabel(m))+' \u00b7 generated '+fmtDFull(TODAY)+'</div>'+
-    '<p><b>'+esc(st.name)+'</b> \u00b7 '+esc(st.level||'')+' \u00b7 '+esc(st.cat)+(repShruti(st)?' \u00b7 Shruti '+esc(repShruti(st)):'')+(st.mobile?' \u00b7 '+esc(st.mobile):'')+'</p>'+
+    '<p><b>'+esc(st.name)+'</b> \u00b7 '+esc(levelLabelFor(st,all?null:m))+' \u00b7 '+esc(st.cat)+(repShruti(st)?' \u00b7 Shruti '+esc(repShruti(st)):'')+(st.mobile?' \u00b7 '+esc(st.mobile):'')+'</p>'+
     '<h4 style="margin:14px 0 6px">Classes</h4>'+
     '<table><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Status</th><th>Topic</th><th class="r">Fee</th></tr></thead><tbody>'+(body||'<tr><td colspan="6">No classes.</td></tr>')+
       (cv?'<tr><td></td><td colspan="4">Conveyance</td><td class="r num">'+R(cv)+'</td></tr>':'')+'</tbody></table>'+
@@ -13290,7 +13459,7 @@ $('#bulkSave').addEventListener('click',()=>{
   if(warns.length && !confirm(warns.length+' of these clash with another class:\n\n'+warns.slice(0,5).join('\n')+'\n\nSchedule anyway?')) return;
   sel.forEach(u=>{
     const att={}; u.ids.forEach(sid=>att[sid]= u.date < TODAY ? 'Completed' : 'Scheduled');
-    const inr0={}; u.ids.forEach(sid=>{ const st=sById(sid); if(st && !isUSD(st) && att[sid]==='Completed') inr0[sid]=unitFee(st,u.mode); });
+    const inr0={}; u.ids.forEach(sid=>{ const st=sById(sid); if(st && !isUSD(st) && att[sid]==='Completed') inr0[sid]=unitFee(st,u.mode,u.date); });
     let link='';
     if(u.mode==='Online'){ for(const sid of u.ids){ const st=sById(sid); if(st && st.cat==='Personal'){ link=suggestedLinkFor(sid,u.date); if(link) break; } } }
     S.classes.push({cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), kind:'teaching', studentIds:u.ids.slice(), att, date:u.date, time:u.time, dur:u.dur, mode:u.mode,
@@ -13460,7 +13629,7 @@ function applyBulkStatus(cids, status){
         const st=sById(sid);
         c.att[sid]=status;
         if(status==='Completed'){
-          if(st && !isUSD(st)){ if(c.inr[sid]==null) c.inr[sid]=unitFee(st,c.mode); }
+          if(st && !isUSD(st)){ if(c.inr[sid]==null) c.inr[sid]=unitFee(st,c.mode,c.date); }
           else if(c.inr[sid]==null) usdPending++;
         }else delete c.inr[sid];
       });
