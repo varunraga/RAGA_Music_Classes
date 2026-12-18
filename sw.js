@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raga-v20261218d';
+const CACHE_NAME = 'raga-v20261218e';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -9,6 +9,14 @@ const PRECACHE_URLS = [
   './raga-app-512-maskable.png',
   './raga-app-180.png',
   './raga-app-64.png',
+  './audio/manjira-closed-v2.mp3',
+  './audio/manjira-open-v2.mp3',
+  './audio/mridangam-b-v1.mp3',
+  './audio/mridangam-c-v1.mp3',
+  './audio/mridangam-csh-v1.mp3',
+  './audio/mridangam-d-v1.mp3',
+  './audio/mridangam-dsh-v1.mp3',
+  './audio/mridangam-e-v1.mp3',
   // Libraries kept in this repo (vendor folder) — cached so the app works offline from the very first load
   './vendor/exceljs.min.js',
   './vendor/pdf-lib.min.js',
