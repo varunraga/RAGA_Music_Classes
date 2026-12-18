@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13t -->
+<!-- Build: 2027-01-13u -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -840,6 +840,26 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .cls-notchip button{font:inherit;font-size:.78rem;font-weight:700;border:none;background:none;color:var(--gold-ink);padding:3px 4px 3px 10px;cursor:pointer}
   .cls-notchip button+button{padding:3px 9px 3px 5px;font-weight:800}
   /* Repertoire */
+  .rep-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px 0}
+  .rep-bar:empty{display:none}
+  .rep-chip{font:inherit;font-size:.78rem;font-weight:700;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+  .rep-chip.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+  .rep-bar-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-basis:100%}
+  .rep-sort{font:inherit;font-size:.8rem;font-weight:600;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
+  .rep-item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .rep-ck{display:none;flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);background:var(--card);align-items:center;justify-content:center;font-size:.8rem;font-weight:900;color:transparent}
+  .rep-selmode .rep-ck{display:inline-flex}
+  .rep-item.sel .rep-ck{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+  .rep-item.sel{background:var(--gold-bg-subtle);border-radius:10px}
+  .rep-selmode .rep-stage{pointer-events:none;opacity:.55}
+  .rep-selmode .rep-type[data-repgrp]{cursor:pointer;text-decoration:underline dotted}
+  .rep-selbar{position:fixed;left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 16px));bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:61;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .rep-selbar[hidden]{display:none}
+  .rep-selmode .panel-body{padding-bottom:190px}
+  .rep-selbar .rsb-n{font-weight:800;font-size:.86rem;margin-right:auto}
+  .rep-selbar .rsb-note{flex-basis:100%;font-size:.74rem;color:var(--muted)}
+  .rep-selbar button:disabled{opacity:.4}
+  @media (max-width:760px){ .rep-selbar{bottom:calc(env(safe-area-inset-bottom) + 70px)} }
   .rep-type{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 2px}
   .rep-type:first-child{margin-top:0}
   .rep-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line-soft)}
@@ -3500,7 +3520,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         </div>
       </div>
       <div class="panel" id="profRepPanel" style="display:none">
-        <div class="panel-head"><h3>Repertoire</h3><div class="rep-head-acts"><span class="hint" id="profRepHint"></span><button type="button" class="nv-link" id="profRepLinks" title="Review this student's class and recording links">Review links</button><button type="button" class="nv-link" id="profRepAll">Mark all learnt</button><button type="button" class="nv-btn rep-hbtn" id="profRepAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to repertoire</button><button type="button" class="nv-btn rep-hbtn" id="profRepPdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>PDF</button></div></div>
+        <div class="panel-head"><h3>Repertoire</h3><div class="rep-head-acts"><span class="hint" id="profRepHint"></span><button type="button" class="nv-btn rep-hbtn" id="profRepAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to repertoire</button><button type="button" class="nv-btn rep-hbtn" id="profRepPdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>PDF</button></div></div>
+        <div class="rep-bar" id="profRepBar"></div>
         <div class="panel-body" id="profRepList"></div>
       </div>
       <div class="panel" id="profRecPanel" style="display:none">
@@ -4360,7 +4381,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="field nf-full"><label for="notType">Type</label>
           <select id="notType">
             <option value="">— select —</option>
-            <option>Varase &amp; Alankaras</option><option>Geetham</option><option>Swarajathi</option><option>Varnam</option><option>Kriti</option>
+            <option>Varase &amp; Alankaras</option><option>Geetham</option><option>Swarajathi</option><option>Jatiswaram</option><option>Varnam</option><option>Kriti</option>
             <option>Padam</option><option>Javali</option><option>Thillana</option><option>Devarnama</option><option>Abhang</option>
             <option>Ashtapadi</option><option>Bhajan</option><option>Ugabhoga/Virutham</option><option>Tiruppugazh</option><option>Thiruppavai</option><option>Nottuswaram</option>
             <option value="__other">Other</option>
@@ -5056,7 +5077,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="field nf-full"><label for="recEditType">Type</label>
           <select id="recEditType">
             <option value="">— select —</option>
-            <option>Varase &amp; Alankaras</option><option>Geetham</option><option>Swarajathi</option><option>Varnam</option><option>Kriti</option>
+            <option>Varase &amp; Alankaras</option><option>Geetham</option><option>Swarajathi</option><option>Jatiswaram</option><option>Varnam</option><option>Kriti</option>
             <option>Padam</option><option>Javali</option><option>Thillana</option><option>Devarnama</option><option>Abhang</option>
             <option>Ashtapadi</option><option>Bhajan</option><option>Ugabhoga/Virutham</option><option>Tiruppugazh</option><option>Thiruppavai</option><option>Nottuswaram</option>
             <option value="__other">Other</option>
@@ -5638,6 +5659,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   </div>
 </div>
 
+<div class="rep-selbar" id="repSelBar" hidden></div>
 <nav class="bottom-nav" aria-label="Primary">
   <button class="bnav" data-view="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v10h12V10"/></svg>Home</button>
   <button class="bnav" data-view="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c2.4.2 4.2 1.7 4.9 4.7"/></svg>Students</button>
@@ -17355,7 +17377,7 @@ $$('.studio-pill').forEach(b=>b.addEventListener('click', ()=>showStudioPane(b.d
 /* =====================================================
    NOTATION LIBRARY
    ===================================================== */
-const NOTATION_TYPES = ['Varase & Alankaras','Geetham','Swarajathi','Varnam','Kriti','Padam','Javali','Thillana','Devarnama','Abhang','Ashtapadi','Bhajan','Ugabhoga/Virutham','Tiruppugazh','Thiruppavai','Nottuswaram'];
+const NOTATION_TYPES = ['Varase & Alankaras','Geetham','Swarajathi','Jatiswaram','Varnam','Kriti','Padam','Javali','Thillana','Devarnama','Abhang','Ashtapadi','Bhajan','Ugabhoga/Virutham','Tiruppugazh','Thiruppavai','Nottuswaram'];
 let notSearchQuery = '', notTypeFilter = '', notRagaFilter = '', notTalaFilter = '', notComposerFilter = '', notSortBy = 'title', notSourceFilter = 'teaching', editingNotationId = null, viewingNotationId = null;
 // Shared by the Notation and Recording libraries. 'title' and 'createdAt' are a straight sort;
 // the tag fields (type/raga/tala/composer) group items sharing that tag together — alphabetically
@@ -17904,6 +17926,7 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-opennot]'); if(!b) return;
+  if(repSelOn && b.closest('#profRepList')) return;   // selecting in the repertoire: the tap ticks the row instead
   e.preventDefault(); e.stopPropagation();
   openNotationView(b.dataset.opennot);
 }, true);
@@ -18112,10 +18135,6 @@ if($('#cTopic')){
 }
 /* ---- student profile: Repertoire ---- */
 document.addEventListener('click', e=>{
-  if(e.target.closest('#profRepAll') && profileId){
-    const st = sById(profileId), ids = repAllItems(st).map(x=>x.key);
-    const on = !ids.every(id=>notLearnt(st,id)); ids.forEach(id=>notSetLearnt(st.id, id, on)); renderRepertoire(sById(profileId));
-    toast(on ? 'All marked learnt' : 'Learnt marks cleared'); return; }
   const b = e.target.closest('[data-replearnt]'); if(!b || !profileId) return;
   const st = sById(profileId), nid = b.dataset.replearnt;
   notSetLearnt(profileId, nid, !notLearnt(st, nid)); renderRepertoire(sById(profileId));
@@ -18520,7 +18539,7 @@ function repSetStage(st, nid, sg, date){
   st.updatedAt = Date.now(); persist();
 }
 // ---- lesson pieces named in a class topic but missing from the library ----
-const PIECE_TYPES = (()=>{ const m = {}; [['varasai','Varase & Alankaras','Varasai'],['alankara','Varase & Alankaras','Alankara'],['geetham','Geetham'],['gitam','Geetham'],['swarajathi','Swarajathi'],['varnam','Varnam'],['kriti','Kriti'],['keerthana','Kriti'],['kirtana','Kriti'],['padam','Padam'],['javali','Javali'],['thillana','Thillana'],['devarnama','Devarnama'],['abhang','Abhang'],['ashtapadi','Ashtapadi'],['bhajan','Bhajan'],['tiruppugazh','Tiruppugazh'],['thiruppavai','Thiruppavai'],['nottuswaram','Nottuswaram'],['virutham','Ugabhoga/Virutham'],['ugabhoga','Ugabhoga/Virutham']]
+const PIECE_TYPES = (()=>{ const m = {}; [['varasai','Varase & Alankaras','Varasai'],['alankara','Varase & Alankaras','Alankara'],['geetham','Geetham'],['gitam','Geetham'],['swarajathi','Swarajathi'],['jatiswaram','Jatiswaram'],['jatiswara','Jatiswaram'],['varnam','Varnam'],['kriti','Kriti'],['keerthana','Kriti'],['kirtana','Kriti'],['padam','Padam'],['javali','Javali'],['thillana','Thillana'],['devarnama','Devarnama'],['abhang','Abhang'],['ashtapadi','Ashtapadi'],['bhajan','Bhajan'],['tiruppugazh','Tiruppugazh'],['thiruppavai','Thiruppavai'],['nottuswaram','Nottuswaram'],['virutham','Ugabhoga/Virutham'],['ugabhoga','Ugabhoga/Virutham']]
   .forEach(([w,t,suf])=>{ const k = notWords(w)[0]; if(k) m[k] = {type:t, suffix:suf||''}; }); return m; })();
 const PIECE_STOP = new Set(['speed','first','second','third','fourth','kalam','with','in','of','the','my','new','old','full','half','start','started','starting','completed','complete','done','finished','finish','learnt','learned','learning','taught','teach','teaching','practice','practise','revision','revise','contd','continued','continue','till','upto','up','to','from','part','line','lines','sangati','sangatis','chitta','swaram','swarams','swaras','notes','note','basic','basics','intro','introduction','raga','ragam','tala','talam','same','again','last','next','both','all','its','this','that','some','few','more','and','or','on','at','for','also','only','well','good','nice','very','slow','fast','speeds','sahitya','sahityam','lyrics','meaning','pallavi','anupallavi','charanam','charanams','avartanam','avarthanam','one','two','three','four','five','six','seven','eight','nine','ten','sthayi'].map(w=>notWords(w)[0]).filter(Boolean));
 const RAGA_KEYS = new Map((NOT_BUILTIN.raga||[]).map(r=>[notWords(r).join(''), r]));
@@ -18581,34 +18600,58 @@ function repFoundInTopics(st){
   });
   return [...map.values()].sort((a,b)=>b.classes.length-a.classes.length || a.cand.title.localeCompare(b.cand.title));
 }
+var repSort = (()=>{ try{ return localStorage.getItem('raga.repSort')||'type'; }catch(e){ return 'type'; } })(), repFilter = 'all';
+var repSelOn = false, repSel = new Set(), repSelFor = '';
+function repSelReset(){ repSelOn = false; repSel = new Set(); }
 function renderRepertoire(st){
   const panel = $('#profRepPanel'); if(!panel || !st) return;
   panel.style.display = '';
-  const items = repAllItems(st), found = repFoundInTopics(st);
-  const learnt = items.filter(x=>x.sg==='learnt').length;
-  const nRec = new Set(items.flatMap(x=>(x.recs||[]).map(r=>r.id))).size;
-  $('#profRepHint').textContent = items.length ? items.length+' item'+(items.length===1?'':'s')+' · '+learnt+' learnt · '+(items.length-learnt)+' learning'+(nRec?' · '+nRec+' recording'+(nRec===1?'':'s'):'') : '';
-  $('#profRepAll').style.display = items.length ? '' : 'none';
-  $('#profRepAll').textContent = items.length && learnt===items.length ? 'Unmark all' : 'Mark all learnt';
-  $('#profRepPdf').style.display = items.length ? '' : 'none';
-  let html = '', last = null;
-  items.forEach(it=>{
-    const g = it.kind==='rec' ? 'Recordings without a notation' : (it.n.type || 'Other');
-    if(g!==last){ last = g; html += '<div class="rep-type">'+esc(g)+'</div>'; }
-    const t = it.t;
+  if(repSelFor!==st.id){ repSelFor = st.id; repSelReset(); repFilter = 'all'; }
+  const all = repAllItems(st), found = repFoundInTopics(st);
+  const learnt = all.filter(x=>x.sg==='learnt').length, noNot = all.filter(x=>x.kind!=='not').length;
+  const nRec = new Set(all.flatMap(x=>(x.recs||[]).map(r=>r.id))).size;
+  $('#profRepHint').textContent = all.length ? all.length+' item'+(all.length===1?'':'s')+' \u00b7 '+learnt+' learnt \u00b7 '+(all.length-learnt)+' learning'+(nRec?' \u00b7 '+nRec+' recording'+(nRec===1?'':'s'):'') : '';
+  $('#profRepPdf').style.display = all.length ? '' : 'none';
+  if(repFilter==='nonot' && !noNot) repFilter = 'all';
+  let items = all.filter(x=> repFilter==='learnt' ? x.sg==='learnt' : repFilter==='learning' ? x.sg!=='learnt' : repFilter==='nonot' ? x.kind!=='not' : true);
+  const dOf = it=> repStageDates(st, it.key).learnt || '';
+  if(repSort==='name') items = items.slice().sort((a,b)=>(a.title||'').localeCompare(b.title||'', undefined, {numeric:true}));
+  else if(repSort==='date') items = items.slice().sort((a,b)=>{ const x = dOf(a), y = dOf(b); return x && y ? (x<y?1:x>y?-1:0) || (a.title||'').localeCompare(b.title||'') : x ? -1 : y ? 1 : (a.title||'').localeCompare(b.title||''); });
+  const keys = new Set(items.map(x=>x.key)); repSel.forEach(k=>{ if(!keys.has(k)) repSel.delete(k); });
+  if(repSelOn && !all.length) repSelReset();
+  panel.classList.toggle('rep-selmode', repSelOn);
+  // bar: filter chips, sort and Select
+  const chip = (k,l,n)=>'<button type="button" class="rep-chip'+(repFilter===k?' on':'')+'" data-repf="'+k+'" aria-pressed="'+(repFilter===k)+'">'+l+' '+n+'</button>';
+  $('#profRepBar').innerHTML = all.length ? chip('all','All',all.length)+chip('learning','Learning',all.length-learnt)+chip('learnt','Learnt',learnt)+(noNot?chip('nonot','No notation',noNot):'')+
+    '<div class="rep-bar-r"><label class="hint" for="repSortSel">Sort</label><select class="rep-sort" id="repSortSel" aria-label="Sort the repertoire"><option value="type"'+(repSort==='type'?' selected':'')+'>By type</option><option value="name"'+(repSort==='name'?' selected':'')+'>By name</option><option value="date"'+(repSort==='date'?' selected':'')+'>By date learnt, newest first</option></select>'+
+    '<button type="button" class="nv-btn rep-hbtn" id="repSelBtn">'+(repSelOn?'Done selecting':'Select')+'</button><button type="button" class="nv-link" id="profRepLinks" title="Review this student\u2019s class and recording links">Review links</button></div>' : '';
+  const rowHTML = (it, flat)=>{
+    const t = it.t, on = repSel.has(it.key);
+    const small = (flat ? [it.n&&it.n.type, it.n&&it.n.raga, it.n&&it.n.tala] : [it.n&&it.n.raga, it.n&&it.n.tala]);
     const title = it.kind==='own'
-      ? '<button type="button" class="rep-title" data-repown="'+esc(it.key)+'" title="Edit or remove">'+esc(it.title)+'<small>'+[it.n.raga].filter(Boolean).map(esc).join(' \u00b7 ')+'</small></button>'
+      ? '<button type="button" class="rep-title" data-repown="'+esc(it.key)+'" title="Edit or remove">'+esc(it.title)+'<small>'+small.slice(0,2).filter(Boolean).map(esc).join(' \u00b7 ')+'</small></button>'
       : it.kind==='not'
-      ? '<button type="button" class="rep-title" data-opennot="'+it.n.id+'">'+esc(it.title)+(it.n.lessonPiece && !it.n.hasPdf ? ' <span class="rep-lp">no PDF</span>':'')+'<small>'+[it.n.raga,it.n.tala].filter(Boolean).map(esc).join(' · ')+'</small></button>'
+      ? '<button type="button" class="rep-title" data-opennot="'+it.n.id+'">'+esc(it.title)+(it.n.lessonPiece && !it.n.hasPdf ? ' <span class="rep-lp">no PDF</span>':'')+'<small>'+small.filter(Boolean).map(esc).join(' \u00b7 ')+'</small></button>'
       : '<button type="button" class="rep-title" data-rgopen="'+it.recs[0].id+'">&#9835; '+esc(it.title)+'<small>'+esc(it.sub||'')+'</small></button>';
-    html += '<div class="rep-item"><div class="rep-row">'+title+
-      '<span class="rep-meta">'+(t ? t.n+' class'+(t.n===1?'':'es')+' · '+(t.first===t.last?fmtD(t.first):fmtD(t.first)+' → '+fmtD(t.last)) : 'Added by you')+'</span>'+
+    const ld = repSort==='date' ? dOf(it) : '';
+    const meta = ld ? 'Learnt '+fmtD(ld) : (t ? t.n+' class'+(t.n===1?'':'es')+' \u00b7 '+(t.first===t.last?fmtD(t.first):fmtD(t.first)+' \u2192 '+fmtD(t.last)) : 'Added by you');
+    return '<div class="rep-item'+(on?' sel':'')+'" data-repkey="'+esc(it.key)+'"><div class="rep-row"><span class="rep-ck" aria-hidden="true">&#10003;</span>'+title+
+      '<span class="rep-meta">'+meta+'</span>'+
       '<select class="rep-stage s-'+it.sg+'" data-repstage="'+esc(it.key)+'" aria-label="Stage for '+esc(it.title)+'" title="Learning from the first class; mark Learnt when it\u2019s done">'+Object.entries(REP_STAGES).map(([k,v])=>'<option value="'+k+'"'+(k===it.sg?' selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
       (it.kind==='rec' ? '<div class="rep-mk"><button type="button" class="nv-btn rc-sm" data-repmk="'+esc(it.key)+'" title="Add it to your Notation library (no PDF needed) and link its recordings and classes">&#128196; Make this a notation</button></div>'
         : it.kind==='own' ? '<div class="rep-mk"><button type="button" class="nv-btn rc-sm" data-repownmk="'+esc(it.key)+'" title="Add it to your Notation library (no PDF needed) so classes and recordings can be linked to it">&#128196; Make this a notation</button></div>' : '')+
       ((it.recs||[]).length ? '<details class="rg-more rep-recs"><summary>&#9835; '+it.recs.length+' recording'+(it.recs.length===1?'':'s')+'</summary>'+recGroupHTML(it.recs, {})+'</details>' : '')+'</div>';
-  });
-  if(!items.length) html = '<div class="rep-empty">Nothing yet. Notations appear here when classes are linked to them, recordings when they are attached to a class, or tap <b>Add to repertoire</b> to list what the student has learnt.</div>';
+  };
+  let html = '', last = null;
+  if(repSort==='type'){
+    items.forEach(it=>{
+      const g = it.kind==='rec' ? 'Recordings without a notation' : (it.n.type || 'Other');
+      if(g!==last){ last = g; html += '<div class="rep-type"'+(it.kind==='rec'?' data-repgrp="~rec"':' data-repgrp="'+esc(it.n.type||'')+'"')+'>'+esc(g)+'</div>'; }
+      html += rowHTML(it, false);
+    });
+  } else html = items.map(it=>rowHTML(it, true)).join('');
+  if(!all.length) html = '<div class="rep-empty">Nothing yet. Notations appear here when classes are linked to them, recordings when they are attached to a class, or tap <b>Add to repertoire</b> to list what the student has learnt.</div>';
+  else if(!items.length) html = '<div class="rep-empty">Nothing in this filter.</div>';
   if(found.length){
     html += '<div class="rep-type rep-found-h">Found in class topics <span>not in your library yet</span></div>'+found.map(f=>{
       const ds = f.classes.map(c=>c.date).sort();
@@ -18618,6 +18661,19 @@ function renderRepertoire(st){
     }).join('');
   }
   $('#profRepList').innerHTML = html;
+  repSelBarRender(st, all);
+}
+function repSelBarRender(st, all){
+  const bar = $('#repSelBar'); if(!bar) return;
+  if(!repSelOn){ bar.hidden = true; return; }
+  const chosen = (all||repAllItems(st)).filter(x=>repSel.has(x.key)), n = chosen.length, own = n>0 && chosen.every(x=>x.kind==='own');
+  const bt = (a,l,needOwn)=>'<button type="button" class="nv-btn rc-sm" data-repact="'+a+'"'+(!n || (needOwn && !own) ? ' disabled' : '')+'>'+l+'</button>';
+  bar.hidden = false;
+  bar.innerHTML = '<span class="rsb-n">'+(n ? n+' selected' : 'Tap or press & hold to select')+'</span>'+
+    '<button type="button" class="nv-btn rc-sm" data-repact="all">Select all</button>'+
+    bt('learnt','Mark learnt')+bt('learning','Mark learning')+bt('remove','Remove',true)+bt('copy','Copy to student',true)+bt('lib','Add to library',true)+bt('cls','Link to a class',true)+
+    '<button type="button" class="nv-btn rc-sm" data-repact="done">Done</button>'+
+    (n && !own ? '<span class="rsb-note">Remove, Copy, Add to library and Link to a class are only for items added directly to the repertoire.</span>' : '');
 }
 document.addEventListener('change', e=>{
   const sel = e.target.closest && e.target.closest('[data-repstage]'); if(!sel || !profileId) return;
@@ -18705,6 +18761,81 @@ document.addEventListener('click', e=>{
   st.repOwn = st.repOwn.filter(x=>x.id!==o.id); repSetStage(st, o.id, ''); repAddLibrary(st, n.id, stg==='learnt'?'learnt':'learning');
   renderRepertoire(st); toast(n.title+' is now in your Notation library');
 });
+// ---- Repertoire: filter, sort, select (tap or press & hold) ----
+function repRedraw(){ const st = sById(profileId); if(st) renderRepertoire(st); }
+function repSelToggle(k){ if(repSel.has(k)) repSel.delete(k); else repSel.add(k); repRedraw(); }
+document.addEventListener('click', e=>{
+  const f = e.target.closest('[data-repf]'); if(f && profileId){ repFilter = f.dataset.repf; repRedraw(); return; }
+  if(e.target.closest('#repSelBtn') && profileId){ if(repSelOn) repSelReset(); else repSelOn = true; repRedraw(); return; }
+  if(e.target.closest('#profRepLinks') && profileId){ return; }
+  const a = e.target.closest('[data-repact]'); if(a && profileId) repAction(a.dataset.repact);
+});
+document.addEventListener('change', e=>{ if(e.target.id==='repSortSel'){ repSort = e.target.value; try{ localStorage.setItem('raga.repSort', repSort); }catch(x){} repRedraw(); } });
+// capture: while selecting, a tap on a row ticks it instead of opening it
+(function(){
+  const list = $('#profRepList'); let lpT = 0, lpX = 0, lpY = 0, lpFired = false, pt = 'mouse';
+  const keyOf = el=>{ const r = el.closest && el.closest('.rep-item[data-repkey]'); return r ? r.dataset.repkey : null; };
+  const stop = ()=>{ clearTimeout(lpT); lpT = 0; };
+  list.addEventListener('pointerdown', e=>{
+    pt = e.pointerType || 'mouse'; const k = keyOf(e.target); if(!k || (e.pointerType==='mouse' && e.button!==0)) return;
+    lpX = e.clientX; lpY = e.clientY; lpFired = false; stop();
+    lpT = setTimeout(()=>{ lpT = 0; lpFired = true; try{ navigator.vibrate && navigator.vibrate(15); }catch(x){}
+      if(!repSelOn){ repSelOn = true; repSel.add(k); repRedraw(); } else repSelToggle(k); }, 480);
+  });
+  list.addEventListener('pointermove', e=>{ if(lpT && Math.hypot(e.clientX-lpX, e.clientY-lpY)>10) stop(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>list.addEventListener(ev, ()=>{ stop(); setTimeout(()=>{ lpFired = false; }, 150); }));
+  list.addEventListener('contextmenu', e=>{ if(keyOf(e.target)){ e.preventDefault(); if(pt==='mouse' && !lpFired){ const k = keyOf(e.target); if(!repSelOn){ repSelOn = true; repSel.add(k); repRedraw(); } else repSelToggle(k); } } });
+  list.addEventListener('click', e=>{
+    if(lpFired){ e.stopPropagation(); e.preventDefault(); return; }
+    if(!repSelOn) return;
+    const g = e.target.closest('.rep-type[data-repgrp]');
+    if(g){ e.stopPropagation(); e.preventDefault(); const st = sById(profileId); if(!st) return; const gk = g.dataset.repgrp, ks = repAllItems(st).filter(x=> gk==='~rec' ? x.kind==='rec' : (x.kind!=='rec' && (x.n.type||'')===gk)).map(x=>x.key).filter(k=>list.querySelector('.rep-item[data-repkey="'+CSS.escape(k)+'"]'));
+      const allOn = ks.every(k=>repSel.has(k)); ks.forEach(k=>{ if(allOn) repSel.delete(k); else repSel.add(k); }); repRedraw(); return; }
+    const k = keyOf(e.target); if(k){ e.stopPropagation(); e.preventDefault(); repSelToggle(k); }
+  }, true);
+})();
+setInterval(()=>{ const bar = $('#repSelBar'); if(bar && !bar.hidden){ const l = $('#profRepList'); if(!l || !l.offsetParent || !profileId){ bar.hidden = true; repSelReset(); } } }, 500);
+function repOwnToLibrary(st, o, classes){
+  const n = pieceAdd({title:o.title, type:o.type||'', raga:o.raga||''}, classes||[]); const stg = repStageOf(st, o.id);
+  st.repOwn = (st.repOwn||[]).filter(x=>x.id!==o.id); repSetStage(st, o.id, ''); repAddLibrary(st, n.id, stg==='learnt'?'learnt':'learning'); return n;
+}
+function repAction(act){
+  const st = sById(profileId); if(!st) return;
+  const all = repAllItems(st);
+  if(act==='done'){ repSelReset(); repRedraw(); return; }
+  if(act==='all'){ const vis = [...document.querySelectorAll('#profRepList .rep-item[data-repkey]')].map(x=>x.dataset.repkey); const allOn = vis.length && vis.every(k=>repSel.has(k)); vis.forEach(k=>{ if(allOn) repSel.delete(k); else repSel.add(k); }); repRedraw(); return; }
+  const chosen = all.filter(x=>repSel.has(x.key)); if(!chosen.length) return;
+  const own = chosen.every(x=>x.kind==='own'), ids = chosen.map(x=>x.key), word = n=>n+' item'+(n===1?'':'s');
+  if(act==='learnt' || act==='learning'){ ids.forEach(k=>repSetStage(st, k, act)); st.updatedAt = Date.now(); persist(); repSelReset(); repRedraw(); toast(word(ids.length)+' marked '+REP_STAGES[act].toLowerCase()); return; }
+  if(!own) return;
+  const items = (st.repOwn||[]).filter(o=>ids.includes(o.id));
+  if(act==='remove'){
+    const snap = items.map(o=>({o:JSON.parse(JSON.stringify(o)), stage:st.repStage && st.repStage[o.id] ? JSON.parse(JSON.stringify(st.repStage[o.id])) : null, learnt:st.learnt && st.learnt[o.id] || null}));
+    st.repOwn = st.repOwn.filter(o=>!ids.includes(o.id)); ids.forEach(k=>repSetStage(st, k, '')); st.updatedAt = Date.now(); persist(); repSelReset(); repRedraw();
+    undoToast(word(items.length)+' removed from the repertoire', ()=>{ snap.forEach(x=>{ (st.repOwn = st.repOwn||[]).push(x.o); if(x.stage){ (st.repStage = st.repStage||{})[x.o.id] = x.stage; } if(x.learnt){ (st.learnt = st.learnt||{})[x.o.id] = x.learnt; } }); persist(); });
+    return; }
+  if(act==='lib'){ items.forEach(o=>repOwnToLibrary(st, o, [])); persist(); repSelReset(); repRedraw(); toast(word(items.length)+' added to your Notation library'); return; }
+  if(act==='copy'){
+    const studs = S.students.filter(x=>x.id!==st.id && !x.archived).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>({id:x.id, label:x.name, sub:(x.repOwn||[]).length ? (x.repOwn.length+' in repertoire-only list') : ''}));
+    if(!studs.length){ toast('No other students'); return; }
+    openPicker('Copy to another student', word(items.length)+' from '+st.name, studs, tids=>{
+      let added = 0;
+      tids.forEach(tid=>{ const t = sById(tid); if(!t) return; t.repOwn = t.repOwn||[];
+        items.forEach(o=>{ if(t.repOwn.some(x=>looseSearchKey(x.title)===looseSearchKey(o.title))) return;
+          const id = 'ro_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); t.repOwn.push({id, title:o.title, type:o.type||'', raga:o.raga||''}); repSetStage(t, id, repStageOf(st,o.id)==='learnt'?'learnt':'learning'); added++; });
+        t.updatedAt = Date.now(); });
+      persist(); repSelReset(); repRedraw(); toast(added ? added+' copied' : 'Already in their repertoire');
+    }, {multi:true, done:'Copy'});
+    return; }
+  if(act==='cls'){
+    const cl = S.classes.filter(c=>c.kind!=='own-lesson' && c.studentIds.includes(st.id) && c.att[st.id]==='Completed').sort((a,b)=>a.date<b.date?1:-1).map(c=>({id:c.cid, label:fmtDMY(c.date)+(c.time?' \u00b7 '+fmtTime12(c.time):''), sub:c.topic||'No topic'}));
+    if(!cl.length){ toast('This student has no completed classes yet'); return; }
+    openPicker('Link to a class', word(items.length)+' will become notations and be linked', cl, cids=>{
+      const classes = cids.map(id=>S.classes.find(c=>c.cid===id)).filter(Boolean);
+      items.forEach(o=>repOwnToLibrary(st, o, classes)); persist(); repSelReset(); repRedraw(); toast(word(items.length)+' added to your Notation library and linked to '+classes.length+' class'+(classes.length===1?'':'es'));
+    }, {multi:true, done:'Link'});
+  }
+}
 // ---- Repertoire report (Reports and the profile) ----
 function repRepertoire(sid){
   const studs = sid ? [sById(sid)].filter(Boolean) : S.students.filter(x=>!x.archived).sort((a,b)=>a.name.localeCompare(b.name));
@@ -19642,6 +19773,9 @@ $('#rlSelCls').addEventListener('click', ()=>{ const ids = [...rlSel]; if(!ids.l
 $('#rlSelRec').addEventListener('click', ()=>{ const cs = [...rlSel].map(id=>S.classes.find(c=>c.cid===id)).filter(Boolean); if(!cs.length) return; clsAttachRecording(cs, ()=>{ rlSelExit(); }); });
 
 /* ---- Repertoire: notations with their recordings, plus recordings with no notation ---- */
+// the order a student meets the types in the music school; Varase & Alankaras sit at the bottom
+const REP_TYPE_ORDER = ['Geetham','Swarajathi','Jatiswaram','Varnam','Kriti','Padam','Javali','Thillana','Devarnama','Abhang','Ashtapadi','Bhajan','Ugabhoga/Virutham','Tiruppugazh','Thiruppavai','Nottuswaram'];
+function repTypeRank(t){ if(t==='Varase & Alankaras') return 100; const i = REP_TYPE_ORDER.indexOf(t); return i<0 ? 50 : i; }
 function repAllItems(st){
   const done = S.classes.filter(c=>c.kind!=='own-lesson' && c.studentIds.includes(st.id) && c.att[st.id]==='Completed');
   const span = cs=>{ const ds = cs.map(c=>c.date).sort(); return ds.length ? {n:ds.length, first:ds[0], last:ds[ds.length-1]} : null; };
@@ -19674,7 +19808,7 @@ function repAllItems(st){
     (extraRecs.get(it.n.id)||[]).forEach(id=>rs.add(id));
     it.recs = [...rs].map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean);
   });
-  const order = t=>{ const i = NOTATION_TYPES.indexOf(t); return i<0 ? 99 : i; };
+  const order = repTypeRank;
   items.sort((a,b)=> order(a.n.type)-order(b.n.type) || (a.title||'').localeCompare(b.title||''));
   items.forEach(it=>{ it.sg = it.sg==='learnt' ? 'learnt' : 'learning'; });
   const ro = [...recOnly.values()].map(x=>({key:x.key, kind:'rec', title:x.title, sub:x.sub, recs:[...x.recs].map(id=>S.recordings.find(r=>r.id===id)).filter(Boolean), t:span([...x.classes]), sg:repStageOf(st, x.key)==='learnt' ? 'learnt' : 'learning'}))
