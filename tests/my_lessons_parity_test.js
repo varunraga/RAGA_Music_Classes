@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
              {cid:'l2',kind:'own-lesson',ownStatus:'Completed',withWhom:'Gayatri',studentIds:[],att:{},date:'2026-12-05',time:'17:00',dur:60,topic:'Malahari geetham',notationIds:[],createdAt:1}];
   persist(); renderAll(); });
  await closeAll(); await w(200);
- await p.evaluate(()=>{ document.querySelector('.nav-btn[data-view=studio]').click(); }); await w(300); await p.evaluate(()=>paneGo('studio','notation')); await w(300);
+ await p.evaluate(()=>goMyLessons('notation')); await w(300);
  // 1 piece suggestions for own lessons
  console.log(await p.evaluate(()=>pieceCandsFor(S.classes[1]).map(x=>[x.title,x.source])));
  ok(await p.evaluate(()=>pieceCandsFor(S.classes[1]).every(x=>x.source==='own-practice')),'own lesson suggestions carry the My Lessons source');
@@ -62,11 +62,12 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
  ok(await p.evaluate(()=>!$('#libActEarlier').disabled && $('#libActEarlier').textContent==='Earlier lessons'),'selection bar has Earlier lessons'); await p.evaluate(()=>libExitAll());
  // 7 My repertoire
  await p.evaluate(()=>{ setNotSourceFilter('own-practice'); }); await w(200);
- ok(await p.evaluate(()=>$('#notMyRepBtn').offsetParent!==null),'My repertoire button shows in My Lessons');
+ await p.evaluate(()=>goMyLessons('lessons')); await w(300);
+ ok(await p.evaluate(()=>$('#myRepPanel').offsetParent!==null),'My repertoire is a panel in the Lessons tab');
  await p.evaluate(()=>myRepOpen()); await w(300);
  const items=await p.evaluate(()=>myRepItems().map(x=>x.title+'|'+x.guru)); console.log(items);
  ok(items.some(x=>x==='Sarali varisai 1|Ranjani') && items.some(x=>x==='Unlinked own|Gayatri'),'lists lesson-linked and earlier items with their Guru');
- await p.click('#mrAdd'); await w(200); await p.fill('#maName','Old piece'); await p.selectOption('#maType','Kriti'); await p.fill('#maGuru','Ranjani'); await p.click('#maSaveMore'); await w(200);
+ await closeAll(); await w(150); await p.evaluate(()=>{ $('#mrAdd').scrollIntoView({block:'center'}); }); await p.click('#mrAdd'); await w(200); await p.fill('#maName','Old piece'); await p.selectOption('#maType','Kriti'); await p.fill('#maGuru','Ranjani'); await p.click('#maSaveMore'); await w(200);
  await p.fill('#maName','Second old piece'); await p.click('#maSave'); await w(300);
  ok(await p.evaluate(()=>S.myRep.length===2 && !notActive().some(n=>n.title==='Old piece')),'added without a notation (not in the library)');
  await p.click('[data-mrg="Ranjani"]'); await w(200);
@@ -78,7 +79,6 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
  await p.click('[data-mract=remove]'); await w(300);
  ok(await p.evaluate(()=>S.myRep.length===1),'Remove works for repertoire-only items'); await p.click('#toast .undo'); await w(300);
  ok(await p.evaluate(()=>S.myRep.length===2),'Undo restores');
- await p.evaluate(()=>{ if(!$('#m-myrep').classList.contains('open')) myRepOpen(); }); await w(200);
  await p.click('[data-mrmk]'); await w(300);
  ok(await p.evaluate(()=>notActive().some(n=>/old piece/i.test(n.title) && n.source==='own-practice')),'Make this a notation adds it to the My Lessons library');
  await p.screenshot({path:'/tmp/nc/myrep.png'});

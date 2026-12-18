@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-13w -->
+<!-- Build: 2027-01-13x -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -132,8 +132,8 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .nav-btn[data-view="students"] svg{color:var(--green)}
   .nav-btn[data-view="calendar"] svg{color:var(--purple)}
   .nav-btn[data-view="earnings"] svg{color:var(--gold)}
-  .nav-btn[data-view="reports"] svg{color:var(--grey)}
-  .nav-btn[data-view="insights"] svg{color:var(--teal)}
+  .nav-btn[data-view="mylessons"] svg{color:var(--yellow)}
+  .nav-btn[data-view="analytics"] svg{color:var(--teal)}
   .nav-btn[data-view="studio"] svg{color:var(--rose)}
   .nav-btn svg{width:17px;height:17px;flex:none}
   .nav-btn:hover{background:var(--line-soft);color:var(--ink)}
@@ -146,10 +146,10 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .nav-btn[data-view="calendar"].active svg{color:var(--purple-ink)}
   .nav-btn[data-view="earnings"].active{background:var(--gold-bg)}
   .nav-btn[data-view="earnings"].active svg{color:var(--gold-ink)}
-  .nav-btn[data-view="reports"].active{background:var(--grey-bg)}
-  .nav-btn[data-view="reports"].active svg{color:var(--grey-ink)}
-  .nav-btn[data-view="insights"].active{background:var(--teal-bg)}
-  .nav-btn[data-view="insights"].active svg{color:var(--teal-ink)}
+  .nav-btn[data-view="mylessons"].active{background:var(--yellow-bg)}
+  .nav-btn[data-view="mylessons"].active svg{color:var(--yellow-ink)}
+  .nav-btn[data-view="analytics"].active{background:var(--teal-bg)}
+  .nav-btn[data-view="analytics"].active svg{color:var(--teal-ink)}
   .nav-btn[data-view="studio"].active{background:var(--rose-bg)}
   .nav-btn[data-view="studio"].active svg{color:var(--rose-ink)}
   .nav-badge{margin-left:auto;background:var(--gold);color:var(--on-gold);border-radius:99px;font-size:.66rem;padding:2px 7px;font-weight:700}
@@ -869,6 +869,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rep-title{font:inherit;font-weight:700;font-size:.92rem;background:none;border:none;color:var(--ink);cursor:pointer;padding:0;text-align:left;flex:1 1 200px}
   .rep-title small{display:block;font-weight:500;font-size:.76rem;color:var(--muted);margin-top:1px}
   .rep-meta{font-size:.8rem;color:var(--muted)}
+  #notSrcSeg,#recSrcSeg,#lkSrcSeg{display:none!important}
   #notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{min-width:170px}
   #notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{white-space:nowrap}
   @media(max-width:480px){#notSrcTeachingBtn,#notSrcOwnBtn,#recSrcTeachingBtn,#recSrcOwnBtn{flex:1 1 auto;min-width:0;padding:9px 8px;font-size:.82rem}}
@@ -2154,8 +2155,8 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .bnav[data-view="students"] svg{color:var(--green)}
   .bnav[data-view="calendar"] svg{color:var(--purple)}
   .bnav[data-view="earnings"] svg{color:var(--gold)}
-  .bnav[data-view="reports"] svg{color:var(--grey)}
-  .bnav[data-view="insights"] svg{color:var(--teal)}
+  .bnav[data-view="mylessons"] svg{color:var(--yellow)}
+  .bnav[data-view="analytics"] svg{color:var(--teal)}
   .bnav[data-view="studio"] svg{color:var(--rose)}
   .bnav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2}
   .bnav.active{color:var(--gold-ink);background:var(--gold-bg)}
@@ -2167,10 +2168,10 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .bnav[data-view="calendar"].active svg{color:var(--purple-ink)}
   .bnav[data-view="earnings"].active{background:var(--gold-bg)}
   .bnav[data-view="earnings"].active svg{color:var(--gold-ink)}
-  .bnav[data-view="reports"].active{background:var(--grey-bg)}
-  .bnav[data-view="reports"].active svg{color:var(--grey-ink)}
-  .bnav[data-view="insights"].active{background:var(--teal-bg)}
-  .bnav[data-view="insights"].active svg{color:var(--teal-ink)}
+  .bnav[data-view="mylessons"].active{background:var(--yellow-bg)}
+  .bnav[data-view="mylessons"].active svg{color:var(--yellow-ink)}
+  .bnav[data-view="analytics"].active{background:var(--teal-bg)}
+  .bnav[data-view="analytics"].active svg{color:var(--teal-ink)}
   .bnav[data-view="studio"].active{background:var(--rose-bg)}
   .bnav[data-view="studio"].active svg{color:var(--rose-ink)}
   @media (max-width:760px){
@@ -3333,15 +3334,15 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <button class="nav-btn" data-view="earnings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
       Earnings</button>
-    <button class="nav-btn" data-view="reports">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg>
-      Reports</button>
-    <button class="nav-btn" data-view="insights">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-6 4 3 6-8"/><circle cx="18" cy="6" r="1.6" fill="currentColor" stroke="none"/></svg>
-      Insights</button>
+    <button class="nav-btn" data-view="mylessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/></svg>
+      My Lessons</button>
     <button class="nav-btn" data-view="studio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
       Studio</button>
+    <button class="nav-btn" data-view="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg>
+      Analytics</button>
     <div class="side-foot">
       <button class="btn small drive-btn bad" id="btnDrive"><i></i><span>Connect Google Drive</span></button>
       <div class="tiny" id="driveStatus">Drive: not connected</div>
@@ -3599,7 +3600,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="studio-pills" id="earningsPills">
           <button class="studio-pill on" data-pane="personal" aria-pressed="true">Personal</button>
           <button class="studio-pill" data-pane="raga" aria-pressed="false">Raga Shiksha</button>
-          <button class="studio-pill" data-pane="my-lessons" aria-pressed="false">My Lessons</button>
         </div>
       </div>
 
@@ -3646,7 +3646,18 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="empty" id="wdEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" font-family="inherit">₹</text></svg>No withdrawals recorded yet — your first one starts the rolling 31-day cycle.</div>
       </div>
       </div>
-      <div class="studio-pane" data-pane="my-lessons" style="display:none">
+    </section>
+
+    <!-- ======== MY LESSONS (lessons, repertoire, notations, recordings) ======== -->
+    <section class="view" id="view-mylessons">
+      <div class="panel" style="margin-bottom:22px;padding:0;overflow:hidden">
+        <div class="studio-pills" id="mylessonsPills">
+          <button class="studio-pill on" data-pane="lessons" aria-pressed="true">Lessons</button>
+          <button class="studio-pill" data-pane="notation" aria-pressed="false">Notations</button>
+          <button class="studio-pill" data-pane="recordings" aria-pressed="false">Recordings</button>
+        </div>
+      </div>
+      <div class="studio-pane" data-pane="lessons">
       <div class="mini-stats etiles" id="myLessonsCards"></div>
       <div class="panel">
           <div class="panel-head"><h3>My lessons</h3><span class="hint" id="myLessonsHint"></span></div>
@@ -3654,11 +3665,51 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           <div class="empty" id="myLessonsEmpty" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>No lessons logged yet — schedule one from the Calendar ("My lesson with my Guru").</div>
           <div class="note">Your own lessons with your Gurus — kept separate from your teaching income.</div>
       </div>
+      <div class="panel" id="myRepPanel">
+        <div class="panel-head"><h3>My repertoire</h3><span class="hint" id="mrSub"></span></div>
+        <div class="panel-body">
+          <div class="rep-bar" id="mrBar" style="padding:0"></div>
+          <div id="mrList" style="margin:10px 0"></div>
+          <div class="pane-acts" style="margin:0"><button type="button" class="btn" id="mrAdd">Add to my repertoire</button><button type="button" class="btn" id="mrPdf">PDF</button></div>
+        </div>
+      </div>
       </div>
     </section>
 
-    <!-- ======== REPORTS ======== -->
-    <section class="view" id="view-reports">
+    <!-- ======== ANALYTICS (insights + reports) ======== -->
+    <section class="view" id="view-analytics">
+      <div class="panel" style="margin-bottom:22px;padding:0;overflow:hidden">
+        <div class="studio-pills" id="analyticsPills">
+          <button class="studio-pill on" data-pane="insights" aria-pressed="true">Insights</button>
+          <button class="studio-pill" data-pane="reports" aria-pressed="false">Reports</button>
+        </div>
+      </div>
+      <div class="studio-pane" data-pane="insights">
+        <div class="an-sub" id="view-insights">
+      <div class="ins-topbar"><span class="ins-top-l">Showing</span><div class="ins-rangebar"><select class="ins-mode-sel" aria-label="Period"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div></div>
+      <div class="mini-stats etiles" id="insCards"></div>
+      <div id="insMyPracticeWrap"><div class="mini-stats etiles" id="insMyPracticeCards"></div></div>
+      <div class="panel">
+        <div class="panel-head"><h3>Monthly income <span class="tiny" style="color:var(--muted);font-weight:500;font-family:inherit">(earned from completed classes)</span> <button type="button" class="howto-btn" data-howto="inc" aria-expanded="false">&#9432; How to read</button></h3><span class="hint"><span class="dot" style="background:var(--green)"></span> Personal + <span class="dot" style="background:var(--purple)"></span> RAGA &middot; * this month so far &middot; tap a bar</span></div>
+        <div class="panel-body"><div class="howto" id="howto-inc"><b>What it shows:</b> how much you earned each month from <b>completed</b> classes — not when the money came in.<ul><li>Each bar is one month: <b>green</b> = Personal, <b>purple</b> = RAGA. The number on top is the month's total.</li><li>The dashed gold line is your average for the months shown. <b>*</b> marks this month, still in progress.</li><li>Tap a bar to see the exact split. Switch to <b>Lines</b> to compare Personal and RAGA over time.</li><li>Change the months with the <b>Showing</b> bar at the top of the page.</li></ul></div><div class="ins-viewsw" style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn tiny" data-insview="bars">&#9646;&#9646; Bars</button><button type="button" class="btn tiny" data-insview="lines">&#8767; Lines</button></div><div id="insBars"></div><div id="insTrend" style="display:none"></div></div>
+      </div>
+      <div class="panel" id="insFlowPanel">
+        <div class="panel-head"><h3>Earned vs received <button type="button" class="howto-btn" data-howto="flow" aria-expanded="false">&#9432; How to read</button></h3><div class="flow-sw" role="group" aria-label="Show"><button type="button" class="btn tiny on" data-flow="all">All</button><button type="button" class="btn tiny" data-flow="pers">Personal</button><button type="button" class="btn tiny" data-flow="raga">RAGA</button></div></div>
+        <div class="panel-body"><div class="howto" id="howto-flow"><b>What it shows:</b> of the fees you earned from classes taken in this period, how much has actually reached you.<ul><li>The half-circle shows the share already received.</li><li><b style="color:#22B35E">Green</b> = received (Personal fees paid, RAGA money in your bank). <b style="color:#D98A00">Amber</b> = on its way (RAGA withdrawn but not yet in your bank). <b style="color:#E04848">Red</b> = still to come (Personal fees unpaid, RAGA not yet withdrawn).</li><li>Each month's bar is as long as that month's earnings and coloured the same way. Tap a month for its full split.</li><li>A payment counts for the month of the classes. If a student pays extra, it first clears their oldest unpaid months.</li><li>Use <b>All / Personal / RAGA</b> to look at one kind only — the heading tells you which one you are seeing.</li></ul></div><div id="insFlow"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Classes &amp; hours <button type="button" class="howto-btn" data-howto="cls" aria-expanded="false">&#9432; How to read</button></h3><span class="hint">missed = cancelled or absent</span></div>
+        <div class="panel-body"><div class="howto" id="howto-cls"><b>What it shows:</b> time spent teaching, and classes that didn't happen.<ul><li><b>Hours taught</b> counts completed classes — split by Personal / RAGA, weekday and month.</li><li><b>Missed classes</b> are classes cancelled or marked absent, with the fee they would have earned — by reason, by student and by weekday.</li><li>The centre of each doughnut is the total; the % on a slice is its share. Tap a slice or a row to highlight it and see its details.</li><li>Use the month box to look at a single month, and <b>₹ Income / Classes</b> to count missed classes by money or by number.</li></ul></div><div id="insSlots"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Student trends <button type="button" class="howto-btn" data-howto="tr" aria-expanded="false">&#9432; How to read</button></h3><span class="hint">completed, cancelled and absent per month</span></div>
+        <div class="panel-body"><div class="howto" id="howto-tr"><b>What it shows:</b> how each student has been coming over the last three finished months.<ul><li><b>Picking up</b>: students whose completed classes went up by 2 or more. <b>Slowing down</b>: down by 2 or more — worth a quick message to check in.</li><li>Each small bar is one month: <b style="color:#22B35E">completed</b> at the bottom, with <b style="color:#FF9500">cancelled by the student</b> and <b style="color:#6B7480">absent</b> stacked on top. The number above is completed classes; <b>✗</b> under the month is how many were missed.</li><li>The coloured tag shows how sincere the attendance is: of the classes booked (not counting ones <i>you</i> cancelled), how many they came to — <b>Very regular</b> 90%+, <b>Mostly regular</b> 75–89%, <b>Often cancels</b> below 75%.</li><li><b>Often cancelling or absent</b> lists anyone else who missed 2 or more and kept under 85%, even if their numbers didn't change. Tap a name to open the student.</li></ul></div><div id="insTrends"></div></div>
+      </div>
+      <div class="note">Income here is counted by the month the classes were taken. For every class and payment date, download the Monthly income review from the Reports tab.</div>
+        </div>
+      </div>
+      <div class="studio-pane" data-pane="reports" style="display:none">
+        <div class="an-sub" id="view-reports">
       <div class="panel">
         <div class="panel-head"><h3>Reports</h3><span class="hint" id="xlsxStatus"></span></div>
         <div class="rep-group">Students &amp; classes</div>
@@ -3731,30 +3782,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         </div>
         <div class="note">Money is shown against the month of the classes it is for, whenever it was paid or withdrawn.</div>
       </div>
-    </section>
-
-    <!-- ======== INSIGHTS ======== -->
-    <section class="view" id="view-insights">
-      <div class="ins-topbar"><span class="ins-top-l">Showing</span><div class="ins-rangebar"><select class="ins-mode-sel" aria-label="Period"><option value="qtr">Quarter</option><option value="6mo" selected>6 Months</option><option value="1yr">1 Year</option><option value="fy">Financial Year</option><option value="all">All Time</option></select><button class="ins-flip-prev" title="Earlier period">&#9664;</button><span class="ins-period-label"></span><button class="ins-flip-next" title="Later period">&#9654;</button></div></div>
-      <div class="mini-stats etiles" id="insCards"></div>
-      <div id="insMyPracticeWrap"><div class="mini-stats etiles" id="insMyPracticeCards"></div></div>
-      <div class="panel">
-        <div class="panel-head"><h3>Monthly income <span class="tiny" style="color:var(--muted);font-weight:500;font-family:inherit">(earned from completed classes)</span> <button type="button" class="howto-btn" data-howto="inc" aria-expanded="false">&#9432; How to read</button></h3><span class="hint"><span class="dot" style="background:var(--green)"></span> Personal + <span class="dot" style="background:var(--purple)"></span> RAGA &middot; * this month so far &middot; tap a bar</span></div>
-        <div class="panel-body"><div class="howto" id="howto-inc"><b>What it shows:</b> how much you earned each month from <b>completed</b> classes — not when the money came in.<ul><li>Each bar is one month: <b>green</b> = Personal, <b>purple</b> = RAGA. The number on top is the month's total.</li><li>The dashed gold line is your average for the months shown. <b>*</b> marks this month, still in progress.</li><li>Tap a bar to see the exact split. Switch to <b>Lines</b> to compare Personal and RAGA over time.</li><li>Change the months with the <b>Showing</b> bar at the top of the page.</li></ul></div><div class="ins-viewsw" style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn tiny" data-insview="bars">&#9646;&#9646; Bars</button><button type="button" class="btn tiny" data-insview="lines">&#8767; Lines</button></div><div id="insBars"></div><div id="insTrend" style="display:none"></div></div>
+        </div>
       </div>
-      <div class="panel" id="insFlowPanel">
-        <div class="panel-head"><h3>Earned vs received <button type="button" class="howto-btn" data-howto="flow" aria-expanded="false">&#9432; How to read</button></h3><div class="flow-sw" role="group" aria-label="Show"><button type="button" class="btn tiny on" data-flow="all">All</button><button type="button" class="btn tiny" data-flow="pers">Personal</button><button type="button" class="btn tiny" data-flow="raga">RAGA</button></div></div>
-        <div class="panel-body"><div class="howto" id="howto-flow"><b>What it shows:</b> of the fees you earned from classes taken in this period, how much has actually reached you.<ul><li>The half-circle shows the share already received.</li><li><b style="color:#22B35E">Green</b> = received (Personal fees paid, RAGA money in your bank). <b style="color:#D98A00">Amber</b> = on its way (RAGA withdrawn but not yet in your bank). <b style="color:#E04848">Red</b> = still to come (Personal fees unpaid, RAGA not yet withdrawn).</li><li>Each month's bar is as long as that month's earnings and coloured the same way. Tap a month for its full split.</li><li>A payment counts for the month of the classes. If a student pays extra, it first clears their oldest unpaid months.</li><li>Use <b>All / Personal / RAGA</b> to look at one kind only — the heading tells you which one you are seeing.</li></ul></div><div id="insFlow"></div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h3>Classes &amp; hours <button type="button" class="howto-btn" data-howto="cls" aria-expanded="false">&#9432; How to read</button></h3><span class="hint">missed = cancelled or absent</span></div>
-        <div class="panel-body"><div class="howto" id="howto-cls"><b>What it shows:</b> time spent teaching, and classes that didn't happen.<ul><li><b>Hours taught</b> counts completed classes — split by Personal / RAGA, weekday and month.</li><li><b>Missed classes</b> are classes cancelled or marked absent, with the fee they would have earned — by reason, by student and by weekday.</li><li>The centre of each doughnut is the total; the % on a slice is its share. Tap a slice or a row to highlight it and see its details.</li><li>Use the month box to look at a single month, and <b>₹ Income / Classes</b> to count missed classes by money or by number.</li></ul></div><div id="insSlots"></div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h3>Student trends <button type="button" class="howto-btn" data-howto="tr" aria-expanded="false">&#9432; How to read</button></h3><span class="hint">completed, cancelled and absent per month</span></div>
-        <div class="panel-body"><div class="howto" id="howto-tr"><b>What it shows:</b> how each student has been coming over the last three finished months.<ul><li><b>Picking up</b>: students whose completed classes went up by 2 or more. <b>Slowing down</b>: down by 2 or more — worth a quick message to check in.</li><li>Each small bar is one month: <b style="color:#22B35E">completed</b> at the bottom, with <b style="color:#FF9500">cancelled by the student</b> and <b style="color:#6B7480">absent</b> stacked on top. The number above is completed classes; <b>✗</b> under the month is how many were missed.</li><li>The coloured tag shows how sincere the attendance is: of the classes booked (not counting ones <i>you</i> cancelled), how many they came to — <b>Very regular</b> 90%+, <b>Mostly regular</b> 75–89%, <b>Often cancels</b> below 75%.</li><li><b>Often cancelling or absent</b> lists anyone else who missed 2 or more and kept under 85%, even if their numbers didn't change. Tap a name to open the student.</li></ul></div><div id="insTrends"></div></div>
-      </div>
-      <div class="note">Income here is counted by the month the classes were taken. For every class and payment date, download the Monthly income review from Reports.</div>
     </section>
 
     <!-- ======== STUDIO ======== -->
@@ -3849,7 +3878,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         </div>
       </div>
 
-      <div class="studio-pane" data-pane="notation" style="display:none">
+      <div class="studio-pane" id="notPane" data-pane="notation" style="display:none">
         <div class="panel">
           <div class="panel-head"><h3>Notation library</h3><span class="hint">your notation library</span></div>
           <div class="studio-banner-wrap">
@@ -3861,7 +3890,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           <div class="not-toolbar lib-bar">
             <input id="notSearch" class="search-input" aria-label="Search notations" placeholder="Search title, raga, tala, composer, lyrics…" title="Tip: press and hold a notation to select several">
             <button type="button" class="lib-tbtn" id="btnAddNotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add<span class="lt-long"> notation</span></button>
-            <button type="button" class="lib-tbtn" style="display:none" id="notMyRepBtn" title="Everything I have learnt from my Gurus">My repertoire</button>
             <button type="button" class="lib-tbtn" id="notLinksBtn" title="Links: which classes each notation was taught in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Links<span class="lt-long"> to classes</span><span class="lk-badge" id="notLinksBadge"></span></button>
             <button type="button" class="lib-tbtn" style="display:none" id="notSelectBtn" title="Tick several notations — or press and hold any one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Select<span class="lt-long"> many</span></button>
             <span class="row-more lib-filter-wrap"><button type="button" class="lib-tbtn" id="notFilterBtn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<span class="lt-long"> &amp; sort</span> <span id="notFilterCount"></span></button>
@@ -3897,7 +3925,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         </div>
       </div>
 
-      <div class="studio-pane" data-pane="recordings" style="display:none">
+      <div class="studio-pane" id="recPane" data-pane="recordings" style="display:none">
         <div class="panel">
           <div class="panel-head"><h3>Recordings</h3><span class="hint">your recording library</span></div>
           <div class="studio-banner-wrap">
@@ -4672,16 +4700,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   </div>
 </div>
 
-<div class="modal-backdrop" id="m-myrep">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mrTitle" style="max-width:640px">
-    <h3 id="mrTitle">My repertoire</h3><div class="sub" id="mrSub"></div>
-    <div class="rep-bar" id="mrBar" style="padding:8px 0 0"></div>
-    <div id="mrList" style="margin:10px 0;max-height:46vh;overflow-y:auto"></div>
-    <div class="rep-mrsel" id="mrSelBar" style="display:none"></div>
-    <div class="modal-foot"><button class="btn" id="mrPdf">PDF</button><div class="right"><button class="btn" id="mrAdd">Add to my repertoire</button><button class="btn" data-close="m-myrep">Close</button></div></div>
-  </div>
-</div>
-
 <div class="modal-backdrop" id="m-myrep-add">
   <div class="modal nf-modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="maTitle" style="max-width:520px">
     <div class="nf-head"><h3 id="maTitle">Add to my repertoire</h3></div>
@@ -4819,7 +4837,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="field"><label for="nnTala">Tala</label><input id="nnTala" list="dlTala" placeholder="optional" autocomplete="off"></div>
         <div class="field"><label for="nnComposer">Composer</label><input id="nnComposer" list="dlComposer" placeholder="optional" autocomplete="off"></div>
       </div>
-      <div class="nf-note">Added to your Notation library without a file (add it later), linked to this class, and shown in the student&rsquo;s Repertoire.</div>
+      <div class="nf-note">Added to your Notation library without a PDF (add it later), linked to this class, and shown in the student&rsquo;s Repertoire.</div>
     </section>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-newnot">Cancel</button><button class="btn gold" id="nnSave">Create &amp; link</button></div></div>
   </div>
@@ -5706,14 +5724,15 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
 </div>
 
 <div class="rep-selbar" id="repSelBar" hidden></div>
+<div class="rep-selbar" id="mrSelBar" hidden></div>
 <nav class="bottom-nav" aria-label="Primary">
   <button class="bnav" data-view="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v10h12V10"/></svg>Home</button>
   <button class="bnav" data-view="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c2.4.2 4.2 1.7 4.9 4.7"/></svg>Students</button>
   <button class="bnav" data-view="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Calendar</button>
   <button class="bnav" data-view="earnings"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Earnings</button>
-  <button class="bnav" data-view="reports"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg>Reports</button>
-  <button class="bnav" data-view="insights"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8"/><circle cx="18" cy="6" r="1.6" fill="currentColor" stroke="none"/></svg>Insights</button>
+  <button class="bnav" data-view="mylessons"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/></svg>My Lessons</button>
   <button class="bnav" data-view="studio"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>Studio</button>
+  <button class="bnav" data-view="analytics"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg>Analytics</button>
 </nav>
 
 <div class="modal-backdrop" id="m-snapshots">
@@ -6796,11 +6815,14 @@ function daysUntil(s){ return Math.round((parseD(s)-parseD(TODAY))/86400000); }
 
 /* ---------- shell / nav / theme / toast ---------- */
 $('#todayLine').textContent = parseD(TODAY).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const titles = {dashboard:'Dashboard', students:'Students', student:'Student profile', calendar:'Master calendar', earnings:'Earnings', reports:'Reports', insights:'Insights', studio:'Studio'};
+const titles = {dashboard:'Dashboard', students:'Students', student:'Student profile', calendar:'Master calendar', earnings:'Earnings', reports:'Analytics', insights:'Analytics', analytics:'Analytics', mylessons:'My Lessons', studio:'Studio'};
 const TOPBAR_SEARCH_VIEWS = ['dashboard','students','calendar','student'];
 const TOPBAR_ACTIONS_VIEWS = ['dashboard','students','calendar','student'];
+var VIEW_ALIAS = {reports:['analytics','reports'], insights:['analytics','insights']};
 function go(view, fromPop){
+  if(VIEW_ALIAS[view]){ const a = VIEW_ALIAS[view]; try{ if(!S.meta) S.meta = {}; S.meta.lastAnalyticsPane = a[1]; }catch(e){} view = a[0]; }
   libExitAll();
+  if(view==='studio' || view==='mylessons'){ try{ libPlace($('#view-'+view)); }catch(e){} }
   if(renderAllDeferredPending) renderAll(true);
   const navView = view==='student' ? 'students' : view;
   $$('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+view));
@@ -6812,7 +6834,7 @@ function go(view, fromPop){
   $('#btnAddStudentTop').style.display = TOPBAR_ACTIONS_VIEWS.includes(view) ? '' : 'none';
   if(window.syncMTools) syncMTools();
   if(view==='studio' && typeof tpPrewarmSoon==='function') tpPrewarmSoon();
-  if(view==='studio' || view==='earnings'){
+  if(view==='studio' || view==='earnings' || view==='mylessons' || view==='analytics'){
     const set = paneSets()[view], last = S.meta && S.meta[set.key], on = document.querySelector(set.pills+' .studio-pill.on');
     try{ if(last && set.order.includes(last) && (!on || on.dataset.pane!==last)){ const pill = document.querySelector(set.pills+' .studio-pill[data-pane="'+last+'"]'); if(pill) showStudioPane(last, pill, true); } }catch(e){}
   }
@@ -6834,9 +6856,40 @@ function go(view, fromPop){
   }
 }
 function goEarnings(pane){
+  if(pane==='my-lessons'){ goMyLessons('lessons'); return; }
   go('earnings');
   const pill = document.querySelector('#earningsPills .studio-pill[data-pane="'+pane+'"]');
   if(pill) showStudioPane(pane, pill);
+}
+function goMyLessons(pane){
+  go('mylessons');
+  const pill = document.querySelector('#mylessonsPills .studio-pill[data-pane="'+(pane||'lessons')+'"]'); if(pill) showStudioPane(pane||'lessons', pill, true);
+}
+function goAnalytics(pane){
+  go('analytics');
+  const pill = document.querySelector('#analyticsPills .studio-pill[data-pane="'+(pane||'insights')+'"]'); if(pill) showStudioPane(pane||'insights', pill, true);
+}
+// Notation and Recordings are one set of screens shared by two tabs: Studio shows the teaching library, My Lessons shows the lessons library.
+function libPlace(section){
+  if(!section) return;
+  const own = section.id==='view-mylessons';
+  [$('#notPane'), $('#recPane')].forEach(p=>{
+    if(!p || p.parentNode===section) return;
+    const old = p.parentNode; try{ stopRecordingsActivity(); }catch(e){}
+    section.appendChild(p); if(old) panesSync(old);
+  });
+  panesSync(section);
+  const want = own ? 'own-practice' : 'teaching';
+  try{ if(notSourceFilter!==want) setNotSourceFilter(want); }catch(e){}
+  try{ if(recSourceFilter!==want) setRecSourceFilter(want); }catch(e){}
+}
+function panesSync(section){
+  const on = section.querySelector('.studio-pills .studio-pill.on'); if(!on) return;
+  [...section.children].filter(c=>c.classList && c.classList.contains('studio-pane')).forEach(p=>{ p.style.display = (p.dataset.pane===on.dataset.pane ? '' : 'none'); });
+}
+function goLib(kind, id){
+  const it = kind==='notation' ? notById(id) : (S.recordings||[]).find(r=>r.id===id);
+  if(it && it.source==='own-practice') goMyLessons(kind); else goStudio(kind);
 }
 function currentViewState(){
   const av = document.querySelector('.view.active');
@@ -11209,6 +11262,7 @@ function renderRaga(){
 var ragaShowAll=false, wdShowAll=false;
 $('#ragaMonth').addEventListener('change',renderRaga);
 function renderMyLessons(){
+  try{ renderMyRep(); }catch(e){}
   const lessons = S.classes.filter(c=>c.kind==='own-lesson').sort((a,b)=> a.date===b.date?toMin(b.time)-toMin(a.time):(a.date<b.date?1:-1));
   const tb=$('#myLessonsTable tbody'); tb.innerHTML='';
   $('#myLessonsTable').style.display = lessons.length ? '' : 'none';
@@ -14738,7 +14792,7 @@ let gToken=null, gTokenClient=null, syncTimer=null, lastPushedJSON=null, driveBu
 /* What counts as "something to upload": everything EXCEPT which page was last open. Moving between tabs
    changes S.meta.lastView / lastStudioPane / lastEarningsPane; those are saved with the data but must never
    make this device upload on its own — an upload makes the other device ask "Merge?" on its next open. */
-const SYNC_IGNORE_META = ['lastView','lastStudioPane','lastEarningsPane','driveModified','lastSnapshotDate'];   // bookkeeping, not data: never makes this device upload on its own
+const SYNC_IGNORE_META = ['lastView','lastStudioPane','lastEarningsPane','lastMyLessonsPane','lastAnalyticsPane','driveModified','lastSnapshotDate'];   // bookkeeping, not data: never makes this device upload on its own
 function syncJSONOf(o){ return JSON.stringify(o, function(k,v){ return (this===o.meta && SYNC_IGNORE_META.indexOf(k)>=0) ? undefined : v; }); }
 function syncJSON(){ return syncJSONOf(S); }
 /* ---- Sync bookkeeping (build 2027-01-07a) ----
@@ -16014,8 +16068,8 @@ function gsRender(){
     gs.value=''; gsr.classList.remove('open'); gs.blur();
     if(t==='stu') openProfile(id);
     else if(t==='cls') openClassModal(id);
-    else if(t==='not'){ goStudio('notation'); openNotationView(id); }
-    else if(t==='rec'){ goStudio('recordings'); openRecordingView(id); }
+    else if(t==='not'){ goLib('notation', id); openNotationView(id); }
+    else if(t==='rec'){ goLib('recordings', id); openRecordingView(id); }
     else if(t==='tala'){ goStudio('tala'); openTalaVideoView(id); }
   }));
 }
@@ -17297,7 +17351,7 @@ function tpStop(quick){
 if($('#tpPlay')){
   tpLoadPrefs();
   $('#tpPlay').addEventListener('click', ()=>{ if(tpPlaying && tpHeld) tpResumeNow(); else if(tpPlaying) tpStop(); else tpStart(); });
-  $$('.nav-btn,.bnav').forEach(b=>{ if(b.dataset.view!=='studio') b.addEventListener('click', ()=>{ stopRecordingsActivity(); }); });
+  $$('.nav-btn,.bnav').forEach(b=>{ if(b.dataset.view!=='studio' && b.dataset.view!=='mylessons') b.addEventListener('click', ()=>{ stopRecordingsActivity(); }); });
 }
 if($('#tpFloatStop')) $('#tpFloatStop').addEventListener('click', e=>{ e.stopPropagation(); tpStop(); });
 if($('#tpFloatBar')) $('#tpFloatBar').addEventListener('click', e=>{ if(tpPlaying && tpHeld && !e.target.closest('#tpFloatStop')) tpResumeNow(); });
@@ -17345,20 +17399,27 @@ function stopRecordingsActivity(){
 }
 function paneSets(){ return {
   studio:{pills:'#studioPills', order:['tanpura','notation','recordings','tala'], key:'lastStudioPane'},
-  earnings:{pills:'#earningsPills', order:['personal','raga','my-lessons'], key:'lastEarningsPane'} }; }
+  mylessons:{pills:'#mylessonsPills', order:['lessons','notation','recordings'], key:'lastMyLessonsPane'},
+  analytics:{pills:'#analyticsPills', order:['insights','reports'], key:'lastAnalyticsPane'},
+  earnings:{pills:'#earningsPills', order:['personal','raga'], key:'lastEarningsPane'} }; }
 function showStudioPane(name, scopeEl, noAnim){
   const section = scopeEl.closest('.view');
   const prevPill = section.querySelector('.studio-pill.on'), prev = prevPill ? prevPill.dataset.pane : null;
-  if(section.id==='view-studio'){
+  if(section.id==='view-studio' || section.id==='view-mylessons'){
+    libPlace(section);
     libExitAll();
     if(name!=='recordings') stopRecordingsActivity();
-    S.meta.lastStudioPane = name; persistLazy();
-    if(name==='tanpura') tpPrewarmSoon();
-    setTimeout(()=>{ try{ tpSyncUI(); }catch(e){} }, 0);
+    S.meta[section.id==='view-studio' ? 'lastStudioPane' : 'lastMyLessonsPane'] = name; persistLazy();
+    if(section.id==='view-studio'){
+      if(name==='tanpura') tpPrewarmSoon();
+      setTimeout(()=>{ try{ tpSyncUI(); }catch(e){} }, 0);
+    }
   } else if(section.id==='view-earnings'){
     S.meta.lastEarningsPane = name; persistLazy();
+  } else if(section.id==='view-analytics'){
+    S.meta.lastAnalyticsPane = name; persistLazy();
   }
-  section.querySelectorAll('.studio-pane').forEach(p=>{ p.style.display = (p.dataset.pane===name?'':'none'); });
+  [...section.children].filter(c=>c.classList && c.classList.contains('studio-pane')).forEach(p=>{ p.style.display = (p.dataset.pane===name?'':'none'); });
   const pills = [...section.querySelectorAll('.studio-pill')];
   pills.forEach(b=>{
     const on = b.dataset.pane===name;
@@ -17366,7 +17427,7 @@ function showStudioPane(name, scopeEl, noAnim){
     b.setAttribute('aria-pressed', on);
   });
   if(!noAnim && prev && prev!==name){   // a short slide from the side you're moving towards
-    const order = pills.map(b=>b.dataset.pane), pane = section.querySelector('.studio-pane[data-pane="'+name+'"]');
+    const order = pills.map(b=>b.dataset.pane), pane = [...section.children].find(c=>c.classList && c.classList.contains('studio-pane') && c.dataset.pane===name);
     if(pane){ pane.classList.remove('pane-in-r','pane-in-l'); void pane.offsetWidth; pane.classList.add(order.indexOf(name)>order.indexOf(prev) ? 'pane-in-r' : 'pane-in-l'); }
   }
 }
@@ -17409,6 +17470,8 @@ function attachSwipe(el, onSwipe){
 }
 attachSwipe(document.getElementById('view-studio'), d=>paneGo('studio', d));
 attachSwipe(document.getElementById('view-earnings'), d=>paneGo('earnings', d));
+attachSwipe(document.getElementById('view-mylessons'), d=>paneGo('mylessons', d));
+attachSwipe(document.getElementById('view-analytics'), d=>paneGo('analytics', d));
 attachSwipe(document.getElementById('view-calendar'), d=>{ const b=$(d>0 ? '#calNext' : '#calPrev'); if(b) b.click(); });
 // Laptop: Ctrl + ← / → and the number keys switch the inner tabs in Studio and Earnings (not while typing or in a pop-up)
 document.addEventListener('keydown', e=>{
@@ -18011,7 +18074,6 @@ function renderNotationFilters(){
       if(taughtIds.has(notTaughtFilter)) tsel.value = notTaughtFilter; else { tsel.value=''; notTaughtFilter=''; }
     }
   }
-  const mrb = $('#notMyRepBtn'); if(mrb) mrb.style.display = ownSrc ? '' : 'none';
   $('#notSortBy').value = notSortBy;
   // counts on the library switch
   const cnt = src=>(S.notations||[]).filter(n=>!n.deletedAt && (n.source||'teaching')===src).length;
@@ -18366,7 +18428,7 @@ function lnkChip(c, id){
     '<button type="button" class="lk-x" data-lkx="'+c.cid+'|'+id+'" title="Remove this link">&#10005;</button></span>';
 }
 function lnkAddBox(c){
-  if(lkAddFor!==c.cid) return pieceCandsFor(c).map((x,i)=>'<span class="lk-sug lk-new" title="Not in your library yet — add it as a notation (no file needed) and link"><button type="button" class="lk-sug-t" data-lkpiece="'+c.cid+'|'+i+'">+ New: '+esc(x.title)+' <i>'+esc(x.type)+'</i></button><button type="button" class="lk-sug-x" data-lkpiecex="'+x.key+'" title="Not a notation — don\u2019t suggest it again">&#10005;</button></span>').join('') + lnkSugFor(c).map(x=>{ const n=notById(x.id); return '<span class="lk-sug" title="Suggested: '+esc(x.why)+'"><button type="button" class="lk-sug-t" data-lksug="'+c.cid+'|'+x.id+'">+ '+esc(n.title)+'?</button><button type="button" class="lk-sug-x" data-lksugx="'+c.cid+'|'+x.id+'" title="Not this — don\u2019t suggest it again for this class">&#10005;</button></span>'; }).join('')+'<button type="button" class="lk-add" data-lkadd="'+c.cid+'">+ Link</button>';
+  if(lkAddFor!==c.cid) return pieceCandsFor(c).map((x,i)=>'<span class="lk-sug lk-new" title="Not in your library yet — add it as a notation (no PDF needed) and link"><button type="button" class="lk-sug-t" data-lkpiece="'+c.cid+'|'+i+'">+ New: '+esc(x.title)+' <i>'+esc(x.type)+'</i></button><button type="button" class="lk-sug-x" data-lkpiecex="'+x.key+'" title="Not a notation — don\u2019t suggest it again">&#10005;</button></span>').join('') + lnkSugFor(c).map(x=>{ const n=notById(x.id); return '<span class="lk-sug" title="Suggested: '+esc(x.why)+'"><button type="button" class="lk-sug-t" data-lksug="'+c.cid+'|'+x.id+'">+ '+esc(n.title)+'?</button><button type="button" class="lk-sug-x" data-lksugx="'+c.cid+'|'+x.id+'" title="Not this — don\u2019t suggest it again for this class">&#10005;</button></span>'; }).join('')+'<button type="button" class="lk-add" data-lkadd="'+c.cid+'">+ Link</button>';
   return '<div class="lk-addbox"><input class="rc-input" id="lkAddInput" placeholder="Type a notation…" autocomplete="off"><div class="lk-addres" id="lkAddRes"></div></div>';
 }
 function lnkAddResults(){
@@ -18407,7 +18469,7 @@ function renderLinksManager(){
       return '<div class="lk-row'+(nn?' lk-nonote':'')+'" data-lkcid="'+c.cid+'"><div class="lk-meta">'+lnkClassMeta(c)+'</div>'+lnkTopicHTML(c)+
         (nn ? '<div class="lk-nn">No notation needed <button type="button" class="tp-linkbtn" data-lknn="'+c.cid+'|0" title="Show this class as not linked again">Undo</button></div>'
             : '<div class="lk-chips">'+L.map(id=>lnkChip(c,id)).join('')+lnkAddBox(c)+'</div>'+
-              (!L.length && lkAddFor!==c.cid ? '<div class="lk-rowacts"><button type="button" class="lk-add" data-lknew="'+c.cid+'" title="Create a notation (no file needed) for what was taught and link this class">+ New notation\u2026</button><button type="button" class="lk-add" data-lknn="'+c.cid+'|1" title="Warm-up, theory or revision \u2014 stop asking about this class">No notation needed</button></div>' : ''))+
+              (!L.length && lkAddFor!==c.cid ? '<div class="lk-rowacts"><button type="button" class="lk-add" data-lknew="'+c.cid+'" title="Create a notation (no PDF needed) for what was taught and link this class">+ New notation\u2026</button><button type="button" class="lk-add" data-lknn="'+c.cid+'|1" title="Warm-up, theory or revision \u2014 stop asking about this class">No notation needed</button></div>' : ''))+
         '<div class="lk-chips lk-recs">'+recs.map(r=>'<span class="lk-chip soft"><button type="button" class="lk-chip-t" data-lkrecopen="'+r.id+'" title="Open this recording">&#9835; '+esc(r.title||'(untitled)')+'</button></span>').join('')+
           rlClassSugs(c).map(x=>'<span class="lk-sug" title="'+esc(x.why)+'"><button type="button" class="lk-sug-t" data-rlclink="'+x.r.id+'|'+c.cid+'">&#9835; '+esc(x.r.title||'(untitled)')+'?</button><button type="button" class="lk-sug-x" data-rlcoff="'+x.r.id+'|'+c.cid+'" title="Not this">&#10005;</button></span>').join('')+
           '<button type="button" class="lk-add" data-lkrecatt="'+c.cid+'" title="Attach a recording to this class">+ Recording\u2026</button></div></div>';
@@ -18542,7 +18604,7 @@ function renderLinkAssistant(){
       '<div class="la-why'+(likely?'':' warn')+'">'+esc(lnkWhy(c,it.id))+'</div>'+
       '<div class="la-btns"><button type="button" class="nv-btn primary" data-la="keep">&#10003; Keep this link</button><button type="button" class="nv-btn tb-danger" data-la="remove">&#10005; Remove it</button><button type="button" class="nv-btn" data-la="skip" title="Skip this class — it won\u2019t come back until you tap Show skipped again">Skip class</button></div>';
   } else if(it.type==='piece'){
-    q = '<div class="la-q">This topic mentions '+(it.cands.length>1?'notations that aren\u2019t':'a notation that isn\u2019t')+' in your library yet. Add it as a notation (no file needed) and link?</div>'+
+    q = '<div class="la-q">This topic mentions '+(it.cands.length>1?'notations that aren\u2019t':'a notation that isn\u2019t')+' in your library yet. Add it as a notation (no PDF needed) and link?</div>'+
       '<div class="la-sugs">'+it.cands.map((x,i)=>'<div class="la-sug"><div class="la-sug-main"><div class="la-sug-t">'+esc(x.title)+'</div><div class="la-sug-s">'+[x.type,x.raga].filter(Boolean).map(esc).join(' \u00b7 ')+'</div><div class="la-sug-why">No notation file needed \u2014 you can add one later</div></div><button type="button" class="nv-btn primary" data-la="piece" data-i="'+i+'">Add &amp; link</button></div>').join('')+'</div>'+
       '<div class="la-btns"><button type="button" class="nv-btn" data-la="notpiece">Not a notation</button><button type="button" class="nv-btn" data-la="pick">Link an existing one\u2026</button><button type="button" class="nv-btn" data-la="skip" title="Skip this class">Skip class</button></div>'+
       '<div class="lk-addbox la-pick" id="laPick" style="display:none"><input class="rc-input" id="laPickInput" placeholder="Type a notation\u2026" autocomplete="off"><div class="lk-addres" id="laPickRes"></div></div>';
@@ -18951,13 +19013,12 @@ function renderMyRep(){
   let html = '', last = null;
   items.forEach(it=>{ if(mrSort==='type'){ const g = it.type || 'Other'; if(g!==last){ last = g; html += '<div class="rep-type">'+esc(g)+'</div>'; } } html += row(it); });
   $('#mrList').innerHTML = html || '<div class="rep-empty">Nothing yet. Notations learnt in your lessons appear here by themselves, or tap <b>Add to my repertoire</b> for pieces you learnt before the app.</div>';
-  $('#mrList').classList.toggle('rep-selmode', mrSelOn);
-  const bar = $('#mrSelBar'); bar.style.display = mrSelOn ? '' : 'none';
+  $('#myRepPanel').classList.toggle('rep-selmode', mrSelOn);
+  const bar = $('#mrSelBar'); bar.hidden = !mrSelOn;
   if(mrSelOn){ const ch = items.filter(x=>mrSel.has(x.key)), n = ch.length, rem = n>0 && ch.every(myRepRemovable), own = n>0 && ch.every(x=>x.kind==='own');
     bar.innerHTML = '<span class="rsb-n">'+(n ? n+' selected' : 'Tap or press & hold to select')+'</span><button type="button" class="nv-btn rc-sm" data-mract="all">Select all</button><button type="button" class="nv-btn rc-sm" data-mract="remove"'+(rem?'':' disabled')+'>Remove</button><button type="button" class="nv-btn rc-sm" data-mract="lib"'+(own?'':' disabled')+'>Add to library</button><button type="button" class="nv-btn rc-sm" data-mract="done">Done</button>'+(n && !(rem||own) ? '<span class="rsb-note">Remove and Add to library are only for items added directly.</span>' : ''); }
 }
-function myRepOpen(){ mrSelOn = false; mrSel = new Set(); renderMyRep(); openModal('m-myrep'); }
-$('#notMyRepBtn').addEventListener('click', myRepOpen);
+function myRepOpen(){ mrSelOn = false; mrSel = new Set(); goMyLessons('lessons'); renderMyRep(); }
 $('#mrBar').addEventListener('click', e=>{ const g = e.target.closest('[data-mrg]'); if(g){ mrGuru = g.dataset.mrg; renderMyRep(); return; } if(e.target.closest('#mrSelBtn')){ mrSelOn = !mrSelOn; mrSel = new Set(); renderMyRep(); } });
 $('#mrBar').addEventListener('change', e=>{ if(e.target.id==='mrSortSel'){ mrSort = e.target.value; try{ localStorage.setItem('raga.mrSort', mrSort); }catch(x){} renderMyRep(); } });
 (function(){ const list = $('#mrList'); let t = 0, fired = false;
@@ -18973,7 +19034,7 @@ $('#mrBar').addEventListener('change', e=>{ if(e.target.id==='mrSortSel'){ mrSor
     if(mk){ const en = (S.myRep||[]).find(x=>x.id===k); if(!en) return; const n = pieceAdd({title:en.title, type:en.type||'', raga:en.raga||'', source:'own-practice'}, []); en.nid = n.id; delete en.title; delete en.type; delete en.raga; persist(); renderMyRep(); toast(n.title+' is now in your Notation library'); return; }
     const o = e.target.closest('[data-mropen]'); if(!o) return;
     const it = myRepItems().find(x=>x.key===k); if(!it) return;
-    if(it.kind==='own') maOpen(it.entry); else { closeModal('m-myrep'); openNotationView(it.key); }
+    if(it.kind==='own') maOpen(it.entry); else openNotationView(it.key);
   });
 })();
 $('#mrSelBar').addEventListener('click', e=>{ const b = e.target.closest('[data-mract]'); if(!b) return; const act = b.dataset.mract, all = myRepItems(), vis = [...document.querySelectorAll('#mrList [data-mrkey]')].map(x=>x.dataset.mrkey);
@@ -19157,12 +19218,15 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
   add('Main tabs','Students','“students”',['students','student list','all students'],V('students'));
   add('Main tabs','Calendar','“calendar”',['calendar'],V('calendar'));
   add('Main tabs','Earnings','“earnings”',['earnings','income'],V('earnings'));
-  add('Main tabs','Reports','“reports”',['reports','report'],V('reports'));
-  add('Main tabs','Insights','“insights”',['insights'],V('insights'));
+  add('Main tabs','Analytics','“analytics”',['analytics','analysis'],()=>goAnalytics('insights'));
+  add('Main tabs','Reports','“reports”',['reports','report'],()=>goAnalytics('reports'));
+  add('Main tabs','Insights','“insights”',['insights'],()=>goAnalytics('insights'));
+  add('Main tabs','My Lessons','“my lessons”',['my lessons','my lesson','my lessons tab'],()=>goMyLessons('lessons'));
+  add('My Lessons sections','My Lessons → Notations','“my notations”',['my notations','lesson notations'],()=>goMyLessons('notation'));
+  add('My Lessons sections','My Lessons → Recordings','“my lesson recordings”',['my lesson recordings','lesson recordings'],()=>goMyLessons('recordings'));
   add('Main tabs','Studio','“studio”',['studio'],V('studio'));
   add('Earnings sections','Earnings → Personal','“personal”',['personal','personal earnings'],E('personal'));
   add('Earnings sections','Earnings → Raga Shiksha','“raga shiksha”',['raga shiksha','raga siksha','raga shikha','raga shikshak','raga shiksha earnings'],E('raga'));
-  add('Earnings sections','Earnings → My Lessons','“my lessons”',['my lessons','my lesson','my lessons earnings'],E('my-lessons'));
   add('Studio sections','Notation','“notation”',['notation','notations','notation library'],P('notation'));
   add('Studio sections','Recordings','“recordings”',['recordings','recording','recording library'],P('recordings'));
   add('Studio sections','Tala','“tala”',['tala','thala'],P('tala'));
@@ -19180,7 +19244,7 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
   add('Panels and pop-ups','Print statement','“print statement”',['print statement','statement','statements'],GB('earnings','btnStatement'));
   add('Panels and pop-ups','Export calendar','“export calendar”',['export calendar','calendar export'],GB('calendar','btnCalExport'));
   add('Panels and pop-ups','All completed classes','“completed classes”',['completed classes','all completed classes','all completed'],GB('dashboard','lnkViewAllCompleted'));
-  add('Panels and pop-ups','Links','“links”',['links','link','linkage','links manager'],()=>openLinksManager(null,'teaching','class'));
+  add('Panels and pop-ups','Links','“links”',['links','link','linkage','links manager'],()=>openLinksManager(null,(document.querySelector('.view.active')||{}).id==='view-mylessons'?'own-practice':'teaching','class'));
   add('Panels and pop-ups','Link assistant (To review)','“link assistant”',['link assistant','to review','review links','links to review'],()=>openLinkAssistant());
   add('Panels and pop-ups','Calendar & alarms','“calendar and alarms”',['calendar and alarms','alarms','google calendar','calendar alarms'],()=>clickId('lnkGcal'));
   add('Panels and pop-ups','Tanpura loops','“tanpura loops”',['tanpura loops','manage tanpura loops','tambura loops'],()=>{ goStudio('tanpura'); clickId('btnManageTanpuraLoops'); });
@@ -19614,7 +19678,7 @@ function renderLibCheck(){
   box.style.display = ''; box.className = 'lib-check';
   const item = (n, t, k, tip)=> n ? '<button type="button" class="lc-item" data-lc="'+k+'" title="'+tip+'"><b>'+n+'</b> '+t+'</button>' : '';
   box.innerHTML = '<span class="lc-h">Library check \u00b7 '+(d.src==='own-practice' ? 'My Lessons' : 'Teaching')+'</span>'+
-    item(d.noFile.length, 'notation'+(d.noFile.length===1?'':'s')+' without a file', 'file', 'Show them in the list')+
+    item(d.noFile.length, 'notation'+(d.noFile.length===1?'':'s')+' without a PDF', 'file', 'Show them in the list')+
     item(d.noNot.length, (d.src==='own-practice' ? 'lesson' : 'class')+(d.noNot.length===1?'':(d.src==='own-practice'?'s':'es'))+' without a notation', 'cls', 'Open Links \u2192 Classes \u2192 Not linked')+
     item(d.unl.length, 'recording'+(d.unl.length===1?'':'s')+' not linked', 'rec', 'Open Links \u2192 Recordings \u2192 No notation')+
     '<button type="button" class="lk-x lc-x" data-lc="hide" title="Hide until something changes">&#10005;</button>';

@@ -2,7 +2,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
 (async()=>{ const b=await chromium.launch();
  for(const w of [390,1100]){ const p=await (await b.newContext({viewport:{width:w,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('http://localhost:8767/index.html'); await p.waitForTimeout(2500); const g=f=>p.evaluate(f);
-  await g(()=>document.querySelector('[data-view=reports]').click()); await p.waitForTimeout(600);
+  await g(()=>{ document.querySelector('[data-view=analytics]').click(); document.querySelector('#analyticsPills [data-pane=reports]').click(); }); await p.waitForTimeout(600);
   ok(await g(()=>document.querySelectorAll('#view-reports .rf').length>=8),w+' reports: dropdown labels added');
   ok(await g(()=>[...document.querySelectorAll('#view-reports .rf>span')].every(s=>s.textContent.trim().length>0)),w+' reports: every label has text');
   ok(await g(()=>{const r=document.querySelector('#view-reports .report-row'),d=r.querySelector('.btn.gold'),i=r.querySelector('.rinfo'); const dr=d.getBoundingClientRect(),ir=i.getBoundingClientRect(); return dr.top<ir.bottom+4 && getComputedStyle(d).backgroundColor!=='rgb(255, 152, 0)';}),w+' reports: Download on the title line and not orange');
