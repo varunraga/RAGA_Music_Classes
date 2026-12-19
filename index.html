@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-14r -->
+<!-- Build: 2027-01-14s -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -21035,15 +21035,13 @@ async function smRunShare(){
     $('#smStatus').textContent = 'Files ready — tap Share again'; toast('Files ready — tap Share again'); return;
   }
   const files = all.filter(Boolean), missing = ch.filter((x,i)=>!all[i]).map(x=>x.obj.title||'(untitled)');
-  const pairsAll = ch.map((it,i)=>({it, f:all[i]})).filter(p=>p.f);
   if(!files.length){ $('#smStatus').textContent = 'Could not get the files'+(missing.length?': '+missing.join(', '):''); return; }
   // share together if the phone allows; otherwise a few at a time, one tap each
   let size = files.length; while(size>1 && !navigator.canShare({files:files.slice(smBatch, smBatch+size)})) size = Math.max(1, Math.floor(size/2));
   const part = files.slice(smBatch, smBatch+size);
   if(!navigator.canShare({files:part})){ $('#smStatus').textContent = 'Sharing these files isn’t supported here — use Download'; return; }
   try{
-    await navigator.share({files:part});
-    smRecAdd(pairsAll.slice(smBatch, smBatch+part.length));
+    await navigator.share({files:part});   // sharing is not downloading: nothing is written to the downloaded list here
     smBatch += part.length;
     if(smBatch < files.length){ smUpdateBtns(); $('#smStatus').textContent = 'Shared '+smBatch+' of '+files.length+' — tap Share next for the rest'; return; }
     smBatch = 0; smSkip = new Set(); smSheetDone = false; smRender(); smMarkSent(); smUpdateBtns();
