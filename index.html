@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15h -->
+<!-- Build: 2027-01-15i -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2162,13 +2162,17 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .tpv-tp .tpi{height:24px;margin-right:6px}
   .tpv-mix .mixlab{display:flex;align-items:center;gap:5px}
   .tpv-mix .tpi{height:26px}
-  .studio-pill .tpi{height:22px;margin-right:6px}
-  .studio-pill[data-pane="tanpura"]{flex-direction:row}
+  /* instrument pictures (Mic, Metronome) */
+  img.pic{display:block;width:auto;object-fit:contain;flex:none}
+  #tpMicMatch{display:inline-flex;align-items:center} #tpMicMatch img.pic-mic{height:32px;margin-right:6px}
+  #btnNewRecording img.pic-mic{height:30px;margin-right:4px}
+  .studio-pane[data-pane="recordings"] .panel-head h3{display:flex;align-items:center;gap:10px} .studio-pane[data-pane="recordings"] .panel-head h3 img.pic-mic{height:40px}
+  .mt-title{display:flex;align-items:center;gap:8px} .mt-title img.pic-mt{height:40px;width:auto}
+  @media (max-width:520px){ .mt-title .mtt{display:none} }
   .card-tp-cap{align-items:center;gap:6px}
   .live-card .card-tp-cap{display:flex}
   .live-card .card-tp-cap .tpi{height:30px}
   @media (max-width:520px){ .tala-tpstrip .lab .tpw{display:none} }
-  @media (max-width:360px){ .studio-pill .tpi{display:none} }
   @media (max-width:340px){ .tpv-tp .tpw,.tpv-mix .tpw{display:none} }
   @media (max-width:760px){ #tpFloatBar{bottom:100px} #talaFloatBar{bottom:100px} #tpFloatBar.has-tala-too{bottom:176px} }
   @media (max-width:360px){ .tp-float-label{font-size:.72rem} #tpFloatBar,#talaFloatBar{gap:8px;padding:7px 8px 7px 14px} }
@@ -3902,7 +3906,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <section class="view" id="view-studio">
       <div class="panel" style="margin-bottom:22px;padding:0;overflow:hidden">
         <div class="studio-pills" id="studioPills">
-          <button class="studio-pill on" data-pane="tanpura" aria-pressed="true"><img class="tpi" src="img/tp-icon-v1.webp" alt="">Tanpura</button>
+          <button class="studio-pill on" data-pane="tanpura" aria-pressed="true">Tanpura</button>
           <button class="studio-pill" data-pane="notation" aria-pressed="false">Notation</button>
           <button class="studio-pill" data-pane="recordings" aria-pressed="false">Recordings</button>
           <button class="studio-pill" data-pane="tala" aria-pressed="false">Tala</button>
@@ -3938,7 +3942,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
               <div class="tp-sec tp-metro" id="mtSec" role="group" aria-label="Metronome">
                 <div class="mt-row">
                   <button type="button" class="mt-play" id="mtPlay" aria-pressed="false" aria-label="Play metronome"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
-                  <div class="mt-title">Metronome<small>even beat, no tala</small></div>
+                  <div class="mt-title"><img class="pic pic-mt" src="img/snd-classic-v1.webp" alt=""><span class="mtt">Metronome<small>even beat, no tala</small></span></div>
                   <button type="button" class="mt-step" id="mtDown" aria-label="Decrease metronome BPM">&minus;</button>
                   <label class="mt-bpm"><input type="number" id="mtBpm" min="1" max="500" value="80" inputmode="numeric" aria-label="Metronome tempo in BPM"><span>BPM</span></label>
                   <button type="button" class="mt-step" id="mtUp" aria-label="Increase metronome BPM">+</button>
@@ -3959,7 +3963,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
               </div>
               <div class="tp-set-row">
                 <div class="tp-set-text"><div class="tp-set-title">Match from mic</div><div class="tp-set-sub">Sing or play your Sa steadily for 3 seconds; the scale and fine tune are set for you</div></div>
-                <div class="tp-set-ctl"><button type="button" class="btn small" id="tpMicMatch">&#127908; Listen</button></div>
+                <div class="tp-set-ctl"><button type="button" class="btn small" id="tpMicMatch"><img class="pic pic-mic" src="img/ic-mic-v1.webp" alt="">Listen</button></div>
               </div>
               <div class="tp-set-row tp-seg-row" id="tpToneField">
                 <div class="tp-set-text"><div class="tp-set-title">Tone</div><div class="tp-set-sub" data-synthnote>Character of the synthesized sound</div></div>
@@ -4039,7 +4043,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
 
       <div class="studio-pane" id="recPane" data-pane="recordings" style="display:none">
         <div class="panel">
-          <div class="panel-head"><h3>Recordings</h3><span class="hint">your recording library</span></div>
+          <div class="panel-head"><h3><img class="pic pic-mic" src="img/ic-mic-v1.webp" alt="">Recordings</h3><span class="hint">your recording library</span></div>
           <div class="studio-banner-wrap">
             <img id="recordingsBannerImg" class="banner studio-banner" alt="Recordings">
           </div>
@@ -4048,7 +4052,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           </div>
           <div class="not-toolbar lib-bar">
             <input id="recSearch" class="search-input" placeholder="Search title, raga, composer, notes, album…">
-            <button type="button" class="lib-tbtn primary" id="btnNewRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="lt-short">Record</span><span class="lt-long">New recording</span></button>
+            <button type="button" class="lib-tbtn primary" id="btnNewRecording"><img class="pic pic-mic" src="img/ic-mic-v1.webp" alt=""><span class="lt-short">Record</span><span class="lt-long">New recording</span></button>
             <button type="button" class="lib-tbtn" id="btnUploadRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload<span class="lt-long"> recording</span></button>
             <input id="recUploadFile" aria-label="Choose recording files to upload" type="file" accept="audio/*" multiple style="display:none">
             <button type="button" class="lib-tbtn" id="recLinksBtn" title="Link recordings to their notation and class"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Links<span class="lt-long"> to classes</span><span class="lk-badge" id="recLinksBadge"></span></button>
@@ -7118,7 +7122,7 @@ function libPlace(section){
   });
   panesSync(section);
   { const hs = [['#notPane','Notation library','your notation library','My notations','your lesson notations'],['#recPane','Recordings','your recording library','My recordings','your lesson recordings']];
-    hs.forEach(a=>{ const h = document.querySelector(a[0]+' .panel-head h3'), t = document.querySelector(a[0]+' .panel-head .hint'); if(h) h.textContent = own ? a[3] : a[1]; if(t) t.textContent = own ? a[4] : a[2]; }); }
+    hs.forEach(a=>{ const h = document.querySelector(a[0]+' .panel-head h3'), t = document.querySelector(a[0]+' .panel-head .hint'); if(h){ h.textContent = own ? a[3] : a[1]; if(a[0]==='#recPane') h.insertAdjacentHTML('afterbegin','<img class="pic pic-mic" src="img/ic-mic-v1.webp" alt="">'); } if(t) t.textContent = own ? a[4] : a[2]; }); }
   const want = own ? 'own-practice' : 'teaching';
   try{ if(notSourceFilter!==want) setNotSourceFilter(want); }catch(e){ dbgCatch('libPlace', e); }
   try{ if(recSourceFilter!==want) setRecSourceFilter(want); }catch(e){ dbgCatch('libPlace', e); }
@@ -17447,7 +17451,7 @@ function bgMediaSync(){
   try{
     if(!on){ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; return; }
     navigator.mediaSession.metadata = new MediaMetadata({title:bgMediaTitle(), artist:'RAGA Music Classes', album:mtPlaying ? 'Metronome' : 'Tala',
-      artwork:[{src:'raga-app-192.png',sizes:'192x192',type:'image/png'},{src:'raga-app-512.png',sizes:'512x512',type:'image/png'}]});
+      artwork: mtPlaying ? [{src:'img/mt-art-192-v1.webp',sizes:'192x192',type:'image/webp'}] : [{src:'raga-app-192.png',sizes:'192x192',type:'image/png'},{src:'raga-app-512.png',sizes:'512x512',type:'image/png'}]});
     navigator.mediaSession.playbackState = 'playing';
     const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){ dbgCatch('bgMediaSync', e); } };
     H('play', ()=>{ if(!talaPlaying && !mtPlaying){ if(bgLast==='mt') mtStart(); else talaStart(); } });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raga-v20261219v';
+const CACHE_NAME = 'raga-v20261219w';
 // the tala hand pictures (img/hand/): clap, finger, wave and palm frames
 const HAND_FRAMES = [];
 (function(){
@@ -22,6 +22,8 @@ const PRECACHE_URLS = [
   './img/tp-icon-v1.webp',
   './img/tp-art-192-v1.webp',
   './img/tp-art-512-v1.webp',
+  './img/ic-mic-v1.webp',
+  './img/mt-art-192-v1.webp',
   './img/vsw-hand-v2.webp',
   './img/vsw-circle-v1.webp',
   './img/snd-manjira-v1.webp',
