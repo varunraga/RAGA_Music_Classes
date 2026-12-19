@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15f -->
+<!-- Build: 2027-01-15g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -17416,7 +17416,31 @@ function tpMediaSessionUpdate(){
     H('previoustrack', ()=>tpPitchStep(-1));
   }catch(e){ dbgCatch('tpMediaSessionUpdate', e); }
 }
-function tpMediaSessionAfterStop(){
+/* ---------- Tala and Metronome keep playing with the screen locked or the app minimised ----------
+   Same recipe the Tanpura uses: a silent looping file in an <audio> plus a Media Session (the lock-screen player).
+   Without them Android puts the audio engine to sleep a couple of seconds after the app is hidden. */
+var bgLast = 'tala';
+function bgMediaTitle(){ return mtPlaying ? 'Metronome \u00b7 '+mtBpmVal+' BPM' : 'Tala'; }
+function bgMediaStopAll(){ if(talaPlaying) talaStop(); if(mtPlaying) mtStop(); }
+function bgMediaSync(){
+  const on = talaPlaying || mtPlaying;
+  if(tpPlaying) return;                       // the Tanpura owns the player while it plays
+  if(on){ bgLast = mtPlaying ? 'mt' : 'tala'; tpKeeperPlay(); }
+  else { try{ if(tpKeeper){ tpKeeper.pause(); tpKeeper.currentTime = 0; } }catch(e){} }
+  if(!('mediaSession' in navigator)) return;
+  try{
+    if(!on){ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; return; }
+    navigator.mediaSession.metadata = new MediaMetadata({title:bgMediaTitle(), artist:'RAGA Music Classes', album:mtPlaying ? 'Metronome' : 'Tala',
+      artwork:[{src:'raga-app-192.png',sizes:'192x192',type:'image/png'},{src:'raga-app-512.png',sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.playbackState = 'playing';
+    const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){ dbgCatch('bgMediaSync', e); } };
+    H('play', ()=>{ if(!talaPlaying && !mtPlaying){ if(bgLast==='mt') mtStart(); else talaStart(); } });
+    H('pause', bgMediaStopAll); H('stop', bgMediaStopAll);
+    H('nexttrack', null); H('previoustrack', null);
+  }catch(e){ dbgCatch('bgMediaSync', e); }
+}
+function tpMediaSessionAfterStop(){ tpMediaSessionAfterStop0(); if(talaPlaying||mtPlaying) bgMediaSync(); }   // the Tala or Metronome may still need the lock-screen player
+function tpMediaSessionAfterStop0(){
   if(!('mediaSession' in navigator)) return;
   if(tpMsPauseFromNotif){        // paused from the notification: keep the controls there, ready to resume
     tpMsPauseFromNotif=false;
@@ -25368,6 +25392,7 @@ function talaTick(){
    driven off the Web Audio clock rather than setInterval, so sound/visual/highlight for a
    given beat are always triggered together, and the tempo doesn't drift over a long play. ---- */
 const TALA_LOOKAHEAD = 0.5;       // seconds — how far ahead we schedule (the hand starts gliding up to 0.26 s before its beat, so the beat is known early)
+const TALA_LOOK_HIDDEN = 6;       // seconds ahead while the app is hidden or locked
 const TALA_SCHED_CHECK_MS = 25;   // how often we check whether it's time to schedule more
 let talaNextBeatTime = 0;         // in AudioContext seconds
 let talaSchedTimer = null;
@@ -25378,7 +25403,8 @@ function talaScheduler(){
   if(!beats.length){ talaStop(); return; }
   if(talaTrainEnding) return;
   let beatSec = talaTempoMs()/1000;
-  while(talaNextBeatTime < talaCtx.currentTime + TALA_LOOKAHEAD){
+  const look = document.hidden ? TALA_LOOK_HIDDEN : TALA_LOOKAHEAD;   // with the screen off the timers can run late, so more beats are lined up ahead
+  while(talaNextBeatTime < talaCtx.currentTime + look){
     if(talaBeatIdx>=beats.length) talaBeatIdx=0;
     let stopHere = false, cueBpm = 0;
     if(talaBeatIdx===0 && talaSchedCycleSeen!==talaSchedCycle){            // a new cycle begins: the tempo trainer may change the tempo here
@@ -25540,7 +25566,7 @@ function talaStart(){
   talaNextBeatTime = talaCtx.currentTime + 0.05;
   talaScheduler();
   talaSchedTimer = setInterval(talaScheduler, TALA_SCHED_CHECK_MS);
-  talaStartKeepalive();
+  talaStartKeepalive(); bgMediaSync();
   updateTalaFloatBar();
   if(talaPaneVisible()){ try{ talaPvOpenView(); }catch(e){ dbgCatch('talaStart', e); } }   // phones, tablets and laptops alike
 }
@@ -25553,7 +25579,7 @@ function talaStop(){
   if(talaSchedTimer){ clearInterval(talaSchedTimer); talaSchedTimer=null; }
   if(wasPlaying && talaTpFromHere && typeof tpPlaying!=='undefined' && tpPlaying){ try{ tpStop(); }catch(e){ dbgCatch('talaStop', e); } }
   talaCountingNow = false; talaTrainEnd();
-  talaStopKeepalive();
+  talaStopKeepalive(); bgMediaSync();
   if($('#talaPlay')) $('#talaPlay').innerHTML = talaPlayHTML(false);
   if($('#talaBeatLabel')) $('#talaBeatLabel').textContent = 'Tap Play to begin';
   talaSetTimelineActive(-1);
@@ -26004,7 +26030,7 @@ function mtSetBpm(v){
 function mtClick(when){
   const vol = (+$('#mtVol').value)/100; if(vol<=0) return;
   const ctx = mtCtx;
-  const node = talaPlayTick(ctx, when, 'clap', vol, null, false);   // the chosen sound; every tick is a "clap" (no bar here)
+  const node = talaClassicPlay(ctx, when, 'clap', vol, talaExportDest);   // always the classic tick (the lower clap), whatever click sound the Tala tab has chosen
   mtVoices.push({when, node});
   setTimeout(()=>{ const b = $('#mtPlay'); if(b && mtPlaying && !document.hidden){ b.classList.remove('beat'); void b.offsetWidth; b.classList.add('beat'); } }, Math.max(0,(when-ctx.currentTime)*1000));
 }
@@ -26019,11 +26045,15 @@ function mtStart(){
   talaEnsureSoundsLoaded(true);
   mtCtx = getSharedAudioCtx(); if(mtCtx.state==='suspended') mtCtx.resume().catch(()=>{});
   mtPlaying = true; mtVoices = []; mtNext = mtCtx.currentTime+0.06; mtLast = mtNext-60/mtBpmVal;
-  mtSched(); mtTimer = setInterval(mtSched, MT_CHECK); mtSync();
+  mtSched(); mtTimer = setInterval(mtSched, MT_CHECK);
+  talaStartKeepalive(); bgMediaSync();   // keeps the beat going with the screen locked, as for the Tala
+  mtSync();
 }
 function mtStop(){
   if(!mtPlaying) return;
-  mtCancelPending(true); mtPlaying = false; clearInterval(mtTimer); mtTimer = null; mtSync();
+  mtCancelPending(true); mtPlaying = false; clearInterval(mtTimer); mtTimer = null;
+  if(!talaPlaying) talaStopKeepalive();
+  bgMediaSync(); mtSync();
 }
 $('#mtPlay').addEventListener('click', ()=>{ mtPlaying ? mtStop() : mtStart(); });
 document.addEventListener('visibilitychange', ()=>{ if(mtPlaying){ if(document.hidden) mtSched(); else mtResched(); } });
