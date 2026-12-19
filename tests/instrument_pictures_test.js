@@ -13,8 +13,8 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if(!c) bad++; }
     const ls = await p.evaluate(() => { const e = document.querySelector('#tpMicMatch'), i = e.querySelector('img.pic-mic'), r = e.getBoundingClientRect(); return {img: i.complete && i.naturalWidth > 0, inside: r.right <= innerWidth + 1, row: e.closest('.tp-set-row').scrollWidth <= e.closest('.tp-set-row').clientWidth + 1}; });
     ok(ls.img && ls.inside, `${w}px: Listen button has the Mic, fits`);
     await p.evaluate(() => document.querySelector('#view-studio .studio-pill[data-pane=recordings]').click()); await p.waitForTimeout(500);
-    const rc = await p.evaluate(() => { const bt = document.querySelector('#btnNewRecording'), h = document.querySelector('.studio-pane[data-pane=recordings] .panel-head h3 img.pic-mic'), r = bt.getBoundingClientRect(); return {bt: !!bt.querySelector('img.pic-mic') && bt.querySelector('img').naturalWidth > 0, head: !!h && h.naturalWidth > 0, inside: r.right <= innerWidth + 1 && r.left >= 0}; });
-    ok(rc.bt && rc.head && rc.inside, `${w}px: New recording button and Recordings heading have the Mic, button fits`);
+    const rc = await p.evaluate(() => { const bt = document.querySelector('#btnNewRecording'), h = document.querySelector('.studio-pane[data-pane=recordings] .panel-head h3 img'), r = bt.getBoundingClientRect(); return {bt: !!bt.querySelector('img.pic-mic') && bt.querySelector('img').naturalWidth > 0, head: !h, inside: r.right <= innerWidth + 1 && r.left >= 0}; });
+    ok(rc.bt && rc.head && rc.inside, `${w}px: New recording button has the Mic, the Recordings heading has none, button fits`);
     await p.evaluate(() => { document.querySelector('#view-studio .studio-pill[data-pane=tanpura]').click(); mtStart(); }); await p.waitForTimeout(600);
     const art = await p.evaluate(() => navigator.mediaSession.metadata.artwork.map(a => a.src.split('/').pop()).join());
     ok(art === 'mt-art-192-v1.webp', `${w}px: lock-screen art for the Metronome: ${art}`); await p.evaluate(() => mtStop());

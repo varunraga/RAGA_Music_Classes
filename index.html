@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15i -->
+<!-- Build: 2027-01-15j -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2166,7 +2166,6 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   img.pic{display:block;width:auto;object-fit:contain;flex:none}
   #tpMicMatch{display:inline-flex;align-items:center} #tpMicMatch img.pic-mic{height:32px;margin-right:6px}
   #btnNewRecording img.pic-mic{height:30px;margin-right:4px}
-  .studio-pane[data-pane="recordings"] .panel-head h3{display:flex;align-items:center;gap:10px} .studio-pane[data-pane="recordings"] .panel-head h3 img.pic-mic{height:40px}
   .mt-title{display:flex;align-items:center;gap:8px} .mt-title img.pic-mt{height:40px;width:auto}
   @media (max-width:520px){ .mt-title .mtt{display:none} }
   .card-tp-cap{align-items:center;gap:6px}
@@ -4043,7 +4042,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
 
       <div class="studio-pane" id="recPane" data-pane="recordings" style="display:none">
         <div class="panel">
-          <div class="panel-head"><h3><img class="pic pic-mic" src="img/ic-mic-v1.webp" alt="">Recordings</h3><span class="hint">your recording library</span></div>
+          <div class="panel-head"><h3>Recordings</h3><span class="hint">your recording library</span></div>
           <div class="studio-banner-wrap">
             <img id="recordingsBannerImg" class="banner studio-banner" alt="Recordings">
           </div>
@@ -7122,7 +7121,7 @@ function libPlace(section){
   });
   panesSync(section);
   { const hs = [['#notPane','Notation library','your notation library','My notations','your lesson notations'],['#recPane','Recordings','your recording library','My recordings','your lesson recordings']];
-    hs.forEach(a=>{ const h = document.querySelector(a[0]+' .panel-head h3'), t = document.querySelector(a[0]+' .panel-head .hint'); if(h){ h.textContent = own ? a[3] : a[1]; if(a[0]==='#recPane') h.insertAdjacentHTML('afterbegin','<img class="pic pic-mic" src="img/ic-mic-v1.webp" alt="">'); } if(t) t.textContent = own ? a[4] : a[2]; }); }
+    hs.forEach(a=>{ const h = document.querySelector(a[0]+' .panel-head h3'), t = document.querySelector(a[0]+' .panel-head .hint'); if(h) h.textContent = own ? a[3] : a[1]; if(t) t.textContent = own ? a[4] : a[2]; }); }
   const want = own ? 'own-practice' : 'teaching';
   try{ if(notSourceFilter!==want) setNotSourceFilter(want); }catch(e){ dbgCatch('libPlace', e); }
   try{ if(recSourceFilter!==want) setRecSourceFilter(want); }catch(e){ dbgCatch('libPlace', e); }
