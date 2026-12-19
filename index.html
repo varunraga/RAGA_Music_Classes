@@ -3329,6 +3329,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   input[type=range]{height:40px !important;min-height:40px !important;margin-top:4px !important;margin-bottom:4px !important}
 /* ---- Tala tab on phones: the picker and "Build your own tala" share one row, the Hand/Circle switch is two icons beside the status, and the label and help line above the picker are read aloud but no longer take room ---- */
 .tala-viewsw button svg{display:none}
+.tpv-vsw button svg{display:block}
+.tpv-vsw button .lbl{display:none}
 @media (max-width:760px){
   .tala-layout .tala-builder{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;padding:12px 14px 0}
   .tala-layout .tala-builder>*{grid-column:1/-1;min-width:0;margin-top:0;margin-bottom:0}
@@ -7028,6 +7030,7 @@ function go(view, fromPop){
     try{ if(last && set.order.includes(last) && (!on || on.dataset.pane!==last)){ const pill = document.querySelector(set.pills+' .studio-pill[data-pane="'+last+'"]'); if(pill) showStudioPane(last, pill, true); } }catch(e){}
   }
   try{ tpSyncUI(); }catch(e){}
+  if(view==='studio' && !fromPop){ const on=document.querySelector('#studioPills .studio-pill.on'); if(on && on.dataset.pane==='tala') talaScrollIn(); }
   if(view!=='student'){ S.meta.lastView = view; persistLazy(); } // 'student' is a transient drill-down, not a home base worth restoring to
   if(!fromPop){
     const state = view==='student' ? {t:'view', view:'student', studentId:profileId} : {t:'view', view};
@@ -17720,6 +17723,12 @@ function paneSets(){ return {
   mylessons:{pills:'#mylessonsPills', order:['lessons','notation','recordings'], key:'lastMyLessonsPane'},
   analytics:{pills:'#analyticsPills', order:['insights','reports'], key:'lastAnalyticsPane'},
   earnings:{pills:'#earningsPills', order:['personal','raga'], key:'lastEarningsPane'} }; }
+// on a phone the Tala tab shows scrolled to its heading, so the hand is on screen; the Studio title and tab buttons are one swipe up
+function talaScrollIn(){
+  if(!window.matchMedia('(max-width:760px)').matches) return;
+  const goTo=()=>{ try{ const h=document.querySelector('#view-studio .studio-pane[data-pane="tala"] .panel-head'); if(h && h.offsetParent) window.scrollTo(0, Math.max(0, Math.round(h.getBoundingClientRect().top + window.scrollY - 12))); }catch(e){} };
+  requestAnimationFrame(()=>{ goTo(); setTimeout(goTo, 120); setTimeout(goTo, 400); });
+}
 function showStudioPane(name, scopeEl, noAnim){
   const section = scopeEl.closest('.view');
   const prevPill = section.querySelector('.studio-pill.on'), prev = prevPill ? prevPill.dataset.pane : null;
@@ -17744,10 +17753,7 @@ function showStudioPane(name, scopeEl, noAnim){
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on);
   });
-  if(!noAnim && name==='tala' && section.id==='view-studio' && prev!==name && window.matchMedia('(max-width:760px)').matches){   // on a phone the Tala tab opens scrolled to its heading, so the hand is on screen
-    const goTo=()=>{ try{ const h=section.querySelector('.studio-pane[data-pane="tala"] .panel-head'); if(h) window.scrollTo(0, Math.max(0, Math.round(h.getBoundingClientRect().top + window.scrollY - 12))); }catch(e){} };
-    requestAnimationFrame(()=>{ goTo(); setTimeout(goTo, 120); });
-  }
+  if(!noAnim && name==='tala' && section.id==='view-studio' && prev!==name) talaScrollIn();
   if(!noAnim && prev && prev!==name){   // a short slide from the side you're moving towards
     const order = pills.map(b=>b.dataset.pane), pane = [...section.children].find(c=>c.classList && c.classList.contains('studio-pane') && c.dataset.pane===name);
     if(pane){ pane.classList.remove('pane-in-r','pane-in-l'); void pane.offsetWidth; pane.classList.add(order.indexOf(name)>order.indexOf(prev) ? 'pane-in-r' : 'pane-in-l'); }
