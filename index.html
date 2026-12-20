@@ -14175,10 +14175,11 @@ function fillReminder(manual){
   $('#remBody').innerHTML=html;
   const gw=$('#remGoWeek'); if(gw) gw.addEventListener('click',()=>{ huLeave(); closeModal('m-reminder'); goAndHighlight('calendar','#weekCheckPanel'); });
   const gb=$('#remBackup'); if(gb) gb.addEventListener('click',()=>{ closeModal('m-reminder'); $('#lnkFullBackup').click(); });
+  // the rupee rows use the same tap-to-open wiring, so it must not depend on status-missing classes existing
+  if(un.length || inr.length) wireUnupdatedItems($('#remBody'));
+  { const gi=$('#remInrMore'); if(gi) gi.addEventListener('click',()=>{ huInrAll=!huInrAll; fillReminder(true); }); }
   if(un.length){
-    wireUnupdatedItems($('#remBody'));
     const ga=$('#remUnupdAll'); if(ga) ga.addEventListener('click',openUnupdatedList);
-    const gi=$('#remInrMore'); if(gi) gi.addEventListener('click',()=>{ huInrAll=!huInrAll; fillReminder(true); });
     unupdatedMarkSeen(un.map(c=>c.cid));
   }
   const rb=$('#remBody');
