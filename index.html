@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15n -->
+<!-- Build: 2027-01-15o -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -23281,6 +23281,59 @@ function rsPeak(x){ let p = 0; for(let i=0;i<x.length;i++){ const a = x[i]<0?-x[
 function rsRmsAll(x){ let s = 0; for(let i=0;i<x.length;i++) s += x[i]*x[i]; return x.length ? Math.sqrt(s/x.length) : 0; }
 const rsDb = v => 20*Math.log10(Math.max(v, 1e-9));
 // ---- building the pieces ----
+// ---- noise reduction: takes out steady hiss and any steady drone that leaked into the mic, between and under phrases ----
+function rsFFT(re, im, inv){
+  const n = re.length;
+  for(let i=1, j=0; i<n; i++){ let b = n>>1; for(; j&b; b>>=1) j ^= b; j ^= b; if(i<j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for(let len=2; len<=n; len<<=1){
+    const ang = 2*Math.PI/len*(inv?1:-1), wr = Math.cos(ang), wi = Math.sin(ang), h = len>>1;
+    for(let i=0; i<n; i+=len){ let cr = 1, ci = 0;
+      for(let k=0; k<h; k++){ const a = i+k, b = a+h, xr = re[b]*cr - im[b]*ci, xi = re[b]*ci + im[b]*cr;
+        re[b] = re[a]-xr; im[b] = im[a]-xi; re[a] += xr; im[a] += xi; const t = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = t; } } }
+  if(inv){ for(let i=0; i<n; i++){ re[i] /= n; im[i] /= n; } }
+}
+async function rsNoiseReduce(x0, sr, depthDb){
+  const N = 1024, H = 512, n0 = x0.length, nb = N/2+1, floor = Math.pow(10, -(depthDb||17)/20);
+  if(n0 < N*8) return Float32Array.from(x0);
+  const n = n0+H+N, x = new Float32Array(n); x.set(x0, H);   // padded so every real sample is covered by two frames
+  const win = new Float32Array(N); for(let i=0; i<N; i++) win[i] = Math.sin(Math.PI*(i+0.5)/N);
+  const frames = Math.floor((n-N)/H)+1, step = Math.max(1, Math.ceil(frames/3500)), used = Math.ceil(frames/step);
+  const re = new Float32Array(N), im = new Float32Array(N);
+  // pass 1: what is steady? (the 5th-percentile loudness of every frequency over the whole take)
+  const pw = new Float32Array(used*nb); let u = 0;
+  for(let f=0; f<frames; f+=step, u++){
+    const o = f*H; for(let i=0; i<N; i++){ re[i] = x[o+i]*win[i]; im[i] = 0; }
+    rsFFT(re, im, false); const base = u*nb; for(let k=0; k<nb; k++) pw[base+k] = re[k]*re[k] + im[k]*im[k];
+    if((u&127)===127) await new Promise(r=>setTimeout(r, 0));
+  }
+  const noise = new Float32Array(nb), col = new Float32Array(used), q = Math.min(used-1, Math.floor(used*0.05));
+  for(let k=0; k<nb; k++){ for(let j=0; j<used; j++) col[j] = pw[j*nb+k]; col.sort(); noise[k] = col[q]*33; }   // the 5th percentile stays a safe floor even when a note is held for a long time; x33 turns it into a generous (1.7x) estimate of the hiss power
+  // pass 2: turn down every frequency that is only noise right now, keep the ones that are voice
+  const out = new Float32Array(n), prev = new Float32Array(nb).fill(1), g = new Float32Array(nb), gs = new Float32Array(nb);
+  for(let f=0; f<frames; f++){
+    const o = f*H; for(let i=0; i<N; i++){ re[i] = x[o+i]*win[i]; im[i] = 0; }
+    rsFFT(re, im, false);
+    for(let k=0; k<nb; k++){ const P = re[k]*re[k] + im[k]*im[k] + 1e-20; let v = Math.sqrt(Math.max(0, 1 - noise[k]/P)); if(v < floor) v = floor;
+      g[k] = v > prev[k] ? v : prev[k]*0.55 + v*0.45; prev[k] = g[k]; }
+    for(let k=0; k<nb; k++){ gs[k] = (g[Math.max(0,k-1)] + g[k]*2 + g[Math.min(nb-1,k+1)])/4; }
+    for(let k=0; k<nb; k++){ re[k] *= gs[k]; im[k] *= gs[k]; if(k>0 && k<nb-1){ re[N-k] = re[k]; im[N-k] = -im[k]; } }
+    rsFFT(re, im, true); for(let i=0; i<N; i++) out[o+i] += re[i]*win[i];
+    if((f&255)===255) await new Promise(r=>setTimeout(r, 0));
+  }
+  return out.slice(H, H+n0);
+}
+function rsFloorDb(x, sr){   // how loud the quietest parts of the take are
+  const w = Math.round(sr*0.05), vals = []; for(let i=0; i+w<=x.length; i+=w){ let s = 0; for(let j=i; j<i+w; j++) s += x[j]*x[j]; vals.push(Math.sqrt(s/w)); }
+  if(vals.length<4) return -120; vals.sort((a,b)=>a-b); return rsDb(vals[Math.floor(vals.length*0.1)]);
+}
+// the metronome ticks leaking into the mic are known (we know when each one played): in the quiet parts, the mic is turned down for that instant
+function rsTickScrub(v, sr, ticks, activeRms){
+  const pre = Math.round(sr*0.01), len = Math.round(sr*0.1), fade = Math.round(sr*0.006); let cut = 0;
+  for(const t of ticks){ const s = Math.round(t*sr)-pre, e = Math.min(v.length, s+len); if(s<0 || e-s<fade*3) continue;
+    let sum = 0; for(let i=s; i<e; i++) sum += v[i]*v[i]; if(Math.sqrt(sum/(e-s)) > activeRms*0.35) continue;   // you are singing there: leave it alone
+    for(let i=s; i<e; i++){ const d = Math.min(i-s, e-1-i); const w = d>=fade ? 1 : 0.5-0.5*Math.cos(Math.PI*d/fade); v[i] *= 1 - 0.9*w; } cut++; }
+  return cut;
+}
 async function rsVoiceChain(voice, sr, polish){
   if(!polish) return Float32Array.from(voice);
   const vb = new AudioBuffer({length:voice.length, numberOfChannels:1, sampleRate:sr}); vb.copyToChannel(voice, 0);
@@ -23324,12 +23377,16 @@ function rsDuckGain(voice, sr, rms, depthDb){
 }
 async function rsRender(st){
   const sr = st.sr, n = st.voice.length, p = st.p;
-  let voice = await rsVoiceChain(st.voice, sr, p.polish);
+  if(p.polish && !st.clean){ try{ st.clean = await rsNoiseReduce(st.voice, sr, 24); }catch(e){ dbgCatch('rsNoiseReduce', e); st.clean = st.voice; } }
+  if(st.floorDb===undefined) st.floorDb = rsFloorDb(st.voice, sr);
+  let base = p.polish ? st.clean : st.voice;
+  if(p.polish && st.mt && st.ticks && st.ticks.length){ base = Float32Array.from(base); rsTickScrub(base, sr, st.ticks, rsActiveRms(base, sr)); }
+  let voice = await rsVoiceChain(base, sr, p.polish);
   const raw = rsActiveRms(st.voice, sr);
   let rms = rsActiveRms(voice, sr);
   if(p.polish && rms>0){ const G = Math.max(0.5, Math.min(6, RS_TARGET_RMS/rms)); for(let i=0;i<n;i++) voice[i] *= G; rms = rsActiveRms(voice, sr); }
   const mix = Float32Array.from(voice);
-  const info = {rawDb:rsDb(raw), voiceDb:rsDb(rms), rawPeakDb:rsDb(rsPeak(st.voice)), tpDb:null, mtDb:null};
+  const info = {floorDb:st.floorDb, hasBg:!!(st.tp||st.mt), rawDb:rsDb(raw), voiceDb:rsDb(rms), rawPeakDb:rsDb(rsPeak(st.voice)), tpDb:null, mtDb:null};
   if(st.tp && p.tpDb>-Infinity && rms>0){
     if(!st.stem){ st.stem = await rsTanpuraStem(st.tp, n, sr); st.stemRms = rsRmsAll(st.stem); }
     const gain = st.stemRms>0 ? rms*Math.pow(10, p.tpDb/20)/st.stemRms : 0;
@@ -23373,6 +23430,7 @@ function rsInfoText(info){
   if(info.rawDb < -46) t += 'It was very quiet ('+Math.round(info.rawDb)+' dB), so it has been lifted a lot. Next time sing closer to the phone. ';
   else if(info.rawDb < -36) t += 'It was a little quiet ('+Math.round(info.rawDb)+' dB) and has been lifted. ';
   if(info.rawPeakDb > -1) t += 'The mic was clipping on the loudest notes: move a little back next time. ';
+  if(info.hasBg && info.floorDb > -48) t += 'The tanpura or metronome you were hearing is reaching the mic (quiet parts at '+Math.round(info.floorDb)+' dB). Turn "Volume you hear" down a little, and keep the earphones away from the phone mic. ';
   return t.trim();
 }
 async function rsRerender(){
@@ -23539,7 +23597,7 @@ async function startRecording(){
   // together, not just losing noise cancellation. The checkbox is worded "wired" specifically
   // so a Bluetooth user leaves it unchecked and keeps the existing (still-necessary) behavior.
   const usingWiredHeadphones = $('#recHeadphonesToggle') ? $('#recHeadphonesToggle').checked : false;
-  const needsEchoCancellation = (wantMix || wantListen) && !usingWiredHeadphones;
+  const needsEchoCancellation = (wantMix || wantListen);   // earphones leak into the mic too, so the phone's echo removal is on whenever the tanpura or metronome plays
   try{
     const audioConstraints = {
       // echoCancellation is now ONLY switched on when the Tanpura mix is actually going to
