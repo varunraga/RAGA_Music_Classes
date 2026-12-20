@@ -20837,9 +20837,11 @@ function dlfRowRender(){
   if(!SM_FOLDER_OK){ row.style.display = 'none'; return; }
   row.style.display = '';
   const info = $('#dlfInfo'), btns = $('#dlfBtns');
+  let note = ''; try{ note = dlfNote(); }catch(_){ dbgCatch('dlfNote', _); }
   if(!smDir){ info.innerHTML = '<b>No folder saved.</b> Notation and recording downloads go to the browser’s Downloads folder.'; btns.innerHTML = '<button type="button" class="btn small gold" data-dlf="choose">Choose folder</button>'; }
   else if(smDirPerm){ info.innerHTML = 'Saving to: <b>'+esc(smDir.name)+'</b> &#10003; ready'; btns.innerHTML = '<button type="button" class="btn small" data-dlf="choose">Change folder</button><button type="button" class="btn small" data-dlf="stop">Stop using folder</button>'; }
   else { info.innerHTML = 'Saved folder: <b>'+esc(smDir.name)+'</b> — needs your permission again'; btns.innerHTML = '<button type="button" class="btn small gold" data-dlf="allow">Allow</button><button type="button" class="btn small" data-dlf="choose">Change folder</button><button type="button" class="btn small" data-dlf="stop">Stop using folder</button>'; }
+  if(note) info.innerHTML += '<br><small style="color:var(--muted)">'+esc(note)+'</small>';
 }
 document.addEventListener('click', e=>{ if(e.target.closest('#dbHelpBtn')){ closeModal('m-data-backup'); setTimeout(()=>{ const h=$('#tVmHelp')||$('#mVmHelp'); if(h) h.click(); },60); } });
 document.addEventListener('click', async e=>{
@@ -20965,23 +20967,38 @@ async function smFolderScan(setTicks){
   const keep = $('#smStatus').textContent; smRender(); if(!setTicks) $('#smStatus').textContent = keep;   // a re-check must not wipe the "Saved…" message
 }
 // the saved folder is loaded once, as soon as the app starts, and is shared by every material download
+var dlfWhy = '', dlfPersisted = null;   // why no folder is set after start: '' (a folder is set), 'empty' (browser has none saved), 'error' (could not read it)
 function dlfBoot(){
   if(!SM_FOLDER_OK) return Promise.resolve();
   if(!dlfBootP) dlfBootP = (async()=>{
-    try{ smDir = await smHandleGet(); }catch(_){ smDir = null; }
+    // reading the saved folder can fail for a moment at start-up; try a few times so that is never mistaken for "no folder saved"
+    let h = null, failed = false;
+    for(let i=0;i<4;i++){
+      try{ h = await smHandleGet(); failed = false; break; }catch(_){ failed = true; await new Promise(r=>setTimeout(r, 250*(i+1))); }
+    }
+    smDir = h; dlfWhy = h ? '' : (failed ? 'error' : 'empty');
     smDirLoaded = true;
-    if(smDir) await smPermCheck(false);
-    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(_){ dbgCatch('dlfBoot', _); }   // ask Chrome not to clear the saved folder
+    if(smDir){ await smPermCheck(false); try{ await smHandlePut(smDir); }catch(_){ dbgCatch('dlfBoot', _); } }   // saving it again keeps it fresh in the browser
+    // ask the browser to keep this site's data (the saved folder) and remember whether it agreed
+    try{ if(navigator.storage && navigator.storage.persist){ dlfPersisted = (await navigator.storage.persisted()) || (await navigator.storage.persist()); } }catch(_){ dbgCatch('dlfBoot', _); }
   })();
   return dlfBootP;
 }
+// a short line under the folder row about why there is no folder / whether the browser promised to keep it
+function dlfNote(){
+  if(!SM_FOLDER_OK) return '';
+  if(!smDir && dlfWhy==='error') return 'The saved folder could not be read this time. Reload the app once; if it is still missing, choose the folder again.';
+  if(!smDir && dlfWhy==='empty') return 'The browser has no saved folder (it may have cleared this site\u2019s data). Choose the folder again.';
+  if(smDir && dlfPersisted===false) return 'Your browser has not promised to keep this folder. If it asks again, allow this site to keep its data in the browser settings.';
+  return '';
+}
 async function dlfChoose(){   // must be called from a tap
   let h; try{ h = await window.showDirectoryPicker({id:'raga-shiksha-uploads', mode:'readwrite'}); }catch(err){ return {ok:false, blocked: !!(err && err.name!=='AbortError')}; }
-  smDir = h; smDirLoaded = true; dlfBootP = Promise.resolve(); try{ await smHandlePut(h); }catch(_){ dbgCatch('dlfChoose', _); }
+  smDir = h; dlfWhy = ''; smDirLoaded = true; dlfBootP = Promise.resolve(); try{ await smHandlePut(h); }catch(_){ dbgCatch('dlfChoose', _); }
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(_){ dbgCatch('dlfChoose', _); }
   await smPermCheck(true); return {ok:true, name:h.name};
 }
-async function dlfStop(){ smDir = null; smDirPerm = false; smFolderInfo = new Map(); dlfBootP = Promise.resolve(); try{ await smHandlePut(null); }catch(_){ dbgCatch('dlfStop', _); } }
+async function dlfStop(){ smDir = null; dlfWhy = ''; smDirPerm = false; smFolderInfo = new Map(); dlfBootP = Promise.resolve(); try{ await smHandlePut(null); }catch(_){ dbgCatch('dlfStop', _); } }
 async function smFolderInit(){
   if(!SM_FOLDER_OK){ smFolderRender(); return; }
   await dlfBoot();
