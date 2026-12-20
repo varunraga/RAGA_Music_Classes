@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15l -->
+<!-- Build: 2027-01-15m -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3972,6 +3972,10 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
               <div class="tp-set-row tp-seg-row" id="tpPauseField">
                 <div class="tp-set-text"><div class="tp-set-title">Pause placement</div><div class="tp-set-sub" data-synthnote>Where the synthesized tanpura takes its breath</div></div>
                 <div class="tp-set-ctl"><div class="tp-seg" id="tpPauseSeg" role="group" aria-label="Pause placement"><button type="button" data-v="last">After last</button><button type="button" data-v="first">After first</button><button type="button" data-v="both">Both</button></div></div>
+              </div>
+              <div class="tp-set-row tp-seg-row" id="tpSleepField">
+                <div class="tp-set-text"><div class="tp-set-title">Sleep timer</div><div class="tp-set-sub" id="tpSleepSub">Stops the Tanpura after the time you choose</div></div>
+                <div class="tp-set-ctl"><div class="tp-seg" id="tpSleepSeg" role="group" aria-label="Sleep timer"><button type="button" data-v="0">Off</button><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">60 min</button></div></div>
               </div>
               <div class="tp-set-row">
                 <div class="tp-set-text"><div class="tp-set-title">Studio recordings</div><div class="tp-set-sub" id="tpRecCount">Recordings for each scale</div></div>
@@ -17541,6 +17545,7 @@ function tpRenderControls(){
         : tpStudioFailed[tpStudioLoopKey(pitch,tuning)] ? 'The studio recording for '+pitch+' · '+TP_STR_LABEL[tuning]+' could not be loaded, so the synthesized tanpura plays.'
         : 'No studio recording for '+pitch+' · '+TP_STR_LABEL[tuning]+' yet, so the synthesized tanpura plays. Add one in More settings.';
     }
+    if(!t && pref==='studio' && avail) t = 'The Sa string needs the Synth sound. Studio recordings are for Pa and Ma.';
     note.textContent = t;
   }
   if($('#tpTempoField')) $('#tpTempoField').style.display = studio ? 'none' : '';
@@ -17719,6 +17724,45 @@ function tpShrutiOptionsHTML(){ return TP_SCALE_ORDER.map(p=>'<option value="'+p
 if($('#fShruti')) $('#fShruti').insertAdjacentHTML('beforeend', tpShrutiOptionsHTML());
 
 var tpFading = null;   // the voice still ringing down after a gentle Stop
+/* While the Tanpura plays, quietly load the scales next to the current one, so stepping up or down a scale starts the studio
+   recording straight away instead of a synthesized bridge first. One at a time, with pauses, so it never competes with the sound. */
+let tpNbrBusy = false;
+async function tpPrewarmNeighbours(){
+  if(tpNbrBusy || !tpPlaying) return;
+  const cfg = tpCurrentCfg(); if(cfg.kind!=='studio') return;
+  tpNbrBusy = true;
+  try{
+    const i = TP_SCALE_ORDER.indexOf(cfg.pitch), n = TP_SCALE_ORDER.length;
+    for(const d of [1,-1,2,-2]){
+      if(!tpPlaying) break;
+      const sc = TP_SCALE_ORDER[(i+d+n)%n];
+      if(!tpStudioBufferFor(sc, cfg.tuning) && tpStudioAvailableFor(sc, cfg.tuning)) await tpEnsureStudioLoaded(sc, cfg.tuning);
+      await new Promise(r=>setTimeout(r, 600));
+    }
+  }catch(e){ dbgCatch('tpPrewarmNeighbours', e); }
+  tpNbrBusy = false;
+}
+/* ---- sleep timer (More settings): stops the Tanpura after 15 / 30 / 60 minutes ---- */
+let tpSleepMin = 0, tpSleepEnd = 0, tpSleepT = null;
+function tpSleepSync(){
+  $$('#tpSleepSeg button').forEach(b=>{ const on = (+b.dataset.v)===tpSleepMin; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const left = tpSleepEnd ? Math.max(1, Math.ceil((tpSleepEnd-Date.now())/60000)) : 0;
+  $('#tpSleepSub').textContent = !tpSleepMin ? 'Stops the Tanpura after the time you choose'
+    : (tpSleepEnd ? 'The Tanpura stops in about '+left+' min' : 'Starts counting when you press Play');
+}
+function tpSleepArm(){
+  clearTimeout(tpSleepT); tpSleepEnd = 0;
+  if(tpSleepMin && tpPlaying){
+    tpSleepEnd = Date.now()+tpSleepMin*60000;
+    const tick = ()=>{
+      if(!tpPlaying){ tpSleepEnd = 0; tpSleepSync(); return; }
+      if(Date.now()>=tpSleepEnd){ tpSleepEnd = 0; tpStop(); tpSleepSync(); toast('Tanpura stopped by the sleep timer'); return; }
+      tpSleepSync(); tpSleepT = setTimeout(tick, Math.min(30000, Math.max(500, tpSleepEnd-Date.now())));
+    };
+    tpSleepT = setTimeout(tick, Math.min(30000, tpSleepEnd-Date.now()));
+  }
+  tpSleepSync();
+}
 function tpStart(){
   if(tpPlaying) return;
   acquireWakeLock();
@@ -17730,6 +17774,7 @@ function tpStart(){
   tpPlayCurrent(true);
   tpRenderControls();
   tpMediaSessionUpdate();
+  tpSleepArm(); setTimeout(tpPrewarmNeighbours, 1500);
 }
 // quick=true when something else needs the sound off at once (recording, Hear the join); otherwise
 // the strings ring down over about a second and a half, like letting a real tanpura go quiet.
@@ -17745,6 +17790,7 @@ function tpStop(quick){
     if(quick!==true){ tpFading = {gain:v.gain, src:v.src, prev}; setTimeout(()=>{ if(tpFading && tpFading.gain===v.gain) tpFading = null; }, 1700); }
   }
   tpVoice = null;
+  clearTimeout(tpSleepT); tpSleepEnd = 0; tpSleepSync();
   tpRenderControls();
   tpMediaSessionAfterStop();
   flushDeferredRenderIfIdle();
@@ -17757,7 +17803,7 @@ if($('#tpPlay')){
 if($('#tpFloatStop')) $('#tpFloatStop').addEventListener('click', e=>{ e.stopPropagation(); tpStop(); });
 if($('#tpFloatBar')) $('#tpFloatBar').addEventListener('click', e=>{ if(tpPlaying && tpHeld && !e.target.closest('#tpFloatStop')) tpResumeNow(); });
 if($('#tpPitch')){
-  const onChange = ()=>{ tpRenderControls(); tpSavePrefs(); if(tpPlaying) tpPlayCurrent(false); else tpPrewarmSoon(250); };
+  const onChange = ()=>{ tpRenderControls(); tpSavePrefs(); if(tpPlaying){ tpPlayCurrent(false); setTimeout(tpPrewarmNeighbours, 1800); } else tpPrewarmSoon(250); };
   $('#tpPitch').addEventListener('change', ()=>{ onChange(); tpMediaSessionUpdate(); });
   $('#tpTuning').addEventListener('change', ()=>{ onChange(); tpMediaSessionUpdate(); });
   $('#tpSource').addEventListener('change', onChange);
@@ -17774,6 +17820,8 @@ if($('#tpPitch')){
     $('#tpSource').value = b.dataset.v; $('#tpSource').dispatchEvent(new Event('change')); });
   $('#tpToneSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===$('#tpCharacterSel').value) return; $('#tpCharacterSel').value = b.dataset.v; $('#tpCharacterSel').dispatchEvent(new Event('change')); });
   $('#tpPauseSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===$('#tpPause').value) return; $('#tpPause').value = b.dataset.v; $('#tpPause').dispatchEvent(new Event('change')); });
+  $('#tpSleepSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; tpSleepMin = +b.dataset.v; tpSleepArm(); if(tpSleepMin && !tpPlaying) toast('The timer starts when you press Play'); });
+  tpSleepSync();
   $('#tpFineDown').addEventListener('click', ()=>tpSetFine(tpFineCents()-5));
   $('#tpFineUp').addEventListener('click', ()=>tpSetFine(tpFineCents()+5));
   $('#tpFineReset').addEventListener('click', ()=>tpSetFine(0));
