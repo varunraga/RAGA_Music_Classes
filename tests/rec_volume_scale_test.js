@@ -1,28 +1,16 @@
-// Recording volume curve (squared, 100 = loudest clean), "Volume you hear" independent of the recording volume, old settings converted
+// Recording volumes now mean "dB under my voice": the scale, old settings, and "Hear it like the recording". Run: node tests/rec_volume_scale_test.js <port>
 const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)bad=1;};
 (async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}); const p=await (await b.newContext({viewport:{width:390,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
- await p.goto('http://localhost:8767/index.html'); await p.waitForTimeout(2500); const w=ms=>p.waitForTimeout(ms);
- // old saved settings are converted
+ await p.goto('http://localhost:'+(process.argv[2]||8811)+'/index.html'); await p.waitForTimeout(2500); const w=ms=>p.waitForTimeout(ms);
  await p.evaluate(()=>{ localStorage.setItem('raga.recMix', JSON.stringify({recTanpuraVol:'18',recMetroVol:'60',recMonitorVol:'8',recMetroBpm:'80',recTpScale:'C'})); }); await p.reload(); await w(2500);
  await p.evaluate(()=>openRecordingCapture()); await w(400);
- const m=await p.evaluate(()=>({tp:$('#recTanpuraVol').value, mt:$('#recMetroVol').value, mon:$('#recMonitorVol').value, saved:JSON.parse(localStorage.getItem('raga.recMix')).v}));
- console.log(m); ok(m.tp==='42','old tanpura 18 -> 42 (same loudness)'); ok(m.mt==='100','old metronome 60 (was clipping) -> 100 = loudest clean'); ok(m.mon==='30' && m.saved===2,'hear volume reset to 30; settings marked converted');
- const lv=await p.evaluate(()=>{ const o={}; for(const v of [0,1,5,25,100]){ $('#recMetroVol').value=v; $('#recTanpuraVol').value=v; o[v]=[recMetroMixLevel(), recTpRecLevel()]; } return o; });
- console.log(lv); ok(lv[0][0]===0 && lv[0][1]===0,'0 is silent'); ok(lv[100][0]*0.9<=0.96 && lv[100][1]<=0.88+1e-9,'100 never goes over full scale'); ok(lv[1][0]*0.9<0.0002 && lv[1][1]<0.0002,'1 point is below -70 dB');
- // measure in the mix: recorded level vs recording volume, monitor level vs recording volume (should not depend on it)
- const r=await p.evaluate(async()=>{ const out={}; $('#recTanpuraToggle').checked=true; $('#recMetroToggle').checked=false;
-  for(const [v,mon] of [[0,50],[1,50],[42,50],[100,50],[42,10]]){
-   $('#recTanpuraVol').value=v; $('#recMonitorVol').value=mon;
-   await recStartTanpuraMix(true);
-   const an=tpCtx.createAnalyser(), an2=tpCtx.createAnalyser(); an.fftSize=an2.fftSize=2048; const src=tpCtx.createMediaStreamSource(recMixDest.stream); src.connect(an); recMonitorGain.connect(an2);
-   let pk=0,pk2=0; const buf=new Float32Array(2048), t0=Date.now();
-   while(Date.now()-t0<3000){ await new Promise(r=>setTimeout(r,40)); an.getFloatTimeDomainData(buf); for(const x of buf) pk=Math.max(pk,Math.abs(x)); an2.getFloatTimeDomainData(buf); for(const x of buf) pk2=Math.max(pk2,Math.abs(x)); }
-   out[v+'/'+mon]={rec:+pk.toFixed(5), hear:+pk2.toFixed(5)}; recStopTanpuraMix(); src.disconnect(); }
-  return out; });
- console.log(r);
- ok(r['0/50'].rec<1e-6 && r['0/50'].hear>0.01,'recording volume 0: nothing recorded, but you still hear it');
- ok(r['1/50'].rec<0.001,'recording volume 1: barely anything recorded');
- ok(r['100/50'].rec>r['42/50'].rec*2 && r['100/50'].rec<=1,'100 is louder than 42 and stays under full scale');
- ok(Math.abs(r['1/50'].hear-r['100/50'].hear)/r['100/50'].hear<0.2,'what you hear does not depend on the recording volume');
- ok(r['42/10'].hear < r['42/50'].hear*0.4,'what you hear follows Volume you hear');
- ok(errs.length===0,'no page errors '+errs.join('|').slice(0,200)); console.log(bad?'SOME FAILED':'ALL PASSED'); await b.close(); })();
+ const m=await p.evaluate(()=>({tp:$('#recTanpuraVol').value, mt:$('#recMetroVol').value, saved:JSON.parse(localStorage.getItem('raga.recMix')).v}));
+ ok(m.tp==='70' && m.mt==='75' && m.saved===3,'old volumes become the new defaults (-22 dB / -16 dB under the voice)');
+ const sc=await p.evaluate(()=>({t0:rsTpDb(0),t70:rsTpDb(70),t100:rsTpDb(100),m75:rsMtDb(75),txt:rsDbText(rsTpDb(70)),lab:$('#recTpDbVal').textContent}));
+ ok(sc.t0===-Infinity && Math.round(sc.t70)===-22 && Math.round(sc.t100)===-10 && Math.round(sc.m75)===-16,'scale: 0 off, 70 = -22 dB, 100 = -10 dB, ticks 75 = -16 dB');
+ ok(sc.lab==='-22 dB','the slider shows its dB value');
+ // hear-it-like-the-recording: earphone level follows the setting, and can be switched off
+ const mir=await p.evaluate(()=>{ const o={}; $('#recMonMirror').checked=true; for(const v of [40,70,100]){ $('#recTanpuraVol').value=v; o['on'+v]=recMirror(-22, recTpDb()); } $('#recMonMirror').checked=false; o.off=recMirror(-22, rsTpDb(40)); $('#recMonMirror').checked=true; $('#recTanpuraVol').value=0; o.zero=recMirror(-22, recTpDb()); return o; });
+ ok(mir.on40<mir.on70 && mir.on70<mir.on100 && Math.abs(mir.on70-1)<0.01,'what you hear follows the setting (quieter below -22 dB, louder above)');
+ ok(mir.off===1,'switched off: what you hear stays as set by Volume you hear'); ok(mir.zero<0.1,'setting 0 (off) makes it nearly silent in your ears too');
+ ok(errs.length===0,'no page errors '+errs.join('|').slice(0,200)); console.log(bad?'SOME FAILED':'ALL PASSED'); await b.close(); process.exit(bad); })();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15m -->
+<!-- Build: 2027-01-15n -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -438,6 +438,8 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .unupd-banner{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:0 0 12px;border:1px solid var(--red);border-radius:11px;background:var(--card);cursor:pointer}
   .unupd-banner .ico{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
   .unupd-banner .txt{flex:1 1 auto;min-width:0;font-size:.9rem}
+  .rs-panel{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--paper)}
+  .rs-t{font-weight:700;margin-bottom:4px}
   .unupd-item{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:9px;margin-bottom:8px;background:var(--paper);cursor:pointer;font-size:.88rem}
   .unupd-item:hover,.unupd-item:focus{border-color:var(--red);outline:none}
   .unupd-item .when{flex:0 0 auto;min-width:120px;display:flex;flex-direction:column}
@@ -5141,10 +5143,10 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           <option value="ma">Ma</option>
         </select><button type="button" class="rc-listen" id="recTpListen" aria-label="Listen to the tanpura in this scale">&#9654; Listen</button></div>
       </div>
-      <div class="rc-row rc-slide" id="recTanpuraVolField"><label class="rc-lbl" for="recTanpuraVol">Recording volume</label>
+      <div class="rc-row rc-slide" id="recTanpuraVolField"><label class="rc-lbl" for="recTanpuraVol">Under my voice <span class="rc-val" id="recTpDbVal"></span></label>
         <div class="rc-ctl rc-slider">
           <button type="button" class="rc-step" id="recTanpuraVolDown" aria-label="Decrease mix volume">&minus;</button>
-          <input type="range" id="recTanpuraVol" min="0" max="100" value="42" step="1">
+          <input type="range" id="recTanpuraVol" min="0" max="100" value="70" step="1">
           <button type="button" class="rc-step" id="recTanpuraVolUp" aria-label="Increase mix volume">+</button>
         </div>
       </div>
@@ -5169,6 +5171,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         </div>
         <label class="rc-row rc-tog" id="recMuteSpeakerCheck" for="recMuteSpeakerToggle"><span class="rc-lbl">Mute tanpura from speaker</span><input type="checkbox" class="rc-switch" id="recMuteSpeakerToggle" role="switch"></label>
         <div class="rc-note" id="recMonitorVolNote">Keep this low on the phone speaker to avoid echo. It does not change what is recorded.</div>
+        <label class="rc-row rc-tog" for="recMonMirror"><span class="rc-lbl">Hear it like the recording<span class="rc-lsub">The tanpura and ticks in your earphones get louder or quieter with the &ldquo;Under my voice&rdquo; settings</span></span><input type="checkbox" class="rc-switch" id="recMonMirror" role="switch" checked></label>
       </div>
     </section>
 
@@ -5196,10 +5199,10 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
             <option value="high">Classic — high tick</option>
           </select></div>
         </div>
-        <div class="rc-row rc-slide" id="recMetroVolRow"><label class="rc-lbl" for="recMetroVol">Recording volume</label>
+        <div class="rc-row rc-slide" id="recMetroVolRow"><label class="rc-lbl" for="recMetroVol">Under my voice <span class="rc-val" id="recMtDbVal"></span></label>
           <div class="rc-ctl rc-slider">
             <button type="button" class="rc-step" id="recMetroVolDown" aria-label="Decrease metronome mix volume">&minus;</button>
-            <input type="range" id="recMetroVol" min="0" max="100" value="55" step="1">
+            <input type="range" id="recMetroVol" min="0" max="100" value="75" step="1">
             <button type="button" class="rc-step" id="recMetroVolUp" aria-label="Increase metronome mix volume">+</button>
           </div>
         </div>
@@ -5255,6 +5258,16 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="nv-card-h"><span class="nv-card-t">Listen back</span></div>
         <div id="recProcessingProgress" style="display:none">
           <div class="tala-export-progress-track"><div class="tala-export-progress-fill" id="recProcessingFill"></div></div>
+        </div>
+        <div id="recStudioPanel" class="rs-panel" style="display:none">
+          <div class="rs-t">Studio mix</div>
+          <div class="rc-note" id="rsStatus"></div>
+          <div class="rc-row rc-slide" id="rsTpRow"><label class="rc-lbl" for="rsTp">Tanpura <span class="rc-val" id="rsTpVal"></span></label>
+            <div class="rc-ctl rc-slider"><button type="button" class="rc-step" id="rsTpDown" aria-label="Tanpura quieter">&minus;</button><input type="range" id="rsTp" min="0" max="100" step="1" value="70"><button type="button" class="rc-step" id="rsTpUp" aria-label="Tanpura louder">+</button></div></div>
+          <div class="rc-row rc-slide" id="rsMtRow"><label class="rc-lbl" for="rsMt">Metronome <span class="rc-val" id="rsMtVal"></span></label>
+            <div class="rc-ctl rc-slider"><button type="button" class="rc-step" id="rsMtDown" aria-label="Metronome quieter">&minus;</button><input type="range" id="rsMt" min="0" max="100" step="1" value="75"><button type="button" class="rc-step" id="rsMtUp" aria-label="Metronome louder">+</button></div></div>
+          <label class="rc-row rc-tog" id="rsDuckRow" for="rsDuck"><span class="rc-lbl">Keep the tanpura out of the way when I sing</span><input type="checkbox" class="rc-switch" id="rsDuck" role="switch" checked></label>
+          <label class="rc-row rc-tog" for="rsPolish"><span class="rc-lbl">Make my voice clear and loud</span><input type="checkbox" class="rc-switch" id="rsPolish" role="switch" checked></label>
         </div>
         <audio id="recPreviewAudio" controls></audio>
         <div class="field"><label for="recTitleInput">Title</label><input id="recTitleInput" placeholder="e.g. Varnam demo for Ananya"></div>
@@ -22870,7 +22883,7 @@ function resetCaptureUI(){
   $('#recPreviewAudio').style.display = '';
   $('#recTitleInput').closest('.field').style.display = '';
   if(recTimerHandle){ clearInterval(recTimerHandle); recTimerHandle = null; }
-  recChunks = []; recBlob = null; recDurationSec = 0;
+  recChunks = []; recBlob = null; recDurationSec = 0; try{ rsReset(); }catch(e){ dbgCatch('resetCaptureUI', e); }
 }
 var recInterrupted=false, recBackupRecorder=null, recBackupChunks=[], recBackupDone=null, recWakeHeld=false;
 function recIsActive(){ return !!(recRecorder && recRecorder.state==='recording'); }
@@ -22909,6 +22922,11 @@ function recUpdateTanpuraHint(){
 }
 // wired earphones on: nothing can reach the mic from a speaker, so the speaker-mute options are hidden and treated as off
 function recWired(){ const h=$('#recHeadphonesToggle'); return !!(h && h.checked); }
+function recTpDb(){ return rsTpDb(+($('#recTanpuraVol')||{}).value); }
+function recMtDb(){ return rsMtDb(+($('#recMetroVol')||{}).value); }
+// "Hear it like the recording": what you hear follows the Under-my-voice setting (relative to its usual place), within a safe range
+function recMirror(refDb, db){ const m = $('#recMonMirror'); if(!m || !m.checked) return 1; if(db===-Infinity) return 0.05; return Math.max(0.1, Math.min(2, Math.pow(10, (db-refDb)/20))); }
+function recMirrorApply(){ try{ if(recMonitorGain) recMonitorGain.gain.value = recEffectiveMonitorVol(); if(recMetroMon) recMetroMon.gain.value = recMetroMonVolEff(); }catch(e){ dbgCatch('recMirrorApply', e); } }
 function recEffectiveMonitorVol(){
   // Zero bleed mode: speaker output silenced entirely, regardless of whatever the Monitor
   // volume slider is set to. The recording itself is untouched either way — it's always fed by
@@ -22916,7 +22934,7 @@ function recEffectiveMonitorVol(){
   // hear Tanpura as a pitch reference while singing, in exchange for guaranteeing nothing from
   // the speaker can possibly bleed into the mic at all.
   if($('#recMuteSpeakerToggle') && $('#recMuteSpeakerToggle').checked && !recWired()) return 0;
-  return (+$('#recMonitorVol').value)/100 * 1.2;
+  return (+$('#recMonitorVol').value)/100 * 1.2 * recMirror(-22, recTpDb());
 }
 function recTpMode(){ const e=$('#recTpMode'); return e && e.value==='listen' ? 'listen' : 'mix'; }
 function recMetroModeV(){ const e=$('#recMetroMode'); return e && e.value==='listen' ? 'listen' : 'mix'; }
@@ -23006,7 +23024,7 @@ async function recStartTanpuraMix(withTanpura){
       const g = tpCtx.createGain();
       g.gain.value = recTpRecLevel();
       src.connect(g); g.connect(recMixBus);
-      const mg = tpCtx.createGain(); mg.gain.value = 0.7; src.connect(mg); mg.connect(recMonBus);   // what you hear: its own path, not scaled by the recording volume
+      const mg = tpCtx.createGain(); mg.gain.value = 0.7*recLoopMonScale(buf); src.connect(mg); mg.connect(recMonBus);   // what you hear: its own path, not scaled by the recording volume
       src.start();
       recMixStudioSrc = src; recMixStudioGain = g;
     } else {
@@ -23016,6 +23034,9 @@ async function recStartTanpuraMix(withTanpura){
   } else {
     recStartSynthForMix();
   }
+}
+function recLoopMonScale(buf){   // loops are real recordings of any loudness: the ones you hear while singing are levelled to one loudness
+  try{ const d = buf.getChannelData(0), st = Math.max(1, Math.floor(d.length/20000)); let s = 0, n = 0; for(let i=0;i<d.length;i+=st){ s += d[i]*d[i]; n++; } const r = Math.sqrt(s/Math.max(1,n)); return r>0 ? Math.max(0.15, Math.min(3, 0.06/r)) : 1; }catch(e){ dbgCatch('recLoopMonScale', e); return 1; }
 }
 function recStartSynthForMix(){
   // recording's synth engine is fully independent of the live Tanpura tab's Scale/First-string/
@@ -23038,9 +23059,9 @@ function recStartSynthForMix(){
   recMonSynthTimer = setInterval(()=> tpRunScheduler(recMonSynthState, tpCtx, recMonBus, mcfg), TP_SCHED_INTERVAL);
 }
 // Recording volumes: a squared curve, so the low numbers are fine steps and 100 is the loudest CLEAN level (no clipping).
-function recMetroMixLevel(){ const v=(+$('#recMetroVol').value||0)/100; return v*v*1.05; }
-function recTpRecLevel(){ const v=(+$('#recTanpuraVol').value||0)/100; return v*v*0.88; }
-function recTpSynthLevel(){ const v=(+$('#recTanpuraVol').value||0)/100; return v*v*0.35; }
+function recMetroMixLevel(){ const v=(+$('#recMetroVol').value||0)/100*0.6; return v*v*1.05; }   // fallback way of recording only
+function recTpRecLevel(){ const v=(+$('#recTanpuraVol').value||0)/100*0.6; return v*v*0.88; }   // fallback way of recording only
+function recTpSynthLevel(){ const v=(+$('#recTanpuraVol').value||0)/100*0.6; return v*v*0.35; }
 var recMetroTimer=null, recMetroNext=0, recMetroMix=null, recMetroMon=null, recMetroDelay=null;
 // What you hear comes out of the device late (output latency), and your voice then reaches the mic a little later still (input latency).
 // The recorded copy of each tick is therefore delayed by that same amount, so it sits where you actually sang against it.
@@ -23058,7 +23079,7 @@ function recMetroApplySync(){
   if(recMicDelay) recMicDelay.delayTime.value = Math.max(0, Math.min(0.95, -net));
   const lbl=$('#recMetroSyncLabel'); if(lbl) lbl.textContent = (manual? (manual>0?'+':'')+Math.round(manual*1000)+' ms · ' : '')+'auto'+(recMetroDelay? ' '+Math.round(auto*1000)+' ms':'');
 }
-function recMetroMonVolEff(){ if($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked && !recWired()) return 0; return (+$('#recMetroMonVol').value)/100; }
+function recMetroMonVolEff(){ if($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked && !recWired()) return 0; return (+$('#recMetroMonVol').value)/100 * recMirror(-16, recMtDb()); }
 var REC_CAL_MAX_BPM = 80;   // a clap can land ~0.4-0.5 s after its tick; the ticks must be further apart than that, or a clap gets matched to the wrong tick
 async function recCalibrateSync(){
   const btn=$('#recMetroCalBtn'), msg=$('#recMetroCalMsg');
@@ -23118,6 +23139,7 @@ function recMetroClick(t){
   o.type='triangle'; o.frequency.value = ($('#recMetroSound') && $('#recMetroSound').value==='high') ? 1650 : 950;   // same two tones as Tala → Classic
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.9,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
   o.connect(g); g.connect(recMetroMix); g.connect(recMetroMon);
+  if(rsLive) rsLive.ticks.push(t);   // Studio Mix places the recorded ticks from these times
   o.start(t); o.stop(t+0.06);
 }
 function recMetroSchedule(){
@@ -23193,62 +23215,283 @@ $('#recTpListenVolUp').addEventListener('click', ()=>{ const e=$('#recTpListenVo
 $('#recTpListen').addEventListener('click', ()=>{ recTpPrev ? recTpPreviewStop() : recTpPreviewStart(); });
 ['recTpScale','recTpTuning'].forEach(id=>$('#'+id).addEventListener('change', ()=>{ if(recTpPrev) recTpPreviewStart(); }));
 // ---- Hear the mix: tanpura + metronome together at their RECORDING volumes, 5 seconds, live volume changes ----
-var recMixPrev = null, recMixPrevSeq = 0;
-function recMixPrevBtns(on){ $$('.rc-mixprev-btn').forEach(b=>{ b.classList.toggle('on', on); b.innerHTML = on ? '&#9632; Stop' : '&#9654; Hear the mix'; }); }
-function recMixPrevStop(){
-  recMixPrevSeq++;
-  if(recMixPrev){ const pv = recMixPrev; recMixPrev = null;
-    clearTimeout(pv.end); clearInterval(pv.watch); clearInterval(pv.tpTimer); clearInterval(pv.mtTimer);
-    try{ if(pv.src) pv.src.stop(); }catch(e){} try{ pv.out.disconnect(); }catch(e){} }
-  recMixPrevBtns(false);
-}
-function recMixPrevArm(){ if(!recMixPrev) return; clearTimeout(recMixPrev.end); recMixPrev.end = setTimeout(recMixPrevStop, 5000); }
-async function recMixPrevStart(){
-  recMixPrevStop(); const seq = recMixPrevSeq;
-  const tp = $('#recTanpuraToggle').checked && recTpMode()==='mix', mt = $('#recMetroToggle').checked && recMetroModeV()==='mix';
-  if(!tp && !mt){ toast('Switch on the Tanpura or Metronome, set to "Recorded with my voice", first'); return; }
-  try{ recTpPreviewStop(); }catch(e){ dbgCatch('recMixPrevStart', e); } try{ if(window.recListenStop) window.recListenStop(); }catch(e){ dbgCatch('recMixPrevStart', e); }
-  recEnsureTpCtx(); if(tpCtx.state==='suspended') await tpCtx.resume();
-  if(seq!==recMixPrevSeq) return;
-  if(tpPlaying) tpStop(true);
-  const pv = recMixPrev = {}; pv.out = tpCtx.createGain(); pv.out.gain.value = 1; pv.out.connect(tpCtx.destination);
-  recMixPrevBtns(true); recMixPrevArm();
-  if(mt){
-    pv.mg = tpCtx.createGain(); pv.mg.gain.value = recMetroMixLevel(); pv.mg.connect(pv.out);
-    let next = tpCtx.currentTime + 0.08;
-    const tick = ()=>{ const spb = 60/Math.max(1,Math.min(500,+$('#recMetroBpm').value||80)); if(next<tpCtx.currentTime) next = tpCtx.currentTime+0.05;
-      while(next < tpCtx.currentTime+0.3){ const o=tpCtx.createOscillator(), g=tpCtx.createGain(); o.type='triangle'; o.frequency.value=($('#recMetroSound') && $('#recMetroSound').value==='high')?1650:950;
-        g.gain.setValueAtTime(0.0001,next); g.gain.exponentialRampToValueAtTime(0.9,next+0.004); g.gain.exponentialRampToValueAtTime(0.0001,next+0.05); o.connect(g); g.connect(pv.mg); o.start(next); o.stop(next+0.06); next += spb; } };
-    tick(); pv.mtTimer = setInterval(tick, 50);
+function recMixPrevStop(){ try{ rsCheckStop(); }catch(e){ dbgCatch('recMixPrevStop', e); } }   // the old 'Hear the mix' preview is now 'Check my voice and mix' (see Studio Mix)
+/* ---------- Studio Mix ----------
+   Instead of recording the tanpura and metronome into the take at a fixed volume (which made them as loud as, or louder than, a quiet
+   phone-mic voice), the voice is captured on its own, untouched, and the finished recording is mixed afterwards:
+   - the voice is cleaned and levelled so it is clear and loud, like a voice-only take;
+   - the tanpura and the ticks are set in dB UNDER YOUR VOICE, measured on that very take, so the same setting always sounds the same
+     (whatever the tanpura file, scale, phone or mic);
+   - the tanpura gently steps back while you sing and has its middle cut out so it never covers the voice;
+   - everything stays adjustable after the take, until you keep it. */
+const RS_TARGET_RMS = Math.pow(10, -19/20);     // the voice is levelled to this average loudness while singing (-19 dBFS)
+const RS_TP_DEFAULT = 70, RS_MT_DEFAULT = 75;   // slider positions: tanpura -22 dB, ticks -16 dB under the voice
+function rsTpDb(v){ v = +v||0; return v<=0 ? -Infinity : -50 + v*0.4; }
+function rsMtDb(v){ v = +v||0; return v<=0 ? -Infinity : -46 + v*0.4; }
+function rsDbText(db){ return db===-Infinity ? 'off' : (Math.round(db)+' dB'); }
+var rsLive = null, rsState = null, rsBusy = false, rsTimer = 0, rsChk = null;
+// ---- capturing the voice as numbers on the audio clock, so the ticks can be placed exactly against it ----
+const RS_WORKLET = 'class RsCap extends AudioWorkletProcessor{constructor(){super();this.b=new Int16Array(4096);this.n=0;this.t=-1;this.port.onmessage=e=>{if(e.data==="flush"){this.send();this.port.postMessage({flush:1});}};}' +
+  'send(){if(this.n>0){const d=this.b.slice(0,this.n);this.port.postMessage({t0:this.t0,d:d.buffer},[d.buffer]);this.n=0;}}' +
+  'process(i){const c=i[0]&&i[0][0];if(!c)return true;if(this.t<0){this.t=1;this.t0=currentTime;}for(let k=0;k<c.length;k++){let v=c[k];v=v<-1?-1:v>1?1:v;this.b[this.n++]=v*32767;if(this.n===4096)this.send();}return true;}}' +
+  'registerProcessor("rs-cap",RsCap);';
+async function rsCaptureStart(ctx, srcNode){
+  const cap = {chunks:[], t0:null, n:0, sr:ctx.sampleRate, node:null, mute:null, kind:'', onflush:null, peak:0};
+  cap.mute = ctx.createGain(); cap.mute.gain.value = 0; cap.mute.connect(ctx.destination);
+  if(ctx.audioWorklet && typeof AudioWorkletNode!=='undefined'){
+    try{
+      if(!ctx._rsMod){ ctx._rsMod = ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([RS_WORKLET],{type:'application/javascript'}))); }
+      await ctx._rsMod;
+      const node = new AudioWorkletNode(ctx, 'rs-cap', {numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[1]});
+      node.port.onmessage = e=>{ const m = e.data||{};
+        if(m.d){ if(cap.t0===null) cap.t0 = m.t0; const a = new Int16Array(m.d); cap.chunks.push(a); cap.n += a.length; }
+        if(m.flush && cap.onflush) cap.onflush(); };
+      srcNode.connect(node); node.connect(cap.mute); cap.node = node; cap.kind = 'worklet'; return cap;
+    }catch(e){ dbgCatch('rsCaptureStart', e); }
   }
-  if(tp){
-    const pitch = $('#recTpScale').value, tuning = $('#recTpTuning').value; let done = false;
-    if(recTanpuraShouldUseStudio()){
-      await tpEnsureStudioLoaded(pitch, tuning); if(seq!==recMixPrevSeq) return;
-      const buf = tpStudioBufferFor(pitch, tuning);
-      if(buf){ const src = tpCtx.createBufferSource(), g = tpCtx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = recTpRecLevel(); src.connect(g); g.connect(pv.out); src.start(); pv.src = src; pv.tg = g; done = true; }
-    }
-    if(!done){ const cfg = {volFn:recTpSynthLevel, tuning, pitch, pause:'last', character:'mellow'}, st = {nextTime: tpCtx.currentTime+0.05, nextStringIdx:0};
-      tpRunScheduler(st, tpCtx, pv.out, cfg); pv.tpTimer = setInterval(()=>tpRunScheduler(st, tpCtx, pv.out, cfg), TP_SCHED_INTERVAL); }
-  }
-  pv.watch = setInterval(()=>{ const m=$('#m-recording-capture'), open=m && m.classList.contains('open'), rec=$('#recActiveBlock') && $('#recActiveBlock').style.display!=='none';
-    if(!open || rec || !($('#recTanpuraToggle').checked || $('#recMetroToggle').checked)) recMixPrevStop(); }, 400);
+  const sp = ctx.createScriptProcessor(4096, 1, 1);
+  sp.onaudioprocess = e=>{ const d = e.inputBuffer.getChannelData(0), a = new Int16Array(d.length);
+    if(cap.t0===null) cap.t0 = e.playbackTime - d.length/ctx.sampleRate;
+    for(let i=0;i<d.length;i++){ const v = d[i]<-1?-1:d[i]>1?1:d[i]; a[i] = v*32767; } cap.chunks.push(a); cap.n += a.length; };
+  srcNode.connect(sp); sp.connect(cap.mute); cap.node = sp; cap.kind = 'script'; return cap;
 }
-$$('.rc-mixprev-btn').forEach(b=>b.addEventListener('click', ()=>{ recMixPrev ? recMixPrevStop() : recMixPrevStart(); }));
-$('#recTanpuraVol').addEventListener('input', ()=>{ if(recMixPrev){ if(recMixPrev.tg) recMixPrev.tg.gain.value = recTpRecLevel(); recMixPrevArm(); } });
-$('#recMetroVol').addEventListener('input', ()=>{ if(recMixPrev){ if(recMixPrev.mg) recMixPrev.mg.gain.value = recMetroMixLevel(); recMixPrevArm(); } });
+function rsCaptureStop(cap){
+  return new Promise(res=>{
+    const fin = ()=>{ try{ cap.node.disconnect(); }catch(e){} try{ cap.mute.disconnect(); }catch(e){} if(cap.kind==='script') cap.node.onaudioprocess = null; res(cap); };
+    if(cap.kind==='worklet'){ let done = false; cap.onflush = ()=>{ if(!done){ done = true; fin(); } }; try{ cap.node.port.postMessage('flush'); }catch(e){ dbgCatch('rsCaptureStop', e); }
+      setTimeout(()=>{ if(!done){ done = true; fin(); } }, 400); }
+    else fin();
+  });
+}
+function rsCapVoice(cap){
+  const out = new Float32Array(cap.n); let o = 0;
+  for(const c of cap.chunks){ for(let i=0;i<c.length;i++) out[o+i] = c[i]/32768; o += c.length; }
+  return out;
+}
+// ---- measuring ----
+function rsActiveRms(x, sr){   // average loudness of the sung parts only (quiet gaps are left out)
+  const w = Math.max(1, Math.round(sr*0.05)), fr = []; let mx = 0;
+  for(let i=0;i+w<=x.length;i+=w){ let s = 0; for(let j=0;j<w;j++) s += x[i+j]*x[i+j]; const r = s/w; fr.push(r); if(r>mx) mx = r; }
+  if(!fr.length || mx<=0) return 0;
+  const th = Math.max(mx*Math.pow(10,-28/10), Math.pow(10,-52/10)); let s = 0, n = 0;
+  for(const r of fr) if(r>=th){ s += r; n++; }
+  return n ? Math.sqrt(s/n) : 0;
+}
+function rsPeak(x){ let p = 0; for(let i=0;i<x.length;i++){ const a = x[i]<0?-x[i]:x[i]; if(a>p) p = a; } return p; }
+function rsRmsAll(x){ let s = 0; for(let i=0;i<x.length;i++) s += x[i]*x[i]; return x.length ? Math.sqrt(s/x.length) : 0; }
+const rsDb = v => 20*Math.log10(Math.max(v, 1e-9));
+// ---- building the pieces ----
+async function rsVoiceChain(voice, sr, polish){
+  if(!polish) return Float32Array.from(voice);
+  const vb = new AudioBuffer({length:voice.length, numberOfChannels:1, sampleRate:sr}); vb.copyToChannel(voice, 0);
+  applyNoiseGate(vb, -58);   // only the faintest room hiss between phrases
+  const off = new OfflineAudioContext(1, voice.length, sr), src = off.createBufferSource(); src.buffer = vb;
+  const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 80; hp.Q.value = 0.7;
+  const pr = off.createBiquadFilter(); pr.type = 'peaking'; pr.frequency.value = 3200; pr.gain.value = 2.5; pr.Q.value = 0.9;
+  const cp = off.createDynamicsCompressor(); cp.threshold.value = -26; cp.ratio.value = 2.5; cp.knee.value = 8; cp.attack.value = 0.008; cp.release.value = 0.18;
+  src.connect(hp).connect(pr).connect(cp).connect(off.destination); src.start();
+  return (await off.startRendering()).getChannelData(0).slice();
+}
+async function rsTanpuraStem(rec, n, sr){
+  const off = new OfflineAudioContext(1, n, sr), dur = n/sr, bus = off.createGain();
+  let ok = false;
+  if(rec.studioBuf){ const s = off.createBufferSource(); s.buffer = rec.studioBuf; s.loop = true; s.connect(bus); s.start(0); ok = true; }
+  if(!ok){
+    const cfg = {tuning:rec.tuning, pitch:rec.scale, pause:'last', character:'mellow', fixedVol:0.35}, p = tpSchedParams(cfg), st = {nextTime:0.02, nextStringIdx:0};
+    while(st.nextTime < dur+0.5) tpScheduleOne(st, off, bus, p);
+  }
+  // make room for the voice: no rumble, the voice's own range turned down, the hiss rolled off
+  const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 55;
+  const mid = off.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 2200; mid.Q.value = 0.8; mid.gain.value = -4;
+  const lp = off.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
+  bus.connect(hp).connect(mid).connect(lp).connect(off.destination);
+  return (await off.startRendering()).getChannelData(0).slice();
+}
+function rsTickWave(sr, high){
+  const f = high ? 1650 : 950, len = Math.round(sr*0.06), w = new Float32Array(len);
+  for(let i=0;i<len;i++){ const t = i/sr; let e;
+    if(t<0.004) e = 0.0001*Math.pow(0.9/0.0001, t/0.004); else if(t<0.05) e = 0.9*Math.pow(0.0001/0.9, (t-0.004)/0.046); else e = 0;
+    w[i] = e*(2/Math.PI)*Math.asin(Math.sin(2*Math.PI*f*t)); }
+  return w;
+}
+// the loudness envelope of the voice, used to let the tanpura step back while you sing
+function rsDuckGain(voice, sr, rms, depthDb){
+  const n = voice.length, g = new Float32Array(n), a = 1-Math.exp(-1/(sr*0.015)), r = 1-Math.exp(-1/(sr*0.35)), sm = 1-Math.exp(-1/(sr*0.12));
+  const lo = rms*0.12, hi = rms*0.5; let env = 0, gs = 1;
+  for(let i=0;i<n;i++){ const x = voice[i]<0?-voice[i]:voice[i]; env += (x-env)*(x>env ? a : r);
+    let u = (env-lo)/(hi-lo); u = u<0?0:u>1?1:u; const t = Math.pow(10, -depthDb*u/20); gs += (t-gs)*sm; g[i] = gs; }
+  return g;
+}
+async function rsRender(st){
+  const sr = st.sr, n = st.voice.length, p = st.p;
+  let voice = await rsVoiceChain(st.voice, sr, p.polish);
+  const raw = rsActiveRms(st.voice, sr);
+  let rms = rsActiveRms(voice, sr);
+  if(p.polish && rms>0){ const G = Math.max(0.5, Math.min(6, RS_TARGET_RMS/rms)); for(let i=0;i<n;i++) voice[i] *= G; rms = rsActiveRms(voice, sr); }
+  const mix = Float32Array.from(voice);
+  const info = {rawDb:rsDb(raw), voiceDb:rsDb(rms), rawPeakDb:rsDb(rsPeak(st.voice)), tpDb:null, mtDb:null};
+  if(st.tp && p.tpDb>-Infinity && rms>0){
+    if(!st.stem){ st.stem = await rsTanpuraStem(st.tp, n, sr); st.stemRms = rsRmsAll(st.stem); }
+    const gain = st.stemRms>0 ? rms*Math.pow(10, p.tpDb/20)/st.stemRms : 0;
+    const duck = p.duck ? rsDuckGain(voice, sr, rms, 3.5) : null;
+    for(let i=0;i<n;i++) mix[i] += st.stem[i]*gain*(duck ? duck[i] : 1);
+    info.tpDb = p.tpDb;
+  }
+  if(st.mt && p.mtDb>-Infinity && rms>0 && st.ticks.length){
+    const tw = rsTickWave(sr, st.mt.high), burst = rsRmsAll(tw)*Math.sqrt(1)||1e-6;   // average over the 60 ms the tick lasts
+    const gain = rms*Math.pow(10, p.mtDb/20)/burst;
+    for(const t of st.ticks){ const s0 = Math.round(t*sr); if(s0<-tw.length || s0>=n) continue;
+      for(let i=0;i<tw.length;i++){ const j = s0+i; if(j>=0 && j<n) mix[j] += tw[i]*gain; } }
+    info.mtDb = p.mtDb;
+  }
+  // a last safety limiter, then bring the whole mix up to a strong, clean level (the balance stays as set)
+  const mb = new AudioBuffer({length:n, numberOfChannels:1, sampleRate:sr}); mb.copyToChannel(mix, 0);
+  const off = new OfflineAudioContext(1, n, sr), src = off.createBufferSource(); src.buffer = mb;
+  const lim = off.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.08;
+  src.connect(lim).connect(off.destination); src.start();
+  const out = await off.startRendering(); normalizePeakGain(out, 0.95);
+  info.outPeakDb = rsDb(rsPeak(out.getChannelData(0)));
+  return {buf:out, info};
+}
+function rsWavBlob(buf){
+  const d = buf.getChannelData(0), n = d.length, sr = buf.sampleRate, ab = new ArrayBuffer(44+n*2), v = new DataView(ab);
+  const ws = (o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  ws(0,'RIFF'); v.setUint32(4,36+n*2,true); ws(8,'WAVE'); ws(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); ws(36,'data'); v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){ const x = d[i]<-1?-1:d[i]>1?1:d[i]; v.setInt16(44+i*2, x<0 ? x*32768 : x*32767, true); }
+  return new Blob([ab], {type:'audio/wav'});
+}
+// ---- the review panel after a take ----
+function rsPanelSync(){
+  const p = rsState.p, tpOn = !!rsState.tp, mtOn = !!rsState.mt;
+  $('#rsTpRow').style.display = tpOn ? '' : 'none'; $('#rsMtRow').style.display = mtOn ? '' : 'none'; $('#rsDuckRow').style.display = tpOn ? '' : 'none';
+  $('#rsTp').value = p.tpV; $('#rsMt').value = p.mtV; $('#rsDuck').checked = !!p.duck; $('#rsPolish').checked = !!p.polish;
+  $('#rsTpVal').textContent = rsDbText(p.tpDb)+' under my voice'; $('#rsMtVal').textContent = rsDbText(p.mtDb)+' under my voice';
+}
+function rsInfoText(info){
+  let t = 'Your voice was recorded on its own and mixed afterwards. ';
+  if(info.rawDb < -46) t += 'It was very quiet ('+Math.round(info.rawDb)+' dB), so it has been lifted a lot. Next time sing closer to the phone. ';
+  else if(info.rawDb < -36) t += 'It was a little quiet ('+Math.round(info.rawDb)+' dB) and has been lifted. ';
+  if(info.rawPeakDb > -1) t += 'The mic was clipping on the loudest notes: move a little back next time. ';
+  return t.trim();
+}
+async function rsRerender(){
+  if(!rsState) return;
+  if(rsBusy){ rsState.again = true; return; }
+  rsBusy = true; $('#rsStatus').textContent = 'Mixing…';
+  try{
+    do{
+      rsState.again = false;
+      const r = await rsRender(rsState); if(!rsState) return;
+      rsState.mix = r.buf; rsState.info = r.info; rsState.dirty = true;
+      const blob = rsWavBlob(r.buf), wasPlaying = !$('#recPreviewAudio').paused, at = $('#recPreviewAudio').currentTime;
+      recBlob = blob; $('#recPreviewAudio').src = trackBlobUrl('recPreview', URL.createObjectURL(blob));
+      if(at>0){ try{ $('#recPreviewAudio').currentTime = at; }catch(e){} } if(wasPlaying) $('#recPreviewAudio').play().catch(()=>{});
+      $('#rsStatus').textContent = rsInfoText(r.info);
+    }while(rsState && rsState.again);
+  }catch(e){ logErr('studio mix', e); if($('#rsStatus')) $('#rsStatus').textContent = 'The mix could not be made: '+(e&&e.message||e); }
+  finally{ rsBusy = false; }
+}
+function rsSoon(){ clearTimeout(rsTimer); rsTimer = setTimeout(rsRerender, 350); }
+function rsSetFromSliders(){
+  if(!rsState) return;
+  const p = rsState.p; p.tpV = +$('#rsTp').value; p.mtV = +$('#rsMt').value; p.tpDb = rsTpDb(p.tpV); p.mtDb = rsMtDb(p.mtV);
+  p.duck = $('#rsDuck').checked; p.polish = $('#rsPolish').checked;
+  $('#rsTpVal').textContent = rsDbText(p.tpDb)+' under my voice'; $('#rsMtVal').textContent = rsDbText(p.mtDb)+' under my voice';
+  // what you pick here is remembered for the next take
+  const a = $('#recTanpuraVol'), b = $('#recMetroVol');
+  if(a && +a.value!==p.tpV){ a.value = p.tpV; a.dispatchEvent(new Event('input',{bubbles:true})); }
+  if(b && +b.value!==p.mtV){ b.value = p.mtV; b.dispatchEvent(new Event('input',{bubbles:true})); }
+  rsSoon();
+}
+['rsTp','rsMt'].forEach(id=>{ $('#'+id).addEventListener('input', rsSetFromSliders); });
+['rsDuck','rsPolish'].forEach(id=>{ $('#'+id).addEventListener('change', rsSetFromSliders); });
+[['rsTpDown','rsTp',-5],['rsTpUp','rsTp',5],['rsMtDown','rsMt',-5],['rsMtUp','rsMt',5]].forEach(([b,s,d])=>{ $('#'+b).addEventListener('click', ()=>{ const el = $('#'+s); el.value = Math.max(0, Math.min(100, (+el.value)+d)); rsSetFromSliders(); }); });
+function rsReset(){
+  clearTimeout(rsTimer); rsState = null; rsLive = null; rsBusy = false;
+  const p = $('#recStudioPanel'); if(p) p.style.display = 'none';
+}
+// called when a take stops: builds the state, mixes it, shows the panel. Returns false when the old way must be used.
+async function rsFinishTake(){
+  const L = rsLive; if(!L || !L.cap) return false;
+  try{ await L.stopP; }catch(e){ dbgCatch('rsFinishTake', e); }
+  const cap = L.cap, sr = cap.sr;
+  if(cap.n < sr*0.5 || cap.t0===null) return false;
+  const voice = rsCapVoice(cap), net = L.net;
+  const ticks = L.mtOn ? L.ticks.map(t=>t - cap.t0 + net).filter(t=>t > -0.06) : [];
+  const studioBuf = (L.tpOn && L.useStudio) ? (tpStudioBufferFor(L.scale, L.tuning) || null) : null;
+  rsState = { voice, sr, ticks, p:{ tpV:+$('#recTanpuraVol').value, mtV:+$('#recMetroVol').value, duck:true, polish:true } ,
+    tp: L.tpOn ? {scale:L.scale, tuning:L.tuning, studioBuf} : null, mt: (L.mtOn && ticks.length) ? {high:L.high} : null, stem:null, stemRms:0, dirty:false };
+  rsState.p.tpDb = rsTpDb(rsState.p.tpV); rsState.p.mtDb = rsMtDb(rsState.p.mtV);
+  rsLive = null;
+  $('#recStudioPanel').style.display = ''; rsPanelSync(); $('#rsStatus').textContent = 'Mixing…';
+  const r = await rsRender(rsState); if(!rsState) return true;
+  rsState.mix = r.buf; rsState.info = r.info; rsState.dirty = true;
+  recBlob = rsWavBlob(r.buf); $('#rsStatus').textContent = rsInfoText(r.info);
+  return true;
+}
+// Keeping the take: the mix is turned into the usual MP3 first
+async function rsFinalize(){
+  if(!rsState || !rsState.dirty || !rsState.mix) return;
+  const btn = $('#recKeepBtn'); btn.disabled = true; $('#recProcessingProgress').style.display = ''; $('#recProcessingFill').style.width = '0%';
+  try{ recBlob = await pcmToMp3Blob(rsState.mix, 128, frac=>{ $('#recProcessingFill').style.width = Math.round(frac*100)+'%'; $('#rsStatus').textContent = 'Preparing the recording… '+Math.round(frac*100)+'%'; }); rsState.dirty = false; }
+  finally{ $('#recProcessingProgress').style.display = 'none'; btn.disabled = false; }
+}
+// ---- "Check my voice and mix": sing for 5 seconds, then hear exactly how the mix will sound ----
+function rsCheckNote(t){ $$('.rc-mixprev .rc-note').forEach(el=>{ el.textContent = t; }); }
+function rsCheckBtn(txt, on){ $$('.rc-mixprev-btn').forEach(b=>{ b.classList.toggle('on', !!on); b.innerHTML = txt; }); }
+const RS_CHECK_IDLE = '&#127908; Check my voice and mix';
+function rsCheckStop(){
+  if(rsChk){ const c = rsChk; rsChk = null; c.seq = -1; clearInterval(c.timer); try{ if(c.src) c.src.stop(); }catch(e){} try{ if(c.cap) rsCaptureStop(c.cap); }catch(e){} try{ if(c.stream) c.stream.getTracks().forEach(t=>t.stop()); }catch(e){} }
+  rsCheckBtn(RS_CHECK_IDLE, false);
+}
+async function rsCheckStart(){
+  if(rsChk){ rsCheckStop(); rsCheckNote(RS_CHECK_NOTE); return; }
+  if(recIsActive()) return;
+  const tpOn = $('#recTanpuraToggle').checked && recTpMode()==='mix', mtOn = $('#recMetroToggle').checked && recMetroModeV()==='mix';
+  try{ recTpPreviewStop(); }catch(e){ dbgCatch('rsCheckStart', e); } try{ if(window.recListenStop) window.recListenStop(); }catch(e){ dbgCatch('rsCheckStart', e); }
+  const c = rsChk = {seq:1, timer:0};
+  try{
+    recEnsureTpCtx(); if(tpCtx.state==='suspended') await tpCtx.resume(); if(tpPlaying) tpStop(true);
+    rsCheckBtn('&#9632; Stop', true); rsCheckNote('Starting the microphone…');
+    c.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    if(!rsChk || rsChk!==c){ c.stream.getTracks().forEach(t=>t.stop()); return; }
+    const src = tpCtx.createMediaStreamSource(c.stream); c.cap = await rsCaptureStart(tpCtx, src); c.t0 = Date.now();
+    c.timer = setInterval(()=>{ const s = 5-Math.floor((Date.now()-c.t0)/1000); if(s>0) rsCheckNote('Sing or speak now… '+s); }, 200);
+    await new Promise(r=>setTimeout(r, 5000)); if(rsChk!==c) return;
+    clearInterval(c.timer); await rsCaptureStop(c.cap); c.stream.getTracks().forEach(t=>t.stop()); c.stream = null; src.disconnect();
+    if(rsChk!==c) return;
+    rsCheckNote('Mixing…'); rsCheckBtn('&#9632; Stop', true);
+    const voice = rsCapVoice(c.cap), sr = c.cap.sr, spb = 60/Math.max(1,Math.min(500,+$('#recMetroBpm').value||80));
+    const ticks = []; if(mtOn) for(let t=0.2; t<5; t+=spb) ticks.push(t);
+    const pitch = $('#recTpScale').value, tuning = $('#recTpTuning').value;
+    let studioBuf = null; if(tpOn && recTanpuraShouldUseStudio()){ await tpEnsureStudioLoaded(pitch, tuning); studioBuf = tpStudioBufferFor(pitch, tuning) || null; }
+    const st = {voice, sr, ticks, p:{tpV:+$('#recTanpuraVol').value, mtV:+$('#recMetroVol').value, duck:true, polish:true}, tp: tpOn ? {scale:pitch, tuning, studioBuf} : null, mt: mtOn ? {high:$('#recMetroSound').value==='high'} : null};
+    st.p.tpDb = rsTpDb(st.p.tpV); st.p.mtDb = rsMtDb(st.p.mtV);
+    const r = await rsRender(st); if(rsChk!==c) return;
+    const adv = rsInfoText(r.info).replace('Your voice was recorded on its own and mixed afterwards. ','') || 'Your voice level is good.';
+    const bs = tpCtx.createBufferSource(); bs.buffer = r.buf; bs.connect(tpCtx.destination); c.src = bs; bs.onended = ()=>{ if(rsChk===c){ rsChk = null; rsCheckBtn(RS_CHECK_IDLE, false); rsCheckNote(adv+' Change a setting and check again.'); } };
+    bs.start(); rsCheckNote('Playing the finished mix… '+adv);
+  }catch(e){ logErr('check my voice', e); rsCheckStop(); rsCheckNote(micErrorText(e, 'Could not check the mix: '+(e&&e.message||e))); }
+}
+const RS_CHECK_NOTE = 'Sing or speak for 5 seconds, then hear the real mix with your voice, the tanpura and the ticks at these settings.';
+$$('.rc-mixprev-btn').forEach(b=>{ b.innerHTML = RS_CHECK_IDLE; b.addEventListener('click', rsCheckStart); });
+rsCheckNote(RS_CHECK_NOTE);
+
 // ---- remembered from last time (this device only) ----
 const REC_MIX_KEY = 'raga.recMix', REC_MIX_IDS = ['recTpScale','recTpTuning','recTanpuraVol','recMonitorVol','recMetroBpm','recMetroVol','recMetroSound','recMetroMonVol','recTpMode','recMetroMode','recTpListenVol'];
 var recMixLoading = false;
 function recMixLoad(){
   let o = null; try{ o = JSON.parse(localStorage.getItem(REC_MIX_KEY)||'null'); }catch(e){ dbgCatch('recMixLoad', e); }
   if(!o || typeof o!=='object') return;
-  if(o.v!==2){   // older settings used a straight scale: convert to the new curve so they sound the same (the metronome's top end could clip)
+  if(!(o.v>=2)){   // older settings used a straight scale: convert to the new curve so they sound the same (the metronome's top end could clip)
     if(o.recTanpuraVol!==undefined) o.recTanpuraVol = String(Math.round(Math.sqrt(Math.min(1,(+o.recTanpuraVol||0)/100))*100));
     if(o.recMetroVol!==undefined) o.recMetroVol = String(Math.round(Math.sqrt(Math.min(1,(+o.recMetroVol||0)/100*3.5/1.05))*100));
     o.recMonitorVol = '30'; o.v = 2;
     try{ localStorage.setItem(REC_MIX_KEY, JSON.stringify(o)); }catch(e){ dbgCatch('recMixLoad', e); }
   }
+  if(o.v<3){ o.recTanpuraVol = String(RS_TP_DEFAULT); o.recMetroVol = String(RS_MT_DEFAULT); o.v = 3;   // the volumes now mean dB under your voice
+    try{ localStorage.setItem(REC_MIX_KEY, JSON.stringify(o)); }catch(e){ dbgCatch('recMixLoad', e); } }
   recMixLoading = true;
   try{
     REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(!el || o[id]===undefined) return; const v = String(o[id]);
@@ -23259,7 +23502,7 @@ function recMixLoad(){
 }
 function recMixSave(){
   if(recMixLoading) return; const o = {};
-  REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(el) o[id] = el.value; }); o.v = 2;
+  REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(el) o[id] = el.value; }); o.v = 3;
   try{ localStorage.setItem(REC_MIX_KEY, JSON.stringify(o)); }catch(e){ dbgCatch('recMixSave', e); }
 }
 REC_MIX_IDS.forEach(id=>{ const el = $('#'+id); if(!el) return; el.addEventListener('input', recMixSave); el.addEventListener('change', recMixSave); });
@@ -23330,10 +23573,13 @@ async function startRecording(){
   if(wantMix){
     try{
       await recStartTanpuraMix(wantTanpura);
-      if(wantMetro) recStartMetronome();
       recMixMicSrc = tpCtx.createMediaStreamSource(recStream);
-      recMixMicSrc.connect(recMicDelay || recMixDest); // mic goes to the recording only — not to speakers, to avoid feedback
-      captureStream = recMixDest.stream;
+      // Studio Mix: the voice is captured on its own (and mixed with the tanpura and ticks afterwards); the old way below is only a fallback
+      rsLive = {ticks:[], tpOn:wantTanpura, mtOn:wantMetro, scale:$('#recTpScale').value, tuning:$('#recTpTuning').value, useStudio:wantTanpura && recTanpuraShouldUseStudio(), high:$('#recMetroSound').value==='high', cap:null, stopP:null, net:0};
+      try{ rsLive.cap = await rsCaptureStart(tpCtx, recMixMicSrc); }catch(e){ dbgCatch('startRecording', e); rsLive = null; }
+      if(wantMetro) recStartMetronome();
+      if(rsLive){ captureStream = recStream; }   // the recorder keeps the plain mic as a safety copy
+      else { recMixMicSrc.connect(recMicDelay || recMixDest); captureStream = recMixDest.stream; }   // mic goes to the recording only — not to speakers, to avoid feedback
     }catch(e){
       toast('Could not mix in the background sound — recording mic only');
       recStopTanpuraMix();
@@ -23386,6 +23632,7 @@ function stopRecording(){
   if(tpCtx) tpCtx.onstatechange=null;
   if(recRecorder && recRecorder.state !== 'inactive') recRecorder.stop();
   if(recTimerHandle){ clearInterval(recTimerHandle); recTimerHandle = null; }
+  if(rsLive && rsLive.cap){ try{ rsLive.net = recMetroAutoLatency() + (+$('#recMetroSync').value||0)/1000; }catch(e){ dbgCatch('stopRecording', e); } rsLive.stopP = rsCaptureStop(rsLive.cap); }
   recStopTanpuraMix();
   if(recMixMicSrc){ try{ recMixMicSrc.disconnect(); }catch(e){} recMixMicSrc=null; }
 }
@@ -23401,7 +23648,9 @@ async function onRecordingStopped(){
     rawBlob = new Blob(recBackupChunks, {type: (recBackupRecorder && recBackupRecorder.mimeType) || mime});
     toast('Audio was interrupted during recording — saved your full voice take (without the tanpura)');
   }
+  const wasInterrupted = recInterrupted;
   recBackupRecorder=null; recBackupChunks=[]; recBackupDone=null; recInterrupted=false;
+  if(wasInterrupted && rsLive){ rsLive = null; toast('Audio was interrupted during recording — saved your full voice take (without the tanpura)'); }
   $('#recActiveBlock').style.display = 'none';
   $('#recReviewBlock').style.display = '';
   // Nothing here is actually usable until conversion finishes — hide the audio player and title
@@ -23422,6 +23671,16 @@ async function onRecordingStopped(){
   // it — same reasoning as WAV used to give us, but at a fraction of the storage cost. If
   // conversion fails for any reason, we fall back to the raw recording rather than block
   // saving altogether — imperfect cross-device playback beats losing the recording entirely.
+  let studioDone = false;
+  if(rsLive){ try{ studioDone = await rsFinishTake(); }catch(e){ logErr('studio mix', e); studioDone = false; rsReset(); } }
+  if(studioDone){
+    $('#recProcessingProgress').style.display = 'none'; $('#recPreviewAudio').style.display = ''; $('#recTitleInput').closest('.field').style.display = '';
+    $('#recCapSub').textContent = 'Listen back and adjust the mix, then keep it or record again.';
+    $('#recPreviewAudio').src = trackBlobUrl('recPreview', URL.createObjectURL(recBlob));
+    const now = new Date();
+    $('#recTitleInput').value = 'Recording — '+now.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+', '+now.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+    return;
+  }
   try{
     recBlob = await convertBlobToMp3(rawBlob, 128, frac=>{
       const pct = Math.round(frac*100);
@@ -23443,7 +23702,7 @@ async function onRecordingStopped(){
 $('#recMicBtn').addEventListener('click', startRecording);
 $('#recStopBtn').addEventListener('click', stopRecording);
 $('#recReRecordBtn').addEventListener('click', ()=>{ resetCaptureUI(); });
-$('#recCaptureCancelBtn').addEventListener('click', ()=>{ recDropWake(); if(recBackupRecorder && recBackupRecorder.state!=='inactive'){ try{ recBackupRecorder.stop(); }catch(e){ dbgCatch('onRecordingStopped', e); } } stopMicStream(); recStopTanpuraMix(); if(recTimerHandle) clearInterval(recTimerHandle); });
+$('#recCaptureCancelBtn').addEventListener('click', ()=>{ try{ if(rsLive && rsLive.cap) rsCaptureStop(rsLive.cap); rsReset(); }catch(e){ dbgCatch('recCaptureCancel', e); } recDropWake(); if(recBackupRecorder && recBackupRecorder.state!=='inactive'){ try{ recBackupRecorder.stop(); }catch(e){ dbgCatch('onRecordingStopped', e); } } stopMicStream(); recStopTanpuraMix(); if(recTimerHandle) clearInterval(recTimerHandle); });
 $('#recTanpuraToggle').addEventListener('change', ()=>{
   const on = $('#recTanpuraToggle').checked;
   recSyncMetroUI();
@@ -23580,9 +23839,15 @@ function recFoldSummary(){
 })();
 $('#recTpScale').addEventListener('change', recUpdateTanpuraHint);
 $('#recTpTuning').addEventListener('change', recUpdateTanpuraHint);
+function recDbReadouts(){ const a=$('#recTpDbVal'), b=$('#recMtDbVal'); if(a) a.textContent = rsDbText(recTpDb()); if(b) b.textContent = rsDbText(recMtDb()); }
 $('#recTanpuraVol').addEventListener('input', ()=>{
-  if(recMixStudioGain) recMixStudioGain.gain.value = recTpRecLevel();
+  if(recMixStudioGain) recMixStudioGain.gain.value = recTpRecLevel();   // only used by the fallback way of recording
+  recDbReadouts(); recMirrorApply();
 });
+$('#recMetroVol').addEventListener('input', ()=>{ recDbReadouts(); recMirrorApply(); });
+$('#recMonMirror').addEventListener('change', ()=>{ try{ localStorage.setItem('raga.recMonMirror', $('#recMonMirror').checked ? '1' : '0'); }catch(e){ dbgCatch('recMonMirror', e); } recMirrorApply(); });
+try{ if(localStorage.getItem('raga.recMonMirror')==='0') $('#recMonMirror').checked = false; }catch(e){ dbgCatch('recMonMirror', e); }
+recDbReadouts();
 function recAdjustTanpuraVol(delta){
   const el = $('#recTanpuraVol');
   el.value = Math.min(100, Math.max(0, (+el.value)+delta));
@@ -23606,6 +23871,8 @@ $('#recMonitorVolDown').addEventListener('click', ()=> recAdjustMonitorVol(-5));
 $('#recMonitorVolUp').addEventListener('click', ()=> recAdjustMonitorVol(5));
 $('#recKeepBtn').addEventListener('click', async ()=>{
   if(!recBlob){ toast('Nothing recorded yet'); return; }
+  const wasStudio = !!rsState;
+  try{ await rsFinalize(); }catch(e){ logErr('studio mix', e); toast('Could not prepare the recording — '+(e&&e.message||e)); return; }
   const title = $('#recTitleInput').value.trim() || 'Untitled recording';
   const id = 'REC'+pad(S.seq.rec).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.rec++;
   $('#recKeepBtn').disabled = true;
@@ -23615,6 +23882,7 @@ $('#recKeepBtn').addEventListener('click', async ()=>{
   // is never silently lost track of — worst case, it's an entry with no local copy yet, not a
   // Drive file the app has completely forgotten exists.
   const entry = {id, title, type:'', raga:'', tala:'', composer:'', notes:'', source:recSourceFilter, durationSec:recDurationSec, createdAt:Date.now(), updatedAt:Date.now(), driveFileId:null, linkedNotationId:null};
+  if(wasStudio) entry.studio = true;
   if(pendingRecordingTags){
     entry.raga = pendingRecordingTags.raga||''; entry.tala = pendingRecordingTags.tala||'';
     entry.composer = pendingRecordingTags.composer||''; entry.type = pendingRecordingTags.type||'';
@@ -23900,6 +24168,7 @@ async function openRecordingView(id){
   const r = S.recordings.find(x=>x.id===id); if(!r) return;
   viewingRecordingId = id;
   resetRecEnhancePanel(); // a stale preview from whichever recording was open last should never carry over
+  $('#recEnhanceSection').style.display = r.studio ? 'none' : '';   // Studio Mix already cleaned and levelled this one
   $('#recViewTitle').textContent = r.title || '(untitled)';
   $('#recViewSub').textContent = fmtDuration(r.durationSec)+' · recorded '+fmtRecDate(r.createdAt);
   $('#recViewType').textContent = r.type || 'Recording';
