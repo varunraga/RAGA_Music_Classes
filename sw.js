@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raga-v20261219x';
+const CACHE_NAME = 'raga-v20261220a';
 // the tala hand pictures (img/hand/): clap, finger, wave and palm frames
 const HAND_FRAMES = [];
 (function(){
@@ -7,6 +7,7 @@ const HAND_FRAMES = [];
   ['little','ring','middle','index','thumb'].forEach(f=>{ for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand3/g_'+f+'_'+pad(i)+'.webp'); });
   for(let i=0;i<24;i++){ HAND_FRAMES.push('./img/hand3/wu_'+pad(i)+'.webp'); HAND_FRAMES.push('./img/hand3/wd_'+pad(i)+'.webp'); }
   for(let i=0;i<8;i++) HAND_FRAMES.push('./img/hand3/pb_'+pad(i)+'.webp');
+  ['little','ring','middle','index','thumb'].forEach(f=>{ for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand3/m_'+f+'_'+pad(i)+'.png'); });   // finger shapes for the colour change on the tick
 })();
 const PRECACHE_URLS = [
   './',
