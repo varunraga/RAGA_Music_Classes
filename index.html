@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15u -->
+<!-- Build: 2027-01-15v -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -27489,7 +27489,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-15u';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-15v';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn'), rrow = document.getElementById('appUpdReloadRow'), rbtn = document.getElementById('appUpdReload');
   if(!btn) return; num.textContent = RAGA_BUILD;
@@ -27514,6 +27514,18 @@ const RAGA_BUILD = '2027-01-15u';   // keep in step with the Build comment on li
   });
   rbtn.addEventListener('click', ()=>{ if(typeof userBusy==='function' && userBusy() && !confirm('Something is playing or open. Reloading will stop it. Reload now?')) return; location.reload(); });
 })();
+/* When may a new version be applied without asking? Only in the first seconds after the app opens, before anything was touched, with nothing playing or open, and not twice in a minute. */
+window.__userTouched = false;
+['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t, ()=>{ window.__userTouched = true; }, {capture:true, passive:true}));
+window.__pwaAutoOk = function(){
+  try{
+    if(window.__userTouched) return false;
+    if(performance.now() > 25000) return false;
+    if(typeof userBusy==='function' && userBusy()) return false;
+    const last = +sessionStorage.getItem('raga_auto_update_at') || 0; if(Date.now()-last < 60000) return false;
+    return true;
+  }catch(e){ return false; }
+};
 /* PWA: register the service worker, and PROMPT (never silently force) when a new version is ready */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => {
@@ -27530,13 +27542,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
         };
       }
       window.__pwaReg = reg; window.__pwaOffer = offerUpdate;
+      // Just opened the app and not touched anything yet: a new version is applied by itself (a restart now costs nothing).
+      // Later, while you are using the app, it only shows the Update now bar: it never restarts under you.
+      function applyNow(worker){ try{ sessionStorage.setItem('raga_auto_update_at', String(Date.now())); }catch(e){} window.__pwaUpdateAsked = true; worker.postMessage({type:'SKIP_WAITING'}); }
+      function offerOrApply(worker){ if(window.__pwaAutoOk()) applyNow(worker); else offerUpdate(worker); }
       // A version may already be sitting there waiting from an earlier visit
-      if(reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+      if(reg.waiting && navigator.serviceWorker.controller) offerOrApply(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         if(!nw) return;
         nw.addEventListener('statechange', () => {
-          if(nw.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(nw);
+          if(nw.state === 'installed' && navigator.serviceWorker.controller) offerOrApply(nw);
         });
       });
     }).catch(() => {});
