@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15z -->
+<!-- Build: 2027-01-16a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5189,6 +5189,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
 
     <section class="nv-card rc-card rc-solo" id="recHeadphonesField">
       <label class="rc-row rc-tog" for="recHeadphonesToggle"><span class="rc-card-text"><span class="rc-card-title">Using wired earphones</span><span class="rc-card-sub" style="color:var(--muted)">Hides the speaker mute options</span></span><input type="checkbox" class="rc-switch" id="recHeadphonesToggle" role="switch"></label>
+      <label class="rc-row rc-tog" id="recEchoRow" for="recEchoToggle" style="display:none"><span class="rc-card-text"><span class="rc-card-title">Phone echo removal</span><span class="rc-card-sub" style="color:var(--muted)">Keeps earphone sound out of the mic, but can make your voice thinner. Turn on only if the tanpura or metronome leaks into the recording.</span></span><input type="checkbox" class="rc-switch" id="recEchoToggle" role="switch"></label>
     </section>
 
     <section class="nv-card rc-card rec-tanpura-mix">
@@ -5334,6 +5335,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
             <div class="rc-ctl rc-slider"><button type="button" class="rc-step" id="rsTpDown" aria-label="Tanpura quieter">&minus;</button><input type="range" id="rsTp" min="0" max="100" step="1" value="70"><button type="button" class="rc-step" id="rsTpUp" aria-label="Tanpura louder">+</button></div></div>
           <div class="rc-row rc-slide" id="rsMtRow"><label class="rc-lbl" for="rsMt">Metronome <span class="rc-val" id="rsMtVal"></span></label>
             <div class="rc-ctl rc-slider"><button type="button" class="rc-step" id="rsMtDown" aria-label="Metronome quieter">&minus;</button><input type="range" id="rsMt" min="0" max="100" step="1" value="75"><button type="button" class="rc-step" id="rsMtUp" aria-label="Metronome louder">+</button></div></div>
+          <label class="rc-row rc-tog" for="rsOrig"><span class="rc-lbl">Hear my original voice (no mixing, no clearing)</span><input type="checkbox" class="rc-switch" id="rsOrig" role="switch"></label>
           <label class="rc-row rc-tog" for="rsPolish"><span class="rc-lbl">Make my voice clear and loud</span><input type="checkbox" class="rc-switch" id="rsPolish" role="switch" checked></label>
         </div>
         <audio id="recPreviewAudio" controls></audio>
@@ -23010,6 +23012,8 @@ function recUpdateTanpuraHint(){
     : ('Synthesized tanpura · '+pitch+' · '+tuningLabel);
 }
 // wired earphones on: nothing can reach the mic from a speaker, so the speaker-mute options are hidden and treated as off
+function recEchoOn(){ const e = $('#recEchoToggle'); return !!(e && e.checked); }
+function recEchoSync(){ const r = $('#recEchoRow'); if(r) r.style.display = recWired() ? '' : 'none'; }
 function recWired(){ const h=$('#recHeadphonesToggle'); return !!(h && h.checked); }
 function recTpDb(){ return rsTpDb(+($('#recTanpuraVol')||{}).value); }
 function recMtDb(){ return rsMtDb(+($('#recMetroVol')||{}).value); }
@@ -23045,6 +23049,7 @@ function recSyncTanpuraOpts(){
   if($('#recTpListenField')) $('#recTpListenField').style.display = (on && listen) ? '' : 'none';
 }
 function recSyncMetroUI(){
+  try{ recEchoSync(); }catch(e){}
   recModeSegSync(); try{ recTempoNote(); }catch(e){ dbgCatch('recSyncMetroUI', e); }
   recSyncTanpuraOpts();
   const m=$('#recMetroToggle') ? $('#recMetroToggle').checked : false, t=$('#recTanpuraToggle') ? $('#recTanpuraToggle').checked : false;
@@ -23454,7 +23459,7 @@ async function rsNoiseReduce(x0, sr, depthDb){
     const o = f*H; for(let i=0; i<N; i++){ re[i] = x[o+i]*win[i]; im[i] = 0; }
     rsFFT(re, im, false);
     for(let k=0; k<nb; k++){ const P = re[k]*re[k] + im[k]*im[k] + 1e-20; let v = Math.sqrt(Math.max(0, 1 - noise[k]/P)); if(v < floor) v = floor;
-      g[k] = v > prev[k] ? v : prev[k]*0.55 + v*0.45; prev[k] = g[k]; }
+      g[k] = v > prev[k] ? v : prev[k]*0.85 + v*0.15; prev[k] = g[k]; }
     for(let k=0; k<nb; k++){ gs[k] = (g[Math.max(0,k-1)] + g[k]*2 + g[Math.min(nb-1,k+1)])/4; }
     for(let k=0; k<nb; k++){ re[k] *= gs[k]; im[k] *= gs[k]; if(k>0 && k<nb-1){ re[N-k] = re[k]; im[N-k] = -im[k]; } }
     rsFFT(re, im, true); for(let i=0; i<N; i++) out[o+i] += re[i]*win[i];
@@ -23509,7 +23514,7 @@ function rsTickWave(sr, high){
 }
 async function rsRender(st){
   const sr = st.sr, n = st.voice.length, p = st.p;
-  if(p.polish && !st.clean){ try{ st.clean = await rsNoiseReduce(st.voice, sr, 24); }catch(e){ dbgCatch('rsNoiseReduce', e); st.clean = st.voice; } }
+  if(p.polish && !st.clean){ try{ st.clean = await rsNoiseReduce(st.voice, sr, 15); }catch(e){ dbgCatch('rsNoiseReduce', e); st.clean = st.voice; } }
   if(st.floorDb===undefined) st.floorDb = rsFloorDb(st.voice, sr);
   let base = p.polish ? st.clean : st.voice;
   if(p.polish && st.mt && st.ticks && st.ticks.length){ base = Float32Array.from(base); rsTickScrub(base, sr, st.ticks, rsActiveRms(base, sr)); }
@@ -23553,7 +23558,7 @@ function rsWavBlob(buf){
 function rsPanelSync(){
   const p = rsState.p, tpOn = !!rsState.tp, mtOn = !!rsState.mt;
   $('#rsTpRow').style.display = tpOn ? '' : 'none'; $('#rsMtRow').style.display = mtOn ? '' : 'none';
-  $('#rsTp').value = p.tpV; $('#rsMt').value = p.mtV; $('#rsPolish').checked = !!p.polish;
+  $('#rsTp').value = p.tpV; $('#rsMt').value = p.mtV; $('#rsPolish').checked = !!p.polish; $('#rsOrig').checked = !!rsState.orig;
   $('#rsTpVal').textContent = rsDbText(p.tpDb)+' under my voice'; $('#rsMtVal').textContent = rsDbText(p.mtDb)+' under my voice';
 }
 function rsInfoText(info){
@@ -23561,7 +23566,7 @@ function rsInfoText(info){
   if(info.rawDb < -46) t += 'It was very quiet ('+Math.round(info.rawDb)+' dB), so it has been lifted a lot. Next time sing closer to the phone. ';
   else if(info.rawDb < -36) t += 'It was a little quiet ('+Math.round(info.rawDb)+' dB) and has been lifted. ';
   if(info.rawPeakDb > -1) t += 'The mic was clipping on the loudest notes: move a little back next time. ';
-  if(info.hasBg && info.floorDb > -48) t += 'The tanpura or metronome you were hearing is reaching the mic (quiet parts at '+Math.round(info.floorDb)+' dB). Turn "Volume you hear" down a little, and keep the earphones away from the phone mic. ';
+  if(info.hasBg && info.floorDb > -48) t += 'The tanpura or metronome you were hearing is reaching the mic (quiet parts at '+Math.round(info.floorDb)+' dB). Turn "Volume you hear" down a little (or, with wired earphones, try Phone echo removal), and keep the earphones away from the phone mic. ';
   return t.trim();
 }
 async function rsRerender(){
@@ -23574,13 +23579,25 @@ async function rsRerender(){
       const r = await rsRender(rsState); if(!rsState) return;
       rsState.mix = r.buf; rsState.info = r.info; rsState.dirty = true;
       const blob = rsWavBlob(r.buf), wasPlaying = !$('#recPreviewAudio').paused, at = $('#recPreviewAudio').currentTime;
-      recBlob = blob; $('#recPreviewAudio').src = trackBlobUrl('recPreview', URL.createObjectURL(blob));
+      recBlob = blob; $('#recPreviewAudio').src = trackBlobUrl('recPreview', URL.createObjectURL(rsState.orig ? rsOrigBlob(rsState) : blob));   // the saved recording is always the mix; the original voice is only for listening
       if(at>0){ try{ $('#recPreviewAudio').currentTime = at; }catch(e){} } if(wasPlaying) $('#recPreviewAudio').play().catch(()=>{});
       $('#rsStatus').textContent = rsInfoText(r.info);
     }while(rsState && rsState.again);
   }catch(e){ logErr('studio mix', e); if($('#rsStatus')) $('#rsStatus').textContent = 'The mix could not be made: '+(e&&e.message||e); }
   finally{ rsBusy = false; }
 }
+// the voice exactly as the mic gave it (same loudness as the mix), so you can hear what the mixing and clearing did
+function rsOrigBlob(st){
+  if(!st.origBlob){ const b = new AudioBuffer({length:st.voice.length, numberOfChannels:1, sampleRate:st.sr}); b.copyToChannel(st.voice, 0); normalizePeakGain(b, 0.95); st.origBlob = rsWavBlob(b); }
+  return st.origBlob;
+}
+function rsOrigSwap(){
+  if(!rsState || !rsState.mix) return; rsState.orig = $('#rsOrig').checked;
+  const a = $('#recPreviewAudio'), wasPlaying = !a.paused, at = a.currentTime;
+  a.src = trackBlobUrl('recPreview', URL.createObjectURL(rsState.orig ? rsOrigBlob(rsState) : recBlob));
+  const back = ()=>{ try{ a.currentTime = at; }catch(e){} if(wasPlaying) a.play().catch(()=>{}); a.removeEventListener('loadedmetadata', back); }; a.addEventListener('loadedmetadata', back);
+}
+$('#rsOrig').addEventListener('change', rsOrigSwap);
 function rsSoon(){ clearTimeout(rsTimer); rsTimer = setTimeout(rsRerender, 350); }
 function rsSetFromSliders(){
   if(!rsState) return;
@@ -23730,7 +23747,8 @@ async function startRecording(){
   // together, not just losing noise cancellation. The checkbox is worded "wired" specifically
   // so a Bluetooth user leaves it unchecked and keeps the existing (still-necessary) behavior.
   const usingWiredHeadphones = $('#recHeadphonesToggle') ? $('#recHeadphonesToggle').checked : false;
-  const needsEchoCancellation = (wantMix || wantListen);   // earphones leak into the mic too, so the phone's echo removal is on whenever the tanpura or metronome plays
+  // wired earphones: the phone's echo removal is OFF unless you turn it on (it can make the voice on-and-off and thin); speaker or Bluetooth: always on while something plays
+  const needsEchoCancellation = (wantMix || wantListen) && (!usingWiredHeadphones || recEchoOn());
   try{
     const audioConstraints = {
       // echoCancellation is now ONLY switched on when the Tanpura mix is actually going to
@@ -24024,7 +24042,9 @@ function recFoldSummary(){
   });
 
   // earphones: re-evaluate the mute rows and the playing gains
-  $('#recHeadphonesToggle').addEventListener('change',()=>{ recSyncMetroUI(); if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); try{ if(typeof recMonitorGain!=='undefined' && recMonitorGain) recMonitorGain.gain.value=recEffectiveMonitorVol(); }catch(e){ dbgCatch('recFoldSummary', e); } });
+  $('#recEchoToggle').checked = (function(){ try{ return localStorage.getItem('raga.recEcho')==='1'; }catch(e){ return false; } })();
+  $('#recEchoToggle').addEventListener('change',()=>{ try{ localStorage.setItem('raga.recEcho', $('#recEchoToggle').checked ? '1' : '0'); }catch(e){} });
+  $('#recHeadphonesToggle').addEventListener('change',()=>{ recEchoSync();  recSyncMetroUI(); if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); try{ if(typeof recMonitorGain!=='undefined' && recMonitorGain) recMonitorGain.gain.value=recEffectiveMonitorVol(); }catch(e){ dbgCatch('recFoldSummary', e); } });
   $('#recMetroSyncFold').addEventListener('input',recFoldSummary); $('#recMetroSyncFold').addEventListener('change',recFoldSummary);
   recBpmShow(); recFoldSummary();
 })();
@@ -27552,7 +27572,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-15z';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16a';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn'), rrow = document.getElementById('appUpdReloadRow'), rbtn = document.getElementById('appUpdReload');
   if(!btn) return; num.textContent = RAGA_BUILD;

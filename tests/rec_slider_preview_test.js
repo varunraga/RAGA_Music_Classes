@@ -8,6 +8,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  await p.evaluate(()=>{ S.meta.tanpuraStudioLoops={}; $('#recTpScale').value='C'; $('#recTpTuning').value='pa';
   $('#recTanpuraToggle').checked=true; $('#recTanpuraToggle').dispatchEvent(new Event('change')); $('#recMetroToggle').checked=true; $('#recMetroToggle').dispatchEvent(new Event('change')); $('#recMetroBpm').value=120; $('#recTanpuraVol').value=70; $('#recMetroVol').value=75;
   recEnsureTpCtx(); window.__an=tpCtx.createAnalyser(); window.__an.fftSize=2048; const oc=AudioNode.prototype.connect; AudioNode.prototype.connect=function(d,...a){ if(d===tpCtx.destination && this!==window.__an) oc.call(this,window.__an); return oc.call(this,d,...a); };
+  window.__avg=async()=>{ let s=0; for(let i=0;i<40;i++){ const f=new Float32Array(2048); window.__an.getFloatTimeDomainData(f); let e=0; for(const x of f) e+=x*x; s+=e/2048; await new Promise(r=>setTimeout(r,40)); } return 10*Math.log10(Math.max(s/40,1e-12)); };
   window.__lvl=()=>{ const f=new Float32Array(2048); let s=0,c=0; for(let k=0;k<6;k++){ window.__an.getFloatTimeDomainData(f); for(const x of f){ s+=x*x; c++; } } return 10*Math.log10(Math.max(s/c,1e-12)); }; });
  ok(await p.evaluate(()=>!document.querySelector('#rsDuckRow')),'the "keep the tanpura out of the way" switch is gone');
  // a program setting the value does not make a sound
@@ -15,10 +16,10 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  ok(await p.evaluate(()=>window.__lvl())<-90,'setting the slider by code is silent');
  // the user moves the tanpura slider
  await p.evaluate(()=>{ $('#recTanpuraVol').value=70; }); await p.focus('#recTanpuraVol'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(1800);
- const v71=await p.evaluate(()=>({v:+$('#recTanpuraVol').value,l:window.__lvl()})); console.log(JSON.stringify(v71));
+ const v71=await p.evaluate(async()=>({v:+$('#recTanpuraVol').value,l:await window.__avg()})); console.log(JSON.stringify(v71));
  ok(v71.l>-45 && v71.l<-22,'tanpura plays while moving the slider ('+v71.l.toFixed(1)+' dB, level it will have in the recording)');
- for(let i=0;i<30;i++) await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(1200);
- const v41=await p.evaluate(()=>({v:+$('#recTanpuraVol').value,l:window.__lvl()})); console.log(JSON.stringify(v41));
+ for(let i=0;i<30;i++) await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(300);
+ const v41=await p.evaluate(async()=>({v:+$('#recTanpuraVol').value,l:await window.__avg()})); console.log(JSON.stringify(v41));
  const drop=v71.l-v41.l; ok(drop>9 && drop<15,'moving the slider down 30 steps makes it about 12 dB quieter ('+drop.toFixed(1)+')');
  await p.waitForTimeout(3300); ok(await p.evaluate(()=>window.__lvl())<-90,'it stops by itself a moment after you let go');
  // metronome: ticks heard
