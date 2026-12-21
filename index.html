@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16f -->
+<!-- Build: 2027-01-16g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2740,6 +2740,11 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   label.rg-row:has(input:checked){border-color:var(--gold);background:var(--gold-bg-subtle)}
   .rg-row input{width:18px;height:18px;accent-color:var(--gold);flex:0 0 auto}
   .rg-play{width:30px;height:30px;border-radius:50%;border:none;background:var(--gold);color:var(--on-gold);font-size:.72rem;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;letter-spacing:-2px}
+  details.rg-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}
+  details.rg-fold>summary::-webkit-details-marker{display:none}
+  details.rg-fold .rg-chev{color:var(--muted);transition:transform .15s}
+  details.rg-fold[open] .rg-chev{transform:rotate(180deg)}
+  details.rg-fold>summary .rg-at{flex:1;min-width:0}
   .rg-play.on{background:var(--ink);color:var(--card)}
   [data-theme="dark"] .rg-play.on{color:var(--card)}
   .rg-row .rg-seek input{flex:1 1 auto;width:auto;min-width:0;height:28px;accent-color:var(--gold)}
@@ -14161,6 +14166,9 @@ $('#m-raga-site').addEventListener('click',e=>{
     renderAll(); keep(renderRsPanel); toast('Updated '+list.length+' class'+(list.length===1?'':'es'));
   }
 });
+// A newer version of the app is ready (found by the automatic check or already downloaded): shown as a Heads Up card until you update.
+function updReady(){ return window.__updReady || null; }
+function updChanged(){ try{ renderHeadsUpBtn(); refreshHeadsUpIfOpen(); huAutoSoon(800); }catch(e){ dbgCatch('updChanged', e); } try{ if(window.__updSync) window.__updSync(); }catch(_){} }
 function reminderState(){
   const t=reminderList(TODAY), tm=reminderList(TOMORROW);
   const un=unupdatedClasses();
@@ -14176,7 +14184,7 @@ function reminderState(){
 function renderHeadsUpBtn(){
   const b=$('#headsUpCount'); if(!b) return;
   const r=reminderState();
-  const n=(syncAlerts().length?1:0)+(r.un.length?1:0)+(r.inr.length?1:0)+(r.bOver?1:0)+(r.needCount?1:0)+((r.matP.overdue||r.matP.today)?1:0)+((r.rsTodo.length||r.rsNo.length)?1:0);
+  const n=(syncAlerts().length?1:0)+(r.un.length?1:0)+(r.inr.length?1:0)+(r.bOver?1:0)+(r.needCount?1:0)+((r.matP.overdue||r.matP.today)?1:0)+((r.rsTodo.length||r.rsNo.length)?1:0)+(updReady()?1:0);
   b.style.display = n ? '' : 'none';
   b.textContent = n;
 }
@@ -14229,7 +14237,7 @@ function hmOpen(btn){
 function fillReminder(manual){
   try{ const q = $('#remQuiet'); if(q){ const pend = huKeys().some(k=>!k.startsWith('day:')); q.style.display = pend && huQuietDay()!==TODAY ? '' : 'none'; } }catch(e){}
   const {t,tm,un,inr,bOver,needCount,needUrgent,matP,rsTodo,rsNo} = reminderState();
-  const nothing = !syncAlerts().length && !earlyClasses().length && !t.length && !tm.length && !bOver && !needCount && !matP.today && !matP.overdue && !un.length && !inr.length && !rsTodo.length && !rsNo.length;
+  const nothing = !updReady() && !syncAlerts().length && !earlyClasses().length && !t.length && !tm.length && !bOver && !needCount && !matP.today && !matP.overdue && !un.length && !inr.length && !rsTodo.length && !rsNo.length;
   if(nothing && !manual) return false;
   $('#remSub').textContent = fmtDFull(TODAY);
   const item = c => '<div class="rem-item rem-cls"><span class="t">'+fmtTime12(c.time)+'</span>'+
@@ -14242,6 +14250,7 @@ function fillReminder(manual){
   if(manual && !un.length && !inr.length && !bOver && !needCount && !matP.today && !matP.overdue && !rsTodo.length && !rsNo.length)
     html += '<div class="rem-item" style="border-color:var(--green)"><span class="t i">&#10003;</span><span><b>All clear</b> \u2014 nothing pending right now.</span></div>';
   // Order: what is happening soonest first, then housekeeping, then website scheduling, then the occasional extras.
+  if(updReady()) html += remHead('App update','var(--gold)')+'<div class="rem-list"><div class="rem-item" style="border-color:var(--gold)"><span class="t i">&#8635;</span><span><b>A new version of the app is ready</b><br><span class="muted" style="font-size:.82rem">Finish what you are doing first. Updating restarts the app.</span></span><span style="margin-left:auto"><button type="button" class="db-btn hot" id="remUpdNow">Update now</button></span></div></div>';
   if(syncAlerts().length) html += remHead('Sync needs attention','var(--red)')+'<div class="rem-list">'+syncAlertsHTML()+'</div>';
   if(earlyClasses().length) html += earlyCardHTML(true);
   html += remHead('Today\u2019s classes \u2014 '+t.length,'var(--green)');
@@ -20190,6 +20199,7 @@ $('#libActNewNot').addEventListener('click', ()=>{ if(libActiveKind()!=='recordi
 function huKeys(){
   const r = reminderState(), k = ['day:'+TODAY];
   try{ syncAlerts().forEach(a=>k.push('sync:'+a.k)); }catch(e){ dbgCatch('huKeys', e); }
+  try{ if(updReady()) k.push('upd:'+updReady().id); }catch(e){ dbgCatch('huKeys', e); }
   try{ earlyClasses().forEach(c=>k.push('early:'+c.cid)); }catch(e){ dbgCatch('huKeys', e); }
   r.un.forEach(c=>k.push('un:'+c.cid));
   r.inr.forEach(c=>k.push('inr:'+c.cid));
@@ -20221,6 +20231,7 @@ function huAutoCheck(startup){
 }
 setInterval(()=>huAutoCheck(false), 3*60*1000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) huAutoSoon(1500); });
+document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#remUpdNow')){ try{ window.__updApplyNow(); }catch(err){ dbgCatch('remUpdNow', err); } } });
 $('#remQuiet').addEventListener('click', ()=>{ const o = huState(); o.last = Date.now(); huSave(o); S.meta.huQuiet = {day:TODAY, at:Date.now()}; S.meta.updatedAt = Date.now(); persist(); huReturn = false; huPill(false); closeModal('m-reminder'); toast('Heads Up stays quiet today — anything new will still show'); });
 
 
@@ -20693,6 +20704,8 @@ function huAfterClose(){
 document.getElementById('huPill').addEventListener('click', ()=>{ huReturn = false; huPill(false); maybeShowReminder(true); });
 
 /* ---- recordings grouped by album, with descriptions and a play button ---- */
+const rgOpenAlb = new Set();
+document.addEventListener('toggle', e=>{ const d = e.target; if(d && d.classList && d.classList.contains('rg-fold')){ if(d.open) rgOpenAlb.add(d.dataset.rgalb); else rgOpenAlb.delete(d.dataset.rgalb); } }, true);
 function recGroupHTML(recs, o){
   o = o || {};
   const row = r=>{
@@ -20717,6 +20730,10 @@ function recGroupHTML(recs, o){
   const keys = [...groups.keys()].sort((x,y)=>(x?0:1)-(y?0:1) || ((groups.get(x).a||{}).name||'').localeCompare((groups.get(y).a||{}).name||''));
   return keys.map(k=>{ const g = groups.get(k), allOn = o.check && g.recs.every(o.check);
     if(o.albMin && !g.a) return '<div class="rg-list">'+g.recs.map(row).join('')+'</div>';
+    if(o.albMin){   // class pop-up: the album shows as a closed card (name, description, count); tap it to see the recordings
+      const cnt = o.ofTotal && albTotal(k)>g.recs.length ? g.recs.length+' of '+albTotal(k)+' linked' : g.recs.length+' recording'+(g.recs.length===1?'':'s');
+      return '<details class="rg-alb rg-fold" data-rgalb="'+esc(k)+'"'+(rgOpenAlb.has(k)?' open':'')+'><summary class="rg-ah"><span class="rg-at"><b>&#128193; '+esc(g.a.name)+'</b>'+(g.a.description ? '<small>'+esc(g.a.description)+'</small>' : '')+'</span><span class="rg-n">'+cnt+'</span><span class="rg-chev" aria-hidden="true">&#9662;</span></summary><div class="rg-list">'+g.recs.map(row).join('')+'</div></details>';
+    }
     return '<div class="rg-alb"><div class="rg-ah">'+(o.check ? '<label class="rg-all" title="Tick or untick every recording in this group"><input type="checkbox" data-smalb="'+(o.grp ? o.grp+'|' : '')+(k||'-')+'"'+(allOn?' checked':'')+'> All</label>' : '')+
       '<span class="rg-at"><b>'+(g.a ? '&#128193; '+esc(g.a.name) : 'Not in an album')+'</b>'+(g.a && g.a.description ? '<small>'+esc(g.a.description)+'</small>' : '')+'</span><span class="rg-n">'+(o.ofTotal && g.a && albTotal(k)>g.recs.length ? g.recs.length+' of '+albTotal(k)+' linked' : g.recs.length)+'</span></div>'+
       '<div class="rg-list">'+g.recs.map(row).join('')+'</div></div>'; }).join('');
@@ -27858,7 +27875,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16f';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16g';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
@@ -27866,6 +27883,33 @@ const RAGA_BUILD = '2027-01-16f';   // keep in step with the Build comment on li
   let mode = 'check', worker = null;   // 'check' = look for a new version; 'apply' = a new version is found, the button installs it
   const LABEL = 'Check for updates';
   const toApply = (w, text)=>{ mode = 'apply'; worker = w || null; btn.textContent = 'Update now'; btn.classList.add('hot'); say(text); };
+  const READY_TXT = 'A new version is ready. Updating restarts the app, so finish what you are doing first.';
+  // the automatic check (and the top bar) found a new version: remember it for Heads Up, and let this button install it
+  window.__updFound = (w, id)=>{ const was = window.__updReady; window.__updReady = {id: id || (w ? 'w' : 's'), worker: w || null}; if(!was || was.id!==window.__updReady.id) updChanged(); };
+  window.__updSync = ()=>{ const u = window.__updReady; if(u && mode==='check') toApply(u.worker, READY_TXT); };
+  window.__updApplyNow = ()=>{ const u = window.__updReady; if(!u) return false;
+    const dbm = [document.getElementById('m-data-backup'), document.getElementById('m-reminder')].filter(m=>m && m.classList.contains('open')); dbm.forEach(m=>m.classList.remove('open'));
+    let busy = false; try{ busy = typeof userBusy==='function' && userBusy(); }finally{ dbm.forEach(m=>m.classList.add('open')); }
+    if(busy && !confirm('Something is playing or open. Updating will stop it. Update now?')) return false;
+    const bar = document.getElementById('pwaUpdateBar'); if(bar){ bar.style.display = 'none'; try{ updateDaybarStacking(); }catch(e){} }
+    if(u.worker){ window.__pwaUpdateAsked = true; u.worker.postMessage({type:'SKIP_WAITING'}); } else location.reload();
+    return true; };
+  // quiet check: same two looks as the button, but says nothing unless something new is found
+  let lastAuto = 0;
+  window.__updAutoCheck = async (force)=>{
+    if(!force && Date.now()-lastAuto < 10*60*1000) return; lastAuto = Date.now();
+    if(window.__updReady || navigator.onLine===false) return;
+    try{
+      let latest = '';
+      try{ const r = await fetch('index.html', {cache:'reload'}); const t = (await r.text()).slice(0, 600); const m = t.match(/Build:\s*([0-9A-Za-z\-]+)/); latest = m ? m[1] : ''; }catch(e){}
+      const reg = window.__pwaReg || (('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null);
+      if(reg){ try{ await reg.update(); }catch(e){} if(reg.installing){ await new Promise(res=>{ const w = reg.installing, done = ()=>res(); w.addEventListener('statechange', ()=>{ if(w.state==='installed' || w.state==='redundant' || w.state==='activated') done(); }); setTimeout(done, 20000); }); } }
+      if(reg && reg.waiting && navigator.serviceWorker.controller){ window.__updFound(reg.waiting, 'w:'+(latest||'')); return; }
+      if(latest && latest!==RAGA_BUILD) window.__updFound(null, 's:'+latest);
+    }catch(e){ dbgCatch('updAutoCheck', e); }
+  };
+  setInterval(()=>window.__updAutoCheck(true), 30*60*1000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) window.__updAutoCheck(false); });
   const toCheck = ()=>{ mode = 'check'; worker = null; btn.textContent = LABEL; btn.classList.remove('hot'); };
   async function check(){
     btn.disabled = true; say('Checking\u2026');
@@ -27879,14 +27923,15 @@ const RAGA_BUILD = '2027-01-16f';   // keep in step with the Build comment on li
       if(reg && !waiting){ try{ await reg.update(); }catch(e){ dbgCatch('appUpdBtn', e); }
         if(reg.installing){ await new Promise(res=>{ const w = reg.installing, done = ()=>res(); w.addEventListener('statechange', ()=>{ if(w.state==='installed' || w.state==='redundant' || w.state==='activated') done(); }); setTimeout(done, 20000); }); }
         waiting = !!(reg.waiting && navigator.serviceWorker.controller); }
-      if(waiting){ toApply(reg.waiting, 'A new version is ready. Updating restarts the app, so finish what you are doing first.'); return; }
-      if(latest && latest!==RAGA_BUILD){ toApply(null, 'Version '+latest+' is available (you have '+RAGA_BUILD+'). Updating restarts the app, so finish what you are doing first.'); return; }
+      if(waiting){ window.__updFound(reg.waiting, 'w:'+(latest||'')); toApply(reg.waiting, 'A new version is ready. Updating restarts the app, so finish what you are doing first.'); return; }
+      if(latest && latest!==RAGA_BUILD){ window.__updFound(null, 's:'+latest); toApply(null, 'Version '+latest+' is available (you have '+RAGA_BUILD+'). Updating restarts the app, so finish what you are doing first.'); return; }
       say(latest ? 'You have the latest version.' : 'No newer version was found.');
     }catch(e){ say('Could not check for updates. Try again in a moment.'); dbgCatch('appUpdBtn', e); }
     finally{ btn.disabled = false; }
   }
   btn.addEventListener('click', ()=>{
     if(mode==='apply'){
+      if(window.__updReady){ window.__updApplyNow(); return; }
       // this screen being open does not count as busy; playing, recording or another open screen does
       const dbm = document.getElementById('m-data-backup'), was = dbm && dbm.classList.contains('open'); if(was) dbm.classList.remove('open');
       let busy = false; try{ busy = typeof userBusy==='function' && userBusy(); }finally{ if(was) dbm.classList.add('open'); }
@@ -27898,8 +27943,6 @@ const RAGA_BUILD = '2027-01-16f';   // keep in step with the Build comment on li
     }
     check();
   });
-  // the top bar may already be showing from a background find: then this button installs it too
-  document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#lnkDataBackup')){ try{ const bar = document.getElementById('pwaUpdateBar'), reg = window.__pwaReg; if(bar && bar.style.display!=='none' && reg && reg.waiting && mode==='check') toApply(reg.waiting, 'A new version is ready. Updating restarts the app, so finish what you are doing first.'); }catch(_){} } });
 })();
 /* When may a new version be applied without asking? Only in the first seconds after the app opens, before anything was touched, with nothing playing or open, and not twice in a minute. */
 window.__userTouched = false;
@@ -27922,6 +27965,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
         if(!bar || !worker) return;
         bar.style.display = 'flex';
         updateDaybarStacking();
+        try{ window.__updFound(worker, 'w'); }catch(e){}
         document.getElementById('pwaUpdateBtn').onclick = () => {
           window.__pwaUpdateAsked = true; worker.postMessage({type:'SKIP_WAITING'});
           bar.style.display = 'none';
@@ -27954,6 +27998,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
         if(!bar) return;
         bar.style.display = 'flex';
         updateDaybarStacking();
+        try{ window.__updFound(null, 'c'); }catch(e){}
         document.getElementById('pwaUpdateBtn').onclick = () => {
           bar.style.display = 'none';
           window.location.reload(); // the new content is already cached — a plain reload picks it up

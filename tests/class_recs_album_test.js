@@ -19,7 +19,11 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  ok(info.heads.some(h=>/Test album A/.test(h) && /3 of 4 linked/.test(h) && /Slow and fast/.test(h)),'album A with 3 linked shows one album card: name, description, "3 of 4 linked"');
  ok(!info.heads.some(h=>/Test album B/.test(h) && info.heads.indexOf(h)===0),'a lone recording from album B is not given an album card in the "from this class" list');
  ok(info.rows.includes('Rec b1') && info.rows.includes('Rec c1'),'single recordings stay as plain rows');
- await p.evaluate(()=>{ document.querySelector('#cRecs details').open=true; document.querySelector('#cRecs').scrollIntoView(); });
+ ok(await p.evaluate(()=>[...document.querySelectorAll('#cRecs details.rg-fold')].every(d=>!d.open)),'album cards are closed by default (name, description, count only)');
+ await p.evaluate(()=>{ document.querySelector('#cRecs').scrollIntoView(); }); await p.screenshot({path:'/tmp/mx/crecs0.png'});
+ await p.click('#cRecs details.rg-fold summary'); await p.waitForTimeout(200);
+ ok(await p.evaluate(()=>document.querySelector('#cRecs details.rg-fold').open),'tapping the album card opens it to show its recordings');
+ await p.evaluate(()=>{ document.querySelector('#cRecs details:not(.rg-fold)').open=true; });
  await p.screenshot({path:'/tmp/mx/crecs.png'});
  await p.click('#cRecViaAttach'); await p.waitForTimeout(400);
  const pk=await p.evaluate(()=>[...document.querySelectorAll('#pkList .pk-item b')].map(e=>e.textContent));
