@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15q -->
+<!-- Build: 2027-01-15r -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -7258,7 +7258,7 @@ function closeModal(id, fromPop){
   modalOpenCount = document.querySelectorAll('.modal-backdrop.open').length;
   if(id!=='m-reminder') huAfterClose();
   if(modalOpenCount===0) huAutoSoon(900);
-  if(syncHeld && typeof formOpen==='function' && !formOpen()){ syncHeld=false; setTimeout(()=>{ try{ syncNow(true); }catch(e){ logErr('sync after closing a pop-up',e); } }, 400); }
+  if(syncHeld && typeof formOpen==='function' && !formOpen() && !userBusy()){ syncHeld=false; setTimeout(()=>{ try{ syncNow(true); }catch(e){ logErr('sync after closing a pop-up',e); } }, 400); }
   if(modalOpenCount===0){
     document.body.classList.remove('modal-lock');
     document.body.style.top = '';
@@ -16060,7 +16060,7 @@ async function pushToDrive(){
     // 1. bring in whatever the other devices saved
     const srcs=changedSources(list);
     if(srcs.length){
-      if(formOpen()){ if(!syncHeld) syncLog('Changes from another device are waiting until you close the form'); syncHeld=true; setDriveStatus('Waiting — finish the form you are editing, then it syncs'); }
+      if(formOpen() || userBusy()){ if(!syncHeld) syncLog('Changes from another device are waiting until you finish what you are doing'); syncHeld=true; setDriveStatus('Waiting — finish what you are doing, then it syncs'); }
       else{
         setDriveStatus('Syncing…');
         const canons=[], before=hashStr(syncJSON()), pre=JSON.stringify(S);
@@ -16147,6 +16147,17 @@ function driveCopyUsable(remote){
    itself, a safety copy of this device is kept first, and anything only this device has is uploaded to its own file. */
 var pullBusy=false, mergeBusy=false, syncHeld=false, lastPullAt=0;
 function formOpen(){ return Array.from(document.querySelectorAll('.modal-backdrop.open')).some(m=>FORM_MODALS.has(m.id)); }
+// True while you are in the middle of something that the screen redraw after a sync would cut off: a tanpura or tala playing, a recording being made or played, any pop-up or viewer (a PDF, a form), the tala play view.
+function userBusy(){
+  try{
+    if((typeof tpPlaying!=='undefined' && tpPlaying) || (typeof talaPlaying!=='undefined' && talaPlaying)) return true;
+    if(typeof recIsActive==='function' && recIsActive()) return true;
+    if(document.querySelector('.modal-backdrop.open')) return true;
+    const pv = document.getElementById('talaPv'); if(pv && pv.classList.contains('open')) return true;
+    for(const m of document.querySelectorAll('audio,video')) if(!m.paused && !m.ended) return true;
+  }catch(e){ dbgCatch('userBusy', e); }
+  return false;
+}
 // True when no sync step is half-done: alerts (Heads Up, "not updated") wait for this so they never speak from old data.
 function syncSettled(){ return !(initialSyncBusy || driveBusy || pullBusy || mergeBusy || syncHeld); }
 function afterRemoteChange(){
@@ -16227,9 +16238,9 @@ async function syncNowManual(){
   if(navigator.onLine===false){ toast('You are offline \u2014 it will sync when you are back online'); return; }
   clearTimeout(syncTimer);
   if(driveBusy || initialSyncBusy){ toast('A sync is already running \u2014 it will check again when it finishes'); pushToDrive(); return; }
-  const formWasOpen = typeof formOpen==='function' && formOpen();
+  const formWasOpen = (typeof formOpen==='function' && formOpen()) || userBusy();
   await pushToDrive();
-  if(syncHeld || formWasOpen){ toast('Close the open form, then changes from other devices will come in'); return; }
+  if(syncHeld || formWasOpen){ toast('Finish what you are doing, then changes from other devices will come in'); return; }
   const t=(typeof driveStatusTxt==='string'?driveStatusTxt:'')||'';
   if(/^Synced/.test(t)) toast('Synced just now'); else if(/error|Offline|decision/i.test(t)) toast('Sync did not finish \u2014 see the Drive status'); }
 $('#btnDrive').addEventListener('click',()=>{
@@ -16388,6 +16399,7 @@ function checkDayRollover(){
   if(dstr(new Date())!==TODAY){ $('#dayRollBar').style.display='flex'; updateDaybarStacking(); }
 }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ try{ if(gToken && !tpPlaying && !talaPlaying && navigator.onLine!==false){ clearTimeout(_noticeT); scheduleSync(); if(syncPending){ clearTimeout(syncTimer); pushToDrive(); } } }catch(e){ dbgCatch('checkDayRollover', e); } } });
+setInterval(()=>{ try{ if(syncHeld && !driveBusy && !userBusy() && gToken && navigator.onLine!==false){ syncHeld=false; syncNow(true); } }catch(e){ dbgCatch('syncHeld idle retry', e); } }, 4000);   // changes held back while you were busy come in once you are not
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkDayRollover(); if(gToken && navigator.onLine!==false && typeof syncNow==='function') syncNow(false); if(tpPlaying && tpCtx && tpCtx.state==='suspended') tpCtx.resume(); if(talaPlaying && talaCtx && talaCtx.state==='suspended') talaCtx.resume(); } });
 setInterval(checkDayRollover, 5*60*1000);
 $('#dayRollRefresh').addEventListener('click',()=>location.reload());
@@ -20964,14 +20976,24 @@ function smFolderRender(){
 function smExpectName(it){ const rec = smRecAll()[it.key]; let n = smNames.get(it.key) || (rec && rec.name) || (it.kind==='not' && it.obj.pdfName ? smSafe(it.obj.pdfName) : null);
   if(n && it.kind==='rec' && n.indexOf('/')<0){ const sub = recSubdir(it.obj); if(sub) n = sub+'/'+n; }
   return n; }
+function smGuessNames(it){
+  let exts, base;
+  if(it.kind==='rec'){ exts = ['mp3','m4a','webm','wav','ogg','mp4','aac']; const sub = recSubdir(it.obj); base = e=>(sub ? sub+'/' : '')+recDlName(it.obj, e); }
+  else { exts = ['pdf','png','jpg']; base = e=>smSafe((it.obj && it.obj.title) || 'notation')+'.'+e; }
+  return exts.map(base);
+}
 function smFolderScanSoon(){ clearTimeout(smScanT); smScanT = setTimeout(smFolderScan, 120); }
 // look for each file in the folder by name; a file counts as downloaded only if it is really there
 async function smFolderScan(setTicks){
   if(!smFolderActive()){ smFolderInfo = new Map(); return; }
   const info = new Map();
   for(const it of smItems){
-    const name = smExpectName(it); if(!name || it.off){ continue; }
-    try{ const f = await (await smHandleAt(name,false)).getFile(); info.set(it.key, {size:f.size, mtime:f.lastModified, name}); }catch(_){ /* not in the folder */ }
+    if(it.off) continue;
+    const known = smExpectName(it);
+    // a file that was never opened in this send has no known name yet (its type is only known once it is fetched): look for each likely name, so the "Downloaded" note shows at once
+    for(const name of (known ? [known] : smGuessNames(it))){
+      try{ const f = await (await smHandleAt(name,false)).getFile(); info.set(it.key, {size:f.size, mtime:f.lastModified, name}); if(!known) smNames.set(it.key, name.split('/').pop()); break; }catch(_){ /* not in the folder */ }
+    }
   }
   smFolderInfo = info;
   // starting ticks follow what is really in the folder; later checks never undo a tick you made
@@ -27429,7 +27451,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
         bar.style.display = 'flex';
         updateDaybarStacking();
         document.getElementById('pwaUpdateBtn').onclick = () => {
-          worker.postMessage({type:'SKIP_WAITING'});
+          window.__pwaUpdateAsked = true; worker.postMessage({type:'SKIP_WAITING'});
           bar.style.display = 'none';
           updateDaybarStacking();
         };
@@ -27465,7 +27487,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     // waiting worker to take over) — this fires once that handover completes.
     let pwaRefreshed = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if(pwaRefreshed) return;
+      if(pwaRefreshed || !window.__pwaUpdateAsked) return;   // never restart the app by itself while you are in the middle of something
       pwaRefreshed = true;
       window.location.reload();
     });

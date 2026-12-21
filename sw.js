@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raga-v20261221b';
+const CACHE_NAME = 'raga-v20261221c';
 // the tala hand pictures (img/hand/): clap, finger, wave and palm frames
 const HAND_FRAMES = [];
 (function(){
@@ -71,9 +71,11 @@ self.addEventListener('install', event => {
       if (failed.length) {
         console.warn('Service worker: ' + failed.length + ' of ' + PRECACHE_URLS.length + ' precache resource(s) failed — continuing anyway, they\'ll be cached on first successful fetch instead');
       }
-    }).then(() => self.skipWaiting())
-  );
+    })
+  );   // a new version waits until you tap "Update now" in the app: it never takes over (and restarts the app) by itself
 });
+
+self.addEventListener('message', event => { if(event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
