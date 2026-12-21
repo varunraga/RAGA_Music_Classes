@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16d -->
+<!-- Build: 2027-01-16e -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -4875,7 +4875,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <div class="db-row"><div class="db-t"><b>Download folder</b><span id="dlfInfo"></span></div><span id="dlfBtns" class="db-links" style="flex-wrap:wrap;justify-content:flex-end"></span></div>
       </div>
       <div class="db-row"><div class="db-t"><b>Version <span id="appVerNum"></span></b><span id="appUpdMsg">Check whether a newer version is ready.</span></div><button type="button" class="db-btn" id="appUpdBtn">Check for updates</button></div>
-      <div class="db-row" id="appUpdReloadRow" style="display:none"><div class="db-t"><b>A newer version is available</b><span>Reloading restarts the app, so finish what you are doing first.</span></div><button type="button" class="db-btn hot" id="appUpdReload">Reload now</button></div>
       <div class="db-row"><div class="db-t"><b>Help and voice commands</b><span>What you can say to the mic, and where things are.</span></div><button type="button" class="db-btn" id="dbHelpBtn">Open</button></div>
     </div>
 
@@ -27850,13 +27849,17 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16d';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16e';   // keep in step with the Build comment on line 2
 (function(){
-  const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn'), rrow = document.getElementById('appUpdReloadRow'), rbtn = document.getElementById('appUpdReload');
+  const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
   const say = t=>{ msg.textContent = t; };
-  btn.addEventListener('click', async()=>{
-    btn.disabled = true; rrow.style.display = 'none'; say('Checking…');
+  let mode = 'check', worker = null;   // 'check' = look for a new version; 'apply' = a new version is found, the button installs it
+  const LABEL = 'Check for updates';
+  const toApply = (w, text)=>{ mode = 'apply'; worker = w || null; btn.textContent = 'Update now'; btn.classList.add('hot'); say(text); };
+  const toCheck = ()=>{ mode = 'check'; worker = null; btn.textContent = LABEL; btn.classList.remove('hot'); };
+  async function check(){
+    btn.disabled = true; say('Checking\u2026');
     try{
       if(navigator.onLine===false){ say('You are offline. Connect to the internet and try again.'); return; }
       // 1. the app files on the server: is the newest page different from the one running now?
@@ -27867,13 +27870,27 @@ const RAGA_BUILD = '2027-01-16d';   // keep in step with the Build comment on li
       if(reg && !waiting){ try{ await reg.update(); }catch(e){ dbgCatch('appUpdBtn', e); }
         if(reg.installing){ await new Promise(res=>{ const w = reg.installing, done = ()=>res(); w.addEventListener('statechange', ()=>{ if(w.state==='installed' || w.state==='redundant' || w.state==='activated') done(); }); setTimeout(done, 20000); }); }
         waiting = !!(reg.waiting && navigator.serviceWorker.controller); }
-      if(waiting){ if(window.__pwaOffer) window.__pwaOffer(reg.waiting); say('A new version is ready. Tap Update now in the bar at the top of the screen.'); return; }
-      if(latest && latest!==RAGA_BUILD){ say('Version '+latest+' is available (you have '+RAGA_BUILD+').'); rrow.style.display = ''; return; }
+      if(waiting){ toApply(reg.waiting, 'A new version is ready. Updating restarts the app, so finish what you are doing first.'); return; }
+      if(latest && latest!==RAGA_BUILD){ toApply(null, 'Version '+latest+' is available (you have '+RAGA_BUILD+'). Updating restarts the app, so finish what you are doing first.'); return; }
       say(latest ? 'You have the latest version.' : 'No newer version was found.');
     }catch(e){ say('Could not check for updates. Try again in a moment.'); dbgCatch('appUpdBtn', e); }
     finally{ btn.disabled = false; }
+  }
+  btn.addEventListener('click', ()=>{
+    if(mode==='apply'){
+      // this screen being open does not count as busy; playing, recording or another open screen does
+      const dbm = document.getElementById('m-data-backup'), was = dbm && dbm.classList.contains('open'); if(was) dbm.classList.remove('open');
+      let busy = false; try{ busy = typeof userBusy==='function' && userBusy(); }finally{ if(was) dbm.classList.add('open'); }
+      if(busy && !confirm('Something is playing or open. Updating will stop it. Update now?')) return;
+      const bar = document.getElementById('pwaUpdateBar'); if(bar){ bar.style.display = 'none'; try{ updateDaybarStacking(); }catch(e){} }
+      if(worker){ window.__pwaUpdateAsked = true; worker.postMessage({type:'SKIP_WAITING'}); }   // the page reloads itself once the new version takes over
+      else location.reload();
+      return;
+    }
+    check();
   });
-  rbtn.addEventListener('click', ()=>{ if(typeof userBusy==='function' && userBusy() && !confirm('Something is playing or open. Reloading will stop it. Reload now?')) return; location.reload(); });
+  // the top bar may already be showing from a background find: then this button installs it too
+  document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#lnkDataBackup')){ try{ const bar = document.getElementById('pwaUpdateBar'), reg = window.__pwaReg; if(bar && bar.style.display!=='none' && reg && reg.waiting && mode==='check') toApply(reg.waiting, 'A new version is ready. Updating restarts the app, so finish what you are doing first.'); }catch(_){} } });
 })();
 /* When may a new version be applied without asking? Only in the first seconds after the app opens, before anything was touched, with nothing playing or open, and not twice in a minute. */
 window.__userTouched = false;
