@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15t -->
+<!-- Build: 2027-01-15u -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -4797,6 +4797,10 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <a href="#" class="db-row db-go" id="lnkRecentlyDeleted"><div class="db-t"><b>Recently deleted</b><span>Recordings, notations and tala videos from the last 30 days.</span></div><i>&rsaquo;</i></a>
     <a href="#" class="db-row db-go" id="lnkSnapshots"><div class="db-t"><b>Snapshots</b><span>Daily save points on Google Drive. Roll back to an earlier day.</span></div><i>&rsaquo;</i></a>
     <a href="#" class="db-row db-go" id="lnkSyncInfo2"><div class="db-t"><b>Sync details</b><span>When this device last synced, what is waiting, the sync log, and how to undo a sync.</span></div><i>&rsaquo;</i></a>
+
+    <div class="db-sec">This app</div>
+    <div class="db-row"><div class="db-t"><b>Version <span id="appVerNum"></span></b><span id="appUpdMsg">Check whether a newer version is ready.</span></div><button type="button" class="btn small" id="appUpdBtn">Check for updates</button></div>
+    <div class="db-row" id="appUpdReloadRow" style="display:none"><div class="db-t"><b>A newer version is available</b><span>Reloading restarts the app, so finish what you are doing first.</span></div><button type="button" class="btn small gold" id="appUpdReload">Reload now</button></div>
 
     <div id="driveAccountRow" style="display:none">
       <div class="db-sec">Google Drive</div>
@@ -27481,6 +27485,32 @@ updateOfflineBar();
 })();
 </script>
 <script>
+/* App version and "Check for updates" (Data & Backup) */
+const RAGA_BUILD = '2027-01-15u';   // keep in step with the Build comment on line 2
+(function(){
+  const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn'), rrow = document.getElementById('appUpdReloadRow'), rbtn = document.getElementById('appUpdReload');
+  if(!btn) return; num.textContent = RAGA_BUILD;
+  const say = t=>{ msg.textContent = t; };
+  btn.addEventListener('click', async()=>{
+    btn.disabled = true; rrow.style.display = 'none'; say('Checking…');
+    try{
+      if(navigator.onLine===false){ say('You are offline. Connect to the internet and try again.'); return; }
+      // 1. the app files on the server: is the newest page different from the one running now?
+      let latest = '';
+      try{ const r = await fetch('index.html', {cache:'reload'}); const t = (await r.text()).slice(0, 600); const m = t.match(/Build:\s*([0-9A-Za-z\-]+)/); latest = m ? m[1] : ''; }catch(e){ dbgCatch('appUpdBtn', e); }
+      // 2. the installed copy of the app on this phone
+      let reg = window.__pwaReg || (('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null), waiting = !!(reg && reg.waiting && navigator.serviceWorker.controller);
+      if(reg && !waiting){ try{ await reg.update(); }catch(e){ dbgCatch('appUpdBtn', e); }
+        if(reg.installing){ await new Promise(res=>{ const w = reg.installing, done = ()=>res(); w.addEventListener('statechange', ()=>{ if(w.state==='installed' || w.state==='redundant' || w.state==='activated') done(); }); setTimeout(done, 20000); }); }
+        waiting = !!(reg.waiting && navigator.serviceWorker.controller); }
+      if(waiting){ if(window.__pwaOffer) window.__pwaOffer(reg.waiting); say('A new version is ready. Tap Update now in the bar at the top of the screen.'); return; }
+      if(latest && latest!==RAGA_BUILD){ say('Version '+latest+' is available (you have '+RAGA_BUILD+').'); rrow.style.display = ''; return; }
+      say(latest ? 'You have the latest version.' : 'No newer version was found.');
+    }catch(e){ say('Could not check for updates. Try again in a moment.'); dbgCatch('appUpdBtn', e); }
+    finally{ btn.disabled = false; }
+  });
+  rbtn.addEventListener('click', ()=>{ if(typeof userBusy==='function' && userBusy() && !confirm('Something is playing or open. Reloading will stop it. Reload now?')) return; location.reload(); });
+})();
 /* PWA: register the service worker, and PROMPT (never silently force) when a new version is ready */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => {
@@ -27496,6 +27526,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
           updateDaybarStacking();
         };
       }
+      window.__pwaReg = reg; window.__pwaOffer = offerUpdate;
       // A version may already be sitting there waiting from an earlier visit
       if(reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
       reg.addEventListener('updatefound', () => {
