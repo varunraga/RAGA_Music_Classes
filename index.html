@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16e -->
+<!-- Build: 2027-01-16f -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2740,7 +2740,9 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   label.rg-row:has(input:checked){border-color:var(--gold);background:var(--gold-bg-subtle)}
   .rg-row input{width:18px;height:18px;accent-color:var(--gold);flex:0 0 auto}
   .rg-play{width:30px;height:30px;border-radius:50%;border:none;background:var(--gold);color:var(--on-gold);font-size:.72rem;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;letter-spacing:-2px}
-  .rg-play.on{background:var(--ink)}
+  .rg-play.on{background:var(--ink);color:var(--card)}
+  [data-theme="dark"] .rg-play.on{color:var(--card)}
+  .rg-row .rg-seek input{flex:1 1 auto;width:auto;min-width:0;height:28px;accent-color:var(--gold)}
   [data-theme="dark"] .rg-play{color:#14181B}
   .rg-open{flex:1 1 0%;min-width:0;font:inherit;text-align:left;border:none;background:none;padding:0;color:var(--ink);cursor:pointer}
   .rg-main{display:flex;flex-direction:column;min-width:0;flex:1 1 0%}
@@ -20707,10 +20709,16 @@ function recGroupHTML(recs, o){
   if(o.flat || !sorted.some(r=>r.albumId && (S.recordingAlbums||[]).some(a=>a.id===r.albumId))) return '<div class="rg-list">'+sorted.map(row).join('')+'</div>';
   const groups = new Map();
   sorted.forEach(r=>{ const a = r.albumId && (S.recordingAlbums||[]).find(x=>x.id===r.albumId); const k = a ? a.id : ''; if(!groups.has(k)) groups.set(k, {a, recs:[]}); groups.get(k).recs.push(r); });
+  if(o.albMin){   // a card only for an album with enough recordings here; a lone recording stays a plain row
+    const loose = []; [...groups.keys()].forEach(k=>{ const g = groups.get(k); if(k && g.recs.length<o.albMin){ loose.push(...g.recs); groups.delete(k); } });
+    if(loose.length){ if(!groups.has('')) groups.set('', {a:null, recs:[]}); const L = groups.get('').recs; L.push(...loose); L.sort((a,b)=>(a.title||'').localeCompare(b.title||'', undefined, {numeric:true}) || (a.createdAt||0)-(b.createdAt||0)); }
+  }
+  const albTotal = k=> recActive().filter(r=>r.albumId===k).length;
   const keys = [...groups.keys()].sort((x,y)=>(x?0:1)-(y?0:1) || ((groups.get(x).a||{}).name||'').localeCompare((groups.get(y).a||{}).name||''));
   return keys.map(k=>{ const g = groups.get(k), allOn = o.check && g.recs.every(o.check);
+    if(o.albMin && !g.a) return '<div class="rg-list">'+g.recs.map(row).join('')+'</div>';
     return '<div class="rg-alb"><div class="rg-ah">'+(o.check ? '<label class="rg-all" title="Tick or untick every recording in this group"><input type="checkbox" data-smalb="'+(o.grp ? o.grp+'|' : '')+(k||'-')+'"'+(allOn?' checked':'')+'> All</label>' : '')+
-      '<span class="rg-at"><b>'+(g.a ? '&#128193; '+esc(g.a.name) : 'Not in an album')+'</b>'+(g.a && g.a.description ? '<small>'+esc(g.a.description)+'</small>' : '')+'</span><span class="rg-n">'+g.recs.length+'</span></div>'+
+      '<span class="rg-at"><b>'+(g.a ? '&#128193; '+esc(g.a.name) : 'Not in an album')+'</b>'+(g.a && g.a.description ? '<small>'+esc(g.a.description)+'</small>' : '')+'</span><span class="rg-n">'+(o.ofTotal && g.a && albTotal(k)>g.recs.length ? g.recs.length+' of '+albTotal(k)+' linked' : g.recs.length)+'</span></div>'+
       '<div class="rg-list">'+g.recs.map(row).join('')+'</div></div>'; }).join('');
 }
 let rgAudio = null, rgPlaying = '';
@@ -20757,10 +20765,10 @@ document.addEventListener('click', async e=>{
 }, true);
 document.addEventListener('click', e=>{ if(e.target.closest('.modal-backdrop') && !e.target.closest('.modal')) { if(rgAudio) rgAudio.pause(); rgStopUI(); } });
 // pick a recording to attach to a class (class pop-up and Links)
-function clsAttachRecording(cls, after){
+function clsAttachRecording(cls, after, only){
   const list = Array.isArray(cls) ? cls : [cls]; if(!list.length) return;
   const c = list[0], t0 = clsStartMs(c), own = c.kind==='own-lesson';
-  const items = recActive().filter(r=>((r.source||'teaching')==='own-practice')===own && !list.every(x=>(r.classIds||[]).includes(x.cid))).map(r=>{
+  const items = recActive().filter(r=>(!only || only.includes(r.id)) && ((r.source||'teaching')==='own-practice')===own && !list.every(x=>(r.classIds||[]).includes(x.cid))).map(r=>{
     const during = list.some(x=>recTimeMatches(r).some(y=>y.cid===x.cid)), piece = r.linkedNotationId && list.some(x=>(x.notationIds||[]).includes(r.linkedNotationId));
     const alb = r.albumId && (S.recordingAlbums||[]).find(a=>a.id===r.albumId);
     return {id:r.id, g:alb?alb.id:'', gn:alb?alb.name:'', gd:alb?(alb.description||''):'', label:r.title||'(untitled)', sub:[fmtDuration(r.durationSec), fmtRecDate(r.createdAt), r.notes||''].filter(Boolean).join(' · '), tag: during ? 'Recorded during this class' : (piece ? 'Same notation' : ''), d: Math.abs((r.createdAt||0)-t0)};
@@ -21536,8 +21544,8 @@ function renderClsRecs(c){
   const viaPiece = recActive().filter(r=>!direct.includes(r) && r.linkedNotationId && nids.includes(r.linkedNotationId));
   const pids = [...new Set(viaPiece.map(r=>r.linkedNotationId))];
   box.innerHTML = '<div class="cls-recs-h">Recordings</div>'+
-    (direct.length ? recGroupHTML(direct, {flat:true, unlink:c.cid}) : '<div class="cls-recs-none">None from this class yet.</div>')+
-    (viaPiece.length ? '<details class="rg-more"><summary>Other recordings of '+(pids.length===1?esc(notById(pids[0]).title):'these notations')+' <span class="rg-n">'+viaPiece.length+'</span></summary>'+recGroupHTML(viaPiece, {})+'</details>' : '')+
+    (direct.length ? recGroupHTML(direct, {albMin:2, ofTotal:true, unlink:c.cid}) : '<div class="cls-recs-none">None from this class yet.</div>')+
+    (viaPiece.length ? '<details class="rg-more"><summary>Other recordings of '+(pids.length===1?esc(notById(pids[0]).title):'these notations')+' <span class="rg-n">'+viaPiece.length+'</span></summary>'+recGroupHTML(viaPiece, {albMin:2})+'<button type="button" class="db-btn" id="cRecViaAttach" data-ids="'+viaPiece.map(r=>r.id).join(',')+'" style="margin:6px 0 2px">Choose the ones taught in this class</button></details>' : '')+
     '<div class="cls-recs-acts">'+(c.kind!=='own-lesson' ? '<button type="button" class="nv-btn primary rc-sm" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+
     '<button type="button" class="nv-btn rc-sm" id="cRecNow" title="Record now — linked to this class and its notation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button>'+
     '<button type="button" class="nv-btn rc-sm" id="cOpenLinks" title="Open Links for this class">Links\u2026</button>'+
@@ -21555,6 +21563,7 @@ $('#cRecs').addEventListener('click', e=>{
     const keep = pendingRecordingTags; openRecordingCapture(); pendingRecordingTags = keep; $('#recTitleInput').value = keep.title; return;
   }
   if(e.target.closest('#cRecAttach')){ clsAttachRecording(c, ()=>renderClsRecs(c)); }
+  if((b=e.target.closest('#cRecViaAttach'))){ clsAttachRecording(c, ()=>{ renderClsRecs(c); try{ lnkBadge(); }catch(_){ dbgCatch('cRecViaAttach', _); } }, (b.dataset.ids||'').split(',').filter(Boolean)); }
 
 });
 // student profile: recordings from their classes
@@ -27849,7 +27858,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16e';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16f';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
