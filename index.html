@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16c -->
+<!-- Build: 2027-01-16d -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2087,7 +2087,21 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .db-links{display:flex;gap:14px;white-space:nowrap}
   .db-more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
   .db-more>summary{cursor:pointer;font-weight:700;font-size:.85rem;color:var(--gold-ink);list-style:revert}
-  .db-more .db-row:last-child{border-bottom:none}
+  .db-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card,transparent);margin:6px 0 0}
+  .db-card .db-row{padding:10px 12px;margin-bottom:-1px}
+  .db-card>div{margin-bottom:-1px}
+  .db-card>div .db-row{margin-bottom:0}
+  .db-sec{margin-top:18px}
+  .db-btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:.78rem;font-weight:600;color:var(--ink,#000);background:transparent;border:1.5px solid var(--gold);border-radius:8px;padding:5px 11px;white-space:nowrap;cursor:pointer;text-decoration:none;min-height:32px}
+  .db-btn:hover{background:var(--gold-bg-subtle)}
+  .db-btn.danger{border-color:var(--red)}
+  .db-btn.danger:hover{background:var(--red-bg)}
+  .db-btn.hot{background:var(--gold);border-color:var(--gold)}
+  .db-btn.hot:hover{background:var(--gold)}
+  .db-btn[disabled]{opacity:.5}
+  .db-status{margin:10px 0 0;padding:9px 12px;border-radius:10px;font-size:.82rem;background:var(--green-bg);color:var(--green-ink)}
+  .db-status.off{background:var(--line-soft);color:var(--muted)}
+  .db-status.warn{background:var(--gold-bg-subtle);color:var(--gold-ink)}
   .report-row{display:flex;gap:14px;align-items:center;padding:15px 20px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
   .report-row:last-child{border-bottom:0}
   .report-row .rinfo{flex:1;min-width:220px}
@@ -4836,43 +4850,45 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <h3 id="dataBackupTitle">Data &amp; Backup</h3>
     <div class="sub">Back up, restore and recover your data.</div>
 
-    <div class="db-sec">Backup and restore</div>
-    <div class="db-row"><div class="db-t"><b>Back up everything</b><span>One ZIP: data, recordings, notation PDFs and tala videos.</span></div><button type="button" class="btn small gold" id="lnkFullBackup">Download ZIP</button></div>
-    <div class="db-row"><div class="db-t"><b>Restore from ZIP</b><span>Replaces all current data on this device.</span></div><button type="button" class="btn small" id="lnkFullRestore">Choose file</button></div>
+    <div class="db-status" id="dbStatus"></div>
 
-    <div class="db-sec">Recover</div>
-    <a href="#" class="db-row db-go" id="lnkRecentlyDeleted"><div class="db-t"><b>Recently deleted</b><span>Recordings, notations and tala videos from the last 30 days.</span></div><i>&rsaquo;</i></a>
-    <a href="#" class="db-row db-go" id="lnkSnapshots"><div class="db-t"><b>Snapshots</b><span>Daily save points on Google Drive. Roll back to an earlier day.</span></div><i>&rsaquo;</i></a>
-    <a href="#" class="db-row db-go" id="lnkSyncInfo2"><div class="db-t"><b>Sync details</b><span>When this device last synced, what is waiting, the sync log, and how to undo a sync.</span></div><i>&rsaquo;</i></a>
-
-    <div class="db-sec">This app</div>
-    <div class="db-row"><div class="db-t"><b>Version <span id="appVerNum"></span></b><span id="appUpdMsg">Check whether a newer version is ready.</span></div><button type="button" class="btn small" id="appUpdBtn">Check for updates</button></div>
-    <div class="db-row" id="appUpdReloadRow" style="display:none"><div class="db-t"><b>A newer version is available</b><span>Reloading restarts the app, so finish what you are doing first.</span></div><button type="button" class="btn small gold" id="appUpdReload">Reload now</button></div>
-
-    <div id="driveAccountRow" style="display:none">
-      <div class="db-sec">Google Drive</div>
-      <div class="db-row"><div class="db-t"><b>Account</b><span>Signed in on this device.</span></div><span class="db-links"><a href="#" class="foot-link" id="lnkDriveSwitch">Switch</a><a href="#" class="foot-link" id="lnkDriveSignOut">Sign out</a></span></div>
-      <a href="#" class="db-row db-go" id="lnkDriveStorage"><div class="db-t"><b>Storage usage</b><span>Space used by each folder on Drive.</span></div><i>&rsaquo;</i></a>
+    <div class="db-sec">Back up</div>
+    <div class="db-card">
+      <div class="db-row"><div class="db-t"><b>Back up everything</b><span>One ZIP: data, recordings, notation PDFs and tala videos.</span></div><button type="button" class="db-btn" id="lnkFullBackup">Download ZIP</button></div>
+      <div class="db-row"><div class="db-t"><b>Restore from ZIP</b><span>Replaces all current data on this device.</span></div><button type="button" class="db-btn" id="lnkFullRestore">Choose file</button></div>
     </div>
 
-    <div class="db-sec">Help</div>
-    <div class="db-row"><div class="db-t"><b>Help and voice commands</b><span>What you can say to the mic, and where things are.</span></div><button type="button" class="btn small" id="dbHelpBtn">Open</button></div>
-
-    <div id="dlfRow" style="display:none">
-      <div class="db-sec">Download folder (PC)</div>
-      <div class="db-row"><div class="db-t"><b>Save notations and recordings to a folder</b><span id="dlfInfo"></span></div><span id="dlfBtns" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+    <div class="db-sec">Google Drive</div>
+    <div class="db-card">
+      <div id="driveAccountRow" style="display:none">
+        <div class="db-row"><div class="db-t"><b>Account</b><span>Signed in on this device.</span></div><span class="db-links"><a href="#" class="db-btn" id="lnkDriveSwitch">Switch</a><a href="#" class="db-btn danger" id="lnkDriveSignOut">Sign out</a></span></div>
+        <a href="#" class="db-row db-go" id="lnkDriveStorage"><div class="db-t"><b>Storage usage</b><span>Space used by each folder on Drive.</span></div><i>&rsaquo;</i></a>
+      </div>
+      <a href="#" class="db-row db-go" id="lnkSnapshots"><div class="db-t"><b>Snapshots</b><span>Daily save points on Google Drive. Roll back to an earlier day.</span></div><i>&rsaquo;</i></a>
+      <a href="#" class="db-row db-go" id="lnkSyncInfo2"><div class="db-t"><b>Sync details</b><span>When this device last synced, what is waiting, the sync log, and how to undo a sync.</span></div><i>&rsaquo;</i></a>
     </div>
 
-    <div id="dbStarRow" style="display:none">
-      <div class="db-sec">Clean-up</div>
-      <div class="db-row"><div class="db-t"><b>Remove stars from Drive</b><span>An earlier version starred some of your files in Google Drive. This removes those stars. <span id="dbStarCount"></span></span><span id="dbStarMsg" style="display:block;margin-top:4px"></span></div><button type="button" class="btn small gold" id="dbStarBtn">Remove stars</button></div>
+    <div class="db-sec">On this device</div>
+    <div class="db-card">
+      <a href="#" class="db-row db-go" id="lnkRecentlyDeleted"><div class="db-t"><b>Recently deleted</b><span>Recordings, notations and tala videos from the last 30 days.</span></div><i>&rsaquo;</i></a>
+      <div id="dlfRow" style="display:none">
+        <div class="db-row"><div class="db-t"><b>Download folder</b><span id="dlfInfo"></span></div><span id="dlfBtns" class="db-links" style="flex-wrap:wrap;justify-content:flex-end"></span></div>
+      </div>
+      <div class="db-row"><div class="db-t"><b>Version <span id="appVerNum"></span></b><span id="appUpdMsg">Check whether a newer version is ready.</span></div><button type="button" class="db-btn" id="appUpdBtn">Check for updates</button></div>
+      <div class="db-row" id="appUpdReloadRow" style="display:none"><div class="db-t"><b>A newer version is available</b><span>Reloading restarts the app, so finish what you are doing first.</span></div><button type="button" class="db-btn hot" id="appUpdReload">Reload now</button></div>
+      <div class="db-row"><div class="db-t"><b>Help and voice commands</b><span>What you can say to the mic, and where things are.</span></div><button type="button" class="db-btn" id="dbHelpBtn">Open</button></div>
     </div>
 
     <details class="db-more">
       <summary>More</summary>
-      <div class="db-row"><div class="db-t"><b>Clean-up log</b><span>What the automatic clean-up on this device removed or skipped, and why.</span></div><a href="#" class="foot-link" id="lnkCleanupLog">Show</a></div>
-      <div id="cleanupLogBox" style="display:none;margin:6px 0 4px;font-size:.82rem"></div>
-      <div class="db-row"><div class="db-t"><b>Change Client ID</b><span>Only needed if you run your own copy of this app with your own Google Cloud project.</span></div><a href="#" class="foot-link" id="lnkChangeClientId">Change</a></div>
+      <div class="db-card" style="margin-top:8px">
+        <div id="dbStarRow" style="display:none">
+          <div class="db-row"><div class="db-t"><b>Remove stars from Drive</b><span>An earlier version starred some of your files in Google Drive. This removes those stars. <span id="dbStarCount"></span></span><span id="dbStarMsg" style="display:block;margin-top:4px"></span></div><button type="button" class="db-btn danger" id="dbStarBtn">Remove stars</button></div>
+        </div>
+        <div class="db-row"><div class="db-t"><b>Clean-up log</b><span>What the automatic clean-up on this device removed or skipped, and why.</span></div><a href="#" class="db-btn" id="lnkCleanupLog">Show</a></div>
+        <div id="cleanupLogBox" style="display:none;margin:6px 12px 8px;font-size:.82rem"></div>
+        <div class="db-row"><div class="db-t"><b>Change Client ID</b><span>Only needed if you run your own copy of this app with your own Google Cloud project.</span></div><a href="#" class="db-btn" id="lnkChangeClientId">Change</a></div>
+      </div>
     </details>
 
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-data-backup">Close</button></div></div>
@@ -7316,7 +7332,7 @@ const modalStack = [];                       // most recently opened last — Es
 const modalDirty = new Set();                // form pop-ups you've typed in since they opened
 const FORM_MODALS = new Set(['m-class','m-bulk','m-series','m-breaks','m-student','m-pay','m-wd','m-wdrecv','m-raganext','m-notation','m-recording-view','m-rec-album-edit','m-rec-album-pick','m-tala-save','m-drive']);
 function openModal(id, fromPop){
-  if(id==='m-data-backup'){ try{ dbStarRefresh(); }catch(_){ dbgCatch('openModal', _); } try{ dlfBoot().then(dlfRowRender); }catch(_){ dbgCatch('openModal', _); } }
+  if(id==='m-data-backup'){ try{ dbStatusRender(); }catch(_){ dbgCatch('openModal', _); } try{ dbStarRefresh(); }catch(_){ dbgCatch('openModal', _); } try{ dlfBoot().then(dlfRowRender); }catch(_){ dbgCatch('openModal', _); } }
   if(id==='m-reminder'){ huReturn = false; huPill(false); }
   const i = modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); modalStack.push(id); modalDirty.delete(id);
   if(modalOpenCount===0) _modalScrollY = window.scrollY; // save scroll position before the first modal locks the body
@@ -15481,7 +15497,7 @@ async function renderSyncInfo(){
   const undo=copies.find(c=>/^before sync/.test(c.reason));
   let h='';
   h+='<div class="db-sec">Status</div>';
-  h+='<div class="db-row"><div class="db-t"><b>Last synced</b><span>'+(gToken?esc(fmtWhen(lastSyncAt)):'Google Drive is not connected on this device')+'</span></div><button type="button" class="btn small" id="siSyncNow"'+(gToken?'':' disabled')+'>Sync now</button></div>';
+  h+='<div class="db-row"><div class="db-t"><b>Last synced</b><span>'+(gToken?esc(fmtWhen(lastSyncAt)):'Google Drive is not connected on this device')+'</span></div><button type="button" class="db-btn" id="siSyncNow"'+(gToken?'':' disabled')+'>Sync now</button></div>';
   h+='<div class="db-row"><div class="db-t"><b>Waiting to sync</b><span>'+(pend>0?pend+' change'+(pend===1?'':'s')+' on this device not yet on Drive':'Nothing — this device and Drive agree')+'</span></div></div>';
   if(lastSyncErr) h+='<div class="db-row"><div class="db-t"><b>Last problem</b><span>'+esc(lastSyncErr)+'</span></div></div>';
   if(lastDevices.length){
@@ -15489,7 +15505,7 @@ async function renderSyncInfo(){
     h+=lastDevices.map(d=>'<div class="db-row"><div class="db-t"><b>'+esc(d.mine?'This device':devLabel(d.name))+'</b><span>Last saved '+esc(fmtWhen(Date.parse(d.modifiedTime)))+'</span></div></div>').join('');
   }
   h+='<div class="db-sec">Go back</div>';
-  h+='<div class="db-row"><div class="db-t"><b>Undo last sync</b><span>'+(undo?'Puts this device back as it was at '+esc(fmtWhen(undo.ts))+', before the last changes from another device came in.':'Nothing to undo yet — a copy is kept each time another device’s changes come in.')+'</span></div><button type="button" class="btn small" id="siUndo"'+(undo?'':' disabled')+'>Undo</button></div>';
+  h+='<div class="db-row"><div class="db-t"><b>Undo last sync</b><span>'+(undo?'Puts this device back as it was at '+esc(fmtWhen(undo.ts))+', before the last changes from another device came in.':'Nothing to undo yet — a copy is kept each time another device’s changes come in.')+'</span></div><button type="button" class="db-btn danger" id="siUndo"'+(undo?'':' disabled')+'>Undo</button></div>';
   h+='<div class="db-sec">Safety copies on this device</div>';
   h+= copies.length
     ? copies.map(c=>'<div class="db-row"><div class="db-t"><b>'+esc(fmtWhen(c.ts))+'</b><span>'+esc(backupReasonText(c.reason))+(backupSummary(c.json)?' · '+esc(backupSummary(c.json)):'')+'</span></div><button type="button" class="btn small" data-bk="'+c.ts+'">Restore</button></div>').join('')
@@ -20943,15 +20959,22 @@ async function saveMaterialUrl(url, name){
   if(blob) return saveMaterial(blob, name);
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
+function dbStatusRender(){
+  const el = $('#dbStatus'); if(!el) return;
+  if(!gToken){ el.className = 'db-status off'; el.textContent = 'Google Drive is not connected on this device.'; return; }
+  const n = pendingSyncChangeCount||0;
+  el.className = 'db-status' + (n>0 ? ' warn' : '');
+  el.textContent = 'Drive connected \u00b7 last synced ' + (lastSyncAt ? fmtWhen(lastSyncAt) : 'not yet') + ' \u00b7 ' + (n>0 ? n+' change'+(n===1?'':'s')+' waiting' : 'nothing waiting');
+}
 function dlfRowRender(){
   const row = $('#dlfRow'); if(!row) return;
   if(!SM_FOLDER_OK){ row.style.display = 'none'; return; }
   row.style.display = '';
   const info = $('#dlfInfo'), btns = $('#dlfBtns');
   let note = ''; try{ note = dlfNote(); }catch(_){ dbgCatch('dlfNote', _); }
-  if(!smDir){ info.innerHTML = '<b>No folder saved.</b> Notation and recording downloads go to the browser’s Downloads folder.'; btns.innerHTML = '<button type="button" class="btn small gold" data-dlf="choose">Choose folder</button>'; }
-  else if(smDirPerm){ info.innerHTML = 'Saving to: <b>'+esc(smDir.name)+'</b> &#10003; ready'; btns.innerHTML = '<button type="button" class="btn small" data-dlf="choose">Change folder</button><button type="button" class="btn small" data-dlf="stop">Stop using folder</button>'; }
-  else { info.innerHTML = 'Saved folder: <b>'+esc(smDir.name)+'</b> — needs your permission again'; btns.innerHTML = '<button type="button" class="btn small gold" data-dlf="allow">Allow</button><button type="button" class="btn small" data-dlf="choose">Change folder</button><button type="button" class="btn small" data-dlf="stop">Stop using folder</button>'; }
+  if(!smDir){ info.innerHTML = '<b>No folder saved.</b> Notation and recording downloads go to the browser’s Downloads folder.'; btns.innerHTML = '<button type="button" class="db-btn" data-dlf="choose">Choose folder</button>'; }
+  else if(smDirPerm){ info.innerHTML = 'Saving to: <b>'+esc(smDir.name)+'</b> &#10003; ready'; btns.innerHTML = '<button type="button" class="db-btn" data-dlf="choose">Change folder</button><button type="button" class="db-btn" data-dlf="stop">Stop using folder</button>'; }
+  else { info.innerHTML = 'Saved folder: <b>'+esc(smDir.name)+'</b> — needs your permission again'; btns.innerHTML = '<button type="button" class="db-btn hot" data-dlf="allow">Allow</button><button type="button" class="db-btn" data-dlf="choose">Change folder</button><button type="button" class="db-btn" data-dlf="stop">Stop using folder</button>'; }
   if(note) info.innerHTML += '<br><small style="color:var(--muted)">'+esc(note)+'</small>';
 }
 document.addEventListener('click', e=>{ if(e.target.closest('#dbHelpBtn')){ closeModal('m-data-backup'); setTimeout(()=>{ const h=$('#tVmHelp')||$('#mVmHelp'); if(h) h.click(); },60); } });
@@ -27827,7 +27850,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16c';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16d';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn'), rrow = document.getElementById('appUpdReloadRow'), rbtn = document.getElementById('appUpdReload');
   if(!btn) return; num.textContent = RAGA_BUILD;
