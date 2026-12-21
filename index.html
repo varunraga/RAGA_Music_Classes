@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16g -->
+<!-- Build: 2027-01-16h -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -7353,6 +7353,7 @@ function closeModal(id, fromPop){
   const el = $('#'+id);
   if(!el.classList.contains('open')) return;
   if(id==='m-send'){ try{ smSheetHide(); }catch(_){ dbgCatch('closeModal', _); } }
+  try{ if(typeof rgAudio!=='undefined' && rgAudio && rgPlaying && el.querySelector('[data-rgplay="'+rgPlaying+'"]')){ rgAudio.pause(); rgStopUI(); } }catch(_){ dbgCatch('closeModal', _); }   // a recording playing from this pop-up stops with it
   if(id==='m-recording-capture'){
     // Covers every way this modal can close — the explicit Cancel button, tapping the backdrop,
     // or the back button — not just one of them. Without this, a stale pendingRecordingTags from
@@ -27875,7 +27876,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16g';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16h';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;

@@ -30,4 +30,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  ok(pk.length>0 && pk.every(t=>/Rec (a4|b2|n1|n2)/.test(t)),'the picker offers only the notation recordings not yet in this class',pk);
  await p.click('#pkList input[data-pkm="n1"]'); await p.click('#pkDone'); await p.waitForTimeout(500);
  ok(await p.evaluate(()=>S.recordings.find(r=>r.id==='n1').classIds.includes('tC')),'ticked recording is now linked to this class');
+ await p.evaluate(()=>{ renderClsRecs(S.classes.find(c=>c.cid==='tC')); rgAudio={paused:false,src:'',pause(){ this.paused=true; this.did=true; },addEventListener(){}}; rgPlaying='b1'; });
+ await p.evaluate(()=>closeModal('m-pick')).catch(()=>{}); ok(await p.evaluate(()=>!rgAudio.paused),'closing an unrelated pop-up keeps the recording playing');
+ await p.evaluate(()=>closeModal('m-class')); ok(await p.evaluate(()=>rgAudio.paused && rgPlaying===''),'closing the class pop-up stops the recording that was playing from it');
  ok(errs.length===0,'no page errors '+errs.join('|').slice(0,300)); await b.close(); process.exit(bad); })();
