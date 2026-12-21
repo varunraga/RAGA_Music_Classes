@@ -3425,13 +3425,16 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .tala-fold .tala-tile .sy{font-size:1.5rem;font-weight:800;color:var(--gold)}
   .tala-fold .tala-tile .nm{font-size:14px;font-weight:800;letter-spacing:-.2px}
   .tala-fold .tala-tile .pl{font-size:12px}
-  .tala-fold .tala-strip{gap:8px}
-  .tala-fold .tala-anga-block{min-width:96px;align-items:flex-start;text-align:left;height:62px;padding:6px 10px;border:0;border-left:6px solid;background:var(--paper);color:var(--ink);border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+  .tala-fold .tala-strip{gap:8px;margin-top:0}
+  .tala-fold .tala-seqlab{margin-bottom:12px}
+  .tala-fold .tala-anga-block{min-width:0;flex:0 0 78px!important;align-items:flex-start;text-align:left;height:62px;padding:6px 8px;border:0;border-left:6px solid;background:var(--paper);color:var(--ink);border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
   .tala-fold .tala-anga-block.t-laghu{border-left-color:var(--gold);background:var(--gold-bg-subtle);color:var(--ink)}
   .tala-fold .tala-anga-block.t-dhruta{border-left-color:var(--teal);background:var(--teal-bg);color:var(--ink)}
   .tala-fold .tala-anga-block.t-anudhruta{border-left-color:var(--purple);background:var(--purple-bg);color:var(--ink)}
+  .tala-fold .tala-anga-block.t-laghu{flex-basis:96px!important}
+  .tala-fold .tala-anga-block.t-anudhruta{flex-basis:102px!important}
   .tala-fold .tala-anga-block b{font-size:1.15rem;font-weight:800}
-  .tala-fold .tala-anga-block span{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .tala-fold .tala-anga-block span{white-space:nowrap;font-size:12px;font-weight:600;color:var(--muted)}
   .tala-fold .tb-special{border:2px dashed var(--line)}
   .tala-fold .tb-special>summary{font-weight:800;font-size:16px}
 </style>
@@ -25033,7 +25036,7 @@ function renderTalaSequence(){
       bl.className = 'tala-anga-block t-'+angaObj.type+(i===talaSel?' sel':'');
       bl.style.flex = n+' 1 '+Math.max(40, Math.round(n*7))+'px';
       bl.setAttribute('aria-pressed', i===talaSel); bl.setAttribute('aria-label', ((n/sumA>=0.25) ? name+' '+n+' aksharas' : n+' aksharas, '+name)+' — tap to edit');
-      bl.innerHTML = '<b aria-hidden="true">'+TALA_ANGA_SYMBOL[angaObj.type]+'</b><span>'+((n/sumA>=0.25) ? name+' '+n : n)+'</span>';
+      bl.innerHTML = '<b aria-hidden="true">'+TALA_ANGA_SYMBOL[angaObj.type]+'</b><span>'+name+' '+n+'</span>';
       bl.addEventListener('click', ()=>{ talaSel = (talaSel===i ? -1 : i); renderTalaSequence(); });
       strip.appendChild(bl);
     });
