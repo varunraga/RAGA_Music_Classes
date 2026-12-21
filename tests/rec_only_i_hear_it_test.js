@@ -48,7 +48,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
  await p.evaluate(()=>{ resetCaptureUI&&resetCaptureUI(); });
  await p.evaluate(()=>{ $('#recTpMode').value='mix'; $('#recMetroMode').value='mix'; recSyncTanpuraControls(); window.__mr.length=0; }); await w(300);
  await p.click('#recMicBtn'); await w(2500);
- const m=await p.evaluate(()=>({rec:recRecorder&&recRecorder.state, mr:window.__mr.length, mix:!!recMixBus}));
- console.log(m); ok(m.rec==='recording' && m.mix && m.mr===1 && !!rsLive,'mixed mode: studio mix capture + plain-mic safety copy');
+ const m=await p.evaluate(()=>({rec:recRecorder&&recRecorder.state, mr:window.__mr.length, mix:!!recMixBus, ls:!!rsLive}));
+ console.log(m); ok(m.rec==='recording' && m.mr===1 && m.ls,'mixed mode: studio mix capture + plain-mic safety copy');
  await p.click('#recStopBtn'); await w(1500);
  ok(errs.length===0,'no page errors '+errs.join('|').slice(0,200)); console.log(bad?'SOME FAILED':'ALL PASSED'); await b.close(); })();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15o -->
+<!-- Build: 2027-01-15p -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5266,7 +5266,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
             <div class="rc-ctl rc-slider"><button type="button" class="rc-step" id="rsTpDown" aria-label="Tanpura quieter">&minus;</button><input type="range" id="rsTp" min="0" max="100" step="1" value="70"><button type="button" class="rc-step" id="rsTpUp" aria-label="Tanpura louder">+</button></div></div>
           <div class="rc-row rc-slide" id="rsMtRow"><label class="rc-lbl" for="rsMt">Metronome <span class="rc-val" id="rsMtVal"></span></label>
             <div class="rc-ctl rc-slider"><button type="button" class="rc-step" id="rsMtDown" aria-label="Metronome quieter">&minus;</button><input type="range" id="rsMt" min="0" max="100" step="1" value="75"><button type="button" class="rc-step" id="rsMtUp" aria-label="Metronome louder">+</button></div></div>
-          <label class="rc-row rc-tog" id="rsDuckRow" for="rsDuck"><span class="rc-lbl">Keep the tanpura out of the way when I sing</span><input type="checkbox" class="rc-switch" id="rsDuck" role="switch" checked></label>
           <label class="rc-row rc-tog" for="rsPolish"><span class="rc-lbl">Make my voice clear and loud</span><input type="checkbox" class="rc-switch" id="rsPolish" role="switch" checked></label>
         </div>
         <audio id="recPreviewAudio" controls></audio>
@@ -23215,6 +23214,50 @@ $('#recTpListenVolUp').addEventListener('click', ()=>{ const e=$('#recTpListenVo
 $('#recTpListen').addEventListener('click', ()=>{ recTpPrev ? recTpPreviewStop() : recTpPreviewStart(); });
 ['recTpScale','recTpTuning'].forEach(id=>$('#'+id).addEventListener('change', ()=>{ if(recTpPrev) recTpPreviewStart(); }));
 // ---- Hear the mix: tanpura + metronome together at their RECORDING volumes, 5 seconds, live volume changes ----
+// ---- hear a level while moving its "Under my voice" slider: the sound plays at the level it will have in the finished recording ----
+const RS_PREVIEW_VOICE_DB = -11;   // a sung voice sits about here in the finished recording
+var rsPrev = {tp:null, mt:null, stem:null, stemKey:'', timer:0};
+function rsPreviewStop(){
+  clearTimeout(rsPrev.timer); rsPrev.timer = 0;
+  const t = rsPrev.tp, m = rsPrev.mt; rsPrev.tp = rsPrev.mt = null;
+  if(t){ try{ t.gain.gain.setTargetAtTime(0, tpCtx.currentTime, 0.05); const s = t.src; setTimeout(()=>{ try{ s.stop(); s.disconnect(); t.gain.disconnect(); }catch(e){} }, 300); }catch(e){ dbgCatch('rsPreviewStop', e); } }
+  if(m){ clearInterval(m.iv); try{ m.gain.disconnect(); }catch(e){ dbgCatch('rsPreviewStop', e); } }
+}
+async function rsPreviewStem(){
+  const scale = $('#recTpScale').value, tuning = $('#recTpTuning').value, studio = recTanpuraShouldUseStudio() ? (tpStudioBufferFor(scale, tuning) || null) : null;
+  const key = scale+'|'+tuning+'|'+(studio?1:0)+'|'+tpCtx.sampleRate;
+  if(rsPrev.stemKey!==key || !rsPrev.stem){
+    const sr = tpCtx.sampleRate, arr = await rsTanpuraStem({scale, tuning, studioBuf:studio}, sr*8, sr);
+    const b = tpCtx.createBuffer(1, arr.length, sr); b.copyToChannel(arr, 0); rsPrev.stem = b; rsPrev.stemRms = rsRmsAll(arr); rsPrev.stemKey = key;
+  }
+  return rsPrev.stem;
+}
+async function rsPreviewBump(which){
+  if(recIsActive() || rsChk) return;
+  const on = which==='tp' ? ($('#recTanpuraToggle').checked && recTpMode()==='mix') : ($('#recMetroToggle').checked && recMetroModeV()==='mix');
+  if(!on) return;
+  try{ recTpPreviewStop(); }catch(e){ dbgCatch('rsPreviewBump', e); }
+  recEnsureTpCtx(); if(tpCtx.state==='suspended') await tpCtx.resume();
+  const v = +$(which==='tp' ? '#recTanpuraVol' : '#recMetroVol').value, db = which==='tp' ? rsTpDb(v) : rsMtDb(v);
+  clearTimeout(rsPrev.timer); rsPrev.timer = setTimeout(rsPreviewStop, 2500);
+  const lin = db===-Infinity ? 0 : Math.pow(10, (RS_PREVIEW_VOICE_DB+db)/20);
+  if(which==='tp'){
+    if(!rsPrev.tp){
+      const buf = await rsPreviewStem(); if(rsPrev.tp) return;
+      const src = tpCtx.createBufferSource(), g = tpCtx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0; src.connect(g).connect(tpCtx.destination); src.start();
+      rsPrev.tp = {src, gain:g};
+    }
+    rsPrev.tp.gain.gain.setTargetAtTime(rsPrev.stemRms>0 ? lin/rsPrev.stemRms : 0, tpCtx.currentTime, 0.03);
+  } else {
+    const tw = rsTickWave(tpCtx.sampleRate, $('#recMetroSound').value==='high'), tb = tpCtx.createBuffer(1, tw.length, tpCtx.sampleRate); tb.copyToChannel(tw, 0);
+    const k = lin/(rsRmsAll(tw)||1e-6);
+    if(!rsPrev.mt){
+      const g = tpCtx.createGain(); g.connect(tpCtx.destination); const m = rsPrev.mt = {gain:g, iv:0, tb, k};
+      const tick = ()=>{ const s = tpCtx.createBufferSource(); s.buffer = m.tb; const gg = tpCtx.createGain(); gg.gain.value = m.k; s.connect(gg).connect(m.gain); s.start(); };
+      tick(); m.iv = setInterval(tick, 60000/Math.max(30, +$('#recMetroBpm').value||80));
+    } else { rsPrev.mt.tb = tb; rsPrev.mt.k = k; }
+  }
+}
 function recMixPrevStop(){ try{ rsCheckStop(); }catch(e){ dbgCatch('recMixPrevStop', e); } }   // the old 'Hear the mix' preview is now 'Check my voice and mix' (see Studio Mix)
 /* ---------- Studio Mix ----------
    Instead of recording the tanpura and metronome into the take at a fixed volume (which made them as loud as, or louder than, a quiet
@@ -23367,14 +23410,6 @@ function rsTickWave(sr, high){
     w[i] = e*(2/Math.PI)*Math.asin(Math.sin(2*Math.PI*f*t)); }
   return w;
 }
-// the loudness envelope of the voice, used to let the tanpura step back while you sing
-function rsDuckGain(voice, sr, rms, depthDb){
-  const n = voice.length, g = new Float32Array(n), a = 1-Math.exp(-1/(sr*0.015)), r = 1-Math.exp(-1/(sr*0.35)), sm = 1-Math.exp(-1/(sr*0.12));
-  const lo = rms*0.12, hi = rms*0.5; let env = 0, gs = 1;
-  for(let i=0;i<n;i++){ const x = voice[i]<0?-voice[i]:voice[i]; env += (x-env)*(x>env ? a : r);
-    let u = (env-lo)/(hi-lo); u = u<0?0:u>1?1:u; const t = Math.pow(10, -depthDb*u/20); gs += (t-gs)*sm; g[i] = gs; }
-  return g;
-}
 async function rsRender(st){
   const sr = st.sr, n = st.voice.length, p = st.p;
   if(p.polish && !st.clean){ try{ st.clean = await rsNoiseReduce(st.voice, sr, 24); }catch(e){ dbgCatch('rsNoiseReduce', e); st.clean = st.voice; } }
@@ -23390,8 +23425,7 @@ async function rsRender(st){
   if(st.tp && p.tpDb>-Infinity && rms>0){
     if(!st.stem){ st.stem = await rsTanpuraStem(st.tp, n, sr); st.stemRms = rsRmsAll(st.stem); }
     const gain = st.stemRms>0 ? rms*Math.pow(10, p.tpDb/20)/st.stemRms : 0;
-    const duck = p.duck ? rsDuckGain(voice, sr, rms, 3.5) : null;
-    for(let i=0;i<n;i++) mix[i] += st.stem[i]*gain*(duck ? duck[i] : 1);
+    for(let i=0;i<n;i++) mix[i] += st.stem[i]*gain;
     info.tpDb = p.tpDb;
   }
   if(st.mt && p.mtDb>-Infinity && rms>0 && st.ticks.length){
@@ -23421,8 +23455,8 @@ function rsWavBlob(buf){
 // ---- the review panel after a take ----
 function rsPanelSync(){
   const p = rsState.p, tpOn = !!rsState.tp, mtOn = !!rsState.mt;
-  $('#rsTpRow').style.display = tpOn ? '' : 'none'; $('#rsMtRow').style.display = mtOn ? '' : 'none'; $('#rsDuckRow').style.display = tpOn ? '' : 'none';
-  $('#rsTp').value = p.tpV; $('#rsMt').value = p.mtV; $('#rsDuck').checked = !!p.duck; $('#rsPolish').checked = !!p.polish;
+  $('#rsTpRow').style.display = tpOn ? '' : 'none'; $('#rsMtRow').style.display = mtOn ? '' : 'none';
+  $('#rsTp').value = p.tpV; $('#rsMt').value = p.mtV; $('#rsPolish').checked = !!p.polish;
   $('#rsTpVal').textContent = rsDbText(p.tpDb)+' under my voice'; $('#rsMtVal').textContent = rsDbText(p.mtDb)+' under my voice';
 }
 function rsInfoText(info){
@@ -23454,7 +23488,7 @@ function rsSoon(){ clearTimeout(rsTimer); rsTimer = setTimeout(rsRerender, 350);
 function rsSetFromSliders(){
   if(!rsState) return;
   const p = rsState.p; p.tpV = +$('#rsTp').value; p.mtV = +$('#rsMt').value; p.tpDb = rsTpDb(p.tpV); p.mtDb = rsMtDb(p.mtV);
-  p.duck = $('#rsDuck').checked; p.polish = $('#rsPolish').checked;
+  p.polish = $('#rsPolish').checked;
   $('#rsTpVal').textContent = rsDbText(p.tpDb)+' under my voice'; $('#rsMtVal').textContent = rsDbText(p.mtDb)+' under my voice';
   // what you pick here is remembered for the next take
   const a = $('#recTanpuraVol'), b = $('#recMetroVol');
@@ -23463,7 +23497,7 @@ function rsSetFromSliders(){
   rsSoon();
 }
 ['rsTp','rsMt'].forEach(id=>{ $('#'+id).addEventListener('input', rsSetFromSliders); });
-['rsDuck','rsPolish'].forEach(id=>{ $('#'+id).addEventListener('change', rsSetFromSliders); });
+$('#rsPolish').addEventListener('change', rsSetFromSliders);
 [['rsTpDown','rsTp',-5],['rsTpUp','rsTp',5],['rsMtDown','rsMt',-5],['rsMtUp','rsMt',5]].forEach(([b,s,d])=>{ $('#'+b).addEventListener('click', ()=>{ const el = $('#'+s); el.value = Math.max(0, Math.min(100, (+el.value)+d)); rsSetFromSliders(); }); });
 function rsReset(){
   clearTimeout(rsTimer); rsState = null; rsLive = null; rsBusy = false;
@@ -23478,7 +23512,7 @@ async function rsFinishTake(){
   const voice = rsCapVoice(cap), net = L.net;
   const ticks = L.mtOn ? L.ticks.map(t=>t - cap.t0 + net).filter(t=>t > -0.06) : [];
   const studioBuf = (L.tpOn && L.useStudio) ? (tpStudioBufferFor(L.scale, L.tuning) || null) : null;
-  rsState = { voice, sr, ticks, p:{ tpV:+$('#recTanpuraVol').value, mtV:+$('#recMetroVol').value, duck:true, polish:true } ,
+  rsState = { voice, sr, ticks, p:{ tpV:+$('#recTanpuraVol').value, mtV:+$('#recMetroVol').value, polish:true } ,
     tp: L.tpOn ? {scale:L.scale, tuning:L.tuning, studioBuf} : null, mt: (L.mtOn && ticks.length) ? {high:L.high} : null, stem:null, stemRms:0, dirty:false };
   rsState.p.tpDb = rsTpDb(rsState.p.tpV); rsState.p.mtDb = rsMtDb(rsState.p.mtV);
   rsLive = null;
@@ -23506,6 +23540,7 @@ function rsCheckStop(){
 async function rsCheckStart(){
   if(rsChk){ rsCheckStop(); rsCheckNote(RS_CHECK_NOTE); return; }
   if(recIsActive()) return;
+  try{ rsPreviewStop(); }catch(e){ dbgCatch('rsCheckStart', e); }
   const tpOn = $('#recTanpuraToggle').checked && recTpMode()==='mix', mtOn = $('#recMetroToggle').checked && recMetroModeV()==='mix';
   try{ recTpPreviewStop(); }catch(e){ dbgCatch('rsCheckStart', e); } try{ if(window.recListenStop) window.recListenStop(); }catch(e){ dbgCatch('rsCheckStart', e); }
   const c = rsChk = {seq:1, timer:0};
@@ -23524,7 +23559,7 @@ async function rsCheckStart(){
     const ticks = []; if(mtOn) for(let t=0.2; t<5; t+=spb) ticks.push(t);
     const pitch = $('#recTpScale').value, tuning = $('#recTpTuning').value;
     let studioBuf = null; if(tpOn && recTanpuraShouldUseStudio()){ await tpEnsureStudioLoaded(pitch, tuning); studioBuf = tpStudioBufferFor(pitch, tuning) || null; }
-    const st = {voice, sr, ticks, p:{tpV:+$('#recTanpuraVol').value, mtV:+$('#recMetroVol').value, duck:true, polish:true}, tp: tpOn ? {scale:pitch, tuning, studioBuf} : null, mt: mtOn ? {high:$('#recMetroSound').value==='high'} : null};
+    const st = {voice, sr, ticks, p:{tpV:+$('#recTanpuraVol').value, mtV:+$('#recMetroVol').value, polish:true}, tp: tpOn ? {scale:pitch, tuning, studioBuf} : null, mt: mtOn ? {high:$('#recMetroSound').value==='high'} : null};
     st.p.tpDb = rsTpDb(st.p.tpV); st.p.mtDb = rsMtDb(st.p.mtV);
     const r = await rsRender(st); if(rsChk!==c) return;
     const adv = rsInfoText(r.info).replace('Your voice was recorded on its own and mixed afterwards. ','') || 'Your voice level is good.';
@@ -23578,6 +23613,7 @@ function recStopTanpuraMix(){
   recMixSynthState = null;
 }
 async function startRecording(){
+  try{ rsPreviewStop(); }catch(e){ dbgCatch("startRecording", e); }
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || typeof MediaRecorder==='undefined'){
     toast('Recording is not supported in this browser'); return;
   }
@@ -23913,6 +23949,10 @@ function recAdjustTanpuraVol(delta){
 }
 $('#recTanpuraVolDown').addEventListener('click', ()=> recAdjustTanpuraVol(-5));
 $('#recTanpuraVolUp').addEventListener('click', ()=> recAdjustTanpuraVol(5));
+['recTanpuraVol','recMetroVol'].forEach(id=>{ const w = id==='recTanpuraVol' ? 'tp' : 'mt';
+  $('#'+id).addEventListener('input', e=>{ if(e.isTrusted) rsPreviewBump(w); });   // only when you move it yourself
+  $('#'+id+'Down').addEventListener('click', ()=>rsPreviewBump(w)); $('#'+id+'Up').addEventListener('click', ()=>rsPreviewBump(w)); });
+
 $('#recMonitorVol').addEventListener('input', ()=>{
   if(recMonitorGain) recMonitorGain.gain.value = recEffectiveMonitorVol();
 });
