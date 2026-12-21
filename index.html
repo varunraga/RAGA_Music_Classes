@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16h -->
+<!-- Build: 2027-01-16i -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1976,12 +1976,22 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .card-scale span{min-width:44px;text-align:center;font-size:.95rem}
   .card-scale button{border:none;background:transparent;color:var(--ink);min-width:44px;min-height:44px;padding:0 10px;font-weight:800;font-size:1rem;cursor:pointer}
   .card-scale button:active{background:var(--gold-bg-subtle)}
+  .qs-item{border-top:1px solid var(--line);padding:10px 0}
+  .qs-item .qs-t b{display:block;font-size:.95rem}
+  .qs-item .qs-t small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+  .qs-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .qs-empty{color:var(--muted);padding:14px 0;font-size:.9rem}
+  .card-str{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+  .card-str button{border:none;background:transparent;color:var(--ink);min-width:40px;min-height:44px;padding:0 9px;font-weight:800;font-size:.9rem;cursor:pointer}
+  .card-str button+button{border-left:1px solid var(--line)}
+  .card-str button.on{background:var(--gold);color:var(--on-gold)}
+  [data-theme="dark"] .card-str button.on{color:#14181B}
   .card-tp{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
   .live-done{margin-left:auto}
   .live-manage{width:auto;padding:0 12px;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:.84rem}
   .live-manage svg{width:17px;height:17px}
   .card-tp-cap{display:none}
-  .card-tp-row{display:inline-flex;align-items:center;gap:8px}
+  .card-tp-row{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
   .live-card .card-tp{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:1 1 100%}
   .live-card .card-tp-cap{display:block;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   .live-card .card-tp-row .tp-shruti-btn{flex:1 1 auto;justify-content:center}
@@ -4156,6 +4166,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           <div class="not-toolbar lib-bar">
             <input id="recSearch" class="search-input" placeholder="Search title, raga, composer, notes, album…">
             <button type="button" class="lib-tbtn primary" id="btnNewRecording"><img class="pic pic-mic" src="img/ic-mic-v1.webp" alt=""><span class="lt-short">Record</span><span class="lt-long">New recording</span></button>
+            <button type="button" class="lib-tbtn" id="btnQuickShare" title="Record a short clip to send a student, removed automatically after 2 days"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7M12 3v12M8 7l4-4 4 4"/></svg>Quick share</button>
             <button type="button" class="lib-tbtn" id="btnUploadRecording"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload<span class="lt-long"> recording</span></button>
             <input id="recUploadFile" aria-label="Choose recording files to upload" type="file" accept="audio/*" multiple style="display:none">
             <button type="button" class="lib-tbtn" id="recLinksBtn" title="Link recordings to their notation and class"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Links<span class="lt-long"> to classes</span><span class="lk-badge" id="recLinksBadge"></span></button>
@@ -5218,6 +5229,16 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   </div>
 </div>
 
+<div class="modal-backdrop" id="m-quick-share">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="qsTitle" style="max-width:560px">
+    <h3 id="qsTitle">Quick share</h3>
+    <div class="sub">Short recordings to send a student right now. They are not part of your Recordings, and each one is removed automatically after 2 full days, not counting the day it was recorded.</div>
+    <div style="margin:10px 0"><button type="button" class="btn gold" id="qsRecordBtn">Record new</button></div>
+    <div id="qsList"></div>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-quick-share">Close</button></div></div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="m-recording-capture">
   <div class="modal nv-modal rc-modal" role="dialog" aria-modal="true" aria-labelledby="recCapTitle">
     <div class="nf-head">
@@ -5385,7 +5406,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         </div>
         <div class="rc-review-acts">
           <button type="button" class="nv-btn" id="recReRecordBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>Re-record</button>
-          <button type="button" class="nv-btn primary" id="recKeepBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Keep recording</button>
+          <button type="button" class="nv-btn primary" id="recKeepBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="recKeepLbl">Keep recording</span></button>
         </div>
       </div>
     </div>
@@ -6352,6 +6373,7 @@ S.recordings ||= []; S.seq.rec ||= 1;
 S.recordings.forEach(r=>{ r.raga ||= ''; r.tala ||= ''; r.composer ||= ''; });
 S.talaPatterns ||= []; S.seq.tala ||= 1;
 S.recordingAlbums ||= [];
+S.quickShares ||= [];
 S.myRep ||= [];
 S.meta.weekSkip ||= {};
 S.classes.forEach(cl=>cl.mat ||= {});
@@ -7353,6 +7375,7 @@ function closeModal(id, fromPop){
   const el = $('#'+id);
   if(!el.classList.contains('open')) return;
   if(id==='m-send'){ try{ smSheetHide(); }catch(_){ dbgCatch('closeModal', _); } }
+  if(id==='m-quick-share'){ try{ qsStopAudio(); }catch(_){ dbgCatch('closeModal', _); } }
   try{ if(typeof rgAudio!=='undefined' && rgAudio && rgPlaying && el.querySelector('[data-rgplay="'+rgPlaying+'"]')){ rgAudio.pause(); rgStopUI(); } }catch(_){ dbgCatch('closeModal', _); }   // a recording playing from this pop-up stops with it
   if(id==='m-recording-capture'){
     // Covers every way this modal can close — the explicit Cancel button, tapping the backdrop,
@@ -7361,6 +7384,7 @@ function closeModal(id, fromPop){
     stopMicStream(); recStopTanpuraMix();
     if(typeof recTimerHandle!=='undefined' && recTimerHandle){ clearInterval(recTimerHandle); recTimerHandle=null; }
     pendingRecordingTags = null;
+    try{ quickCaptureEnd(); }catch(_){ dbgCatch('closeModal', _); }
   }
   el.querySelectorAll('audio, video').forEach(m => { try{ m.pause(); }catch(e){} });
   el.classList.remove('open');
@@ -12029,6 +12053,7 @@ function cardScaleFor(c){
 function cardTanpuraHTML(c){
   const sc=cardScaleFor(c);
   return '<span class="card-tp"><span class="card-tp-cap"><img class="tpi" src="img/tp-icon-v1.webp" alt="">Tanpura</span><span class="card-tp-row"><span class="card-scale" role="group" aria-label="Tanpura scale"><button type="button" data-cardscale="'+c.cid+'|-1" aria-label="Scale down one step">&#9660;</button><span>'+esc(sc.pitch)+'</span><button type="button" data-cardscale="'+c.cid+'|1" aria-label="Scale up one step">&#9650;</button></span>'+
+    '<span class="card-str" role="group" aria-label="First string">'+['pa','ma','sa'].map(v=>'<button type="button" data-cardstr="'+c.cid+'|'+v+'" aria-pressed="'+(sc.tuning===v)+'" class="'+(sc.tuning===v?'on':'')+'">'+v.charAt(0).toUpperCase()+v.slice(1)+'</button>').join('')+'</span>'+
     '<button type="button" class="btn small tp-shruti-btn" data-tpshruti="'+esc(sc.pitch)+'|'+esc(sc.tuning)+'">&#9654; Tanpura &middot; '+esc(sc.pitch)+'</button></span></span>';
 }
 const MANAGE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg>';
@@ -12051,7 +12076,7 @@ function renderJoinCard(){
     const nb = c.kind==='own-lesson' ? '' : notButtonsForClass(c);
     const hwHtml = c.kind==='own-lesson' ? '' : liveLastHomework(c).map(h=>'<div class="live-hw">&#128221; Homework given last class'+(h.who?' ('+esc(h.who)+')':'')+' &middot; '+fmtD(h.date)+': <b>'+esc(h.hw)+'</b></div>').join('');
     const mg = c.kind==='own-lesson' ? '' : '<button type="button" class="live-manage" data-livemanage="'+c.cid+'" aria-label="Manage class" title="Manage class \u2014 link notation, recordings and more">'+MANAGE_ICON+'<span>Manage</span></button>';
-    const extra = c.kind==='own-lesson' ? '' : '<div class="join-extra">'+hwHtml+cardTopicHTML(c)+'<div class="live-acts" style="margin-top:8px">'+cardTanpuraHTML(c)+nb+'</div></div>';
+    const extra = c.kind==='own-lesson' ? '' : '<div class="join-extra">'+hwHtml+cardTopicHTML(c)+'<div class="live-acts" style="margin-top:8px">'+cardTanpuraHTML(c)+nb+'<button type="button" class="btn small" data-quickshare="1">Quick share</button></div></div>';
     if(!online) return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span> · Offline class</small></div>'+tpb+mg+extra+'</div>';
     return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span>'+(link?' · '+esc(link===RAGA_SITE_URL?'RAGA Shiksha dashboard':link.replace(/^https?:\/\//,'').split('/')[0]):' · no link saved')+'</small></div>'+btn+tpb+mg+extra+'</div>';
   }).join('')+'</div>';
@@ -12104,7 +12129,7 @@ function renderLiveCard(){
     }
     return '<div class="live-card"><div class="live-head"><span class="live-dot" aria-hidden="true"></span><h4>Class in progress</h4><button type="button" class="live-manage" data-livemanage="'+c.cid+'" aria-label="Manage class" title="Manage class \u2014 link notation, recordings and more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg><span>Manage</span></button></div>'+
       '<div class="live-who"><b>'+esc(sessionNames(c))+'</b> &middot; '+esc(c.mode||'')+' &middot; started '+startTxt+'</div>'+hw+cardTopicHTML(c)+
-      '<div class="live-acts">'+joinAgain+tp+
+      '<div class="live-acts">'+joinAgain+tp+'<button type="button" class="btn small" data-quickshare="1">Quick share</button>'+
         '<button type="button" class="btn small gold live-done" data-clsdone="'+c.cid+'">&#10003; Class done</button></div></div>';
   }).join('');
   try{ tpSyncUI(); }catch(e){ dbgCatch('renderLiveCard', e); }
@@ -12119,6 +12144,9 @@ document.addEventListener('click',e=>{
   if(sc){ e.preventDefault(); const [cid,dir]=sc.dataset.cardscale.split('|'), c=S.classes.find(x=>x.cid===cid); if(!c) return;
     const m=cardScaleFor(c), i=TP_SCALE_ORDER.indexOf(m.pitch), n=TP_SCALE_ORDER[(i+(+dir)+TP_SCALE_ORDER.length)%TP_SCALE_ORDER.length];
     m.pitch=n; const was=tpPlaying; renderJoinCard(); if(was) tpPlayShruti(m.pitch,m.tuning); return; }
+  const cs=e.target.closest('[data-cardstr]');
+  if(cs){ e.preventDefault(); const [cid,v]=cs.dataset.cardstr.split('|'), c=S.classes.find(x=>x.cid===cid); if(!c) return;
+    const m=cardScaleFor(c); if(m.tuning===v) return; m.tuning=v; const was=tpPlaying; renderJoinCard(); if(was) tpPlayShruti(m.pitch,m.tuning); return; }
   const mg=e.target.closest('[data-livemanage]');
   if(mg){ e.preventDefault(); cardSaveAll(mg.dataset.livemanage); openClassModal(mg.dataset.livemanage); }
 });
@@ -14358,7 +14386,7 @@ $('#lnkFullBackup').addEventListener('click', async e=>{
     });
     let done=0;
     const mediaMeta = {}; // key -> {mimeType} — the real fix for restore losing MIME type
-    for(const key of keys){
+    for(const key of keys.filter(k=>!String(k).startsWith('quick-audio:'))){   // quick shares are temporary: never part of a backup
       link.textContent = 'Preparing… ('+(++done)+'/'+keys.length+')';
       try{
         const rec = await mediaGet(key);
@@ -15085,7 +15113,7 @@ $('#fullRestoreFile').addEventListener('change', async ()=>{
 
 let pendingImport=null;
 function normalizeData(d){
-  d.students ||= []; d.classes ||= []; d.payments ||= []; d.withdrawals ||= []; d.notations ||= []; d.recordings ||= []; d.talaPatterns ||= []; d.talaExports ||= []; d.recordingAlbums ||= []; d.myRep ||= [];
+  d.students ||= []; d.classes ||= []; d.payments ||= []; d.withdrawals ||= []; d.notations ||= []; d.recordings ||= []; d.talaPatterns ||= []; d.talaExports ||= []; d.recordingAlbums ||= []; d.quickShares ||= []; d.myRep ||= [];
   d.seq ||= {}; d.seq.stu ||= 1; d.seq.cls ||= 1; d.seq.pay ||= 1; d.seq.wd ||= 1; d.seq.not ||= 1; d.seq.rec ||= 1; d.seq.tala ||= 1; d.seq.talaExport ||= 1;
   d.meta ||= {};
   (d.classes||[]).forEach(cl=>cl.mat ||= {});
@@ -15144,6 +15172,7 @@ function mergeData(inc){
   mergeArr(S.notations, inc.notations, 'id');
   mergeArr(S.recordings, inc.recordings, 'id');
   S.recordingAlbums ||= []; mergeArr(S.recordingAlbums, inc.recordingAlbums, 'id');
+  S.quickShares ||= []; mergeArr(S.quickShares, inc.quickShares, 'id');
   S.myRep ||= []; mergeArr(S.myRep, inc.myRep, 'id');
   mergeArr(S.talaPatterns, inc.talaPatterns, 'id');
   mergeArr(S.talaExports, inc.talaExports, 'id');
@@ -15320,7 +15349,7 @@ function canonOf(o){ return canonJSON(JSON.parse(syncJSONOf(o))); }
    accident. Two devices that change DIFFERENT fields of the same class both keep their change. Stamps are written
    centrally when data is saved (by comparing with the previous saved copy), so no edit screen can forget one. */
 var STAMP_SEP='\u001f';
-var STAMP_COLS=[['students','id'],['classes','cid'],['payments','pid'],['withdrawals','wid'],['notations','id'],['recordings','id'],['recordingAlbums','id'],['myRep','id'],['talaPatterns','id'],['talaExports','id']];
+var STAMP_COLS=[['students','id'],['classes','cid'],['payments','pid'],['withdrawals','wid'],['notations','id'],['recordings','id'],['recordingAlbums','id'],['quickShares','id'],['myRep','id'],['talaPatterns','id'],['talaExports','id']];
 var META_LWW=['tpPrefs','slotFrom','slotTo','slotGap','ragaNextWithdrawOverride','pieceIgnore','libCheckHide'];   // settings that follow the newest change
 var _stampPrev=null, _metaPrev=null, hlcLast=0, clockOffset=0;
 try{ hlcLast=+localStorage.getItem(KEY+'.hlc')||0; clockOffset=+localStorage.getItem(KEY+'.clkoff')||0; }catch(e){}
@@ -15795,7 +15824,7 @@ function driveErrorDetail(e){
 // Distinct from driveFind()/pushToDrive() below, which manage the small JSON data
 // blob in the hidden appdata space — this section manages real, visible folders
 // and files for notation PDFs, recording audio, and (later) Tala video exports.
-const RAGA_DRIVE_SUBFOLDERS = ['Notations', 'Recordings', 'Tala Videos', 'Tanpura Studio Loops', 'Payment Receipts', 'Payment made to RAGA classes'];
+const RAGA_DRIVE_SUBFOLDERS = ['Notations', 'Recordings', 'Tala Videos', 'Tanpura Studio Loops', 'Quick share', 'Payment Receipts', 'Payment made to RAGA classes'];
 // Own-practice notations/recordings (material from your own Guru lessons) get their own Notations
 // and Recordings folders too, but nested one level down inside "My Lessons from RAGA" rather than
 // mixed into the top-level teaching folders above. driveFolders stays a flat name->id map either
@@ -20965,7 +20994,11 @@ async function saveMaterial(blob, name, sub){
   if(SM_FOLDER_OK){
     try{
       await dlfBoot();
-      if(smDir && !smDirPerm && !(await smPermCheck(true))){ await dlfSheet('allow'); }   // one tap gives the browser the click it needs
+      if(smDir){                                                                            // a folder is chosen: ask every time where this one goes
+        const where = await dlfWhere(name);
+        if(where==='cancel') return null;
+        if(where==='regular') return saveMaterialPlain(blob, name);
+      }
       if(!smDir && !dlfAsked){ dlfAsked = true; await dlfSheet('choose'); }                // asked once per visit
       if(smDir && smDirPerm){
         let dir = smDir; if(sub) dir = await smDir.getDirectoryHandle(dlfSafeName(sub), {create:true});
@@ -20975,9 +21008,32 @@ async function saveMaterial(blob, name, sub){
       }
     }catch(err){ console.warn('Save to folder failed', err); toast('Could not save to the folder — downloading normally'); }
   }
+  return saveMaterialPlain(blob, name);
+}
+function saveMaterialPlain(blob, name){
   const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
   return false;
+}
+/* downloads from Notation, Recordings and the exports ask each time: the saved folder or the browser's regular Downloads */
+function dlfWhere(name){
+  return new Promise(res=>{
+    const old = $('#dlfWhere'); if(old) old.remove();
+    const d = document.createElement('div'); d.className = 'sm-sheet open'; d.id = 'dlfWhere'; d.style.zIndex = 9999; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
+    d.innerHTML = '<div class="sm-sheet-card"><b>Where should this be saved?</b><span class="sm-addnote">'+esc(name)+'</span>'+
+      '<button type="button" class="btn gold" id="dlfWFolder">Save to the folder: '+esc(smDir ? smDir.name : '')+'</button><button type="button" class="btn" id="dlfWRegular">Regular Downloads</button><button type="button" class="btn" id="dlfWCancel">Cancel</button></div>';
+    document.body.appendChild(d);
+    const done = v=>{ d.remove(); res(v); };
+    d.querySelector('#dlfWRegular').addEventListener('click', ()=>done('regular'));
+    d.querySelector('#dlfWCancel').addEventListener('click', ()=>done('cancel'));
+    d.addEventListener('click', e=>{ if(e.target===d) done('cancel'); });
+    d.querySelector('#dlfWFolder').addEventListener('click', async()=>{
+      // the folder permission needs this very tap, so it is asked here before the sheet closes
+      if(!smDirPerm) await smPermCheck(true);
+      if(!smDirPerm){ toast('The folder was not allowed — downloading normally'); return done('regular'); }
+      done('folder');
+    });
+  });
 }
 async function saveMaterialUrl(url, name){
   let blob = null; try{ blob = await (await fetch(url)).blob(); }catch(_){ dbgCatch('saveMaterialUrl', _); }
@@ -20998,7 +21054,7 @@ function dlfRowRender(){
   const info = $('#dlfInfo'), btns = $('#dlfBtns');
   let note = ''; try{ note = dlfNote(); }catch(_){ dbgCatch('dlfNote', _); }
   if(!smDir){ info.innerHTML = '<b>No folder saved.</b> Notation and recording downloads go to the browser’s Downloads folder.'; btns.innerHTML = '<button type="button" class="db-btn" data-dlf="choose">Choose folder</button>'; }
-  else if(smDirPerm){ info.innerHTML = 'Saving to: <b>'+esc(smDir.name)+'</b> &#10003; ready'; btns.innerHTML = '<button type="button" class="db-btn" data-dlf="choose">Change folder</button><button type="button" class="db-btn" data-dlf="stop">Stop using folder</button>'; }
+  else if(smDirPerm){ info.innerHTML = 'Folder: <b>'+esc(smDir.name)+'</b> &#10003; ready. Notation and recording downloads ask each time: this folder or regular Downloads.'; btns.innerHTML = '<button type="button" class="db-btn" data-dlf="choose">Change folder</button><button type="button" class="db-btn" data-dlf="stop">Stop using folder</button>'; }
   else { info.innerHTML = 'Saved folder: <b>'+esc(smDir.name)+'</b> — needs your permission again'; btns.innerHTML = '<button type="button" class="db-btn hot" data-dlf="allow">Allow</button><button type="button" class="db-btn" data-dlf="choose">Change folder</button><button type="button" class="db-btn" data-dlf="stop">Stop using folder</button>'; }
   if(note) info.innerHTML += '<br><small style="color:var(--muted)">'+esc(note)+'</small>';
 }
@@ -21566,6 +21622,7 @@ function renderClsRecs(c){
     (viaPiece.length ? '<details class="rg-more"><summary>Other recordings of '+(pids.length===1?esc(notById(pids[0]).title):'these notations')+' <span class="rg-n">'+viaPiece.length+'</span></summary>'+recGroupHTML(viaPiece, {albMin:2})+'<button type="button" class="db-btn" id="cRecViaAttach" data-ids="'+viaPiece.map(r=>r.id).join(',')+'" style="margin:6px 0 2px">Choose the ones taught in this class</button></details>' : '')+
     '<div class="cls-recs-acts">'+(c.kind!=='own-lesson' ? '<button type="button" class="nv-btn primary rc-sm" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+
     '<button type="button" class="nv-btn rc-sm" id="cRecNow" title="Record now — linked to this class and its notation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button>'+
+    '<button type="button" class="nv-btn rc-sm" data-quickshare="1" title="Record a short clip to send a student, removed automatically after 2 days">Quick share</button>'+
     '<button type="button" class="nv-btn rc-sm" id="cOpenLinks" title="Open Links for this class">Links\u2026</button>'+
     '<button type="button" class="nv-btn rc-sm" id="cRecAttach" title="Attach a recording you already have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Attach a recording</button></div>';
 }
@@ -24331,6 +24388,7 @@ $('#recKeepBtn').addEventListener('click', async ()=>{
   if(!recBlob){ toast('Nothing recorded yet'); return; }
   const wasStudio = !!rsState;
   try{ await rsFinalize(); }catch(e){ logErr('studio mix', e); toast('Could not prepare the recording — '+(e&&e.message||e)); return; }
+  if(recQuickMode){ await quickSaveFromCapture($('#recTitleInput').value.trim()); return; }
   const title = $('#recTitleInput').value.trim() || 'Untitled recording';
   const id = 'REC'+pad(S.seq.rec).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.rec++;
   $('#recKeepBtn').disabled = true;
@@ -24379,7 +24437,151 @@ $('#recKeepBtn').addEventListener('click', async ()=>{
   toast('Recording saved — '+title);
   renderRecordingsFilters(); renderRecordingsList(); scheduleSync();
 });
-$('#btnNewRecording').addEventListener('click', openRecordingCapture);
+$('#btnNewRecording').addEventListener('click', ()=>openRecordingCapture());
+
+/* ---------- Quick share: a short clip for one student, kept 2 full days then removed for good ----------
+   Lives in its own list (S.quickShares) and its own Drive folder, so it never shows in Recordings, albums, reports or backups.
+   A clip recorded on Monday is there on Tuesday and Wednesday and goes at midnight into Thursday. */
+var recQuickMode = false, qsAudio = null, qsAudioUrl = null, qsPlayingId = null;
+function qsExpiryOf(t){ const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()+3).getTime(); }
+function qsItems(){ return (S.quickShares||[]).slice().sort((a,b)=>b.createdAt-a.createdAt); }
+function qsWhenText(q){
+  const d = new Date(q.createdAt), now = new Date();
+  const hm = d.toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',hour12:true});
+  const day = d.toDateString()===now.toDateString() ? 'Today' : d.toDateString()===new Date(now.getTime()-86400000).toDateString() ? 'Yesterday' : d.toLocaleDateString([], {day:'numeric',month:'short'});
+  const gone = new Date(q.expiresAt);
+  return day+' '+hm+(q.durationSec ? ' \u00b7 '+fmtDuration(q.durationSec) : '')+' \u00b7 Removed on '+gone.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});
+}
+function qsRender(){
+  const box = $('#qsList'); if(!box) return;
+  const items = qsItems();
+  if(!items.length){ box.innerHTML = '<div class="qs-empty">No quick recordings right now.</div>'; return; }
+  box.innerHTML = items.map(q=>'<div class="qs-item" data-qs="'+esc(q.id)+'"><div class="qs-t"><b>'+esc(q.title)+'</b><small>'+esc(qsWhenText(q))+'</small></div>'+
+    '<div class="qs-acts"><button type="button" class="db-btn" data-qsact="play">'+(qsPlayingId===q.id ? 'Pause' : 'Play')+'</button><button type="button" class="db-btn" data-qsact="share">Share</button><button type="button" class="db-btn" data-qsact="download">Download</button><button type="button" class="db-btn" data-qsact="keep">Keep</button><button type="button" class="db-btn" data-qsact="delete">Delete</button></div></div>').join('');
+}
+async function qsPurge(q){
+  try{ if(q.driveFileId) await driveDeleteFile(q.driveFileId); }catch(e){ dbgCatch('qsPurge', e); }
+  try{ await mediaDelete('quick-audio:'+q.id); }catch(e){ dbgCatch('qsPurge', e); }
+  S.quickShares = (S.quickShares||[]).filter(x=>x.id!==q.id); tombstone(q.id); persist();
+}
+var qsExpiring = false;
+async function quickExpire(){
+  if(qsExpiring || !S || !S.quickShares) return; qsExpiring = true;
+  try{
+    const now = Date.now(), due = S.quickShares.filter(q=>q.expiresAt<=now);
+    for(const q of due){ if(qsPlayingId===q.id) qsStopAudio(); await qsPurge(q); }
+    // a clip another phone removed leaves its saved sound here: clear it too
+    try{
+      const db = await openMediaDB();
+      const keys = await new Promise((res,rej)=>{ const tx = db.transaction(MEDIA_STORE,'readonly'), rq = tx.objectStore(MEDIA_STORE).getAllKeys(); rq.onsuccess=()=>res(rq.result||[]); rq.onerror=()=>rej(rq.error); });
+      const have = new Set(S.quickShares.map(q=>'quick-audio:'+q.id));
+      for(const k of keys){ if(String(k).startsWith('quick-audio:') && !have.has(k)) await mediaDelete(k); }
+    }catch(e){ dbgCatch('quickExpire sweep', e); }
+    if(due.length){ qsRender(); scheduleSync(); }
+  } finally { qsExpiring = false; }
+}
+function qsStopAudio(){
+  try{ if(qsAudio){ qsAudio.pause(); qsAudio.src = ''; } }catch(_){ dbgCatch('qsStopAudio', _); }
+  if(qsAudioUrl){ try{ URL.revokeObjectURL(qsAudioUrl); }catch(_){ dbgCatch('qsStopAudio', _); } qsAudioUrl = null; }
+  qsAudio = null; qsPlayingId = null;
+}
+async function qsBlobOf(q){
+  const m = await mediaGetWithDriveFallback('quick-audio:'+q.id, q.driveFileId);
+  return m && m.blob ? m.blob : null;
+}
+function qsFileName(q, blob){ return dlfSafeName(q.title)+'.'+audioExtFromType((blob&&blob.type)||q.mime||''); }
+function openQuickShare(){
+  quickExpire().catch(e=>dbgCatch('openQuickShare', e));
+  qsRender(); openModal('m-quick-share');
+}
+function quickCaptureEnd(){
+  if(!recQuickMode) return;
+  recQuickMode = false;
+  const sub = $('#recCapSub'), h = $('#recCapTitle'), lbl = $('#recKeepLbl'), tl = document.querySelector('label[for="recTitleInput"]');
+  if(h) h.textContent = 'New recording'; if(lbl) lbl.textContent = 'Keep recording'; if(tl) tl.textContent = 'Title';
+  const ti = $('#recTitleInput'); if(ti) ti.placeholder = 'e.g. Varnam demo for Ananya';
+}
+function openQuickCapture(){
+  openRecordingCapture();
+  recQuickMode = true; pendingRecordingTags = null;
+  $('#recCapTitle').textContent = 'Quick share recording';
+  $('#recKeepLbl').textContent = 'Save quick recording';
+  const tl = document.querySelector('label[for="recTitleInput"]'); if(tl) tl.textContent = 'Title (optional)';
+  $('#recTitleInput').placeholder = 'A name for this clip';
+  $('#recTitleInput').value = '';
+}
+async function quickSaveFromCapture(titleIn){
+  const blob = recBlob; if(!blob){ toast('Nothing recorded yet'); return; }
+  const now = Date.now();
+  const title = titleIn || ('Quick recording '+new Date(now).toLocaleDateString([], {day:'numeric',month:'short'})+', '+new Date(now).toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',hour12:true}));
+  const q = {id:'QS'+now.toString(36)+uniqueSuffix(), title, createdAt:now, expiresAt:qsExpiryOf(now), durationSec:recDurationSec, mime:blob.type||'', size:blob.size, driveFileId:null, updatedAt:now};
+  $('#recKeepBtn').disabled = true;
+  try{
+    (S.quickShares ||= []).push(q); persist();
+    try{ await mediaPut('quick-audio:'+q.id, blob, {mimeType:blob.type, size:blob.size}); }catch(e){ toast('Could not save the clip on this device'); }
+    if(gToken){
+      $('#recUploadProgress').style.display = ''; $('#recUploadFill').style.width = '0%'; $('#recUploadStatus').textContent = 'Saving to Drive\u2026';
+      try{
+        const f = await driveUploadResumable(blob, dlfSafeName(title)+'.'+audioExtFromType(blob.type), blob.type||'audio/webm', 'Quick share', frac=>{ $('#recUploadFill').style.width = Math.round(frac*100)+'%'; });
+        q.driveFileId = f.id; persist();
+      }catch(e){ toast('Could not save to Drive ('+driveErrorDetail(e)+') \u2014 it is on this device for now'); }
+      $('#recUploadProgress').style.display = 'none';
+    }
+  } finally { $('#recKeepBtn').disabled = false; }
+  closeModal('m-recording-capture');
+  qsRender(); scheduleSync();
+  toast('Quick recording saved \u2014 it is removed on '+new Date(q.expiresAt).toLocaleDateString([], {weekday:'long'}));
+}
+async function qsKeep(q){
+  const blob = await qsBlobOf(q); if(!blob){ toast('This clip could not be found'); return; }
+  const id = 'REC'+pad(S.seq.rec).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.rec++;
+  const now = Date.now();
+  const entry = {id, title:q.title, type:'', raga:'', tala:'', composer:'', notes:'', source:'teaching', durationSec:q.durationSec||0, createdAt:q.createdAt, updatedAt:now, driveFileId:null, linkedNotationId:null};
+  S.recordings.push(entry); persist();
+  try{ await mediaPut('recording-audio:'+id, blob, {mimeType:blob.type, size:blob.size}); }catch(e){ toast('Could not save the recording on this device'); }
+  if(gToken){
+    try{ entry.driveFileId = (await driveUploadResumable(blob, dlfSafeName(q.title)+'.'+audioExtFromType(blob.type), blob.type||'audio/webm', recordingDriveFolder(entry))).id; persist(); }
+    catch(e){ toast('Kept on this device \u2014 it could not be added to Drive yet ('+driveErrorDetail(e)+')'); }
+  }
+  await qsPurge(q);
+  qsStopAudio(); qsRender(); renderRecordingsFilters(); renderRecordingsList(); scheduleSync();
+  toast('Kept \u2014 it is now in Recordings');
+}
+document.addEventListener('click', async e=>{
+  const open = e.target.closest('[data-quickshare], #btnQuickShare');
+  if(open){ e.preventDefault(); openQuickShare(); return; }
+  if(e.target.closest('#qsRecordBtn')){ qsStopAudio(); qsRender(); openQuickCapture(); return; }
+  const b = e.target.closest('[data-qsact]'); if(!b) return;
+  const row = b.closest('[data-qs]'), q = row && (S.quickShares||[]).find(x=>x.id===row.dataset.qs); if(!q) return;
+  const act = b.dataset.qsact;
+  try{
+    if(act==='play'){
+      if(qsPlayingId===q.id && qsAudio){ qsStopAudio(); qsRender(); return; }
+      qsStopAudio();
+      const blob = await qsBlobOf(q); if(!blob){ toast('This clip could not be found'); return; }
+      qsAudioUrl = URL.createObjectURL(blob); qsAudio = new Audio(qsAudioUrl); qsPlayingId = q.id;
+      qsAudio.addEventListener('ended', ()=>{ qsStopAudio(); qsRender(); });
+      qsRender(); await qsAudio.play();
+    } else if(act==='share'){
+      const blob = await qsBlobOf(q); if(!blob){ toast('This clip could not be found'); return; }
+      const file = new File([blob], qsFileName(q, blob), {type: blob.type||'audio/webm'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:q.title}); }catch(err){ if(!err || err.name!=='AbortError') toast('Sharing did not work \u2014 use Download instead'); } }
+      else { toast('This device cannot share files from here \u2014 saving it instead'); await saveMaterial(blob, file.name); }
+    } else if(act==='download'){
+      const blob = await qsBlobOf(q); if(!blob){ toast('This clip could not be found'); return; }
+      await saveMaterial(blob, qsFileName(q, blob));
+    } else if(act==='keep'){
+      await qsKeep(q);
+    } else if(act==='delete'){
+      if(!confirm('Delete "'+q.title+'" for good?')) return;
+      if(qsPlayingId===q.id) qsStopAudio();
+      await qsPurge(q); qsRender(); scheduleSync();
+    }
+  }catch(err){ logErr('quick share', err); toast('That did not work \u2014 '+(err&&err.message||err)); qsRender(); }
+});
+setTimeout(()=>{ quickExpire().catch(e=>dbgCatch('quickExpire', e)); }, 5000);
+setInterval(()=>{ if(!document.hidden) quickExpire().catch(e=>dbgCatch('quickExpire', e)); }, 10*60*1000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) quickExpire().catch(e=>dbgCatch('quickExpire', e)); });
 // Show "Fix all playback" when there are unfixed recordings (not MP3/WAV)
 async function updateFixAllBtn(){
   const btn=$('#btnFixAllRecordings'); if(!btn) return;
@@ -27876,7 +28078,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16h';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16i';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
