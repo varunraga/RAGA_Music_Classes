@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-15p -->
+<!-- Build: 2027-01-15q -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -23225,13 +23225,19 @@ function rsPreviewStop(){
 }
 async function rsPreviewStem(){
   const scale = $('#recTpScale').value, tuning = $('#recTpTuning').value, studio = recTanpuraShouldUseStudio() ? (tpStudioBufferFor(scale, tuning) || null) : null;
+  recEnsureTpCtx();
   const key = scale+'|'+tuning+'|'+(studio?1:0)+'|'+tpCtx.sampleRate;
-  if(rsPrev.stemKey!==key || !rsPrev.stem){
-    const sr = tpCtx.sampleRate, arr = await rsTanpuraStem({scale, tuning, studioBuf:studio}, sr*8, sr);
-    const b = tpCtx.createBuffer(1, arr.length, sr); b.copyToChannel(arr, 0); rsPrev.stem = b; rsPrev.stemRms = rsRmsAll(arr); rsPrev.stemKey = key;
-  }
-  return rsPrev.stem;
+  if(rsPrev.stemKey===key && rsPrev.stem) return rsPrev.stem;
+  if(rsPrev.pendingKey===key && rsPrev.pending) return rsPrev.pending;   // already being made: wait for that one
+  rsPrev.pendingKey = key;
+  rsPrev.pending = (async()=>{
+    const sr = tpCtx.sampleRate, arr = await rsTanpuraStem({scale, tuning, studioBuf:studio}, sr*6, sr);
+    const b = tpCtx.createBuffer(1, arr.length, sr); b.copyToChannel(arr, 0); rsPrev.stem = b; rsPrev.stemRms = rsRmsAll(arr); rsPrev.stemKey = key; return b;
+  })();
+  try{ return await rsPrev.pending; } finally{ rsPrev.pending = null; }
 }
+// make the drone ready before the slider is touched, so the sound starts at once
+function rsPreviewWarm(){ clearTimeout(rsPrev.warm); rsPrev.warm = setTimeout(()=>{ try{ if($('#recTanpuraToggle').checked && !recIsActive()) rsPreviewStem().catch(e=>dbgCatch('rsPreviewWarm', e)); }catch(e){ dbgCatch('rsPreviewWarm', e); } }, 400); }
 async function rsPreviewBump(which){
   if(recIsActive() || rsChk) return;
   const on = which==='tp' ? ($('#recTanpuraToggle').checked && recTpMode()==='mix') : ($('#recMetroToggle').checked && recMetroModeV()==='mix');
@@ -23244,6 +23250,7 @@ async function rsPreviewBump(which){
   if(which==='tp'){
     if(!rsPrev.tp){
       const buf = await rsPreviewStem(); if(rsPrev.tp) return;
+      clearTimeout(rsPrev.timer); rsPrev.timer = setTimeout(rsPreviewStop, 2500);   // the countdown starts when the sound does
       const src = tpCtx.createBufferSource(), g = tpCtx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0; src.connect(g).connect(tpCtx.destination); src.start();
       rsPrev.tp = {src, gain:g};
     }
@@ -23949,9 +23956,12 @@ function recAdjustTanpuraVol(delta){
 }
 $('#recTanpuraVolDown').addEventListener('click', ()=> recAdjustTanpuraVol(-5));
 $('#recTanpuraVolUp').addEventListener('click', ()=> recAdjustTanpuraVol(5));
-['recTanpuraVol','recMetroVol'].forEach(id=>{ const w = id==='recTanpuraVol' ? 'tp' : 'mt';
-  $('#'+id).addEventListener('input', e=>{ if(e.isTrusted) rsPreviewBump(w); });   // only when you move it yourself
+['recTanpuraVol','recMetroVol'].forEach(id=>{ const w = id==='recTanpuraVol' ? 'tp' : 'mt', el = $('#'+id); let touching = 0;
+  const mark = ()=>{ touching = Date.now(); if(w==='tp') rsPreviewWarm(); };   // you have your finger or a key on this slider
+  ['pointerdown','touchstart','mousedown','keydown','pointermove','touchmove'].forEach(t=>el.addEventListener(t, mark, {passive:true}));
+  el.addEventListener('input', ()=>{ if(Date.now()-touching < 1500) rsPreviewBump(w); });   // only when you move it yourself, not when the app sets it
   $('#'+id+'Down').addEventListener('click', ()=>rsPreviewBump(w)); $('#'+id+'Up').addEventListener('click', ()=>rsPreviewBump(w)); });
+['recTanpuraToggle','recTpScale','recTpTuning'].forEach(id=>$('#'+id).addEventListener('change', rsPreviewWarm));
 
 $('#recMonitorVol').addEventListener('input', ()=>{
   if(recMonitorGain) recMonitorGain.gain.value = recEffectiveMonitorVol();
