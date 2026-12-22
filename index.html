@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16k -->
+<!-- Build: 2027-01-16l -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1981,6 +1981,8 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .qs-item .qs-t small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
   .qs-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .qs-empty{color:var(--muted);padding:14px 0;font-size:.9rem}
+  #recEchoRow{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;flex-wrap:nowrap;align-items:center;gap:12px}
+  #recEchoRow .rc-card-text{flex:1 1 auto;min-width:0}
   .card-str{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
   .card-str button{border:none;background:transparent;color:var(--ink);min-width:40px;min-height:44px;padding:0 9px;font-weight:800;font-size:.9rem;cursor:pointer}
   .card-str button+button{border-left:1px solid var(--line)}
@@ -5249,8 +5251,11 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <section class="nv-card rc-card rc-solo" id="recHeadphonesField">
       <label class="rc-row rc-tog" for="recHeadphonesToggle"><span class="rc-card-text"><span class="rc-card-title">Using wired earphones</span><span class="rc-card-sub" style="color:var(--muted)">Hides the speaker mute options</span></span><input type="checkbox" class="rc-switch" id="recHeadphonesToggle" role="switch"></label>
       <label class="rc-row rc-tog" id="recEchoRow" for="recEchoToggle" style="display:none"><span class="rc-card-text"><span class="rc-card-title">Phone echo removal</span><span class="rc-card-sub" style="color:var(--muted)">Keeps earphone sound out of the mic, but can make your voice thinner. Turn on only if the tanpura or metronome leaks into the recording.</span></span><input type="checkbox" class="rc-switch" id="recEchoToggle" role="switch"></label>
+    </section>
+
+    <section class="nv-card rc-card rc-solo" id="recMicField">
       <div class="rc-row" id="recMicRow"><label class="rc-lbl" for="recMicSel">Microphone</label><div class="rc-ctl"><select id="recMicSel" class="rc-select"><option value="">Automatic</option></select></div></div>
-      <div class="rc-note" id="recMicNote" style="padding:0 2px 6px"></div>
+      <div class="rc-note" id="recMicNote" style="padding:2px 2px 4px"></div>
     </section>
 
     <section class="nv-card rc-card rec-tanpura-mix">
@@ -27914,7 +27919,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16k';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16l';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
