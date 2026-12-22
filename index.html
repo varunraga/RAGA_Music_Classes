@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16i -->
+<!-- Build: 2027-01-16j -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1204,7 +1204,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
     .rc-ctl>.rc-select:not(.rc-grow){width:170px}
     #recTpTuningField .rc-ctl>.rc-select{width:104px}
     .rv-tools .nv-btn{flex:1 1 calc(50% - 4px);justify-content:center}
-    .rc-review-acts .nv-btn{flex:1 1 0;justify-content:center}
+    .rc-review-acts .nv-btn{flex:1 1 auto;justify-content:center;white-space:normal;text-align:center}
     #recViewTitle{font-size:1.3rem}
   }
   .tp-controls{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;padding:6px 4px}
@@ -28078,7 +28078,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16i';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16j';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
