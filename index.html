@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16p -->
+<!-- Build: 2027-01-16q -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -368,6 +368,11 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
 
   .cls-badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
   .up-acts{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .rem-pick{position:fixed;z-index:9990;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px}
+  .rem-pick-h{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+  .rem-pick-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px;font-weight:600;font-size:.9rem}
+  .rem-pick-r+.rem-pick-r{border-top:1px solid var(--line)}
+  .rem-pick-ok{color:var(--green-ink,#14753a);font-weight:600}
   .btn.rem-done,.mat-btn.rem-done{color:var(--green-ink,#14753a);border-color:var(--line)}
   .rs-day{display:inline-block;font-size:.72rem;font-weight:600;line-height:1.5;padding:0 8px;margin:0 2px;border-radius:10px;background:#FFEDD5;color:#9A3412;white-space:nowrap}
   .rs-day.today{background:#FEE2E2;color:#B91C1C}
@@ -10244,9 +10249,34 @@ const remindText = (c,sid) => {
 function remindBtnHTML(c, cls){
   if(!remindEligible(c)) return '';
   const ids=remindSids(c), done=c.remind||{}, next=ids.find(id=>!done[id]);
+  if(ids.length>1){   // a batch: one button that opens a small list of the students
+    const all=!next;
+    return '<button type="button" class="btn '+(cls||'small')+(all?' rem-done':'')+'" data-rempick="'+c.cid+'" aria-haspopup="true" title="Send a class reminder on WhatsApp">'+(all?'\u2713 Reminded':'&#128172; Remind')+' &#9662;</button>';
+  }
   if(!next) return '<button type="button" class="btn '+(cls||'small')+' rem-done" data-remind="'+c.cid+'" data-remsid="'+ids[0]+'" title="Reminder sent \u2014 tap to send it again">\u2713 Reminded</button>';
-  return '<button type="button" class="btn '+(cls||'small')+'" data-remind="'+c.cid+'" data-remsid="'+next+'" title="Send a class reminder on WhatsApp">&#128172; Remind'+(ids.length>1?' '+esc(firstName(next)):'')+'</button>';
+  return '<button type="button" class="btn '+(cls||'small')+'" data-remind="'+c.cid+'" data-remsid="'+next+'" title="Send a class reminder on WhatsApp">&#128172; Remind</button>';
 }
+// batch classes: the small list of students under the Remind button
+function remPickClose(){ const o=document.getElementById('remPick'); if(o) o.remove(); }
+function remPickOpen(btn){
+  remPickClose();
+  const c=S.classes.find(x=>x.cid===btn.dataset.rempick); if(!c) return;
+  const ids=remindSids(c), done=c.remind||{};
+  const box=document.createElement('div'); box.id='remPick'; box.className='rem-pick'; box.setAttribute('role','menu');
+  box.innerHTML='<div class="rem-pick-h">Send reminder to</div>'+ids.map(id=>'<div class="rem-pick-r"><span>'+esc(firstName(id))+(done[id]?' <small class="rem-pick-ok">\u2713 Reminded</small>':'')+'</span><button type="button" class="btn small'+(done[id]?' rem-done':'')+'" data-remind="'+c.cid+'" data-remsid="'+id+'">'+(done[id]?'Send again':'Remind')+'</button></div>').join('');
+  document.body.appendChild(box);
+  const r=btn.getBoundingClientRect(), w=box.offsetWidth, h=box.offsetHeight;
+  let left=Math.min(Math.max(8,r.left),window.innerWidth-w-8), top=r.bottom+6;
+  if(top+h>window.innerHeight-8) top=Math.max(8,r.top-h-6);
+  box.style.left=left+'px'; box.style.top=top+'px';
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-rempick]');
+  if(t){ e.stopPropagation(); e.preventDefault(); const open=document.getElementById('remPick'); if(open && open._for===t){ remPickClose(); return; } remPickOpen(t); const o=document.getElementById('remPick'); if(o) o._for=t; return; }
+  if(e.target.closest('#remPick')){ if(e.target.closest('[data-remind]')) setTimeout(remPickClose,0); return; }
+  remPickClose();
+}, true);
+window.addEventListener('scroll',()=>remPickClose(),true);
 function sendClassReminder(cid, sid){
   const c=S.classes.find(x=>x.cid===cid), st=sById(sid); if(!c || !st) return;
   const text=remindText(c,sid);
@@ -27950,7 +27980,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16p';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16q';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
