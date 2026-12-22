@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16q -->
+<!-- Build: 2027-01-16r -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -373,7 +373,11 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rem-pick-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px;font-weight:600;font-size:.9rem}
   .rem-pick-r+.rem-pick-r{border-top:1px solid var(--line)}
   .rem-pick-ok{color:var(--green-ink,#14753a);font-weight:600}
-  .btn.rem-done,.mat-btn.rem-done{color:var(--green-ink,#14753a);border-color:var(--line)}
+  /* message buttons: blue = not sent yet (can be sent), amber = some students of a batch sent, green = sent */
+  .btn.rem-st-open,.mat-btn.rem-st-open,.hm-it .rem-st-open,.mat-quick button.rem-st-open{border:1.5px solid #3B7DD8}
+  .btn.rem-st-part,.mat-btn.rem-st-part{border:1.5px solid #C98A00}
+  .btn.rem-st-done,.mat-btn.rem-st-done,.mat-quick button.rem-st-done{border:1.5px solid #2E9E5B}
+  .btn.rem-done,.mat-btn.rem-done{color:var(--green-ink,#14753a);border-color:#2E9E5B}
   .rs-day{display:inline-block;font-size:.72rem;font-weight:600;line-height:1.5;padding:0 8px;margin:0 2px;border-radius:10px;background:#FFEDD5;color:#9A3412;white-space:nowrap}
   .rs-day.today{background:#FEE2E2;color:#B91C1C}
   .dv-rem{margin-top:7px}
@@ -2955,7 +2959,9 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .hm-h{font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--gold-ink);padding:8px 10px 3px}
   .hm-it{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;font:inherit;font-weight:600;font-size:.9rem;background:none;border:0;border-radius:8px;padding:10px;cursor:pointer;color:var(--ink);text-align:left}
   .hm-it:hover,.hm-it:focus-visible{background:var(--gold-bg-subtle);outline:none}
-  .hm-it .ok{color:var(--gold-ink);font-size:.78rem;font-weight:700}
+  .hm-it .ok{color:#2E9E5B;font-size:.78rem;font-weight:700}
+  .hm-it .rem-hm-open{border-bottom:2px solid #3B7DD8}
+  .hm-it .rem-hm-done{border-bottom:2px solid #2E9E5B}
   .tala-loop-est{font-size:.75rem;color:var(--muted);font-weight:600;white-space:nowrap}
   /* ---------- Phone layout (batch C): one-row header, Help inside it, only the mic floats, message above the tabs ---------- */
   @media (max-width:760px){
@@ -6687,7 +6693,7 @@ function matCellHTML(c, sid, statusOnly){
   const v = matStatus(c, sid);
   if(v==='sent'){
     const st=sById(sid), done=c.matMsg && c.matMsg[sid];
-    return '<span class="mat-tag sent">♪ Sent</span>'+((st && st.cat==='RAGA') ? '<span class="mat-quick"><button data-matwa="'+c.cid+'|'+sid+'" title="'+(done?'Message sent '+fmtDMY(dstr(new Date(done)))+' \u2014 tap to send again':'WhatsApp: material is on the website')+'" style="width:auto;padding:0 5px'+(done?';color:var(--green-ink);border-color:var(--green)':'')+'">&#128172;'+(done?' \u2713':'')+'</button></span>' : '');
+    return '<span class="mat-tag sent">♪ Sent</span>'+((st && st.cat==='RAGA') ? '<span class="mat-quick"><button data-matwa="'+c.cid+'|'+sid+'" title="'+(done?'Message sent '+fmtDMY(dstr(new Date(done)))+' \u2014 tap to send again':'WhatsApp: material is on the website')+'" class="'+(done?'rem-st-done':'rem-st-open')+'" style="width:auto;padding:0 5px'+(done?';color:var(--green-ink)':'')+'">&#128172;'+(done?' \u2713':'')+'</button></span>' : '');
   }
   if(v==='na') return '<span class="mat-tag na">Not required</span>';
   const overdue = c.date < TODAY;
@@ -6876,7 +6882,7 @@ function rsRemindBtns(e){
   return ids.map(id=>{
     const st=sById(id)||{}, at=st.creditRemindedAt;
     const tip=at ? 'Last reminded '+fmtDMY(dstr(new Date(at)))+' \u2014 tap to send again' : 'Opens WhatsApp with a ready message asking '+(st.name||'the student')+' to buy a credit';
-    return '<button type="button" class="mat-btn" data-rsremind="'+id+'" title="'+esc(tip)+'">&#128172; '+(e.batch?esc(firstName(id))+': ':'')+(at?'Remind again':'Remind')+'</button>';
+    return '<button type="button" class="mat-btn '+(at?'rem-done rem-st-done':'rem-st-open')+'" data-rsremind="'+id+'" title="'+esc(tip)+'">'+(at?'\u2713 ':'&#128172; ')+(e.batch?esc(firstName(id))+': ':'')+(at?'Reminded':'Remind')+'</button>';
   }).join('');
 }
 // Once a class is ticked Scheduled, the same WhatsApp class reminder as in Manage class is offered right in the tracker (one button per student).
@@ -6887,8 +6893,8 @@ function rsClassRemindBtns(e){
   return ids.map(id=>{
     const nm=(e.batch||ids.length>1) ? ' '+esc(firstName(id)) : '';
     return sent[id]
-      ? '<button type="button" class="mat-btn rem-done" data-remind="'+c.cid+'" data-remsid="'+id+'" title="Reminder sent \u2014 tap to send it again">\u2713 Reminded'+nm+'</button>'
-      : '<button type="button" class="mat-btn" data-remind="'+c.cid+'" data-remsid="'+id+'" title="Send a class reminder on WhatsApp">&#128172; Remind'+nm+'</button>';
+      ? '<button type="button" class="mat-btn rem-done rem-st-done" data-remind="'+c.cid+'" data-remsid="'+id+'" title="Reminder sent \u2014 tap to send it again">\u2713 Reminded'+nm+'</button>'
+      : '<button type="button" class="mat-btn rem-st-open" data-remind="'+c.cid+'" data-remsid="'+id+'" title="Send a class reminder on WhatsApp">&#128172; Remind'+nm+'</button>';
   }).join('');
 }
 function rsSendCreditReminder(sid){
@@ -10250,11 +10256,11 @@ function remindBtnHTML(c, cls){
   if(!remindEligible(c)) return '';
   const ids=remindSids(c), done=c.remind||{}, next=ids.find(id=>!done[id]);
   if(ids.length>1){   // a batch: one button that opens a small list of the students
-    const all=!next;
-    return '<button type="button" class="btn '+(cls||'small')+(all?' rem-done':'')+'" data-rempick="'+c.cid+'" aria-haspopup="true" title="Send a class reminder on WhatsApp">'+(all?'\u2713 Reminded':'&#128172; Remind')+' &#9662;</button>';
+    const all=!next, nDone=ids.filter(id=>done[id]).length, st=all?'done':(nDone?'part':'open');
+    return '<button type="button" class="btn '+(cls||'small')+(all?' rem-done':'')+' rem-st-'+st+'" data-rempick="'+c.cid+'" aria-haspopup="true" title="Send a class reminder on WhatsApp">'+(all?'\u2713 Reminded':'&#128172; Remind'+(nDone?' '+nDone+' of '+ids.length:''))+' &#9662;</button>';
   }
-  if(!next) return '<button type="button" class="btn '+(cls||'small')+' rem-done" data-remind="'+c.cid+'" data-remsid="'+ids[0]+'" title="Reminder sent \u2014 tap to send it again">\u2713 Reminded</button>';
-  return '<button type="button" class="btn '+(cls||'small')+'" data-remind="'+c.cid+'" data-remsid="'+next+'" title="Send a class reminder on WhatsApp">&#128172; Remind</button>';
+  if(!next) return '<button type="button" class="btn '+(cls||'small')+' rem-done rem-st-done" data-remind="'+c.cid+'" data-remsid="'+ids[0]+'" title="Reminder sent \u2014 tap to send it again">\u2713 Reminded</button>';
+  return '<button type="button" class="btn '+(cls||'small')+' rem-st-open" data-remind="'+c.cid+'" data-remsid="'+next+'" title="Send a class reminder on WhatsApp">&#128172; Remind</button>';
 }
 // batch classes: the small list of students under the Remind button
 function remPickClose(){ const o=document.getElementById('remPick'); if(o) o.remove(); }
@@ -10263,7 +10269,7 @@ function remPickOpen(btn){
   const c=S.classes.find(x=>x.cid===btn.dataset.rempick); if(!c) return;
   const ids=remindSids(c), done=c.remind||{};
   const box=document.createElement('div'); box.id='remPick'; box.className='rem-pick'; box.setAttribute('role','menu');
-  box.innerHTML='<div class="rem-pick-h">Send reminder to</div>'+ids.map(id=>'<div class="rem-pick-r"><span>'+esc(firstName(id))+(done[id]?' <small class="rem-pick-ok">\u2713 Reminded</small>':'')+'</span><button type="button" class="btn small'+(done[id]?' rem-done':'')+'" data-remind="'+c.cid+'" data-remsid="'+id+'">'+(done[id]?'Send again':'Remind')+'</button></div>').join('');
+  box.innerHTML='<div class="rem-pick-h">Send reminder to</div>'+ids.map(id=>'<div class="rem-pick-r"><span>'+esc(firstName(id))+(done[id]?' <small class="rem-pick-ok">\u2713 Reminded</small>':'')+'</span><button type="button" class="btn small '+(done[id]?'rem-done rem-st-done':'rem-st-open')+'" data-remind="'+c.cid+'" data-remsid="'+id+'">'+(done[id]?'Send again':'Remind')+'</button></div>').join('');
   document.body.appendChild(box);
   const r=btn.getBoundingClientRect(), w=box.offsetWidth, h=box.offsetHeight;
   let left=Math.min(Math.max(8,r.left),window.innerWidth-w-8), top=r.bottom+6;
@@ -10293,8 +10299,8 @@ function renderClsRemind(){
   if(!remindEligible(c)){ box.innerHTML=tpHTML; try{ tpSyncUI(); }catch(e){ dbgCatch('renderClsRemind', e); } return; }
   const ids=remindSids(c), done=c.remind||{};
   box.innerHTML=tpHTML+ids.map(id=>done[id]
-    ? '<button type="button" class="btn small rem-done" data-remind="'+c.cid+'" data-remsid="'+id+'" title="Tap to send it again">\u2713 Reminded'+(ids.length>1?' '+esc(firstName(id)):'')+'</button>'
-    : '<button type="button" class="btn small" data-remind="'+c.cid+'" data-remsid="'+id+'">&#128172; Send reminder'+(ids.length>1?' to '+esc(firstName(id)):'')+'</button>').join('');
+    ? '<button type="button" class="btn small rem-done rem-st-done" data-remind="'+c.cid+'" data-remsid="'+id+'" title="Tap to send it again">\u2713 Reminded'+(ids.length>1?' '+esc(firstName(id)):'')+'</button>'
+    : '<button type="button" class="btn small rem-st-open" data-remind="'+c.cid+'" data-remsid="'+id+'">&#128172; Send reminder'+(ids.length>1?' to '+esc(firstName(id)):'')+'</button>').join('');
   try{ tpSyncUI(); }catch(e){ dbgCatch('renderClsRemind', e); }
 }
 document.addEventListener('click',e=>{
@@ -14276,6 +14282,12 @@ function maybeShowReminder(manual){
 // Builds the pop-up body. Returns false when there is nothing to show (and it wasn't opened manually).
 
 // Heads Up: what can be sent for one class — a reminder (only while the class is still ahead) and the class link (Personal students, online classes)
+// outline of the Heads Up "Message" button follows the class reminder: none / some / all students reminded
+function hmRemCls(c){
+  const ids = remindEligible(c) ? remindSids(c) : []; if(!ids.length) return '';
+  const n = ids.filter(id=>c.remind && c.remind[id]).length;
+  return ' rem-st-'+(n===ids.length ? 'done' : (n ? 'part' : 'open'));
+}
 function hmItems(c){
   const out = [], ok = remindEligible(c) ? remindSids(c) : [], link = c.mode==='Online' && (c.link||'').trim();
   c.studentIds.forEach(sid=>{ const st = sById(sid); if(!st) return;
@@ -14298,7 +14310,7 @@ function hmOpen(btn){
   const c = S.classes.find(x=>x.cid===btn.dataset.hmenu); if(!c) return;
   const groups = hmItems(c); if(!groups.length) return;
   const m = document.createElement('div'); m.id = 'hmMenu'; m.className = 'hm-menu'; m.setAttribute('role','menu'); m.dataset.cid = c.cid;
-  m.innerHTML = groups.map(g=>(groups.length>1 ? '<div class="hm-h">'+esc(g.name)+'</div>' : '')+g.it.map(x=>'<button type="button" role="menuitem" class="hm-it" data-hm="'+x.k+'|'+c.cid+'|'+g.sid+'"><span>'+x.label+'</span>'+(x.done?'<span class="ok">✓ Reminded</span>':'')+'</button>').join('')).join('');
+  m.innerHTML = groups.map(g=>(groups.length>1 ? '<div class="hm-h">'+esc(g.name)+'</div>' : '')+g.it.map(x=>'<button type="button" role="menuitem" class="hm-it" data-hm="'+x.k+'|'+c.cid+'|'+g.sid+'"><span'+(x.k==='rem'?' class="'+(x.done?'rem-hm-done':'rem-hm-open')+'"':'')+'>'+x.label+'</span>'+(x.done?'<span class="ok">✓ Reminded</span>':'')+'</button>').join('')).join('');
   document.body.appendChild(m);
   const r = btn.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
   let left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8), top = r.bottom + 6;
@@ -14322,7 +14334,7 @@ function fillReminder(manual){
   const item = c => '<div class="rem-item rem-cls"><span class="t">'+fmtTime12(c.time)+'</span>'+
     '<span class="nm"><b>'+esc(sessionNames(c))+'</b>'+(c.studentIds.length>1?' <span class="muted">(batch)</span>':'')+'</span>'+
     '<span class="acts"><span class="badge '+(c.mode==='Online'?'online':'offline')+'">'+esc(c.mode)+'</span>'+
-    (hmItems(c).length ? '<button type="button" class="btn tiny" data-hmenu="'+c.cid+'" aria-haspopup="menu" title="Remind or send the class link on WhatsApp">&#128172; Message</button>' : '')+'</span></div>';
+    (hmItems(c).length ? '<button type="button" class="btn tiny'+hmRemCls(c)+'" data-hmenu="'+c.cid+'" aria-haspopup="menu" title="Remind or send the class link on WhatsApp">&#128172; Message</button>' : '')+'</span></div>';
   let html='';
   if(driveCfg() && !driveSyncedThisSession && !startupHeadsUpPending)
     html += '<div class="rem-item" style="border-color:var(--gold)"><span class="t i">&#9888;</span><span><b>Not synced with Drive yet</b> \u2014 these entries may be out of date.</span><button type="button" class="btn tiny" id="remSyncNow" style="margin-left:auto">Sync now</button></div>';
@@ -27980,7 +27992,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16q';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16r';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;

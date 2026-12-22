@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raga-v20261222h';
+const CACHE_NAME = 'raga-v20261222i';
 // the tala hand pictures (img/hand/): clap, finger, wave and palm frames
 const HAND_FRAMES = [];
 (function(){
