@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16l -->
+<!-- Build: 2027-01-16m -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1978,7 +1978,8 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .card-scale button:active{background:var(--gold-bg-subtle)}
   .qs-item{border-top:1px solid var(--line);padding:10px 0}
   .qs-item .qs-t b{display:block;font-size:.95rem}
-  .qs-item .qs-t small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+  .qs-for{background:var(--bg2,rgba(245,154,11,.12));border-radius:10px;padding:8px 10px;font-size:.88rem;font-weight:700;margin:8px 0}
+  .qs-item .qs-t small{white-space:pre-line;display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
   .qs-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .qs-empty{color:var(--muted);padding:14px 0;font-size:.9rem}
   #recEchoRow{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;flex-wrap:nowrap;align-items:center;gap:12px}
@@ -5118,6 +5119,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="sm-folder" id="smFolder" style="display:none"></div>
     <div id="smBody"></div>
     <div class="sm-add" id="smAdd"></div>
+    <div style="padding:2px 0 8px"><button type="button" class="btn small" id="smQuickBtn" data-quickshare="1">Quick share: record a short clip</button></div>
     <div class="modal-foot"><div class="sm-info"><div class="sm-status" id="smStatus"></div></div><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
   </div>
   <div class="sm-sheet" id="smSheet" role="dialog" aria-modal="true" aria-labelledby="smSheetTitle"><div class="sm-sheet-card"><b id="smSheetTitle"></b><button type="button" class="btn gold" id="smSheetSkip"></button><button type="button" class="btn" id="smSheetAll"></button><button type="button" class="btn" id="smSheetCancel">Cancel</button></div></div>
@@ -5235,6 +5237,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="qsTitle" style="max-width:560px">
     <h3 id="qsTitle">Quick share</h3>
     <div class="sub">Short recordings to send a student right now. They are not part of your Recordings, and each one is removed automatically after 2 full days, not counting the day it was recorded.</div>
+    <div class="qs-for" id="qsFor" style="display:none"></div>
     <div style="margin:10px 0"><button type="button" class="btn gold" id="qsRecordBtn">Record new</button></div>
     <div id="qsList"></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-quick-share">Close</button></div></div>
@@ -6686,12 +6689,14 @@ function matCellHTML(c, sid, statusOnly){
   if(statusOnly) return tag;   // student profile: just the status (mark it from the Dashboard or the class)
   return tag+
     '<span class="mat-quick lbl"><button data-mq-sent title="Mark material sent">♪ Sent</button><button data-mq-na title="Material not required for this class">– Not needed</button>'+
-    '<button data-mq-send title="Send notations and recordings for this class \u2014 pick several, grouped by album">&#128228; Send material</button></span>';
+    '<button data-mq-send title="Send notations and recordings for this class \u2014 pick several, grouped by album">&#128228; Send material</button><button data-mq-quick title="Record a short clip for this student">Quick share</button></span>';
 }
 function wireMatQuick(container, cid, sid, extraRefresh){
   const sentBtn = container.querySelector('[data-mq-sent]');
   const naBtn = container.querySelector('[data-mq-na]');
   const sendBtn = container.querySelector('[data-mq-send]');
+  const quickBtn = container.querySelector('[data-mq-quick]');
+  if(quickBtn) quickBtn.addEventListener('click',e=>{ e.stopPropagation(); openQuickShare({cid, sids:[sid]}); });
   if(sentBtn) sentBtn.addEventListener('click',e=>{ e.stopPropagation(); setMatStatus(cid,sid,'sent'); renderAll(); if(extraRefresh) extraRefresh(); offerMatWhatsApp([{cid,sid}]); });
   if(naBtn) naBtn.addEventListener('click',e=>{ e.stopPropagation(); setMatStatus(cid,sid,'na'); renderAll(); if(extraRefresh) extraRefresh(); });
   const markSentAfterShare = ()=>{ setMatStatus(cid,sid,'sent'); renderAll(); if(extraRefresh) extraRefresh(); offerMatWhatsApp([{cid,sid}]); };
@@ -12082,7 +12087,7 @@ function renderJoinCard(){
     const nb = c.kind==='own-lesson' ? '' : notButtonsForClass(c);
     const hwHtml = c.kind==='own-lesson' ? '' : liveLastHomework(c).map(h=>'<div class="live-hw">&#128221; Homework given last class'+(h.who?' ('+esc(h.who)+')':'')+' &middot; '+fmtD(h.date)+': <b>'+esc(h.hw)+'</b></div>').join('');
     const mg = c.kind==='own-lesson' ? '' : '<button type="button" class="live-manage" data-livemanage="'+c.cid+'" aria-label="Manage class" title="Manage class \u2014 link notation, recordings and more">'+MANAGE_ICON+'<span>Manage</span></button>';
-    const extra = c.kind==='own-lesson' ? '' : '<div class="join-extra">'+hwHtml+cardTopicHTML(c)+'<div class="live-acts" style="margin-top:8px">'+cardTanpuraHTML(c)+nb+'<button type="button" class="btn small" data-quickshare="1">Quick share</button></div></div>';
+    const extra = c.kind==='own-lesson' ? '' : '<div class="join-extra">'+hwHtml+cardTopicHTML(c)+'<div class="live-acts" style="margin-top:8px">'+cardTanpuraHTML(c)+nb+'<button type="button" class="btn small" data-quickshare="1" data-qs-cid="'+c.cid+'">Quick share</button></div></div>';
     if(!online) return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span> · Offline class</small></div>'+tpb+mg+extra+'</div>';
     return '<div class="join-row"><div class="who"><b>'+esc(who)+'</b> · '+fmtTime12(c.time)+'<small><span class="when">'+when+'</span>'+(link?' · '+esc(link===RAGA_SITE_URL?'RAGA Shiksha dashboard':link.replace(/^https?:\/\//,'').split('/')[0]):' · no link saved')+'</small></div>'+btn+tpb+mg+extra+'</div>';
   }).join('')+'</div>';
@@ -12135,7 +12140,7 @@ function renderLiveCard(){
     }
     return '<div class="live-card"><div class="live-head"><span class="live-dot" aria-hidden="true"></span><h4>Class in progress</h4><button type="button" class="live-manage" data-livemanage="'+c.cid+'" aria-label="Manage class" title="Manage class \u2014 link notation, recordings and more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg><span>Manage</span></button></div>'+
       '<div class="live-who"><b>'+esc(sessionNames(c))+'</b> &middot; '+esc(c.mode||'')+' &middot; started '+startTxt+'</div>'+hw+cardTopicHTML(c)+
-      '<div class="live-acts">'+joinAgain+tp+'<button type="button" class="btn small" data-quickshare="1">Quick share</button>'+
+      '<div class="live-acts">'+joinAgain+tp+'<button type="button" class="btn small" data-quickshare="1" data-qs-cid="'+c.cid+'">Quick share</button>'+
         '<button type="button" class="btn small gold live-done" data-clsdone="'+c.cid+'">&#10003; Class done</button></div></div>';
   }).join('');
   try{ tpSyncUI(); }catch(e){ dbgCatch('renderLiveCard', e); }
@@ -21300,6 +21305,7 @@ function openSendMaterials(c, onlySid){
   smViaPiece(c).forEach(r=>smItems.push({key:'r:'+r.id, kind:'rec', group:'piece', obj:r, on:false}));
   smApplyRecord();
   $('#smSub').textContent = recClassLabel(c)+((c.topic||'').trim() ? ' — '+c.topic : '')+(clsLinksUnsaved(c) ? ' · includes links not saved yet' : '');
+  { const qb = $('#smQuickBtn'); qb.dataset.qsCid = c.cid; if(smOnlySid) qb.dataset.qsSid = smOnlySid; else delete qb.dataset.qsSid; }
   const canShare = !!(navigator.share && navigator.canShare);
   $('#smShare').style.display = canShare ? '' : 'none';
   $('#smShare').classList.toggle('gold', canShare); $('#smDownload').classList.toggle('gold', !canShare);
@@ -21628,7 +21634,7 @@ function renderClsRecs(c){
     (viaPiece.length ? '<details class="rg-more"><summary>Other recordings of '+(pids.length===1?esc(notById(pids[0]).title):'these notations')+' <span class="rg-n">'+viaPiece.length+'</span></summary>'+recGroupHTML(viaPiece, {albMin:2})+'<button type="button" class="db-btn" id="cRecViaAttach" data-ids="'+viaPiece.map(r=>r.id).join(',')+'" style="margin:6px 0 2px">Choose the ones taught in this class</button></details>' : '')+
     '<div class="cls-recs-acts">'+(c.kind!=='own-lesson' ? '<button type="button" class="nv-btn primary rc-sm" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+
     '<button type="button" class="nv-btn rc-sm" id="cRecNow" title="Record now — linked to this class and its notation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button>'+
-    '<button type="button" class="nv-btn rc-sm" data-quickshare="1" title="Record a short clip to send a student, removed automatically after 2 days">Quick share</button>'+
+    '<button type="button" class="nv-btn rc-sm" data-quickshare="1" data-qs-cid="'+c.cid+'" title="Record a short clip to send a student, removed automatically after 2 days">Quick share</button>'+
     '<button type="button" class="nv-btn rc-sm" id="cOpenLinks" title="Open Links for this class">Links\u2026</button>'+
     '<button type="button" class="nv-btn rc-sm" id="cRecAttach" title="Attach a recording you already have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Attach a recording</button></div>';
 }
@@ -24283,7 +24289,7 @@ $('#btnNewRecording').addEventListener('click', ()=>openRecordingCapture());
 /* ---------- Quick share: a short clip for one student, kept 2 full days then removed for good ----------
    Lives in its own list (S.quickShares) and its own Drive folder, so it never shows in Recordings, albums, reports or backups.
    A clip recorded on Monday is there on Tuesday and Wednesday and goes at midnight into Thursday. */
-var recQuickMode = false, qsAudio = null, qsAudioUrl = null, qsPlayingId = null;
+var qsCtx = null, recQuickMode = false, qsAudio = null, qsAudioUrl = null, qsPlayingId = null;
 function qsExpiryOf(t){ const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()+3).getTime(); }
 function qsItems(){ return (S.quickShares||[]).slice().sort((a,b)=>b.createdAt-a.createdAt); }
 function qsWhenText(q){
@@ -24291,7 +24297,7 @@ function qsWhenText(q){
   const hm = d.toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',hour12:true});
   const day = d.toDateString()===now.toDateString() ? 'Today' : d.toDateString()===new Date(now.getTime()-86400000).toDateString() ? 'Yesterday' : d.toLocaleDateString([], {day:'numeric',month:'short'});
   const gone = new Date(q.expiresAt);
-  return day+' '+hm+(q.durationSec ? ' \u00b7 '+fmtDuration(q.durationSec) : '')+' \u00b7 Removed on '+gone.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});
+  return (q.forCid && qsClassText(q.forCid, q.forSids) ? 'For '+qsClassText(q.forCid, q.forSids)+'\n' : '')+day+' '+hm+(q.durationSec ? ' \u00b7 '+fmtDuration(q.durationSec) : '')+' \u00b7 Removed on '+gone.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});
 }
 function qsRender(){
   const box = $('#qsList'); if(!box) return;
@@ -24331,9 +24337,24 @@ async function qsBlobOf(q){
   return m && m.blob ? m.blob : null;
 }
 function qsFileName(q, blob){ return dlfSafeName(q.title)+'.'+audioExtFromType((blob&&blob.type)||q.mime||''); }
-function openQuickShare(){
+function qsClassText(cid, sids){
+  const c = S.classes.find(x=>x.cid===cid); if(!c) return '';
+  const ids = (sids && sids.length) ? sids : (c.studentIds||[]);
+  const names = ids.map(id=>{ try{ return firstName(id); }catch(e){ return ''; } }).filter(Boolean);
+  return (names.length ? names.join(' & ')+' \u00b7 ' : '')+'class on '+fmtD(c.date);
+}
+function openQuickShare(ctx){
+  qsCtx = (ctx && ctx.cid) ? {cid:ctx.cid, sids:(ctx.sids||[]).slice()} : null;
   quickExpire().catch(e=>dbgCatch('openQuickShare', e));
+  const f = $('#qsFor'); if(f){ const t = qsCtx ? qsClassText(qsCtx.cid, qsCtx.sids) : ''; f.style.display = t ? '' : 'none'; f.textContent = t ? 'For: '+t : ''; }
   qsRender(); openModal('m-quick-share');
+}
+// after a clip made for a class is shared or downloaded, the usual "Did you send it?" question
+function qsAskSent(q){
+  const c = q && q.forCid && S.classes.find(x=>x.cid===q.forCid); if(!c) return;
+  const ids = (q.forSids && q.forSids.length) ? q.forSids : (c.studentIds||[]);
+  const todo = ids.filter(id=>!['sent','na'].includes(matStatus(c, id))).map(sid=>({c, sid}));
+  if(todo.length) askSent(todo, 'this recording');
 }
 function quickCaptureEnd(){
   if(!recQuickMode) return;
@@ -24356,6 +24377,7 @@ async function quickSaveFromCapture(titleIn){
   const now = Date.now();
   const title = titleIn || ('Quick recording '+new Date(now).toLocaleDateString([], {day:'numeric',month:'short'})+', '+new Date(now).toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',hour12:true}));
   const q = {id:'QS'+now.toString(36)+uniqueSuffix(), title, createdAt:now, expiresAt:qsExpiryOf(now), durationSec:recDurationSec, mime:blob.type||'', size:blob.size, driveFileId:null, updatedAt:now};
+  if(qsCtx && qsCtx.cid){ q.forCid = qsCtx.cid; if(qsCtx.sids.length) q.forSids = qsCtx.sids.slice(); }
   $('#recKeepBtn').disabled = true;
   try{
     (S.quickShares ||= []).push(q); persist();
@@ -24390,7 +24412,7 @@ async function qsKeep(q){
 }
 document.addEventListener('click', async e=>{
   const open = e.target.closest('[data-quickshare], #btnQuickShare');
-  if(open){ e.preventDefault(); openQuickShare(); return; }
+  if(open){ e.preventDefault(); const d = open.dataset||{}; openQuickShare(d.qsCid ? {cid:d.qsCid, sids:d.qsSid ? [d.qsSid] : []} : null); return; }
   if(e.target.closest('#qsRecordBtn')){ qsStopAudio(); qsRender(); openQuickCapture(); return; }
   const b = e.target.closest('[data-qsact]'); if(!b) return;
   const row = b.closest('[data-qs]'), q = row && (S.quickShares||[]).find(x=>x.id===row.dataset.qs); if(!q) return;
@@ -24406,11 +24428,11 @@ document.addEventListener('click', async e=>{
     } else if(act==='share'){
       const blob = await qsBlobOf(q); if(!blob){ toast('This clip could not be found'); return; }
       const file = new File([blob], qsFileName(q, blob), {type: blob.type||'audio/webm'});
-      if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:q.title}); }catch(err){ if(!err || err.name!=='AbortError') toast('Sharing did not work \u2014 use Download instead'); } }
-      else { toast('This device cannot share files from here \u2014 saving it instead'); await saveMaterial(blob, file.name); }
+      if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:q.title}); qsAskSent(q); }catch(err){ if(!err || err.name!=='AbortError') toast('Sharing did not work \u2014 use Download instead'); } }
+      else { toast('This device cannot share files from here \u2014 saving it instead'); if((await saveMaterial(blob, file.name))!==null) qsAskSent(q); }
     } else if(act==='download'){
       const blob = await qsBlobOf(q); if(!blob){ toast('This clip could not be found'); return; }
-      await saveMaterial(blob, qsFileName(q, blob));
+      if((await saveMaterial(blob, qsFileName(q, blob)))!==null) qsAskSent(q);
     } else if(act==='keep'){
       await qsKeep(q);
     } else if(act==='delete'){
@@ -27919,7 +27941,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16l';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16m';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
