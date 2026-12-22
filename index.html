@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16n -->
+<!-- Build: 2027-01-16o -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1984,10 +1984,9 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .qs-empty{color:var(--muted);padding:14px 0;font-size:.9rem}
   #recEchoRow{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;flex-wrap:nowrap;align-items:center;gap:12px}
   #recEchoRow .rc-card-text{flex:1 1 auto;min-width:0}
-  .card-str{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
-  .card-str button{border:none;background:transparent;color:var(--ink);min-width:40px;min-height:44px;padding:0 9px;font-weight:800;font-size:.9rem;cursor:pointer}
-  .card-str button+button{border-left:1px solid var(--line)}
-  .card-str button.on{background:var(--gold);color:var(--on-gold)}
+  .card-str{display:inline-flex;gap:8px}
+  .card-str button{font:inherit;font-weight:600;font-size:.78rem;min-width:44px;min-height:44px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:filter .15s}
+  .card-str button.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
   [data-theme="dark"] .card-str button.on{color:#14181B}
   .card-tp{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
   .live-done{margin-left:auto}
@@ -27942,7 +27941,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16n';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16o';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
