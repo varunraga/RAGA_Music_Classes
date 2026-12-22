@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16j -->
+<!-- Build: 2027-01-16k -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5249,6 +5249,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <section class="nv-card rc-card rc-solo" id="recHeadphonesField">
       <label class="rc-row rc-tog" for="recHeadphonesToggle"><span class="rc-card-text"><span class="rc-card-title">Using wired earphones</span><span class="rc-card-sub" style="color:var(--muted)">Hides the speaker mute options</span></span><input type="checkbox" class="rc-switch" id="recHeadphonesToggle" role="switch"></label>
       <label class="rc-row rc-tog" id="recEchoRow" for="recEchoToggle" style="display:none"><span class="rc-card-text"><span class="rc-card-title">Phone echo removal</span><span class="rc-card-sub" style="color:var(--muted)">Keeps earphone sound out of the mic, but can make your voice thinner. Turn on only if the tanpura or metronome leaks into the recording.</span></span><input type="checkbox" class="rc-switch" id="recEchoToggle" role="switch"></label>
+      <div class="rc-row" id="recMicRow"><label class="rc-lbl" for="recMicSel">Microphone</label><div class="rc-ctl"><select id="recMicSel" class="rc-select"><option value="">Automatic</option></select></div></div>
+      <div class="rc-note" id="recMicNote" style="padding:0 2px 6px"></div>
     </section>
 
     <section class="nv-card rc-card rec-tanpura-mix">
@@ -5395,7 +5397,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           <div class="rc-row rc-slide" id="rsMtRow"><label class="rc-lbl" for="rsMt">Metronome <span class="rc-val" id="rsMtVal"></span></label>
             <div class="rc-ctl rc-slider"><button type="button" class="rc-step" id="rsMtDown" aria-label="Metronome quieter">&minus;</button><input type="range" id="rsMt" min="0" max="100" step="1" value="75"><button type="button" class="rc-step" id="rsMtUp" aria-label="Metronome louder">+</button></div></div>
           <label class="rc-row rc-tog" for="rsOrig"><span class="rc-lbl">Hear my original voice (no mixing, no clearing)</span><input type="checkbox" class="rc-switch" id="rsOrig" role="switch"></label>
-          <label class="rc-row rc-tog" id="rsDeleakRow" for="rsDeleak" style="display:none"><span class="rc-lbl">Take out the earphone sound that leaked into my voice</span><input type="checkbox" class="rc-switch" id="rsDeleak" role="switch" checked></label>
           <label class="rc-row rc-tog" for="rsPolish"><span class="rc-lbl">Make my voice clear and loud</span><input type="checkbox" class="rc-switch" id="rsPolish" role="switch" checked></label>
         </div>
         <audio id="recPreviewAudio" controls></audio>
@@ -23117,6 +23118,7 @@ function openRecordingCapture(){
   if(!(recRecorder && recRecorder.state==='recording')) recMixLoad();
   recSyncTanpuraControls();
   if(pendingRecordingTags && pendingRecordingTags.title){ $('#recTitleInput').value = pendingRecordingTags.title; }
+  try{ recMicRefresh(); }catch(e){ dbgCatch('openRecordingCapture', e); }
   openModal('m-recording-capture');
 }
 /* ---------- recording-time tanpura mix: helpers ---------- */
@@ -23136,7 +23138,23 @@ function recUpdateTanpuraHint(){
 }
 // wired earphones on: nothing can reach the mic from a speaker, so the speaker-mute options are hidden and treated as off
 function recEchoOn(){ const e = $('#recEchoToggle'); return !!(e && e.checked); }
-function recEchoSync(){ const r = $('#recEchoRow'); if(r) r.style.display = recWired() ? '' : 'none'; }
+function recEchoSync(){ const r = $('#recEchoRow'); if(r) r.style.display = (recWired() || recMicChosen()) ? '' : 'none'; }
+/* Microphone choice: pick the phone's own mic and keep Bluetooth earbuds for listening only, so the earbuds are far from the mic that records you */
+function recMicChosen(){ const e = $('#recMicSel'); return e && e.value ? e.value : ''; }
+async function recMicRefresh(){
+  const sel = $('#recMicSel'), note = $('#recMicNote'); if(!sel) return;
+  let list = [];
+  try{ if(navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) list = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput' && d.deviceId && d.deviceId!=='communications'); }catch(e){ dbgCatch('recMicRefresh', e); }
+  const seen = new Set(); list = list.filter(d=>{ if(seen.has(d.deviceId)) return false; seen.add(d.deviceId); return true; });
+  let saved = ''; try{ saved = localStorage.getItem('raga.recMicId')||''; }catch(e){ dbgCatch('recMicRefresh', e); }
+  const keep = sel.value || saved;
+  sel.innerHTML = '<option value="">Automatic</option>' + list.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label || ('Microphone '+(i+1)))+'</option>').join('');
+  sel.value = list.some(d=>d.deviceId===keep) ? keep : '';
+  if(note) note.textContent = !list.length ? 'Your phone has not listed its microphones yet. They appear after the first recording.' : list.length===1 ? 'Your phone lists only one microphone, so there is nothing to choose between.' : 'Choose the phone\u2019s own microphone to keep Bluetooth earbuds for listening only.';
+  recEchoSync();
+}
+$('#recMicSel').addEventListener('change', ()=>{ try{ localStorage.setItem('raga.recMicId', recMicChosen()); }catch(e){ dbgCatch('recMicSel', e); } recEchoSync(); });
+if(navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', ()=>{ try{ recMicRefresh(); }catch(e){ dbgCatch('devicechange', e); } });
 function recWired(){ const h=$('#recHeadphonesToggle'); return !!(h && h.checked); }
 function recTpDb(){ return rsTpDb(+($('#recTanpuraVol')||{}).value); }
 function recMtDb(){ return rsMtDb(+($('#recMetroVol')||{}).value); }
@@ -23502,20 +23520,15 @@ var rsLive = null, rsState = null, rsBusy = false, rsTimer = 0, rsChk = null;
 const RS_WORKLET = 'class RsCap extends AudioWorkletProcessor{constructor(){super();this.b=new Int16Array(4096);this.n=0;this.t=-1;this.port.onmessage=e=>{if(e.data==="flush"){this.send();this.port.postMessage({flush:1});}};}' +
   'send(){if(this.n>0){const d=this.b.slice(0,this.n);this.port.postMessage({t0:this.t0,d:d.buffer},[d.buffer]);this.n=0;}}' +
   'process(i){const c=i[0]&&i[0][0];if(!c)return true;if(this.t<0){this.t=1;this.t0=currentTime;}for(let k=0;k<c.length;k++){let v=c[k];v=v<-1?-1:v>1?1:v;this.b[this.n++]=v*32767;if(this.n===4096)this.send();}return true;}}' +
-  'registerProcessor("rs-cap",RsCap);' +
-  // same, but every block of 4096 samples is stored with its own scale, so even a very quiet signal keeps full precision (used for the earphone reference)
-  'class RsCapF extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(4096);this.n=0;this.t=-1;this.port.onmessage=e=>{if(e.data==="flush"){this.send();this.port.postMessage({flush:1});}};}' +
-  'send(){if(this.n>0){let m=0;for(let i=0;i<this.n;i++){const a=Math.abs(this.b[i]);if(a>m)m=a;}const sc=m>0?m/32767:1,d=new Int16Array(this.n);for(let i=0;i<this.n;i++)d[i]=Math.round(this.b[i]/sc);this.port.postMessage({t0:this.t0,d:d.buffer,s:sc},[d.buffer]);this.n=0;}}' +
-  'process(i){const c=i[0]&&i[0][0];if(!c)return true;if(this.t<0){this.t=1;this.t0=currentTime;}for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===4096)this.send();}return true;}}' +
-  'registerProcessor("rs-capf",RsCapF);';
-async function rsCaptureStart(ctx, srcNode, scaled){
-  const cap = {chunks:[], scales:scaled ? [] : null, t0:null, n:0, sr:ctx.sampleRate, node:null, mute:null, kind:'', onflush:null, peak:0};
+  'registerProcessor("rs-cap",RsCap);';
+async function rsCaptureStart(ctx, srcNode){
+  const cap = {chunks:[], scales:null, t0:null, n:0, sr:ctx.sampleRate, node:null, mute:null, kind:'', onflush:null, peak:0};
   cap.mute = ctx.createGain(); cap.mute.gain.value = 0; cap.mute.connect(ctx.destination);
   if(ctx.audioWorklet && typeof AudioWorkletNode!=='undefined'){
     try{
       if(!ctx._rsMod){ ctx._rsMod = ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([RS_WORKLET],{type:'application/javascript'}))); }
       await ctx._rsMod;
-      const node = new AudioWorkletNode(ctx, scaled ? 'rs-capf' : 'rs-cap', {numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[1]});
+      const node = new AudioWorkletNode(ctx, 'rs-cap', {numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[1]});
       node.port.onmessage = e=>{ const m = e.data||{};
         if(m.d){ if(cap.t0===null) cap.t0 = m.t0; const a = new Int16Array(m.d); cap.chunks.push(a); if(cap.scales) cap.scales.push(m.s||1); cap.n += a.length; }
         if(m.flush && cap.onflush) cap.onflush(); };
@@ -23543,15 +23556,6 @@ function rsCapVoice(cap){
   for(const c of cap.chunks){ for(let i=0;i<c.length;i++) out[o+i] = c[i]/32768; o += c.length; }
   return out;
 }
-// the reference: a second capture of exactly what the earphones/speaker play (tanpura + ticks, after the "Volume you hear" level)
-async function rsRefStart(){
-  if(!tpCtx) return null;
-  const sum = tpCtx.createGain(); sum.channelCount = 1; sum.channelCountMode = 'explicit';
-  if(recMonitorGain) recMonitorGain.connect(sum);
-  const cap = await rsCaptureStart(tpCtx, sum, true); cap.sum = sum; return cap;
-}
-function rsRefTapMetronome(){ if(rsLive && rsLive.ref && rsLive.ref.sum && recMetroMon){ try{ recMetroMon.connect(rsLive.ref.sum); }catch(e){ dbgCatch('rsRefTapMetronome', e); } } }
-function rsRefDrop(L){ try{ if(L && L.ref){ L.ref.node && L.ref.node.disconnect(); L.ref.sum && L.ref.sum.disconnect(); L.ref.mute && L.ref.mute.disconnect(); } }catch(e){} }
 // ---- measuring ----
 function rsActiveRms(x, sr){   // average loudness of the sung parts only (quiet gaps are left out)
   const w = Math.max(1, Math.round(sr*0.05)), fr = []; let mx = 0;
@@ -23565,184 +23569,29 @@ function rsPeak(x){ let p = 0; for(let i=0;i<x.length;i++){ const a = x[i]<0?-x[
 function rsRmsAll(x){ let s = 0; for(let i=0;i<x.length;i++) s += x[i]*x[i]; return x.length ? Math.sqrt(s/x.length) : 0; }
 const rsDb = v => 20*Math.log10(Math.max(v, 1e-9));
 // ---- building the pieces ----
-// ---- noise reduction: takes out steady hiss and any steady drone that leaked into the mic, between and under phrases ----
-function rsFFT(re, im, inv){
-  const n = re.length;
-  for(let i=1, j=0; i<n; i++){ let b = n>>1; for(; j&b; b>>=1) j ^= b; j ^= b; if(i<j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
-  for(let len=2; len<=n; len<<=1){
-    const ang = 2*Math.PI/len*(inv?1:-1), wr = Math.cos(ang), wi = Math.sin(ang), h = len>>1;
-    for(let i=0; i<n; i+=len){ let cr = 1, ci = 0;
-      for(let k=0; k<h; k++){ const a = i+k, b = a+h, xr = re[b]*cr - im[b]*ci, xi = re[b]*ci + im[b]*cr;
-        re[b] = re[a]-xr; im[b] = im[a]-xi; re[a] += xr; im[a] += xi; const t = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = t; } } }
-  if(inv){ for(let i=0; i<n; i++){ re[i] /= n; im[i] /= n; } }
-}
-// ---- taking out the earphone sound that leaked into the mic ----
-// While you sing, the app also records exactly what your earphones are playing (the "reference"). Afterwards it works out how that sound
-// reaches the mic (delay and tone) from the whole take and subtracts only that part, so the voice itself is never touched or ducked.
-const rsFFTc = {};
-function rsFFT2(re, im, inv){   // same as rsFFT, with tables worked out once (fast enough for long takes on a phone)
-  const n = re.length; let c = rsFFTc[n];
-  if(!c){ const rev = new Uint32Array(n), cs = new Float64Array(n/2), sn = new Float64Array(n/2), lg = Math.round(Math.log2(n));
-    for(let i=0; i<n; i++){ let r = 0, x = i; for(let b=0; b<lg; b++){ r = (r<<1)|(x&1); x >>= 1; } rev[i] = r; }
-    for(let k=0; k<n/2; k++){ cs[k] = Math.cos(2*Math.PI*k/n); sn[k] = Math.sin(2*Math.PI*k/n); }
-    c = rsFFTc[n] = {rev, cs, sn}; }
-  const rev = c.rev, cs = c.cs, sn = c.sn;
-  for(let i=0; i<n; i++){ const j = rev[i]; if(i<j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
-  const sg = inv ? 1 : -1;
-  for(let len=2; len<=n; len<<=1){ const h = len>>1, stp = n/len;
-    for(let i=0; i<n; i+=len){
-      for(let k=0, t=0; k<h; k++, t+=stp){ const wr = cs[t], wi = sg*sn[t], a = i+k, b = a+h, xr = re[b]*wr - im[b]*wi, xi = re[b]*wi + im[b]*wr;
-        re[b] = re[a]-xr; im[b] = im[a]-xi; re[a] += xr; im[a] += xi; } } }
-  if(inv){ const s = 1/n; for(let i=0; i<n; i++){ re[i] *= s; im[i] *= s; } }
-}
-const rsYield = ()=> new Promise(r=>setTimeout(r, 0));
-// how many samples later the mic hears the earphone sound (about 50-250 ms on a phone). Tries a step of delays on the quietest stretches
-// and keeps the earliest one that explains most of what the mic heard there (the drone and the ticks repeat, so later copies look alike).
-async function rsLeakLag(voice, ref, sr, ey, ex, FR, exOk){
-  const n = voice.length, N = 8192, nb = N/2+1, nf = ey.length;
-  const win = new Float32Array(N); for(let i=0; i<N; i++) win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*(i+0.5)/N);
-  const eys = Float64Array.from(ey).sort(), p10 = Math.max(eys[Math.floor(nf*0.1)], 1e-12); let thr = 3000*p10;   // the quietest stretches where the earphone sound should be, never ones more than 35 dB above the quietest tenth
-  const xr = new Float32Array(N), xi = new Float32Array(N), yc = new Map();
-  const yOf = f=>{ let y = yc.get(f); if(!y){ const re = new Float32Array(N), im = new Float32Array(N); for(let i=0; i<N; i++) re[i] = voice[f*FR+i]*win[i]; rsFFT2(re, im, false); y = {re, im}; yc.set(f, y); } return y; };
-  const score = async (D)=>{
-    const fs = Math.round(D/FR), cand = [];
-    for(let f=Math.max(0, fs); f+2<nf; f++){ const g = f-fs; if(g+2<nf && ex[g]+ex[g+1] >= 2*exOk && (ey[f]+ey[f+1])/2 <= thr) cand.push({f, q:ey[f]+ey[f+1]}); }
-    cand.sort((a,b)=>a.q-b.q);
-    const pick = []; for(const c of cand){ if(pick.every(p=>Math.abs(p-c.f) >= 2)) pick.push(c.f); if(pick.length>=40) break; }
-    if(pick.length < 8) return 0;
-    const sxy_r = new Float64Array(nb), sxy_i = new Float64Array(nb), sxx = new Float64Array(nb); let syy = 0;
-    for(const f of pick){ const p = f*FR, y = yOf(f), w = 1/(ey[f]+ey[f+1]+1e-10);   // louder (singing) stretches count for less
-      for(let i=0; i<N; i++){ const j = p+i-D; xr[i] = (j>=0 && j<n ? ref[j] : 0)*win[i]; xi[i] = 0; }
-      rsFFT2(xr, xi, false);
-      for(let k=0; k<nb; k++){ sxy_r[k] += w*(xr[k]*y.re[k] + xi[k]*y.im[k]); sxy_i[k] += w*(xr[k]*y.im[k] - xi[k]*y.re[k]); sxx[k] += w*(xr[k]*xr[k] + xi[k]*xi[k]); syy += w*(y.re[k]*y.re[k] + y.im[k]*y.im[k]); } }
-    let mxx = 0; for(let k=0; k<nb; k++) mxx += sxx[k]; mxx /= nb;
-    let e2 = 0; for(let k=0; k<nb; k++) e2 += (sxy_r[k]*sxy_r[k] + sxy_i[k]*sxy_i[k])/(sxx[k] + 1e-3*mxx + 1e-30);
-    return syy>0 ? e2/syy : 0; };
-  const step = Math.round(0.04*sr); let scores = [], best = 0;
-  for(const fac of [3000]){ thr = fac*p10; scores = []; best = 0;
-    for(let D=-step; D<=Math.round(0.6*sr); D+=step){ const fr = await score(D); scores.push({D, frac:fr}); if(fr>best) best = fr; await rsYield(); }
-    if(best >= 0.15) break; }
-  if(best < 0.15) return null;
-  let D0 = null; for(const c of scores) if(c.frac >= 0.97*best){ D0 = c.D; break; }
-  if(D0===null) return null;
-  const fine = Math.round(0.01*sr); let bD = D0, bF = -1;
-  for(let m=-3; m<=3; m++){ const D = D0 + m*fine, f = await score(D); if(f > bF){ bF = f; bD = D; } }
-  return bD;
-}
-// returns {out, dropDb, lagMs} or null when no leak could be found
-async function rsDeleakRun(voice, ref, sr, onProg){
-  const n = voice.length, FR = 4096, nf = Math.floor(n/FR);
-  if(!ref || n < sr*3 || nf < 12) return null;
-  const ey = new Float64Array(nf), ex = new Float64Array(nf);
-  for(let f=0; f<nf; f++){ let a = 0, b = 0; for(let i=f*FR, e=i+FR; i<e; i++){ a += voice[i]*voice[i]; b += ref[i]*ref[i]; } ey[f] = a/FR; ex[f] = b/FR; }
-  const exs = Float64Array.from(ex).sort(), exTop = exs[Math.floor(nf*0.9)];
-  if(!(exTop > 1e-9)) return null;
-  const exOk = exTop*0.03;
-  const D0 = await rsLeakLag(voice, ref, sr, ey, ex, FR, exOk); if(D0===null) return null;
-  const N = 8192, nb = N/2+1;
-  const learn = async (D)=>{
-  const fs = Math.round(D/FR), ok = []; for(let f=Math.max(0, fs); f<nf-1; f++){ const g = f-fs; if(g+1<nf && ex[g]+ex[g+1] >= 2*exOk) ok.push(f); }
-  if(ok.length < 8) return null;
-  const rx = i=> { const j = i - D; return j>=0 && j<n ? ref[j] : 0; };   // the reference as the mic hears it
-  // --- how the earphone sound reaches the mic, tone by tone. Pass 1 leans on the quiet moments; pass 2 drops any moment that the first answer
-  // cannot explain (that is where you are singing), so your voice never gets mixed into the estimate.
-  const win = new Float32Array(N); for(let i=0; i<N; i++) win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*(i+0.5)/N);
-  const stride = Math.max(1, Math.ceil(ok.length/600)), fl = []; for(let q=0; q<ok.length; q+=stride){ const f = ok[q]; if(f*FR+N <= n) fl.push(f); }
-  if(fl.length < 8) return null;
-  const xr = new Float32Array(N), xi = new Float32Array(N), yr = new Float32Array(N), yi = new Float32Array(N);
-  const spec = f=>{ const p = f*FR; for(let i=0; i<N; i++){ xr[i] = rx(p+i)*win[i]; xi[i] = 0; yr[i] = voice[p+i]*win[i]; yi[i] = 0; } rsFFT2(xr, xi, false); rsFFT2(yr, yi, false); };
-  const acc = (wt)=>{ return {sr:new Float64Array(nb), si:new Float64Array(nb), sx:new Float64Array(nb), sy:new Float64Array(nb)}; };
-  const A1 = acc(); let used = 0;
-  for(const f of fl){ spec(f); const w = 2/(ey[f] + ey[f+1] + 1e-10); let x2 = 0;
-    for(let k=0; k<nb; k++){ A1.sr[k] += w*(xr[k]*yr[k] + xi[k]*yi[k]); A1.si[k] += w*(xr[k]*yi[k] - xi[k]*yr[k]); A1.sx[k] += w*(xr[k]*xr[k] + xi[k]*xi[k]); A1.sy[k] += w*(yr[k]*yr[k] + yi[k]*yi[k]); }
-    if((++used & 31)===0) await rsYield(); }
-  const H0r = new Float64Array(nb), H0i = new Float64Array(nb); { let mx = 0; for(let k=0; k<nb; k++) mx += A1.sx[k]; mx /= nb;
-    for(let k=0; k<nb; k++){ const d = A1.sx[k] + 1e-3*mx + 1e-30; H0r[k] = A1.sr[k]/d; H0i[k] = A1.si[k]/d; } }
-  const resid = [], R = new Float64Array(fl.length);
-  fl.forEach((f, q)=>{ spec(f); let r = 0; for(let k=0; k<nb; k++){ const er = yr[k] - (H0r[k]*xr[k] - H0i[k]*xi[k]), ei = yi[k] - (H0r[k]*xi[k] + H0i[k]*xr[k]); r += er*er + ei*ei; } R[q] = r; });
-  const Rs = Float64Array.from(R).sort(), r10 = Rs[Math.floor(Rs.length*0.1)] + 1e-30, med = Rs[Math.floor(Rs.length*0.5)] + 1e-30;
-  const A2 = acc(); used = 0;
-  for(let q=0; q<fl.length; q++){ if(R[q] > 30*r10) continue; const f = fl[q]; spec(f); const w = 1/(R[q] + r10);
-    for(let k=0; k<nb; k++){ A2.sr[k] += w*(xr[k]*yr[k] + xi[k]*yi[k]); A2.si[k] += w*(xr[k]*yi[k] - xi[k]*yr[k]); A2.sx[k] += w*(xr[k]*xr[k] + xi[k]*xi[k]); A2.sy[k] += w*(yr[k]*yr[k] + yi[k]*yi[k]); }
-    if((++used & 31)===0) await rsYield(); }
-  if(used < 6) return null;
-  const sm = (a)=>{ const o = new Float64Array(nb); for(let k=0; k<nb; k++){ let s = 0, c = 0; for(let d=-2; d<=2; d++){ const u = k+d; if(u>=0 && u<nb){ s += a[u]; c++; } } o[k] = s/c; } return o; };
-  const Sr = sm(A2.sr), Si = sm(A2.si), Sx = sm(A2.sx), Sy = sm(A2.sy);
-  return {D, ok, rx, Sr, Si, Sx, Sy, used, r10, med, nfl:fl.length}; };
-  let L = await learn(D0); if(!L) return null;
-  // the delay found above can be a few ms out; the phase slope of the learned path tells how far, and the path is learned again from there
-  for(let it=0; it<2; it++){
-    let num = 0, den = 0; for(let k=2; k<nb-3; k++){ const w = Math.sqrt((L.Sr[k]*L.Sr[k] + L.Si[k]*L.Si[k]) * (L.Sr[k+1]*L.Sr[k+1] + L.Si[k+1]*L.Si[k+1]));
-      const cr = L.Sr[k]*L.Sr[k+1] + L.Si[k]*L.Si[k+1], ci = L.Sr[k]*L.Si[k+1] - L.Si[k]*L.Sr[k+1];   // conj(S_k) * S_k+1
-      num += w*Math.atan2(ci, cr); den += w; }
-    const tau = den>0 ? -(num/den)*N/(2*Math.PI) : 0;   // samples
-    if(Math.abs(tau) < 0.0015*sr || Math.abs(tau) > 0.06*sr) break;
-    const L2 = await learn(L.D + Math.round(tau)); if(!L2) break; L = L2; }
-  const D = L.D, ok = L.ok, rx = L.rx, Sr = L.Sr, Si = L.Si, Sx = L.Sx, Sy = L.Sy;
-  let mxx = 0; for(let k=0; k<nb; k++) mxx += Sx[k]; mxx /= nb;
-  const Hr = new Float32Array(N), Hi = new Float32Array(N);
-  for(let k=0; k<nb; k++){
-    const den = Sx[k] + 1e-3*mxx; let hr = Sr[k]/den, hi = Si[k]/den;
-    const coh = (Sr[k]*Sr[k] + Si[k]*Si[k]) / (Sx[k]*Sy[k] + 1e-30), g = Math.max(0, Math.min(1, (coh-0.15)/0.45));
-    Hr[k] = hr*g; Hi[k] = hi*g; if(k>0 && k<N/2){ Hr[N-k] = Hr[k]; Hi[N-k] = -Hi[k]; } }
-  rsFFT2(Hr, Hi, true);   // Hr now holds the impulse response, lag 0 at index 0 (negative lags wrap round to the end)
-  const K1 = 2048, K2 = N - K1, g = new Float32Array(N), ramp = 512;
-  for(let j=0; j<N; j++){ const k = j - K1; let v = Hr[(k+N)%N]; if(j < ramp) v *= 0.5-0.5*Math.cos(Math.PI*j/ramp); else if(j > N-ramp) v *= 0.5-0.5*Math.cos(Math.PI*(N-j)/ramp); g[j] = v; }
-  // --- take the leaked part away (overlap-add, block by block)
-  const M = 2*N, B = N, gr = new Float32Array(M), gi = new Float32Array(M); gr.set(g); rsFFT2(gr, gi, false);
-  const leak = new Float32Array(n), br = new Float32Array(M), bi = new Float32Array(M); let cnt = 0;
-  for(let s=0; s<n; s+=B){
-    let any = false; for(let i=0; i<B; i++){ const v = s+i<n ? rx(s+i) : 0; br[i] = v; if(v!==0) any = true; } if(!any) continue;
-    br.fill(0, B); bi.fill(0); rsFFT2(br, bi, false);
-    for(let k=0; k<M; k++){ const a = br[k]*gr[k] - bi[k]*gi[k], b = br[k]*gi[k] + bi[k]*gr[k]; br[k] = a; bi[k] = b; }
-    rsFFT2(br, bi, true);
-    for(let j=0; j<M; j++){ const t = s + j - K1; if(t>=0 && t<n) leak[t] += br[j]; }
-    if((++cnt & 15)===0){ if(onProg) onProg(Math.min(1, s/n)); await rsYield(); } }
-  const out = new Float32Array(n); for(let i=0; i<n; i++) out[i] = voice[i] - leak[i];
-  // --- did it help? quiet parts must be clearly quieter, singing parts must not get louder
-  const e2 = new Float64Array(nf); for(let f=0; f<nf; f++){ let a = 0; for(let i=f*FR, e=i+FR; i<e; i++) a += out[i]*out[i]; e2[f] = a/FR; }
-  const le = new Float64Array(nf); for(let f=0; f<nf; f++){ let a = 0; for(let i=f*FR, e=i+FR; i<e; i++) a += leak[i]*leak[i]; le[f] = a/FR; }
-  const les = Float64Array.from(le).sort(), leHi = les[Math.floor(nf*0.8)];
-  const hot = ok.filter(f=>le[f] >= 0.2*leHi), baseQ = hot.length >= 6 ? hot : ok;   // where the subtraction really takes something out
-  const idxQ = baseQ.slice().sort((a,b)=>ey[a]-ey[b]), eq = ey[idxQ[Math.min(idxQ.length-1, Math.floor(idxQ.length*0.05))]]; let nq = 0; while(nq < idxQ.length && ey[idxQ[nq]] <= 10*eq) nq++; nq = Math.max(4, Math.min(nq, idxQ.length));   // the stretches with no singing in them
-  const idxL = ok.slice().sort((a,b)=>ey[a]-ey[b]), nl = Math.max(2, Math.floor(idxL.length*0.25));
-  let qb = 0, qa = 0, lb = 0, la = 0;
-  for(let i=0; i<nq; i++){ qb += ey[idxQ[i]]; qa += e2[idxQ[i]]; }
-  for(let i=0; i<nl; i++){ const f = idxL[idxL.length-1-i]; lb += ey[f]; la += e2[f]; }
-  const pf = []; for(let i=0; i<nq; i++){ const f = idxQ[i]; pf.push(10*Math.log10((ey[f]+1e-20)/(e2[f]+1e-20))); } pf.sort((a,b)=>a-b);
-  const dropDb = pf.length ? pf[pf.length>>1] : 10*Math.log10((qb+1e-20)/(qa+1e-20));   // typical quiet frame, so a few edge frames don't hide the result
-  if(dropDb < 2 || la > lb*1.15) return null;
-  return {out, dropDb, lagMs: D/sr*1000};
-}
-async function rsNoiseReduce(x0, sr, depthDb){
-  const N = 1024, H = 512, n0 = x0.length, nb = N/2+1, floor = Math.pow(10, -(depthDb||17)/20);
-  if(n0 < N*8) return Float32Array.from(x0);
-  const n = n0+H+N, x = new Float32Array(n); x.set(x0, H);   // padded so every real sample is covered by two frames
-  const win = new Float32Array(N); for(let i=0; i<N; i++) win[i] = Math.sin(Math.PI*(i+0.5)/N);
-  const frames = Math.floor((n-N)/H)+1, step = Math.max(1, Math.ceil(frames/3500)), used = Math.ceil(frames/step);
-  const re = new Float32Array(N), im = new Float32Array(N);
-  // pass 1: what is steady? (the 5th-percentile loudness of every frequency over the whole take)
-  const pw = new Float32Array(used*nb); let u = 0;
-  for(let f=0; f<frames; f+=step, u++){
-    const o = f*H; for(let i=0; i<N; i++){ re[i] = x[o+i]*win[i]; im[i] = 0; }
-    rsFFT(re, im, false); const base = u*nb; for(let k=0; k<nb; k++) pw[base+k] = re[k]*re[k] + im[k]*im[k];
-    if((u&127)===127) await new Promise(r=>setTimeout(r, 0));
+// ---- quieter gaps: between phrases the mic track is turned down a little, so the tanpura or hiss that reaches the mic is not heard there ----
+// Only the stretches where you are NOT singing are touched. It looks 30 ms ahead, so every start of a note is kept whole, and it waits 150 ms
+// after the last sound before closing, so the tail of a held note is never cut. Nothing you sing is changed.
+function rsGapDip(x, sr, depthDb){
+  const hop = Math.max(1, Math.round(sr*0.005)), win = hop*2, nf = Math.floor(x.length/hop);
+  if(nf < 100) return Float32Array.from(x);
+  const env = new Float32Array(nf);
+  for(let f=0; f<nf; f++){ let a = 0; const o = f*hop, e = Math.min(x.length, o+win); for(let i=o; i<e; i++) a += x[i]*x[i]; env[f] = Math.sqrt(a/Math.max(1, e-o)); }
+  const so = Float32Array.from(env).sort(), lo = so[Math.floor(nf*0.05)] + 1e-7, hi = so[Math.floor(nf*0.95)] + 1e-7;
+  if(hi/lo < 3.2) return Float32Array.from(x);                 // no clear difference between singing and not singing: leave it alone
+  const th = Math.sqrt(lo*hi);                                 // halfway (in dB) between the quiet parts and the singing
+  const look = 6, hold = 30, g = new Float32Array(nf), dep = Math.pow(10, -(depthDb||14)/20);
+  let since = 1e9, cur = env[0] > th ? 1 : dep;
+  const aOpen = 1-Math.exp(-0.005/0.008), aClose = 1-Math.exp(-0.005/0.1);
+  for(let f=0; f<nf; f++){
+    let open = false; for(let k=0; k<=look && f+k<nf; k++) if(env[f+k] > th){ open = true; break; }
+    if(open) since = 0; else since++;
+    const t = since <= hold ? 1 : dep;
+    cur += (t - cur) * (t > cur ? aOpen : aClose); g[f] = cur;
   }
-  const noise = new Float32Array(nb), col = new Float32Array(used), q = Math.min(used-1, Math.floor(used*0.05));
-  for(let k=0; k<nb; k++){ for(let j=0; j<used; j++) col[j] = pw[j*nb+k]; col.sort(); noise[k] = col[q]*33; }   // the 5th percentile stays a safe floor even when a note is held for a long time; x33 turns it into a generous (1.7x) estimate of the hiss power
-  // pass 2: turn down every frequency that is only noise right now, keep the ones that are voice
-  const out = new Float32Array(n), prev = new Float32Array(nb).fill(1), g = new Float32Array(nb), gs = new Float32Array(nb);
-  for(let f=0; f<frames; f++){
-    const o = f*H; for(let i=0; i<N; i++){ re[i] = x[o+i]*win[i]; im[i] = 0; }
-    rsFFT(re, im, false);
-    for(let k=0; k<nb; k++){ const P = re[k]*re[k] + im[k]*im[k] + 1e-20; let v = Math.sqrt(Math.max(0, 1 - noise[k]/P)); if(v < floor) v = floor;
-      g[k] = v > prev[k] ? v : prev[k]*0.85 + v*0.15; prev[k] = g[k]; }
-    for(let k=0; k<nb; k++){ gs[k] = (g[Math.max(0,k-1)] + g[k]*2 + g[Math.min(nb-1,k+1)])/4; }
-    for(let k=0; k<nb; k++){ re[k] *= gs[k]; im[k] *= gs[k]; if(k>0 && k<nb-1){ re[N-k] = re[k]; im[N-k] = -im[k]; } }
-    rsFFT(re, im, true); for(let i=0; i<N; i++) out[o+i] += re[i]*win[i];
-    if((f&255)===255) await new Promise(r=>setTimeout(r, 0));
-  }
-  return out.slice(H, H+n0);
+  const out = new Float32Array(x.length);
+  for(let i=0; i<x.length; i++){ const q = i/hop, f0 = Math.min(nf-1, Math.floor(q)), f1 = Math.min(nf-1, f0+1), w = q-f0; out[i] = x[i]*(g[f0]*(1-w)+g[f1]*w); }
+  return out;
 }
 function rsFloorDb(x, sr){   // how loud the quietest parts of the take are
   const w = Math.round(sr*0.05), vals = []; for(let i=0; i+w<=x.length; i+=w){ let s = 0; for(let j=i; j<i+w; j++) s += x[j]*x[j]; vals.push(Math.sqrt(s/w)); }
@@ -23791,17 +23640,9 @@ function rsTickWave(sr, high){
 }
 async function rsRender(st){
   const sr = st.sr, n = st.voice.length, p = st.p;
-  // the voice the rest of the mix starts from: with the earphone leak taken out (when it was found and the switch is on), else as recorded
-  if(p.deleak && st.ref && st.dl===undefined){
-    const s0 = $('#rsStatus'); if(s0) s0.textContent = 'Taking the earphone sound out of your voice\u2026';
-    try{ const r = await rsDeleakRun(st.voice, st.ref, sr, q=>{ const e = $('#rsStatus'); if(e) e.textContent = 'Taking the earphone sound out of your voice\u2026 '+Math.round(q*100)+'%'; }); st.dl = r ? r.out : null; st.dlInfo = r ? {dropDb:r.dropDb, lagMs:r.lagMs} : null; }
-    catch(e){ dbgCatch('rsDeleakRun', e); st.dl = null; st.dlInfo = null; }
-  }
-  const vin = (p.deleak && st.dl) ? st.dl : st.voice, ck = vin===st.dl ? 'cleanDl' : 'clean';
-  if(p.polish && !st[ck]){ try{ st[ck] = await rsNoiseReduce(vin, sr, 15); }catch(e){ dbgCatch('rsNoiseReduce', e); st[ck] = vin; } }
-  const fk = vin===st.dl ? 'floorDbDl' : 'floorDb';
-  if(st[fk]===undefined) st[fk] = rsFloorDb(vin, sr);
-  st.floorDb = st[fk];
+  const vin = st.voice, ck = 'clean';
+  if(p.polish && !st[ck]){ try{ st[ck] = rsGapDip(vin, sr, 18); }catch(e){ dbgCatch('rsGapDip', e); st[ck] = vin; } }
+  if(st.floorDb===undefined) st.floorDb = rsFloorDb(vin, sr);
   let base = p.polish ? st[ck] : vin;
   if(p.polish && st.mt && st.ticks && st.ticks.length){ base = Float32Array.from(base); rsTickScrub(base, sr, st.ticks, rsActiveRms(base, sr)); }
   let voice = await rsVoiceChain(base, sr, p.polish);
@@ -23809,7 +23650,7 @@ async function rsRender(st){
   let rms = rsActiveRms(voice, sr);
   if(p.polish && rms>0){ const G = Math.max(0.5, Math.min(6, RS_TARGET_RMS/rms)); for(let i=0;i<n;i++) voice[i] *= G; rms = rsActiveRms(voice, sr); }
   const mix = Float32Array.from(voice);
-  const info = {floorDb:st.floorDb, hasBg:!!(st.tp||st.mt), dlOn:!!(p.deleak && st.ref), dlFound:!!(p.deleak && st.dl), dlDrop:st.dlInfo ? st.dlInfo.dropDb : 0, rawDb:rsDb(raw), voiceDb:rsDb(rms), rawPeakDb:rsDb(rsPeak(st.voice)), tpDb:null, mtDb:null};
+  const info = {floorDb:st.floorDb, hasBg:!!(st.tp||st.mt), rawDb:rsDb(raw), voiceDb:rsDb(rms), rawPeakDb:rsDb(rsPeak(st.voice)), tpDb:null, mtDb:null};
   if(st.tp && p.tpDb>-Infinity && rms>0){
     if(!st.stem){ st.stem = await rsTanpuraStem(st.tp, n, sr); st.stemRms = rsRmsAll(st.stem); }
     const gain = st.stemRms>0 ? rms*Math.pow(10, p.tpDb/20)/st.stemRms : 0;
@@ -23845,7 +23686,6 @@ function rsPanelSync(){
   const p = rsState.p, tpOn = !!rsState.tp, mtOn = !!rsState.mt;
   $('#rsTpRow').style.display = tpOn ? '' : 'none'; $('#rsMtRow').style.display = mtOn ? '' : 'none';
   $('#rsTp').value = p.tpV; $('#rsMt').value = p.mtV; $('#rsPolish').checked = !!p.polish; $('#rsOrig').checked = !!rsState.orig;
-  $('#rsDeleakRow').style.display = rsState.ref ? '' : 'none'; $('#rsDeleak').checked = !!p.deleak;
   $('#rsTpVal').textContent = rsDbText(p.tpDb)+' under my voice'; $('#rsMtVal').textContent = rsDbText(p.mtDb)+' under my voice';
 }
 function rsInfoText(info){
@@ -23853,8 +23693,6 @@ function rsInfoText(info){
   if(info.rawDb < -46) t += 'It was very quiet ('+Math.round(info.rawDb)+' dB), so it has been lifted a lot. Next time sing closer to the phone. ';
   else if(info.rawDb < -36) t += 'It was a little quiet ('+Math.round(info.rawDb)+' dB) and has been lifted. ';
   if(info.rawPeakDb > -1) t += 'The mic was clipping on the loudest notes: move a little back next time. ';
-  if(info.dlFound) t += 'The tanpura and metronome that leaked into the mic from your earphones were taken out of your voice (quiet parts about '+Math.round(info.dlDrop)+' dB lower). ';
-  else if(info.dlOn) t += 'No earphone sound was found in your voice, so nothing was taken out. ';
   if(info.hasBg && info.floorDb > -48) t += 'The tanpura or metronome you were hearing is reaching the mic (quiet parts at '+Math.round(info.floorDb)+' dB). Turn "Volume you hear" down a little (or, with wired earphones, try Phone echo removal), and keep the earphones away from the phone mic. ';
   return t.trim();
 }
@@ -23891,7 +23729,7 @@ function rsSoon(){ clearTimeout(rsTimer); rsTimer = setTimeout(rsRerender, 350);
 function rsSetFromSliders(){
   if(!rsState) return;
   const p = rsState.p; p.tpV = +$('#rsTp').value; p.mtV = +$('#rsMt').value; p.tpDb = rsTpDb(p.tpV); p.mtDb = rsMtDb(p.mtV);
-  p.polish = $('#rsPolish').checked; p.deleak = $('#rsDeleak').checked;
+  p.polish = $('#rsPolish').checked;
   $('#rsTpVal').textContent = rsDbText(p.tpDb)+' under my voice'; $('#rsMtVal').textContent = rsDbText(p.mtDb)+' under my voice';
   // what you pick here is remembered for the next take
   const a = $('#recTanpuraVol'), b = $('#recMetroVol');
@@ -23901,10 +23739,9 @@ function rsSetFromSliders(){
 }
 ['rsTp','rsMt'].forEach(id=>{ $('#'+id).addEventListener('input', rsSetFromSliders); });
 $('#rsPolish').addEventListener('change', rsSetFromSliders);
-$('#rsDeleak').addEventListener('change', rsSetFromSliders);
 [['rsTpDown','rsTp',-5],['rsTpUp','rsTp',5],['rsMtDown','rsMt',-5],['rsMtUp','rsMt',5]].forEach(([b,s,d])=>{ $('#'+b).addEventListener('click', ()=>{ const el = $('#'+s); el.value = Math.max(0, Math.min(100, (+el.value)+d)); rsSetFromSliders(); }); });
 function rsReset(){
-  clearTimeout(rsTimer); rsState = null; rsRefDrop(rsLive); rsLive = null; rsBusy = false;
+  clearTimeout(rsTimer); rsState = null; rsLive = null; rsBusy = false;
   const p = $('#recStudioPanel'); if(p) p.style.display = 'none';
 }
 // called when a take stops: builds the state, mixes it, shows the panel. Returns false when the old way must be used.
@@ -23914,14 +23751,9 @@ async function rsFinishTake(){
   const cap = L.cap, sr = cap.sr;
   if(cap.n < sr*0.5 || cap.t0===null) return false;
   const voice = rsCapVoice(cap), net = L.net;
-  let ref = null;   // what the earphones played, lined up sample for sample with the voice
-  try{ if(L.ref && L.refStopP){ await L.refStopP; const rc = L.ref;
-    if(rc.t0!==null && rc.n > sr*0.5){ const rv = rsCapVoice(rc), off = Math.round((cap.t0 - rc.t0)*sr); ref = new Float32Array(voice.length);
-      for(let i=0; i<voice.length; i++){ const j = i+off; ref[i] = (j>=0 && j<rv.length) ? rv[j] : 0; }
-      if(rsPeak(ref) < 1e-4) ref = null; } } }catch(e){ dbgCatch('rsFinishTake ref', e); ref = null; }
   const ticks = L.mtOn ? L.ticks.map(t=>t - cap.t0 + net).filter(t=>t > -0.06) : [];
   const studioBuf = (L.tpOn && L.useStudio) ? (tpStudioBufferFor(L.scale, L.tuning) || null) : null;
-  rsState = { voice, sr, ticks, ref, p:{ tpV:+$('#recTanpuraVol').value, mtV:+$('#recMetroVol').value, polish:true, deleak:true } ,
+  rsState = { voice, sr, ticks, p:{ tpV:+$('#recTanpuraVol').value, mtV:+$('#recMetroVol').value, polish:true } ,
     tp: L.tpOn ? {scale:L.scale, tuning:L.tuning, studioBuf} : null, mt: (L.mtOn && ticks.length) ? {high:L.high} : null, stem:null, stemRms:0, dirty:false };
   rsState.p.tpDb = rsTpDb(rsState.p.tpV); rsState.p.mtDb = rsMtDb(rsState.p.mtV);
   rsLive = null;
@@ -24043,7 +23875,7 @@ async function startRecording(){
   // so a Bluetooth user leaves it unchecked and keeps the existing (still-necessary) behavior.
   const usingWiredHeadphones = $('#recHeadphonesToggle') ? $('#recHeadphonesToggle').checked : false;
   // wired earphones: the phone's echo removal is OFF unless you turn it on (it can make the voice on-and-off and thin); speaker or Bluetooth: always on while something plays
-  const needsEchoCancellation = (wantMix || wantListen) && (!usingWiredHeadphones || recEchoOn());
+  const needsEchoCancellation = (wantMix || wantListen) && ((!usingWiredHeadphones && !recMicChosen()) || recEchoOn());
   try{
     const audioConstraints = {
       // echoCancellation is now ONLY switched on when the Tanpura mix is actually going to
@@ -24069,7 +23901,13 @@ async function startRecording(){
       // playing live) where some form of echo cancellation is genuinely still needed.
       audioConstraints.echoCancellationType = { ideal: 'system' };
     }
-    recStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+    const micId = recMicChosen();
+    if(micId){
+      try{ recStream = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({}, audioConstraints, {deviceId:{exact:micId}}) }); }
+      catch(e){ dbgCatch('startRecording chosen mic', e); toast('That microphone is not available now \u2014 using the automatic one'); try{ $('#recMicSel').value = ''; recEchoSync(); }catch(_){ dbgCatch('startRecording', _); } }
+    }
+    if(!recStream || !recStream.active) recStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+    try{ recMicRefresh(); }catch(e){ dbgCatch('startRecording', e); }   // names of the microphones show once the mic is allowed
   }catch(e){ toast(micErrorText(e, 'Microphone access was blocked — check your browser site settings')); return; }
 
   let captureStream = recStream;
@@ -24081,9 +23919,7 @@ async function startRecording(){
       // Studio Mix: the voice is captured on its own (and mixed with the tanpura and ticks afterwards); the old way below is only a fallback
       rsLive = {ticks:[], tpOn:wantTanpura, mtOn:wantMetro, scale:$('#recTpScale').value, tuning:$('#recTpTuning').value, useStudio:wantTanpura && recTanpuraShouldUseStudio(), high:$('#recMetroSound').value==='high', cap:null, stopP:null, net:0};
       try{ rsLive.cap = await rsCaptureStart(tpCtx, recMixMicSrc); }catch(e){ dbgCatch('startRecording', e); rsLive = null; }
-      if(rsLive){ try{ rsLive.ref = await rsRefStart(); }catch(e){ dbgCatch('rsRefStart', e); rsLive.ref = null; } }
       if(wantMetro) recStartMetronome();
-      rsRefTapMetronome();
       if(rsLive){ captureStream = recStream; }   // the recorder keeps the plain mic as a safety copy
       else { recMixMicSrc.connect(recMicDelay || recMixDest); captureStream = recMixDest.stream; }   // mic goes to the recording only — not to speakers, to avoid feedback
     }catch(e){
@@ -24138,7 +23974,7 @@ function stopRecording(){
   if(tpCtx) tpCtx.onstatechange=null;
   if(recRecorder && recRecorder.state !== 'inactive') recRecorder.stop();
   if(recTimerHandle){ clearInterval(recTimerHandle); recTimerHandle = null; }
-  if(rsLive && rsLive.cap){ try{ rsLive.net = recMetroAutoLatency() + (+$('#recMetroSync').value||0)/1000; }catch(e){ dbgCatch('stopRecording', e); } rsLive.stopP = rsCaptureStop(rsLive.cap); if(rsLive.ref) rsLive.refStopP = rsCaptureStop(rsLive.ref); }
+  if(rsLive && rsLive.cap){ try{ rsLive.net = recMetroAutoLatency() + (+$('#recMetroSync').value||0)/1000; }catch(e){ dbgCatch('stopRecording', e); } rsLive.stopP = rsCaptureStop(rsLive.cap); }
   recStopTanpuraMix();
   if(recMixMicSrc){ try{ recMixMicSrc.disconnect(); }catch(e){} recMixMicSrc=null; }
 }
@@ -24156,7 +23992,7 @@ async function onRecordingStopped(){
   }
   const wasInterrupted = recInterrupted;
   recBackupRecorder=null; recBackupChunks=[]; recBackupDone=null; recInterrupted=false;
-  if(wasInterrupted && rsLive){ rsRefDrop(rsLive); rsLive = null; toast('Audio was interrupted during recording — saved your full voice take (without the tanpura)'); }
+  if(wasInterrupted && rsLive){ rsLive = null; toast('Audio was interrupted during recording — saved your full voice take (without the tanpura)'); }
   $('#recActiveBlock').style.display = 'none';
   $('#recReviewBlock').style.display = '';
   // Nothing here is actually usable until conversion finishes — hide the audio player and title
@@ -28078,7 +27914,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16j';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16k';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
