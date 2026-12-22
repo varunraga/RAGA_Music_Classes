@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  await p.goto('http://localhost:'+port+'/index.html'); await p.waitForTimeout(3000);
  await p.evaluate(()=>{ const m=document.getElementById('m-reminder'); if(m.classList.contains('open')) closeModal('m-reminder'); });
  await p.evaluate(()=>{ const f=window.fetch; window.fetch=(u,o)=>/index\.html/.test(String(u)) ? Promise.resolve(new Response('<!DOCTYPE html>\n<!-- Build: 2099-01-01a -->')) : f(u,o); });
- await p.evaluate(()=>window.__updAutoCheck(true)); await p.waitForTimeout(3500);
+ await p.evaluate(()=>{ window.__userTouched=true; window.__lastTouch=Date.now(); }); await p.evaluate(()=>window.__updAutoCheck(true)); await p.waitForTimeout(3500);
  ok(await p.evaluate(()=>!!window.__updReady),'the automatic check finds a newer build and remembers it');
  ok(await p.evaluate(()=>document.getElementById('m-reminder').classList.contains('open')),'Heads Up opens by itself when you are not busy');
  ok(await p.evaluate(()=>/A new version of the app is ready/.test(document.getElementById('remBody')?.innerText||document.getElementById('m-reminder').innerText)),'the card says a new version is ready');

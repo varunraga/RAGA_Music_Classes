@@ -13,6 +13,6 @@ const { chromium } = require('playwright'); const fs=require('fs'); let bad=0; c
  ok(await ok1()===true,'back to the start-up window');
  await p.mouse.click(200,400); ok(await ok1()===false,'after you touch the screen: only the bar');
  const ix=fs.readFileSync(__dirname+'/../index.html','utf8');
- ok(/offerOrApply\(reg\.waiting\)/.test(ix) && /offerOrApply\(nw\)/.test(ix),'both the waiting and the newly installed version go through the same rule');
- ok(/function applyNow\(worker\)[\s\S]*?__pwaUpdateAsked = true; worker\.postMessage\(\{type:'SKIP_WAITING'\}\)/.test(ix),'applying asks the waiting version to take over (then the page reloads)');
+ ok(/function doApply\(\)[\s\S]*?__pwaUpdateAsked = true; try\{ w\.postMessage\(\{type:'SKIP_WAITING'\}\)/.test(ix),'applying asks the waiting version to take over (then the page reloads)');
+ ok(/__updAutoMaybe[\s\S]*?idle >= 90000/.test(ix),'it also applies by itself after a quiet spell or when the app is in the background');
  ok(errs.length===0,'no page errors '+errs.join('|').slice(0,300)); await b.close(); process.exit(bad); })();
