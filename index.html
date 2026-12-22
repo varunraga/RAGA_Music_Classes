@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16o -->
+<!-- Build: 2027-01-16p -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1832,6 +1832,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .dv-chip.brk.sel{background:var(--gold)}
   .dv-head{font-weight:800;font-size:.95rem;margin:0 2px 8px;display:flex;align-items:center;gap:8px}
   .dv-card{display:flex;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;position:relative}
+  .dv-card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   .dv-card.personal{border-left-color:var(--green)} .dv-card.raga{border-left-color:var(--purple)} .dv-card.own-lesson{border-left-color:var(--gold)}
   .dv-card.needs-status{border-style:dashed;border-color:#D97706}
   .dv-time{flex:0 0 74px;font-weight:800;font-size:.86rem;line-height:1.3}
@@ -10992,7 +10993,15 @@ function renderDayView(){
   if(!list.length) h+='<div class="dv-empty">No classes on '+dn+'.<br><button type="button" class="btn small gold" data-dvsched="'+day+'" style="margin-top:10px">+ Schedule class</button></div>';
   box.innerHTML=h;
 }
+// Phone Today list: press and hold a scheduled class, then drag it onto the "Drop here to delete" bin (same as the week view)
+$('#calDayView').addEventListener('pointerdown',e=>{
+  const card=e.target.closest('[data-dvcid]'); if(!card || e.target.closest('button,a,[data-rs-quick]')) return;
+  const c=S.classes.find(x=>x.cid===card.dataset.dvcid); if(!c || !calCanDrag(c)) return;
+  calPointerDown(e,card,c);
+});
+$('#calDayView').addEventListener('contextmenu',e=>{ if(e.target.closest('[data-dvcid]') && (e.pointerType==='touch' || calDrag)) e.preventDefault(); });
 $('#calDayView').addEventListener('click',e=>{
+  if(Date.now()<calDragSuppressUntil) return;   // the release of a drag is not a tap
   const ch=e.target.closest('[data-dvday]'); if(ch){ calDaySel=ch.dataset.dvday; renderCalendar(); return; }
   if(e.target.closest('[data-rs-quick]')) return;
   const card=e.target.closest('[data-dvcid]'); if(card){ openClassModal(card.dataset.dvcid); return; }
@@ -27941,7 +27950,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16o';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16p';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
