@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16r -->
+<!-- Build: 2027-01-16s -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2047,6 +2047,8 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .mat-tag.pending{background:rgba(184,134,11,.14);color:var(--gold-ink)}
   .mat-tag.pending.overdue{background:rgba(196,60,50,.14);color:var(--red-txt)}
   .mat-quick{display:inline-flex;gap:3px;margin-left:6px;flex-wrap:wrap}
+  .mat-quick .mw-t{display:none}
+  @media (min-width:761px) and (pointer:fine){ .mat-quick .mw-t{display:inline;font-weight:600;font-size:.74rem} .mat-quick button[data-matwa]{height:26px;padding:0 10px!important} }
   .mat-quick button{border:1px solid var(--line);background:var(--card);width:22px;height:22px;border-radius:6px;font-size:.7rem;line-height:1;cursor:pointer;padding:0}
   .mat-quick button:hover{border-color:var(--gold)}
   .mat-quick.lbl{display:flex;margin:5px 0 0;gap:4px}
@@ -6693,7 +6695,7 @@ function matCellHTML(c, sid, statusOnly){
   const v = matStatus(c, sid);
   if(v==='sent'){
     const st=sById(sid), done=c.matMsg && c.matMsg[sid];
-    return '<span class="mat-tag sent">♪ Sent</span>'+((st && st.cat==='RAGA') ? '<span class="mat-quick"><button data-matwa="'+c.cid+'|'+sid+'" title="'+(done?'Message sent '+fmtDMY(dstr(new Date(done)))+' \u2014 tap to send again':'WhatsApp: material is on the website')+'" class="'+(done?'rem-st-done':'rem-st-open')+'" style="width:auto;padding:0 5px'+(done?';color:var(--green-ink)':'')+'">&#128172;'+(done?' \u2713':'')+'</button></span>' : '');
+    return '<span class="mat-tag sent">♪ Sent</span>'+((st && st.cat==='RAGA') ? '<span class="mat-quick"><button data-matwa="'+c.cid+'|'+sid+'" title="'+(done?'Message sent '+fmtDMY(dstr(new Date(done)))+' \u2014 tap to send again':'WhatsApp: material is on the website')+'" class="'+(done?'rem-st-done':'rem-st-open')+'" style="width:auto;padding:0 5px'+(done?';color:var(--green-ink)':'')+'">&#128172;'+(done?' \u2713':'')+'<span class="mw-t"> '+(done?'Reminded':'Remind')+'</span></button></span>' : '');
   }
   if(v==='na') return '<span class="mat-tag na">Not required</span>';
   const overdue = c.date < TODAY;
@@ -27992,7 +27994,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16r';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16s';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
