@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16s -->
+<!-- Build: 2027-01-16t -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -8763,7 +8763,7 @@ function refreshLastLesson(c){
   [['topic','cTopicLast','Last lesson covered'], ['hw','cHwLast', (c && c.kind==='own-lesson') ? 'Last notes' : 'Last week\u2019s homework']].forEach(([f,box,label])=>{
     const el=$('#'+box); if(!el) return;
     // Homework: only when it was given in the immediately previous class
-    const l = !c ? null : (f==='hw' && c.kind!=='own-lesson' ? (p=>p && (p.hw||'').trim() ? p : null)(prevClassOf(c)) : lastClassWith(c,f));
+    const l = !c ? null : (f==='hw' && c.kind!=='own-lesson' ? (p=>p && (p.hw||'').trim() ? p : null)(prevClassOf(c)) : (f==='topic' && c.kind!=='own-lesson' ? (t=>t ? {date:t.date, topic:t.topic} : null)(liveLastTopics(c).sort((a,b)=>a.date<b.date?1:-1)[0]) : lastClassWith(c,f)));
     el.dataset.last = l ? l[f] : '';
     el.innerHTML = !c ? '' : (l
       ? '<span>'+label+' <span style="opacity:.8">('+esc(fmtD(l.date))+')</span>: <b style="color:var(--ink)">'+esc(l[f])+'</b></span><button type="button" class="btn tiny" data-samelast="'+f+'">Same as last class</button>'
@@ -12062,9 +12062,9 @@ function joinTarget(c){
 /* Topic covered, typed straight on the Join / Class-in-progress cards. It is the same field as "Topic covered" in Manage class. */
 function cardTopicHTML(c){
   if(!c || c.kind==='own-lesson') return '';
-  const last = (c.topic||'').trim() ? null : lastClassWith(c,'topic');
-  return '<div class="card-topic"><input type="text" class="card-topic-in" data-cardtopic="'+c.cid+'" value="'+esc(c.topic||'')+'" placeholder="Topic covered today" aria-label="Topic covered" maxlength="300" autocomplete="off">'+
-    (last ? '<div class="card-topic-last"><span>Last class: <b>'+esc(last.topic)+'</b></span><button type="button" class="btn tiny" data-cardtopiclast="'+c.cid+'">Same as last class</button></div>' : '')+
+  const lasts = (c.topic||'').trim() ? [] : liveLastTopics(c);
+  const row = lasts.length ? '<div class="card-topic-last-wrap">'+lasts.map((l,i)=>'<div class="card-topic-last"><span>Last class'+(l.who?' ('+esc(l.who)+')':'')+' &middot; '+esc(fmtD(l.date))+': <b>'+esc(l.topic)+'</b></span><button type="button" class="btn tiny" data-cardtopiclast="'+c.cid+'" data-lt="'+i+'">Same as last class</button></div>').join('')+'</div>' : '';
+  return '<div class="card-topic"><input type="text" class="card-topic-in" data-cardtopic="'+c.cid+'" value="'+esc(c.topic||'')+'" placeholder="Topic covered today" aria-label="Topic covered" maxlength="300" autocomplete="off">'+row+
     '<input type="text" class="card-topic-in card-hw-in" data-cardhw="'+c.cid+'" value="'+esc(c.hw||'')+'" placeholder="Homework for next class" aria-label="Homework" maxlength="300" autocomplete="off"></div>';
 }
 var cardHwT = {};
@@ -12088,14 +12088,14 @@ function cardTopicSave(inp){
   c.updatedAt=Date.now(); persist();
 }
 document.addEventListener('input',e=>{ const i=e.target.closest && e.target.closest('[data-cardtopic]'); if(!i) return; const id=i.dataset.cardtopic; clearTimeout(cardTopicT[id]); cardTopicT[id]=setTimeout(()=>cardTopicSave(i),600);
-  const lr=i.closest('.card-topic') && i.closest('.card-topic').querySelector('.card-topic-last'); if(lr) lr.style.display = i.value.trim() ? 'none' : '';   // the "same as last class" tip hides once something is written
+  const lr=i.closest('.card-topic') && i.closest('.card-topic').querySelector('.card-topic-last-wrap'); if(lr) lr.style.display = i.value.trim() ? 'none' : '';   // the "same as last class" tip hides once something is written
 });
 document.addEventListener('focusout',e=>{ const i=e.target.closest && e.target.closest('[data-cardtopic]'); if(i) cardTopicSave(i); });
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-cardtopiclast]'); if(!b) return; e.preventDefault();
   const c=S.classes.find(x=>x.cid===b.dataset.cardtopiclast); if(!c) return;
-  const l=lastClassWith(c,'topic'), inp=document.querySelector('[data-cardtopic="'+c.cid+'"]'); if(!l || !inp) return;
-  inp.value=l.topic; cardTopicSave(inp); const row=b.closest('.card-topic-last'); if(row) row.remove();
+  const l=liveLastTopics(c)[+b.dataset.lt||0], inp=document.querySelector('[data-cardtopic="'+c.cid+'"]'); if(!l || !inp) return;
+  inp.value=l.topic; cardTopicSave(inp); const row=b.closest('.card-topic-last-wrap'); if(row) row.remove();
 });
 // the cards refresh every 20 s — never while a topic is being typed
 function cardTypingIn(el){ const a=document.activeElement; return !!(el && a && a.matches && a.matches('[data-cardtopic],[data-cardhw]') && el.contains(a)); }
@@ -12127,7 +12127,7 @@ function renderJoinCard(){
     const who = c.kind==='own-lesson' ? 'My lesson — '+(c.withWhom||'') : sessionNames(c);
     const online = c.mode==='Online';
     const btn = !online ? '' : link
-      ? '<a class="btn join" href="'+esc(link)+'" target="_blank" rel="noopener">&#127909; Join</a>'
+      ? '<a class="btn join" href="'+esc(link)+'" target="_blank" rel="noopener"'+(c.kind!=='own-lesson'?' data-joinstart="'+c.cid+'"':'')+'>&#127909; Join</a>'
       : '<button type="button" class="btn small" data-joinaddlink="'+c.cid+'">+ Add link</button>';
     // "Started" appears once the scheduled time has come (Personal and RAGA classes)
     const tpb = c.kind!=='own-lesson' && d<=0 ? '<button type="button" class="btn small gold" data-clsstart="'+c.cid+'">&#10003; Started</button>' : '';
@@ -12159,6 +12159,20 @@ function liveLastHomework(c){
   });
   return out;
 }
+// Topic from the latest class each student actually had (individual or batch). Students whose latest class is the same one are shown as one line.
+function liveLastTopics(c){
+  const groups={}, order=[];
+  c.studentIds.forEach(sid=>{
+    const prev=S.classes.filter(x=>x.cid!==c.cid && x.kind!=='own-lesson' && x.studentIds.includes(sid) && x.att[sid]==='Completed' &&
+        (x.date<c.date || (x.date===c.date && toMin(x.time||'00:00')<toMin(c.time||'00:00'))))
+      .sort((a,b)=> a.date===b.date ? toMin(b.time||'00:00')-toMin(a.time||'00:00') : (a.date<b.date?1:-1))[0];
+    if(!prev) return;
+    if(!groups[prev.cid]){ groups[prev.cid]={cls:prev, names:[]}; order.push(prev.cid); }
+    groups[prev.cid].names.push(firstName(sid));
+  });
+  const multi=order.length>1;
+  return order.map(k=>groups[k]).filter(g=>(g.cls.topic||'').trim()).map(g=>({who: multi ? g.names.join(' & ') : '', date:g.cls.date, topic:g.cls.topic.trim()}));
+}
 var liveWarned = {};
 function renderLiveCard(){
   const el=$('#liveCard'); if(!el) return;
@@ -12188,11 +12202,20 @@ function renderLiveCard(){
     return '<div class="live-card"><div class="live-head"><span class="live-dot" aria-hidden="true"></span><h4>Class in progress</h4><button type="button" class="live-manage" data-livemanage="'+c.cid+'" aria-label="Manage class" title="Manage class \u2014 link notation, recordings and more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg><span>Manage</span></button></div>'+
       '<div class="live-who"><b>'+esc(sessionNames(c))+'</b> &middot; '+esc(c.mode||'')+' &middot; started '+startTxt+'</div>'+hw+cardTopicHTML(c)+
       '<div class="live-acts">'+joinAgain+tp+'<button type="button" class="btn small" data-quickshare="1" data-qs-cid="'+c.cid+'">Quick share</button>'+
-        '<button type="button" class="btn small gold live-done" data-clsdone="'+c.cid+'">&#10003; Class done</button></div></div>';
+        '<button type="button" class="btn small" data-clsunstart="'+c.cid+'" title="It was started by mistake \u2014 put it back to waiting">Not started yet</button><button type="button" class="btn small gold live-done" data-clsdone="'+c.cid+'">&#10003; Class done</button></div></div>';
   }).join('');
   try{ tpSyncUI(); }catch(e){ dbgCatch('renderLiveCard', e); }
 }
+// Join starts the class too (even before the class time); the link still opens as usual
 document.addEventListener('click',e=>{
+  const j=e.target.closest('[data-joinstart]'); if(!j) return;
+  const c=S.classes.find(x=>x.cid===j.dataset.joinstart); if(!c || c.startedAt || c.kind==='own-lesson') return;
+  c.startedAt=Date.now(); c.updatedAt=Date.now(); persist();
+  setTimeout(()=>{ renderAll(); renderJoinCard(); },80);
+}, true);
+document.addEventListener('click',e=>{
+  const u=e.target.closest('[data-clsunstart]');
+  if(u){ e.preventDefault(); const c=S.classes.find(x=>x.cid===u.dataset.clsunstart); if(!c) return; delete c.startedAt; c.updatedAt=Date.now(); persist(); renderAll(); renderJoinCard(); return; }
   const s=e.target.closest('[data-clsstart]');
   if(s){ e.preventDefault(); const c=S.classes.find(x=>x.cid===s.dataset.clsstart); if(!c) return; c.startedAt=Date.now(); c.updatedAt=Date.now(); renderAll(); renderJoinCard(); return; }
   const d=e.target.closest('[data-clsdone]');
@@ -27994,7 +28017,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16s';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16t';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
