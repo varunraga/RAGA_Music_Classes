@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17b -->
+<!-- Build: 2027-01-17c -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -11046,7 +11046,7 @@ function renderDayView(){
     const d=addDaysS(mon,i), has=S.classes.some(c=>c.date===d && calEventVisible(c));
     h+='<button type="button" class="dv-chip'+(d===calDaySel?' sel':'')+(d===TODAY?' today':'')+(has?' has':'')+(breakOn(d)?' brk':'')+'" data-dvday="'+d+'"><small>'+names[i]+'</small><b>'+parseD(d).getDate()+'</b><i></i></button>';
   }
-  h+='</div>';
+  h+='</div><div class="dv-list">';   // only this part (heading and classes) slides when the day changes; the date chips stay
   const day=calDaySel, dn=parseD(day).toLocaleDateString('en-IN',{weekday:'long'}), bk=breakOn(day);
   h+='<div class="dv-head">'+(day===TODAY?'Today \u00b7 ':'')+fmtD(day)+'</div>';
   if(bk) h+='<div class="brk-banner">&#127796; '+esc(bk.name||'Break')+' \u00b7 '+fmtD(bk.from)+(bk.to!==bk.from?' \u2013 '+fmtD(bk.to):'')+'</div>';
@@ -11070,7 +11070,7 @@ function renderDayView(){
   });
   if(!nowDone && nowM>=0 && items.length) h+=nowLine();
   if(!list.length) h+='<div class="dv-empty">No classes on '+dn+'.<br><button type="button" class="btn small gold" data-dvsched="'+day+'" style="margin-top:10px">+ Schedule class</button></div>';
-  box.innerHTML=h;
+  box.innerHTML=h+'</div>';
 }
 // Phone Today list: press and hold a scheduled class, then drag it onto the "Drop here to delete" bin (same as the week view)
 $('#calDayView').addEventListener('pointerdown',e=>{
@@ -18373,7 +18373,7 @@ $$('.studio-pill').forEach(b=>b.addEventListener('click', ()=>{
 
 // ---- Calendar: the old and new day / week / month slide together ----
 const calBox = ()=>document.querySelector('#view-calendar .cal-scroll');
-const calCur = ()=> calMode==='month' ? $('#mcalGrid') : (calMode==='day' ? $('#calDayView') : $('#calGrid'));
+const calCur = ()=> calMode==='month' ? $('#mcalGrid') : (calMode==='day' ? ($('#calDayView .dv-list') || $('#calDayView')) : $('#calGrid'));
 function calStepState(d){   // the same step as the ‹ › buttons; returns how to undo it
   const s0 = {weekOffset, monthOffset, calDaySel, calShowAllHours};
   if(calMode==='week') weekOffset += d; else if(calMode==='day'){ calDaySel = addDaysS(calDaySel, d); weekOffset = weekOffsetForDate(calDaySel); } else monthOffset += d;
@@ -28300,7 +28300,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17b';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17c';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;

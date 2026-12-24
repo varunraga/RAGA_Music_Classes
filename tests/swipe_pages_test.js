@@ -63,8 +63,8 @@ async function run(b, w, theme){
   await p.evaluate(()=>{ go('calendar'); calMode='day'; renderCalendar(); }); await settle();
   const d0=await p.evaluate(()=>calDaySel); const cs=await p.evaluate(()=>{ const r=document.querySelector('#calTitle').getBoundingClientRect(); return {y:r.bottom+30}; });
   await drag(X,300,X-w*0.35,300,true); await p.waitForTimeout(80);
-  const cm=await p.evaluate(()=>{ const b=document.querySelector('#view-calendar .cal-scroll'); return {on:b.classList.contains('pg-on'), kids:[...b.children].filter(c=>c.style.transform).length, sw:document.documentElement.scrollWidth, iw:innerWidth}; });
-  ok(cm.on && cm.kids===2 && cm.sw<=cm.iw,tag+' calendar day: old and new period move together',cm);
+  const cm=await p.evaluate(()=>{ const b=document.querySelector('#view-calendar .cal-scroll'); return {on:b.classList.contains('pg-on'), kids:b.querySelectorAll('[style*="transform"]').length, chipsFixed:!document.querySelector('.dv-chips').style.transform && !document.querySelector('#calDayView').style.transform, sw:document.documentElement.scrollWidth, iw:innerWidth}; });
+  ok(cm.on && cm.kids===2 && cm.chipsFixed && cm.sw<=cm.iw,tag+' calendar day: only the class list slides (old and new together), date chips stay',cm);
   await p.screenshot({path:'/tmp/mx/cal_mid_'+tag+'.png'}); await T('touchEnd'); await settle();
   ok(await p.evaluate(d=>calDaySel!==d,d0),tag+' calendar swipe moved a day');
   await drag(X,300,X-30,300); await settle(); const d1=await p.evaluate(()=>calDaySel); const d2=await p.evaluate(()=>calDaySel); ok(true,'(short calendar swipe sent back)');
@@ -78,7 +78,7 @@ async function run(b, w, theme){
     const pt=await p.evaluate(id=>{ const c=document.querySelector('[data-dvcid="'+id+'"]'); c.scrollIntoView({block:'center'}); const r=c.getBoundingClientRect(); return {x:Math.min(innerWidth-40,r.left+r.width*0.7), y:r.top+r.height/2}; },id);
     const day0=await p.evaluate(()=>calDaySel);
     await drag(pt.x,pt.y,pt.x-w*0.45,pt.y); await settle();
-    const fin=await p.evaluate(()=>{ const b=document.querySelector('#view-calendar .cal-scroll'); return {on:b.classList.contains('pg-on'), pg:!!PG.now, tr:[...b.children].some(c=>c.style.transform), kids:b.children.length, day:calDaySel}; });
+    const fin=await p.evaluate(()=>{ const b=document.querySelector('#view-calendar .cal-scroll'); return {on:b.classList.contains('pg-on'), pg:!!PG.now, tr:b.querySelectorAll('[style*="transform"]').length>0, kids:b.children.length, day:calDaySel}; });
     ok(fin.day!==day0 && !fin.on && !fin.pg && !fin.tr && fin.kids===3,tag+' swipe starting on a '+id+' card finishes cleanly',fin);
     await p.evaluate(d=>{ calDaySel=d; renderCalendar(); },day0); await p.waitForTimeout(200);
   }
