@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16u -->
+<!-- Build: 2027-01-16v -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2006,7 +2006,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .card-tp-row{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
   .live-card .card-tp{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:1 1 100%}
   .live-card .card-tp-cap{display:block;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-  .live-card .card-tp-row .tp-shruti-btn{flex:1 1 auto;justify-content:center}
+  .live-card .card-tp-row .tp-shruti-btn{flex:0 0 auto;justify-content:center;font-weight:600;font-size:.78rem;min-height:44px;padding:5px 11px;border-radius:7px}
   .live-card .live-acts .btn.join{flex:1 1 100%;justify-content:center;min-height:40px}
   .live-card .live-done{margin-left:0;flex:1 1 100%;justify-content:center;min-height:42px;order:9}
   .card-hw-in{margin-top:8px}
@@ -17750,11 +17750,27 @@ function micErrorText(e, deniedText){
 }
 function tpFineCents(pitch){ const f = (S.meta.tpPrefs && S.meta.tpPrefs.fine) || {}; const v = +f[pitch || ($('#tpPitch') ? $('#tpPitch').value : 'C')]; return isFinite(v) ? Math.max(-50, Math.min(50, v)) : 0; }
 var tpTempShruti = false;   // a student's shruti is playing: it is temporary and never becomes your default
+// Studio and Synth each keep their own volume (Studio starts at 60, Synth at 70, which sound about equally loud)
+const TP_VOL_DEFAULT = {studio:60, synth:70};
+var tpVolLoaded = null;
+function tpVolSrc(){ return tpShouldUseStudio() ? 'studio' : 'synth'; }
+function tpVolOf(src){
+  const p = (S.meta && S.meta.tpPrefs) || {}, v = src==='studio' ? p.volStudio : (p.volSynth!=null ? p.volSynth : p.vol);
+  return (v>=0 && v<=100) ? +v : TP_VOL_DEFAULT[src];
+}
+function tpVolSync(force){
+  const src = tpVolSrc(); if(!force && src===tpVolLoaded) return;
+  tpVolLoaded = src;
+  const v = tpVolOf(src); $('#tpVol').value = v;
+  ['#pvTpVol','#talaTpVol'].forEach(id=>{ if($(id)) $(id).value = v; });
+  if($('#tpVolVal')) $('#tpVolVal').textContent = v+'%';
+  tpApplyVolume(true);
+}
 function tpSavePrefs(){
   const p = tpPrefs();
   if(!tpTempShruti){ p.pitch = $('#tpPitch').value; p.tuning = $('#tpTuning').value; }
   p.source = $('#tpSource').value;
-  p.character = $('#tpCharacterSel').value; p.pause = $('#tpPause').value; p.tempo = +$('#tpTempo').value; p.vol = +$('#tpVol').value;
+  p.character = $('#tpCharacterSel').value; p.pause = $('#tpPause').value; p.tempo = +$('#tpTempo').value; const vs = tpVolLoaded || tpVolSrc(); p[vs==='studio'?'volStudio':'volSynth'] = +$('#tpVol').value; if(vs==='synth') p.vol = +$('#tpVol').value;
   persistLazy();
 }
 function tpLoadPrefs(){
@@ -17765,7 +17781,7 @@ function tpLoadPrefs(){
   setSel('#tpCharacterSel', p.character); setSel('#tpPause', p.pause);
   if($('#tpSource').value==='studio' && $('#tpTuning').value==='sa') $('#tpSource').value = 'synth';   // Sa is synth only (it already played the synth)
   if(p.tempo>=1 && p.tempo<=10) $('#tpTempo').value = p.tempo;
-  if(p.vol>=0 && p.vol<=100) $('#tpVol').value = p.vol;
+  tpVolSync(true);
 }
 function tpShrutiText(pitch, tuning){ return pitch+' · '+(TP_KATTAI[pitch]||'')+' · '+(TP_STR_LABEL[tuning]||'Pa'); }
 function tpTempoWord(t){ t = +t; return t<=2 ? 'Very slow' : t<=4 ? 'Slow' : t<=6 ? 'Medium' : t<=8 ? 'Fast' : 'Very fast'; }
@@ -17775,6 +17791,7 @@ function tpOnTanpuraPage(){
 }
 // Scale buttons, switches, values and notes — everything shown reflects the (hidden) selects.
 function tpRenderControls(){
+  if($('#tpVol')) tpVolSync();
   const pitch = $('#tpPitch').value, tuning = $('#tpTuning').value, pref = $('#tpSource').value;
   const chips = $('#tpScaleChips');
   if(chips && !chips.children.length){
@@ -18068,7 +18085,7 @@ if($('#tpPitch')){
   $('#tpTempo').addEventListener('input', ()=>{ $('#tpTempoVal').textContent = tpTempoWord($('#tpTempo').value); clearTimeout(tempoT); tempoT = setTimeout(onChange, 350); });
   $('#tpTempo').addEventListener('change', ()=>{ clearTimeout(tempoT); onChange(); });
   let volT = null;
-  $('#tpVol').addEventListener('input', ()=>{ tpApplyVolume(false); $('#tpVolVal').textContent = $('#tpVol').value+'%'; clearTimeout(volT); volT = setTimeout(tpSavePrefs, 400); });
+  $('#tpVol').addEventListener('input', ()=>{ tpApplyVolume(false); { const q=tpPrefs(), vs=tpVolLoaded||tpVolSrc(); q[vs==='studio'?'volStudio':'volSynth']=+$('#tpVol').value; if(vs==='synth') q.vol=+$('#tpVol').value; } $('#tpVolVal').textContent = $('#tpVol').value+'%'; clearTimeout(volT); volT = setTimeout(tpSavePrefs, 400); });
   $('#tpScaleChips').addEventListener('click', e=>{ const b = e.target.closest('[data-tpscale]'); if(!b || b.dataset.tpscale===$('#tpPitch').value) return; tpTempShruti = false; $('#tpPitch').value = b.dataset.tpscale; $('#tpPitch').dispatchEvent(new Event('change')); });
   $('#tpStringSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled || b.dataset.v===$('#tpTuning').value) return; tpTempShruti = false; $('#tpTuning').value = b.dataset.v; $('#tpTuning').dispatchEvent(new Event('change')); });
   $('#tpSourceSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled) return; tpForceStudio = false; if(b.dataset.v==='studio' && $('#tpTuning').value==='sa'){ $('#tpTuning').value = 'pa'; if(typeof tpMediaSessionUpdate==='function') setTimeout(tpMediaSessionUpdate, 0); }   // Studio has no Sa: go straight to Pa
@@ -28019,7 +28036,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16u';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16v';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
