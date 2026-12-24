@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16z -->
+<!-- Build: 2027-01-17a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2521,6 +2521,13 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rec-row .nt-tags{margin-top:6px}
   @keyframes paneInR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
   @keyframes paneInL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+  /* sliding between pages */
+  .pg-on{position:relative;overflow-x:hidden;overflow-x:clip}
+  .cal-scroll.pg-on{overflow-x:hidden}
+  .pg-on>.pg-mv{will-change:transform;backface-visibility:hidden}
+  .pg-on>.pg-ab{position:absolute;left:0;right:0;pointer-events:none}
+  #view-studio,#view-earnings,#view-mylessons,#view-analytics,#view-calendar{touch-action:pan-y pinch-zoom}
+  body.pg-zoomed #view-studio,body.pg-zoomed #view-earnings,body.pg-zoomed #view-mylessons,body.pg-zoomed #view-analytics,body.pg-zoomed #view-calendar{touch-action:auto}
   .studio-pane.pane-in-r{animation:paneInR .22s ease-out}
   .studio-pane.pane-in-l{animation:paneInL .22s ease-out}
   @media (prefers-reduced-motion:reduce){ .studio-pane.pane-in-r,.studio-pane.pane-in-l{animation:none} }
@@ -11117,8 +11124,6 @@ function renderMonthCal(){
 }
 $('#calWeekBtn').addEventListener('click',()=>{ calMode='week'; renderCalendar(); });
 $('#calMonthBtn').addEventListener('click',()=>{ calMode='month'; renderCalendar(); });
-$('#calPrev').addEventListener('click',()=>{ if(calMode==='week') weekOffset--; else if(calMode==='day'){ calDaySel=addDaysS(calDaySel,-1); weekOffset=weekOffsetForDate(calDaySel); } else monthOffset--; calShowAllHours=false; renderCalendar(); });
-$('#calNext').addEventListener('click',()=>{ if(calMode==='week') weekOffset++; else if(calMode==='day'){ calDaySel=addDaysS(calDaySel,1); weekOffset=weekOffsetForDate(calDaySel); } else monthOffset++; calShowAllHours=false; renderCalendar(); });
 $('#calToday').addEventListener('click',()=>{ weekOffset=0; monthOffset=0; calDaySel=TODAY; renderCalendar(); });
 // Laptop keyboard: ← / → previous / next day, week or month (whichever view is open), T = today
 document.addEventListener('keydown',e=>{
@@ -18193,48 +18198,209 @@ function showStudioPane(name, scopeEl, noAnim){
     if(pane){ pane.classList.remove('pane-in-r','pane-in-l'); void pane.offsetWidth; pane.classList.add(order.indexOf(name)>order.indexOf(prev) ? 'pane-in-r' : 'pane-in-l'); }
   }
 }
-// Move to another inner tab (swipe, arrow keys, number keys). dir: +1 next, -1 previous; or a pane name.
-function paneGo(viewKey, to){
-  const set = paneSets()[viewKey]; if(!set) return false;
-  const on = document.querySelector(set.pills+' .studio-pill.on'), cur = on ? on.dataset.pane : set.order[0];
-  const name = typeof to==='number' ? set.order[set.order.indexOf(cur)+to] : to;
-  if(!name || name===cur) return false;
-  const pill = document.querySelector(set.pills+' .studio-pill[data-pane="'+name+'"]'); if(!pill) return false;
-  showStudioPane(name, pill);
-  const top = document.querySelector(set.pills).getBoundingClientRect().top;
+/* =====================================================
+   SLIDING BETWEEN PAGES (swipe, pill tap, keys, calendar arrows)
+   Both pages move together with the finger; the heading, pills and bottom bar stay still.
+   Same engine as Svara Raga Laya. box = holds both pages (its sides are cut off while they move),
+   out = the page you leave, inc = the page you go to, dir = 1 when inc comes from the right, -1 from the left.
+   ===================================================== */
+const PG = {now:null, calm:matchMedia('(prefers-reduced-motion: reduce)')};
+function pgHold(box, out, inc, dir, absEl, absTop){
+  box.classList.add('pg-on'); out.classList.add('pg-mv'); inc.classList.add('pg-mv','pg-ab'); inc.classList.toggle('pg-ab', absEl===inc); out.classList.toggle('pg-ab', absEl===out);
+  absEl.style.top = absTop+'px';
+  PG.now = {box, out, inc, dir, w:box.clientWidth, t:0, done:null};
+  return PG.now;
+}
+function pgAt(m, dx){ m.out.style.transform = 'translate3d('+dx+'px,0,0)'; m.inc.style.transform = 'translate3d('+(m.dir*m.w + dx)+'px,0,0)'; }
+function pgClear(m){
+  [m.out, m.inc].forEach(e=>{ e.classList.remove('pg-mv','pg-ab'); e.style.transition = e.style.transform = e.style.top = ''; });
+  m.box.classList.remove('pg-on');
+}
+function pgRun(m, to, ms, done){   // slide to its resting place, then tidy up
+  const tr = 'transform '+ms+'ms cubic-bezier(.2,.75,.3,1)';
+  m.out.style.transition = m.inc.style.transition = tr; pgAt(m, to);
+  m.done = done; m.t = setTimeout(pgEnd, ms + 20);
+}
+function pgEnd(){   // finish at once: another tap or swipe came, or the slide is over
+  const m = PG.now; if(!m) return; PG.now = null; clearTimeout(m.t); pgClear(m); if(m.done) m.done();
+}
+const pgZoomed = ()=>!!window.visualViewport && visualViewport.scale > 1.05;
+if(window.visualViewport) visualViewport.addEventListener('resize', ()=>document.body.classList.toggle('pg-zoomed', pgZoomed()));   // zoomed in with two fingers: one finger moves around the page again
+
+const pgScrollsSideways = el=>{
+  for(let n = el; n && n!==document.body && n.nodeType===1; n = n.parentElement){
+    const ox = getComputedStyle(n).overflowX;
+    if((ox==='auto' || ox==='scroll') && n.scrollWidth > n.clientWidth + 2) return true;
+  }
+  return false;
+};
+function pgSwipe(host, o){
+  const EDGE = 24, SLOP = 10;
+  let sx = 0, sy = 0, dx = 0, on = false, live = false, m = null, w = 0, hist = [], own = null;
+  const put = v=>{   // v = how far the page is moved
+    if(m && PG.now!==m){ m = null; on = live = false; return; }   // something else (Back, a tap) already finished this move
+    const dir = v<0 ? 1 : -1;
+    if(m && m.dir!==dir){ const old = m; m = null; PG.now = null; pgClear(old); if(o.drop) o.drop(old); }
+    if(!m && v!==0){
+      const k = o.has(dir) ? o.make(dir) : null;
+      if(k){ const n = m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop); n.done = ()=>{ if(o.drop) o.drop(n); }; }
+    }
+    if(m){ if(own) rest(); pgAt(m, Math.max(-w, Math.min(w, v))); }
+    else { own = o.cur(); own.box.classList.add('pg-on'); own.out.style.transform = v ? 'translate3d('+v*0.22+'px,0,0)' : ''; }   // first or last page: it only gives a little
+  };
+  const rest = anim=>{ const k = own; own = null; if(!k) return; if(anim) k.out.style.transition = 'transform .2s ease-out'; k.out.style.transform = '';
+    setTimeout(()=>{ k.out.style.transition = ''; if(!PG.now) k.box.classList.remove('pg-on'); }, anim ? 220 : 0); };
+  const back = ()=>{ const k = m; m = null; rest(true); if(k && PG.now===k) pgRun(k, 0, 200, ()=>{ if(o.drop) o.drop(k); }); };
+  host.addEventListener('touchstart', e=>{
+    if(live){ live = on = false; back(); return; }   // a second finger: let go
+    on = false; if(e.touches.length!==1) return;
+    const t = e.touches[0];
+    if(t.clientX < EDGE || t.clientX > innerWidth-EDGE || pgZoomed() || !e.target.closest || e.target===document.activeElement && e.target.matches('input, textarea') || e.target.closest('input[type=range], select, textarea, [contenteditable], .no-swipe') || !o.can(e.target) || (o.stop && o.stop()) || pgScrollsSideways(e.target)) return;
+    pgEnd();
+    sx = t.clientX; sy = t.clientY; dx = 0; hist = [[e.timeStamp, sx]]; on = true;
+  }, {passive:true});
+  host.addEventListener('touchmove', e=>{
+    if(!on) return;
+    if(o.stop && o.stop()){ on = false; if(live){ live = false; back(); } return; }   // a class is being dragged: not a swipe
+    const t = e.touches[0]; dx = t.clientX - sx; const dy = t.clientY - sy;
+    if(!live){
+      if(Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+      if(Math.abs(dx) < Math.abs(dy)*1.4){ on = false; return; }   // mostly vertical: normal scrolling
+      live = true; w = innerWidth; sx += Math.sign(dx)*SLOP; dx = t.clientX - sx;   // starts from where the finger is, without a jump
+    }
+    hist.push([e.timeStamp, t.clientX]); while(hist.length > 2 && e.timeStamp - hist[0][0] > 90) hist.shift();
+    if(!PG.calm.matches) put(dx);
+  }, {passive:true});
+  const end = e=>{
+    if(!live){ on = false; return; }
+    live = on = false;
+    const a = hist[0], b = hist[hist.length-1], v = b[0]>a[0] && e.timeStamp - b[0] < 80 ? (b[1]-a[1])/(b[0]-a[0]) : 0, dir = dx<0 ? 1 : -1;
+    const flick = Math.abs(v) > .3 && Math.sign(v)===Math.sign(dx), backing = Math.abs(v) > .3 && !flick;
+    if(!o.has(dir) || backing || !(Math.abs(dx) > w*.22 || (flick && Math.abs(dx) > 14))){ back(); return; }
+    if(PG.calm.matches){ o.jump(dir); return; }
+    const k = m; m = null; if(!k || PG.now!==k){ return; }
+    o.pick(dir, k);
+    const left = Math.max(0, k.w - Math.abs(dx)), ms = Math.round(Math.max(130, Math.min(280, left / Math.max(Math.abs(v), .9))));
+    pgRun(k, -dir*k.w, ms, ()=>o.done(dir, k));
+  };
+  host.addEventListener('touchend', end, {passive:true});
+  host.addEventListener('touchcancel', ()=>{ if(live) back(); live = on = false; }, {passive:true});
+}
+
+// ---- inner tabs: Studio, Learning, Earnings, Analytics ----
+const paneEls = section => [...section.children].filter(c=>c.classList && c.classList.contains('studio-pane'));
+const paneShown = section => paneEls(section).find(p=>p.style.display!=='none') || paneEls(section)[0];
+function panePills(section, name){ section.querySelectorAll('.studio-pill').forEach(b=>{ const on = b.dataset.pane===name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+function paneCurrent(viewKey){ const set = paneSets()[viewKey], on = document.querySelector(set.pills+' .studio-pill.on'); return on ? on.dataset.pane : set.order[0]; }
+// the page you go to, laid beside this one with its top at the same height (so nothing jumps whichever way the page is scrolled)
+function paneMake(viewKey, name){
+  const section = $('#view-'+viewKey);
+  if(viewKey==='studio' || viewKey==='mylessons') libPlace(section);   // the shared Notation / Recordings lists sit here and show this library
+  const out = paneShown(section), inc = paneEls(section).find(p=>p.dataset.pane===name);
+  inc.style.display = '';
+  return {box:section, out, inc, absTop: out.getBoundingClientRect().top - section.getBoundingClientRect().top};
+}
+// once the move is final: remember the pane, stop recordings, close selection mode, prepare the Tanpura...
+function paneFinal(viewKey, name){
+  const pill = document.querySelector(paneSets()[viewKey].pills+' .studio-pill[data-pane="'+name+'"]'); if(!pill) return;
+  showStudioPane(name, pill, true);
+}
+function paneScrollFor(viewKey, name, inc){
+  if(viewKey==='studio' && name==='tala' && window.matchMedia('(max-width:760px)').matches){   // Tala opens at its heading, gliding while the page slides
+    const h = inc.querySelector('.panel-head'); if(h) window.scrollTo({top:Math.max(0, Math.round(h.getBoundingClientRect().top + window.scrollY - 12)), behavior:'smooth'});
+    return;
+  }
+  const top = document.querySelector(paneSets()[viewKey].pills).getBoundingClientRect().top;
   if(top<0) window.scrollBy({top:top-12, behavior:'smooth'});
+}
+function paneJump(viewKey, name){ paneFinal(viewKey, name); if(viewKey==='studio' && name==='tala') talaScrollIn(); }
+function paneSlide(viewKey, name){
+  pgEnd();
+  const set = paneSets()[viewKey], section = $('#view-'+viewKey), cur = paneCurrent(viewKey);
+  if(!name || name===cur || !set.order.includes(name)) return false;
+  if(PG.calm.matches || document.hidden || !section.classList.contains('active')){ paneJump(viewKey, name); return true; }
+  const dir = set.order.indexOf(name) > set.order.indexOf(cur) ? 1 : -1;
+  const k = paneMake(viewKey, name), m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop);
+  panePills(section, name); paneScrollFor(viewKey, name, k.inc);
+  pgAt(m, 0); void section.offsetWidth;
+  pgRun(m, -dir*m.w, 260, ()=>{ paneFinal(viewKey, name); if(viewKey==='studio' && name==='tala') talaScrollIn(); });
   return true;
 }
-// Swipe sideways on a phone. Ignored when it starts on a slider, a field, a menu, a pop-up, a waveform,
-// a drawing, or anything that itself scrolls sideways (e.g. the week strip in Calendar).
+function paneGo(viewKey, to){   // swipe-less moves: arrow keys, number keys. dir: +1 next, -1 previous; or a pane name
+  const set = paneSets()[viewKey]; if(!set) return false;
+  const cur = paneCurrent(viewKey), name = typeof to==='number' ? set.order[set.order.indexOf(cur)+to] : to;
+  return paneSlide(viewKey, name);
+}
+// Ignored when a swipe starts on a slider, a field, a menu, a pop-up, a waveform, a drawing, the full-screen Tala view,
+// or anything that itself scrolls sideways (e.g. the week strip in Calendar).
 function swipeBlocked(t){
   if(!t || !t.closest) return true;
-  if(document.querySelector('.modal-backdrop.open')) return true;
-  if(t.closest('input,select,textarea,[contenteditable="true"],.dd-menu,.lib-filter-panel,.rec-waveform-wrap,canvas,.lib-sel-bar,[data-noswipe]')) return true;
+  if(document.querySelector('.modal-backdrop.open') || document.body.classList.contains('cal-dragging')) return true;
+  const pv = document.getElementById('talaPv'); if(pv && (t.closest('#talaPv') || getComputedStyle(pv).display!=='none')) return true;
+  if(t.closest('input,select,textarea,[contenteditable="true"],.dd-menu,.lib-filter-panel,.rec-waveform-wrap,canvas,.lib-sel-bar,#talaPv,[data-noswipe]')) return true;
   for(let n=t; n && n!==document.body; n=n.parentElement){
     if(n.scrollWidth>n.clientWidth+4){ const ox=getComputedStyle(n).overflowX; if(ox==='auto'||ox==='scroll') return true; }
   }
   return false;
 }
-function attachSwipe(el, onSwipe){
-  if(!el) return;
-  let x0=null, y0=0, t0=0;
-  el.addEventListener('touchstart', e=>{
-    if(e.touches.length!==1 || swipeBlocked(e.target)){ x0=null; return; }
-    x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now();
-  }, {passive:true});
-  el.addEventListener('touchend', e=>{
-    if(x0===null) return;
-    const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
-    if(Date.now()-t0>700 || Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*1.6) return;   // a clear sideways swipe only
-    onSwipe(dx<0 ? 1 : -1);
-  }, {passive:true});
+['studio','earnings','mylessons','analytics'].forEach(key=>{
+  const section = document.getElementById('view-'+key); if(!section) return;
+  const set = paneSets()[key], at = ()=>set.order.indexOf(paneCurrent(key));
+  pgSwipe(section, {
+    can: el=>!swipeBlocked(el),
+    has: d=>!!set.order[at()+d],
+    cur: ()=>({box:section, out:paneShown(section)}),
+    make: d=>paneMake(key, set.order[at()+d]),
+    pick: (d,k)=>{ const name = k.inc.dataset.pane; panePills(section, name); paneScrollFor(key, name, k.inc); },   // the pill changes as soon as you let go
+    done: (d,k)=>{ const name = k.inc.dataset.pane; paneFinal(key, name); if(key==='studio' && name==='tala') talaScrollIn(); },
+    drop: k=>{ k.inc.style.display = 'none'; },
+    jump: d=>{ const name = set.order[at()+d]; if(name) paneJump(key, name); }
+  });
+});
+$$('.studio-pill').forEach(b=>b.addEventListener('click', ()=>{
+  const section = b.closest('.view'), key = section ? section.id.replace('view-','') : '';
+  if(paneSets()[key]) paneSlide(key, b.dataset.pane); else showStudioPane(b.dataset.pane, b);
+}));
+
+// ---- Calendar: the old and new day / week / month slide together ----
+const calBox = ()=>document.querySelector('#view-calendar .cal-scroll');
+const calCur = ()=> calMode==='month' ? $('#mcalGrid') : (calMode==='day' ? $('#calDayView') : $('#calGrid'));
+function calStepState(d){   // the same step as the ‹ › buttons; returns how to undo it
+  const s0 = {weekOffset, monthOffset, calDaySel, calShowAllHours};
+  if(calMode==='week') weekOffset += d; else if(calMode==='day'){ calDaySel = addDaysS(calDaySel, d); weekOffset = weekOffsetForDate(calDaySel); } else monthOffset += d;
+  calShowAllHours = false;
+  return ()=>{ weekOffset = s0.weekOffset; monthOffset = s0.monthOffset; calDaySel = s0.calDaySel; calShowAllHours = s0.calShowAllHours; };
 }
-attachSwipe(document.getElementById('view-studio'), d=>paneGo('studio', d));
-attachSwipe(document.getElementById('view-earnings'), d=>paneGo('earnings', d));
-attachSwipe(document.getElementById('view-mylessons'), d=>paneGo('mylessons', d));
-attachSwipe(document.getElementById('view-analytics'), d=>paneGo('analytics', d));
-attachSwipe(document.getElementById('view-calendar'), d=>{ const b=$(d>0 ? '#calNext' : '#calPrev'); if(b) b.click(); });
+let calSw = null;   // the swipe in progress: the picture of the period you are leaving, and how to go back
+function calGhost(el, box){   // a still picture of what is on screen now, laid over the same place
+  const r = el.getBoundingClientRect(), br = box.getBoundingClientRect(), g = el.cloneNode(true);
+  g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); g.setAttribute('aria-hidden','true');
+  g.style.cssText += ';right:auto;width:'+r.width+'px;left:'+(r.left-br.left+box.scrollLeft-box.clientLeft)+'px';
+  box.appendChild(g);
+  return {g, top: r.top - br.top + box.scrollTop - box.clientTop};
+}
+function calMove(d){   // the ‹ › buttons and the arrow keys
+  pgEnd();
+  const el = calCur(), box = calBox();
+  if(!el || !box || PG.calm.matches || document.hidden || !box.offsetParent){ calStepState(d); renderCalendar(); return; }
+  const gh = calGhost(el, box); calStepState(d); renderCalendar();
+  const m = pgHold(box, gh.g, calCur(), d, gh.g, gh.top);
+  pgAt(m, 0); void box.offsetWidth;
+  pgRun(m, -d*m.w, 260, ()=>gh.g.remove());
+}
+$('#calPrev').addEventListener('click', ()=>calMove(-1));
+$('#calNext').addEventListener('click', ()=>calMove(1));
+pgSwipe(document.getElementById('view-calendar'), {
+  can: el=>!swipeBlocked(el),
+  stop: ()=>!!calDrag && calDrag.active,
+  has: ()=>true,
+  cur: ()=>({box:calBox(), out:calCur()}),
+  make: d=>{ const el = calCur(), box = calBox(), gh = calGhost(el, box); calSw = {g:gh.g, undo:calStepState(d)}; renderCalendar(); return {box, out:gh.g, inc:calCur(), absTop:gh.top}; },
+  pick: ()=>{},
+  done: (d,k)=>{ k.out.remove(); calSw = null; },
+  drop: k=>{ k.out.remove(); if(calSw){ calSw.undo(); calSw = null; renderCalendar(); } },
+  jump: d=>{ calStepState(d); renderCalendar(); }
+});
 // Laptop: Ctrl + ← / → and the number keys switch the inner tabs in Studio and Earnings (not while typing or in a pop-up)
 document.addEventListener('keydown', e=>{
   if(e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
@@ -18247,7 +18413,6 @@ document.addEventListener('keydown', e=>{
   else if(!e.ctrlKey && /^[1-9]$/.test(e.key) && +e.key<=set.order.length) moved = paneGo(key, set.order[+e.key-1]) || true;
   if(moved) e.preventDefault();
 });
-$$('.studio-pill').forEach(b=>b.addEventListener('click', ()=>showStudioPane(b.dataset.pane, b)));
 
 /* =====================================================
    NOTATION LIBRARY
@@ -28126,7 +28291,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16z';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17a';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
