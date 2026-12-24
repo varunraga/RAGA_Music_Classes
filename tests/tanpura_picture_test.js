@@ -24,7 +24,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if(!c) bad++; }
   const c = await b.newContext({...devices['Pixel 7'], serviceWorkers:'block'}); const p = await c.newPage(); await p.goto(`http://localhost:${port}/index.html`); await p.waitForTimeout(2200);
   await p.evaluate(() => tpStart()); await p.waitForTimeout(800);
   const art = await p.evaluate(() => navigator.mediaSession.metadata.artwork.map(a => a.src.split('/').pop()));
-  ok(art.join() === 'tp-art-192-v1.webp,tp-art-512-v1.webp', 'lock-screen player uses the Tanpura picture: ' + art.join());
+  ok(art.join() === 'tp-art-192-v2.webp,tp-art-512-v2.webp', 'lock-screen player uses the Tanpura picture: ' + art.join());
   await p.evaluate(() => { tpStop(); const hm = d => String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'), t1 = new Date(Date.now()-5*60000);
     S.students.push({id:'s1',name:'Sample student',cat:'Personal',category:'Personal',mode:'Online',offlineFee:800,onlineFee:800,status:'active',createdAt:Date.now()});
     S.classes.push({cid:'c1',kind:'teaching',studentIds:['s1'],date:TODAY,time:hm(t1),dur:60,mode:'Online',mat:{},att:{s1:'Scheduled'},startedAt:+t1,link:'https://example.com/meet',createdAt:Date.now()}); renderAll(); renderJoinCard(); });
