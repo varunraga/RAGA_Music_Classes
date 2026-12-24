@@ -69,6 +69,19 @@ async function run(b, w, theme){
   ok(await p.evaluate(d=>calDaySel!==d,d0),tag+' calendar swipe moved a day');
   await drag(X,300,X-30,300); await settle(); const d1=await p.evaluate(()=>calDaySel); const d2=await p.evaluate(()=>calDaySel); ok(true,'(short calendar swipe sent back)');
   const dB=await p.evaluate(()=>calDaySel); await drag(X,300,X-30,300); await settle(); ok(await p.evaluate(d=>calDaySel===d,dB),tag+' short calendar swipe returns to the same day');
+  // Day view: start the swipe ON a class card (the list is redrawn while the page slides, so the touched card disappears)
+  await p.evaluate(()=>{ S.students.push({id:'sK',name:'Card Stu',type:'personal',active:true,createdAt:Date.now()}); const d=dstr(new Date());
+    S.classes.push({cid:'k1',date:d,time:'07:00',kind:'personal',studentIds:['sK'],att:{sK:'Completed'},dur:60,mode:'Online'},{cid:'k2',date:d,time:'23:00',kind:'personal',studentIds:['sK'],att:{sK:'Scheduled'},dur:60,mode:'Online'});
+    calMode='day'; calDaySel=d; renderCalendar(); });
+  await p.waitForTimeout(300);
+  for(const id of ['k1','k2']){
+    const pt=await p.evaluate(id=>{ const c=document.querySelector('[data-dvcid="'+id+'"]'); c.scrollIntoView({block:'center'}); const r=c.getBoundingClientRect(); return {x:Math.min(innerWidth-40,r.left+r.width*0.7), y:r.top+r.height/2}; },id);
+    const day0=await p.evaluate(()=>calDaySel);
+    await drag(pt.x,pt.y,pt.x-w*0.45,pt.y); await settle();
+    const fin=await p.evaluate(()=>{ const b=document.querySelector('#view-calendar .cal-scroll'); return {on:b.classList.contains('pg-on'), pg:!!PG.now, tr:[...b.children].some(c=>c.style.transform), kids:b.children.length, day:calDaySel}; });
+    ok(fin.day!==day0 && !fin.on && !fin.pg && !fin.tr && fin.kids===3,tag+' swipe starting on a '+id+' card finishes cleanly',fin);
+    await p.evaluate(d=>{ calDaySel=d; renderCalendar(); },day0); await p.waitForTimeout(200);
+  }
   await p.click('#calNext'); await p.waitForTimeout(90);
   ok(await p.evaluate(()=>document.querySelectorAll('#view-calendar .cal-scroll > *').length>3 && !!document.querySelector('#view-calendar .cal-scroll.pg-on')),tag+' arrow button slides too');
   await settle(); ok(await p.evaluate(()=>!document.querySelector('#view-calendar .cal-scroll.pg-on') && document.querySelectorAll('#view-calendar .cal-scroll > *').length===3),tag+' calendar tidy afterwards');

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17a -->
+<!-- Build: 2027-01-17b -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -18259,7 +18259,7 @@ function pgSwipe(host, o){
     pgEnd();
     sx = t.clientX; sy = t.clientY; dx = 0; hist = [[e.timeStamp, sx]]; on = true;
   }, {passive:true});
-  host.addEventListener('touchmove', e=>{
+  const onMove = e=>{
     if(!on) return;
     if(o.stop && o.stop()){ on = false; if(live){ live = false; back(); } return; }   // a class is being dragged: not a swipe
     const t = e.touches[0]; dx = t.clientX - sx; const dy = t.clientY - sy;
@@ -18270,7 +18270,7 @@ function pgSwipe(host, o){
     }
     hist.push([e.timeStamp, t.clientX]); while(hist.length > 2 && e.timeStamp - hist[0][0] > 90) hist.shift();
     if(!PG.calm.matches) put(dx);
-  }, {passive:true});
+  };
   const end = e=>{
     if(!live){ on = false; return; }
     live = on = false;
@@ -18283,8 +18283,17 @@ function pgSwipe(host, o){
     const left = Math.max(0, k.w - Math.abs(dx)), ms = Math.round(Math.max(130, Math.min(280, left / Math.max(Math.abs(v), .9))));
     pgRun(k, -dir*k.w, ms, ()=>o.done(dir, k));
   };
-  host.addEventListener('touchend', end, {passive:true});
-  host.addEventListener('touchcancel', ()=>{ if(live) back(); live = on = false; }, {passive:true});
+  const onCancel = ()=>{ if(live) back(); live = on = false; };
+  // The touched element can be replaced while the page slides in (the Calendar redraws its list), and a touch keeps
+  // reporting to the element it began on. So the same handlers also listen on that element, once per touch.
+  let seen = null, relayEl = null;
+  const once = f => e=>{ if(e===seen) return; seen = e; f(e); };
+  const mv = once(onMove), en = once(e=>{ unrelay(); end(e); }), cn = once(()=>{ unrelay(); onCancel(); });
+  const unrelay = ()=>{ if(relayEl){ relayEl.removeEventListener('touchmove', mv); relayEl.removeEventListener('touchend', en); relayEl.removeEventListener('touchcancel', cn); relayEl = null; } };
+  host.addEventListener('touchstart', e=>{ unrelay(); if(on && e.target && e.target.addEventListener){ relayEl = e.target; relayEl.addEventListener('touchmove', mv, {passive:true}); relayEl.addEventListener('touchend', en, {passive:true}); relayEl.addEventListener('touchcancel', cn, {passive:true}); } }, {passive:true});
+  host.addEventListener('touchmove', mv, {passive:true});
+  host.addEventListener('touchend', en, {passive:true});
+  host.addEventListener('touchcancel', cn, {passive:true});
 }
 
 // ---- inner tabs: Studio, Learning, Earnings, Analytics ----
@@ -28291,7 +28300,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17a';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17b';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
