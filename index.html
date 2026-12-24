@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-16y -->
+<!-- Build: 2027-01-16z -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3527,6 +3527,22 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
 @media (min-width:441px){ .tala-fold .bt-x{display:inline} }
 @media (max-width:340px){ .tala-layout .tala-fold>summary>span:first-child{font-size:12px} .tala-layout .tala-fold>summary{padding:0 6px} }
 .tsel-btn,.tala-layout .tsel-btn,.tala-fold>summary,.tala-layout .tala-fold>summary{height:46px;min-height:46px;padding:0 10px;gap:4px;font-size:15px;font-weight:700;box-sizing:border-box}.tala-fold>summary,.tala-layout .tala-fold>summary{height:44px;min-height:44px}.tala-fold>summary>span:first-child,.tala-layout .tala-fold>summary>span:first-child,.tsel-btn span:first-child{font-size:15px;font-weight:700}
+  /* Text on the Studio's Tala and Tanpura pages: the name of a control in normal letters and the main colour (no small grey capitals),
+     "Saved patterns" as a heading like on the other tabs, and small notes a little stronger. */
+  .studio-pane[data-pane="tala"] .field label,.studio-pane[data-pane="tala"] .tp-controls .field label,.studio-pane[data-pane="tala"] .tp-controls .field .tp-sl label,
+  .studio-pane[data-pane="tala"] .tp-sl,.studio-pane[data-pane="tala"] .tp-sl label,.studio-pane[data-pane="tala"] .tp-sl .lab,
+  .studio-pane[data-pane="tanpura"] .tp-sl,.studio-pane[data-pane="tanpura"] .tp-sl label{font-size:.84rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+  .studio-pane[data-pane="tala"] .tala-tpstrip .lab{font-size:.84rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+  .studio-pane[data-pane="tala"] .tala-total{font-size:.82rem;color:var(--ink)}
+  .studio-pane[data-pane="tala"] .tala-saved-head{letter-spacing:0;text-transform:none}
+  .studio-pane[data-pane="tala"] .tala-saved-head>span:first-child{font-family:'Marcellus',serif;font-size:1.06rem;font-weight:400;color:var(--ink);line-height:1.3}
+  .studio-pane[data-pane="tala"] :is(.tb-hint,.tb-addhint,.tala-saved-tip,.tala-train .lab),.studio-pane[data-pane="tanpura"] :is(.tp-note,.tp-set-sub,.tp-psmall){font-weight:500}
+  .studio-pane[data-pane="tala"] .tala-train .lab{font-size:.8rem;line-height:1.4}
+  .studio-pane[data-pane="tala"] .tala-train .tp-tile{padding:10px 8px 9px}
+  .studio-pane[data-pane="tala"] .tala-train .tp-tile span{font-size:.75rem;font-weight:500;line-height:1.3;letter-spacing:-.01em}
+  .studio-pane[data-pane="tala"] .tala-train .field{align-self:end}   /* a label on two lines keeps the boxes level */
+  .studio-pane[data-pane="tala"] .tala-train .tp-seg{border:0;border-radius:0;overflow:visible}   /* three separate buttons, without the round outline that did not fit them */
+  @media (max-width:760px){ .studio-pane[data-pane="tala"] .tala-layout>.tp-controls{padding-left:10px;padding-right:10px} }   /* Tempo and Click volume line up with the Tanpura row above */
 </style>
 </head>
 <body>
@@ -28110,7 +28126,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-16y';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-16z';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
