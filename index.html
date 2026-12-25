@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17p -->
+<!-- Build: 2027-01-17q -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1914,6 +1914,16 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rs-seg.scroll{overflow-x:auto;scrollbar-width:none}
   .rs-seg.scroll::-webkit-scrollbar{display:none}
   .cal-now-tag{position:absolute;right:5px;transform:translateY(-50%);z-index:6;background:#D70015;color:#fff;font-size:.64rem;font-weight:800;line-height:1;padding:3px 5px;border-radius:5px;white-space:nowrap;pointer-events:none}
+  /* Phone, week and month: the calendar scrolls inside its own window so the day row stays at the top and the hour column stays at the left */
+  @media (max-width:760px){
+    .cal-scroll.fixhead{overflow:auto;max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);overscroll-behavior-x:contain}
+    .cal-scroll.fixhead .cal-grid .head{position:sticky;top:0;z-index:5;background:var(--card)}
+    .cal-scroll.fixhead .cal-grid .head.today{background:linear-gradient(rgba(220,38,38,.06),rgba(220,38,38,.06)),var(--card)}
+    [data-theme="dark"] .cal-scroll.fixhead .cal-grid .head.today{background:linear-gradient(rgba(248,113,113,.10),rgba(248,113,113,.10)),var(--card)}
+    .cal-scroll.fixhead .cal-grid>.head:first-child{left:0;z-index:7}
+    .cal-scroll.fixhead .cal-grid .hour-label{position:sticky;left:0;z-index:4;background:var(--card)}
+    .cal-scroll.fixhead .mcal .mhead{position:sticky;top:0;z-index:5;background:var(--card)}
+  }
   @media (max-width:760px){ .cal-grid{--calgut:78px;min-width:848px} }   /* phone: a wider time column so the red now-time (e.g. 10:36 AM) is not cut off */
   /* classes whose time has passed but still have no status */
   .cal-ev.needs-status,.mcal .chip.needs-status{border:1.5px dashed #D97706!important}
@@ -10865,7 +10875,8 @@ function calBeginDrag(st){
   if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
   const tick=()=>{ if(calDrag!==st || !st.active) return;
     const h=window.innerHeight, dy = calOverBin(st) ? 0 : (st.y<80 ? -14 : (st.y>h-80 ? 14 : 0));
-    if(dy){ window.scrollBy(0,dy); calDragUpdate(); }
+    if(dy){ const bx=calBox(), br=bx&&bx.classList.contains('fixhead')&&bx.scrollHeight>bx.clientHeight+2 ? bx.getBoundingClientRect() : null;
+      if(br && st.y>br.top-20 && st.y<br.bottom+20 && ((dy<0 && bx.scrollTop>0) || (dy>0 && bx.scrollTop<bx.scrollHeight-bx.clientHeight-1))) bx.scrollTop+=dy; else window.scrollBy(0,dy); calDragUpdate(); }
     st.raf=requestAnimationFrame(tick); };
   st.raf=requestAnimationFrame(tick);
   calDragUpdate();
@@ -11036,6 +11047,7 @@ function renderCalendar(){
   $('#calWeekBtn').setAttribute('aria-pressed', calMode==='week');
   $('#calMonthBtn').classList.toggle('on', calMode==='month');
   $('#calMonthBtn').setAttribute('aria-pressed', calMode==='month');
+  { const cb=document.querySelector('#view-calendar .cal-scroll'); if(cb) cb.classList.toggle('fixhead', calMode!=='day'); }
   $('#calGrid').style.display = calMode==='week' ? '' : 'none';
   $('#mcalGrid').style.display = calMode==='month' ? '' : 'none';
   $('#calDayView').style.display = calMode==='day' ? '' : 'none';
@@ -28900,7 +28912,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17p';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17q';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
