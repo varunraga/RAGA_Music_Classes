@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17h -->
+<!-- Build: 2027-01-17i -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -7287,6 +7287,7 @@ function go(view, fromPop){
   try{ tpSyncUI(); }catch(e){ dbgCatch('go', e); }
   if(view==='studio' && !fromPop){ const on=document.querySelector('#studioPills .studio-pill.on'); if(on && on.dataset.pane==='tala') talaScrollIn(); }
   if(view!=='student'){ S.meta.lastView = view; persistLazy(); } // 'student' is a transient drill-down, not a home base worth restoring to
+  try{ sessionStorage.setItem('raga_sv', JSON.stringify(view==='student' ? {view, studentId:profileId} : {view})); sessionStorage.setItem('raga_sy', JSON.stringify({k:view+':'+(view==='student'?profileId:''), y:0})); }catch(e){ dbgCatch('go', e); }   // a refresh or a sync reload in this session comes back to this page
   if(!fromPop){
     navUnexit();
     const state = view==='student' ? {t:'view', view:'student', studentId:profileId} : {t:'view', view};
@@ -28259,6 +28260,24 @@ talaHandBgCss(); $('#talaHbg').addEventListener('click', e=>{
 talaHandBuild(); try{ talaStatusIdle(); }catch(e){ dbgCatch('syncBrandDecor', e); }
 renderAll();
 renderRecentlyDeletedClassesBadge();
+// ---- a refresh or a sync reload comes back to the same page and the same scroll position (kept for this session only: a fresh launch still opens the Dashboard; open forms are not restored) ----
+(function restoreSessionView(){
+  const key = (v,id)=>v+':'+(v==='student'?id:'');
+  let sv = null; try{ sv = JSON.parse(sessionStorage.getItem('raga_sv')||'null'); }catch(e){ dbgCatch('restoreSessionView', e); }
+  if(sv && sv.view && sv.view!=='dashboard' && document.getElementById('view-'+sv.view)){
+    try{
+      if(sv.view==='student'){ if(sv.studentId && sById(sv.studentId)){ profileId = sv.studentId; renderProfile(); go('student'); } else sv = null; }
+      else go(sv.view);
+    }catch(e){ dbgCatch('restoreSessionView', e); sv = null; }
+  } else sv = null;
+  if(sv){
+    let sy = null; try{ sy = JSON.parse(sessionStorage.getItem('raga_sy')||'null'); }catch(e){ dbgCatch('restoreSessionView', e); }
+    if(sy && sy.k===key(sv.view, sv.studentId) && sy.y>0){ [0,120,400,900,1800].forEach(t=>setTimeout(()=>{ try{ if(!document.querySelector('.modal-backdrop.open,.modal-backdrop.show')) window.scrollTo(0, sy.y); }catch(e){ dbgCatch('restoreSessionView', e); } }, t)); }
+  }
+  let tm = 0;
+  window.addEventListener('scroll', ()=>{ clearTimeout(tm); tm = setTimeout(()=>{ try{ const av = document.querySelector('.view.active'); if(!av) return; const v = av.id.replace('view-',''); sessionStorage.setItem('raga_sy', JSON.stringify({k:key(v, profileId), y:Math.round(window.scrollY)})); }catch(e){ dbgCatch('restoreSessionView', e); } }, 150); }, {passive:true});
+})();
+renderRecentlyDeletedClassesBadge();
 syncBrandDecor();
 // to download — relabel them so the UI isn't misleading.
 if(!navigator.share){
@@ -28473,7 +28492,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17h';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17i';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
