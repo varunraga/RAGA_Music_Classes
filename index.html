@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17f -->
+<!-- Build: 2027-01-17g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -26567,12 +26567,14 @@ function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
     if(!best) return prevKey; im = F[best];   // nothing of this set yet: leave the last picture and look again on the next refresh
   }
   const grp = k=>k.replace(/_\d+$/,'');
-  const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = 0;
+  const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = talaHandStyle()==='illus' ? dh*.05 : 0;   // the illustrated hand sits a little lower so its raised fingertips never touch the top of the circle
   ctx.globalAlpha = 1; ctx.fillStyle = talaHandBgCol(); ctx.fillRect(0,0,w,h);
   const fade = 1;
   talaHandFading = fade<1;                                       // while a new set fades in the loop must keep redrawing
   if(fade<1) ctx.drawImage(F[prevKey], dx, dy, dw, dh);
-  ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh); ctx.globalAlpha = 1;
+  ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh);
+  if(dy>0) ctx.drawImage(im, 0, 0, im.width, 2, dx, 0, dw, dy+1);   // the strip left above is the picture's own top row, so no seam
+  ctx.globalAlpha = 1;
   if(gl>0 && key.charAt(0)==='g' && talaHandStyle()==='illus') talaHandMark(ctx, key, gl, dx, dy, dw, dh);
   else if(gl>0 && key.charAt(0)==='g'){ const m = talaHandMasks[key]; if(m){ ctx.globalAlpha = Math.min(1, TALA_FINGER_GLOW*1.4*gl); ctx.drawImage(talaHandHaloOf(key, m), dx, dy, dw, dh); ctx.globalAlpha = TALA_FINGER_GLOW*gl; ctx.drawImage(talaHandTint(m), dx, dy, dw, dh); ctx.globalAlpha = 1; } }   // the finger deepens in colour on its tick
   return key;
@@ -28468,7 +28470,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17f';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17g';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
