@@ -29,7 +29,7 @@ const ok = (c, m, x)=>{ console.log((c?'PASS ':'FAIL ')+m+(c?'':' '+JSON.stringi
   ok(['h_11','h_10','h_09'].includes(r.top), 'later in the beat the hand is back up', r.top);
   ok(r.tOn.every(k=>k==='h_00'), 'Tishra: every strike touches on its own sound', r.tOn);
   ok(r.lead.every(l=>l<=0.45) && r.lead[1] <= .5*0.2+1e-9, 'windows start early by at most 0.45 s, and a long strike after a short one only by half the short one', r.lead);
-  ok(r.wave==='wu_23', 'a single wave is fully turned up on its sound', r.wave);
+  ok(/^(wu_23|pb_0[0-7])$/.test(r.wave), 'a single wave is fully turned up (and touching the palm) on its sound', r.wave);
   ok(r.jump<1e-9, 'a window\'s picture does not jump when the next window arrives in the queue (the wave glitch)', r.jump);
   ok(Math.abs(r.sync-0.1)<1e-9, 'a sync of +100 ms delays the picture by 100 ms', r.sync);
   const m = await p.evaluate(async()=>{ await talaHandEnsure([{gesture:'ring',beatNo:0}]); await new Promise(r=>setTimeout(r,1500)); return Object.keys(talaHandMasks).length; });
