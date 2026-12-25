@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raga-v20261225a';
+const CACHE_NAME = 'raga-v20261225b';
 // the tala hand pictures (img/hand/): clap, finger, wave and palm frames
 const HAND_FRAMES = [];
 (function(){
@@ -13,6 +13,7 @@ const HAND_FRAMES = [];
   ['little','ring','middle','index','thumb'].forEach(f=>{ for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand4/g_'+f+'_'+pad(i)+'.webp'); for(let i=0;i<3;i++) HAND_FRAMES.push('./img/hand4/s_'+f+'_'+pad(i)+'.webp'); });
   for(let i=0;i<24;i++){ HAND_FRAMES.push('./img/hand4/wu_'+pad(i)+'.webp'); HAND_FRAMES.push('./img/hand4/wd_'+pad(i)+'.webp'); }
   for(let i=0;i<8;i++) HAND_FRAMES.push('./img/hand4/pb_'+pad(i)+'.webp');
+  for(let i=0;i<6;i++) HAND_FRAMES.push('./img/hand4/pr_'+pad(i)+'.webp');
   ['little','ring','middle','index','thumb'].forEach(f=>{ for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand4/m_'+f+'_'+pad(i)+'.png'); });
 })();
 const PRECACHE_URLS = [
