@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17l -->
+<!-- Build: 2027-01-17m -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -16849,43 +16849,118 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') $$('.tab-add-menu.open').forEach(m=>m.classList.remove('open')); });
 
-/* ---------- global search / quick-jump ---------- */
+/* ---------- global search / quick-jump ----------
+   Spelling-forgiving, best match first, "Show all" for each group, recent picks, and the app's own screens ("students tab", "earnings"). */
 const gs=$('#gsearch'), gsr=$('#gsearchResults');
-function gsRender(){
-  const q=gs.value.trim().toLowerCase();
-  if(!q){ gsr.classList.remove('open'); gsr.innerHTML=''; return; }
-  const has=(...parts)=>parts.join(' ').toLowerCase().includes(q);
-  const groups=[];
-  const stu=S.students.filter(s=>has(s.name,s.mobile||'',s.id)).slice(0,5);
-  if(stu.length) groups.push(['Students',stu.map(s=>({t:'stu',id:s.id,ic:avatarHTML(s.name),name:s.name,sub:s.cat+' · '+(s.mobile||s.id)+(s.archived?' · archived':'')}))]);
-  const nm=id=>{ const st=S.students.find(x=>x.id===id); return st?st.name:''; };
-  const now=Date.now();
-  const cls=(S.classes||[]).filter(c=>!c.deletedAt && has((c.kind==='own-lesson'?(c.withWhom||'')+' my lesson':(c.studentIds||[]).map(nm).join(' ')),c.topic||'',c.notes||'')).sort((x,y)=>Math.abs(clsStartMs(x)-now)-Math.abs(clsStartMs(y)-now)).slice(0,4);
-  if(cls.length) groups.push(['Classes',cls.map(c=>({t:'cls',id:c.cid,ic:'&#128197;',name:c.kind==='own-lesson'?('My lesson'+(c.withWhom?' · '+c.withWhom:'')):((c.studentIds||[]).map(nm).filter(Boolean).join(', ')||'Class'),sub:fmtD(c.date)+' · '+(c.time||'')+(c.topic?' · '+c.topic:'')}))]);
-  const nots=(S.notations||[]).filter(n=>has(n.title||'',n.raga||'',n.tala||'',n.composer||'')).slice(0,4);
-  if(nots.length) groups.push(['Notations',nots.map(n=>({t:'not',id:n.id,ic:'&#119070;',name:n.title||'(untitled)',sub:[n.raga,n.tala,n.composer].filter(Boolean).join(' · ')}))]);
-  const alb=id=>{ const a=(S.recordingAlbums||[]).find(x=>x.id===id); return a?a.name:''; };
-  const recs=(S.recordings||[]).filter(r=>has(r.title||'',r.notes||'',alb(r.albumId))).slice(0,4);
-  if(recs.length) groups.push(['Recordings',recs.map(r=>({t:'rec',id:r.id,ic:'&#127908;',name:r.title||'(untitled)',sub:alb(r.albumId)}))]);
-  const vids=(S.talaExports||[]).filter(v=>has(v.title||'',v.talaName||'')).slice(0,4);
-  if(vids.length) groups.push(['Tala',vids.map(v=>({t:'tala',id:v.id,ic:'&#129345;',name:v.title||'(untitled)',sub:v.talaName||''}))]);
-  gsr.innerHTML = groups.length
-    ? groups.map(g=>'<div class="gs-h">'+g[0]+'</div>'+g[1].map(r=>'<div class="res" data-t="'+r.t+'" data-id="'+esc(r.id)+'">'+(r.t==='stu'?r.ic:'<span class="gs-ic">'+r.ic+'</span>')+'<div><b>'+esc(r.name)+'</b><div class="sub">'+esc(r.sub||'')+'</div></div></div>').join('')).join('')
-    : '<div class="res" style="cursor:default"><div class="sub">Nothing matches "'+esc(q)+'"</div></div>';
-  gsr.classList.add('open');
-  gsr.querySelectorAll('.res[data-id]').forEach(r=>r.addEventListener('mousedown',e=>{
-    e.preventDefault();
-    const t=r.dataset.t, id=r.dataset.id;
-    gs.value=''; gsr.classList.remove('open'); gs.blur();
-    if(t==='stu') openProfile(id);
-    else if(t==='cls') openClassModal(id);
-    else if(t==='not'){ goLib('notation', id); openNotationView(id); }
-    else if(t==='rec'){ goLib('recordings', id); openRecordingView(id); }
-    else if(t==='tala'){ goStudio('tala'); openTalaVideoView(id); }
-  }));
+const GS_FILL = new Set(['open','show','go','to','the','a','an','me','my','please','tab','tabs','page','pages','screen','section','find','search','for','of']);
+const gsToks = t => String(t||'').toLowerCase().split(/[^a-z0-9\u0900-\u0DFF]+/).filter(Boolean).map(looseKey).filter(Boolean);
+function gsNear(a,b,max){
+  if(Math.abs(a.length-b.length)>max) return false; let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){ const c=[i]; let lo=i; for(let j=1;j<=b.length;j++){ c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); lo=Math.min(lo,c[j]); } if(lo>max) return false; p=c; }
+  return p[b.length]<=max;
 }
-gs.addEventListener('input',gsRender);
+function gsTok(q,arr,fz){   // how well one typed word fits a list of words (exact, start, inside, a letter or two off)
+  let s=0; const num=/^\d/.test(q);
+  for(const t of arr){
+    if(t===q) return 10;
+    if(t.startsWith(q)) s=Math.max(s,7+2*q.length/t.length);
+    else if(q.length>2 && t.includes(q)) s=Math.max(s,4);
+    else if(fz && !num && q.length>3 && t.length>2 && gsNear(q,t.length>q.length?t.slice(0,q.length+(q.length>6?1:0)):t,q.length>7?2:1)) s=Math.max(s,3);
+  }
+  return s;
+}
+function gsScore(it,Q){   // it.n = words of the name, it.o = other words; every typed word must fit something
+  let tot=0;
+  for(const q of Q){ const fz=it.t!=='go', v=Math.max(gsTok(q,it.n,fz), 0.6*gsTok(q,it.o,fz)); if(!v) return 0; tot+=v; }
+  const nj=it.n.join(''), qj=Q.join('');
+  if(nj===qj) tot+=8; else if(nj.startsWith(qj)) tot+=3;
+  return tot/Q.length + (it.w||0);
+}
+const GS_NAV = [
+  ['Dashboard','home','dashboard',()=>go('dashboard')],
+  ['Students','student list','students',()=>go('students')],
+  ['Calendar','schedule classes','calendar',()=>go('calendar')],
+  ['Earnings','income money','earnings',()=>go('earnings')],
+  ['Personal earnings','payments received','earnings',()=>goEarnings('personal')],
+  ['Raga Shiksha earnings','siksha shikha withdrawals','earnings',()=>goEarnings('raga')],
+  ['Analytics','insights charts','analytics',()=>goAnalytics('insights')],
+  ['Reports','report statements','analytics',()=>goAnalytics('reports')],
+  ['Learning','my lessons lessons from my gurus','learning',()=>goMyLessons('lessons')],
+  ['My notations','lesson notations','learning',()=>goMyLessons('notation')],
+  ['My lesson recordings','lesson recordings','learning',()=>goMyLessons('recordings')],
+  ['Studio','tools','studio',()=>go('studio')],
+  ['Notation library','notations compositions','studio',()=>goStudio('notation')],
+  ['Recording library','recordings albums audio','studio',()=>goStudio('recordings')],
+  ['Tala studio','tala thala talam','studio',()=>goStudio('tala')],
+  ['Tanpura','tambura drone','studio',()=>goStudio('tanpura')],
+  ['Add student','new student create student','students',()=>{ go('students'); clickId2('btnAddStudent'); }],
+  ['Schedule class','new class add class','calendar',()=>{ go('calendar'); clickId2('btnSchedule'); }],
+  ['Add notation','new notation upload notation','studio',()=>{ goStudio('notation'); clickId2('btnAddNotation'); }],
+  ['New recording','record audio start recording','studio',()=>{ goStudio('recordings'); clickId2('btnNewRecording'); }],
+  ['Record withdrawal','withdraw','earnings',()=>{ goEarnings('raga'); openWdNew(); }],
+  ['Heads Up','alerts reminders','dashboard',()=>{ go('dashboard'); clickId2('btnHeadsUp'); }],
+  ['Raga Shiksha tracker','tracker','dashboard',()=>{ go('dashboard'); clickId2('btnRagaTracker'); }],
+  ['Repeating classes','recurring series','calendar',()=>{ go('calendar'); clickId2('btnSeriesMgr'); }],
+  ['Data and backup','restore export','settings',()=>clickId2('lnkDataBackup')],
+  ['Print statement','statement','earnings',()=>{ go('earnings'); clickId2('btnStatement'); }]
+];
+function clickId2(id){ const b=document.getElementById(id); if(b) b.click(); }
+const GS_GROUPS = [['go','Go to'],['stu','Students'],['cls','Classes'],['pay','Payments'],['wd','Withdrawals'],['not','Notations'],['rec','Recordings'],['alb','Albums'],['tala','Tala']];
+function gsItems(){
+  const out=[], push=(t,id,ic,name,sub,extra,w,run)=>out.push({t,id,ic,name,sub,n:gsToks(name),o:gsToks(extra||sub),w:w||0,run});
+  const nm=id=>{ const st=S.students.find(x=>x.id===id); return st?st.name:''; };
+  GS_NAV.forEach((g,i)=>push('go','go'+i,'&#10148;',g[0],'Opens the '+g[2]+' screen',g[1]+' '+g[2]+' tab page screen',0.4,g[3]));
+  S.students.forEach(s=>push('stu',s.id,avatarHTML(s.name),s.name,s.cat+' · '+(s.mobile||s.id)+(s.archived?' · archived':''),(s.mobile||'')+' '+s.id+' '+s.cat+' '+(s.level||''),s.archived?-1:0,()=>openProfile(s.id)));
+  const now=Date.now();
+  (S.classes||[]).forEach(c=>{ if(c.deletedAt) return;
+    const who=c.kind==='own-lesson'?('My lesson'+(c.withWhom?' · '+c.withWhom:'')):((c.studentIds||[]).map(nm).filter(Boolean).join(', ')||'Class');
+    const days=Math.abs(clsStartMs(c)-now)/864e5;
+    push('cls',c.cid,'&#128197;',who,fmtD(c.date)+' · '+(c.time||'')+(c.topic?' · '+c.topic:''),(c.topic||'')+' '+(c.notes||'')+' '+(c.kind==='own-lesson'?'my lesson':''),-Math.min(2,days/60),()=>openClassModal(c.cid)); });
+  (S.payments||[]).forEach(p=>push('pay',p.pid,'&#8377;',nm(p.studentId)||'Payment',RUPEE.format(p.amount)+' · '+fmtD(p.date)+(p.month?' · '+monthLabel(p.month):''),(p.ref||'')+' '+(p.mode||'')+' payment paid '+p.amount,-1,()=>{ goEarnings('personal'); startPayEdit(p.pid); }));
+  (S.withdrawals||[]).forEach(w=>push('wd',w.wid,'&#8377;','Withdrawal '+RUPEE.format(w.amount),fmtD(w.date),'withdraw raga shiksha',-1,()=>{ goEarnings('raga'); startWdEdit(w.wid); }));
+  (S.notations||[]).forEach(n=>push('not',n.id,'&#119070;',n.title||'(untitled)',[n.raga,n.tala,n.composer].filter(Boolean).join(' · '),[n.raga,n.tala,n.composer].filter(Boolean).join(' '),0,()=>{ goLib('notation',n.id); openNotationView(n.id); }));
+  const alb=id=>{ const a=(S.recordingAlbums||[]).find(x=>x.id===id); return a?a.name:''; };
+  (S.recordings||[]).forEach(r=>push('rec',r.id,'&#127908;',r.title||'(untitled)',alb(r.albumId),(r.notes||'')+' '+alb(r.albumId),0,()=>{ goLib('recordings',r.id); openRecordingView(r.id); }));
+  (S.recordingAlbums||[]).forEach(a=>push('alb',a.id,'&#128193;',a.name||'(album)','Recording album','album folder',0,()=>goStudio('recordings')));
+  (S.talaExports||[]).forEach(v=>push('tala',v.id,'&#129345;',v.title||'(untitled)',v.talaName||'',v.talaName||'',0,()=>{ goStudio('tala'); openTalaVideoView(v.id); }));
+  return out;
+}
+let gsMore='', gsLast=[];
+function gsQuery(q){   // [{group, items}] best first, plus a flat list; also used by the voice mic
+  let Q=gsToks(q); const Q2=Q.filter(x=>!GS_FILL.has(x)); if(Q2.length) Q=Q2; if(!Q.length) return {groups:[],flat:[],Q:[]};
+  const tabWord=/\b(tabs?|pages?|screens?)\b/i.test(q);
+  const sc=[]; for(const it of gsItems()){ let v=gsScore(it,Q); if(!v) continue; if(it.t==='go' && tabWord) v+=6; sc.push([v,it]); }
+  sc.sort((a,b)=>b[0]-a[0]);
+  const by={}; sc.forEach(([v,it])=>{ (by[it.t]=by[it.t]||[]).push(it); });
+  const top=g=>sc.find(x=>x[1].t===g)[0];
+  const groups=GS_GROUPS.filter(g=>by[g[0]]).map(g=>({k:g[0],label:g[1],items:by[g[0]],best:top(g[0])})).sort((a,b)=>b.best-a.best);
+  return {groups,flat:sc.map(x=>x[1]),Q,best:sc.length?sc[0][0]:0,tabWord};
+}
+function gsRecent(){ try{ return JSON.parse(localStorage.getItem('raga_gs_recent')||'[]'); }catch(e){ return []; } }
+function gsRemember(it){ try{ const r=[{t:it.t,id:it.id}].concat(gsRecent().filter(x=>!(x.t===it.t&&x.id===it.id))).slice(0,6); localStorage.setItem('raga_gs_recent',JSON.stringify(r)); }catch(e){} }
+function gsRow(it){ return '<div class="res" data-t="'+it.t+'" data-id="'+esc(it.id)+'">'+(it.t==='stu'?it.ic:'<span class="gs-ic">'+it.ic+'</span>')+'<div><b>'+esc(it.name)+'</b><div class="sub">'+esc(it.sub||'')+'</div></div></div>'; }
+function gsRender(){
+  const q=gs.value.trim();
+  if(!q){
+    const all=gsItems(), rec=gsRecent().map(r=>all.find(x=>x.t===r.t && x.id===r.id)).filter(Boolean);
+    gsLast=rec; if(!rec.length){ gsr.classList.remove('open'); gsr.innerHTML=''; return; }
+    gsr.innerHTML='<div class="gs-h">Recent</div>'+rec.map(gsRow).join(''); gsr.classList.add('open'); return;
+  }
+  const R=gsQuery(q); gsLast=R.flat;
+  gsr.innerHTML = R.groups.length
+    ? R.groups.map((g,i)=>{ const cut=gsMore===g.k?g.items.length:(i===0?6:4); return '<div class="gs-h">'+g.label+'</div>'+g.items.slice(0,cut).map(gsRow).join('')+(g.items.length>cut?'<div class="res gs-more" data-more="'+g.k+'" style="justify-content:center;color:var(--gold-ink);font-weight:700"><span>Show all '+g.items.length+'</span></div>':''); }).join('')
+    : '<div class="res" style="cursor:default"><div class="sub">Nothing matches "'+esc(q)+'". Try one word, or part of a name.</div></div>';
+  gsr.classList.add('open');
+}
+function gsPick(it){ gsRemember(it); gs.value=''; gsMore=''; gsr.classList.remove('open'); gs.blur(); it.run(); }
+gsr.addEventListener('mousedown',e=>{
+  const m=e.target.closest('.gs-more'); if(m){ e.preventDefault(); gsMore=m.dataset.more; gsRender(); return; }
+  const r=e.target.closest('.res[data-id]'); if(!r) return; e.preventDefault();
+  const it=gsLast.find(x=>x.t===r.dataset.t && String(x.id)===r.dataset.id); if(it) gsPick(it);
+});
+gs.addEventListener('input',()=>{ gsMore=''; gsRender(); });
 gs.addEventListener('focus',gsRender);
+gs.addEventListener('keydown',e=>{ if(e.key==='Enter' && gs.value.trim() && gsLast.length){ e.preventDefault(); gsPick(gsLast[0]); } });
 gs.addEventListener('blur',()=>setTimeout(()=>gsr.classList.remove('open'),150));
 document.addEventListener('keydown',e=>{
   const tag=document.activeElement && document.activeElement.tagName;
@@ -20443,6 +20518,14 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
     }
     let res = null;
     for(const a of alts){ try{ res = runUtterance(a); }catch(e){ res = {err:'That didn’t work — please try again'}; } if(res) break; }
+    if(!res){   // not one of the commands: treat it as something to look for (a name, a notation, a screen)
+      const tx = alts[0].replace(/[.!?]+$/,'').trim(), R = tx ? gsQuery(tx) : null;
+      if(R && R.flat.length){
+        if(!clearModals()) res = {err:'Finish or close the open pop-up first'};
+        else if(R.flat[0].t==='go' && R.tabWord){ const it = R.flat[0]; gsRemember(it); it.run(); res = {msg:'Opening '+it.name}; }
+        else { document.body.classList.add('t-search','m-search'); const mb = document.getElementById('mSearch'); if(mb) mb.classList.add('on'); setSearch(gs, tx); say('Searching “'+esc(tx)+'”', {ms:2600}); return; }
+      }
+    }
     if(!res) say('Didn’t catch “'+esc(alts[0])+'”<button type="button" data-vmhelp>What can I say?</button>', {bad:1, ms:7000});
     else if(res.err) say(esc(res.err), {bad:1, ms:4500});
     else say('“'+esc(alts[0])+'”<span class="vm-hint">'+esc(res.msg)+'</span>', {ms:2600});
@@ -20490,6 +20573,7 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
       html += '<button type="button" class="vh-row" data-vhrun="'+i+'"><span class="vh-say">'+esc(c.say)+'</span><span class="vh-do">'+esc(c.label)+'</span></button>'; });
     html += '<div class="vh-grp">With a name or words</div>'
       + '<div class="vh-row" style="cursor:default"><span class="vh-say">“search Ananya”</span><span class="vh-do">types it in the search box you are on</span></div>'
+      + '<div class="vh-row" style="cursor:default"><span class="vh-say">“Ananya”, “Shankarabharanam”, “earnings tab”</span><span class="vh-do">any name or screen not in the list above: opens the screen, or searches everything</span></div>'
       + '<div class="vh-row" style="cursor:default"><span class="vh-say">“open student Ananya”</span><span class="vh-do">opens her profile</span></div>';
     document.getElementById('vhList').innerHTML = html; openModal('m-voice-help');
   }
@@ -28714,7 +28798,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17l';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17m';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
