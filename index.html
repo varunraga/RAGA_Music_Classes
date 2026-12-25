@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17j -->
+<!-- Build: 2027-01-17k -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5899,8 +5899,36 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <label class="check"><input type="checkbox" id="serShowEnded"> Include ended</label>
         <button type="button" class="btn tiny" id="serDetect" title="Finds older weekly classes that were never grouped and links them as a series">Group older recurring classes</button>
       </div>
+      <div id="serBulkBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px">
+        <label class="check"><input type="checkbox" id="serSelAll"> Select all</label>
+        <span class="tiny" id="serSelCount" style="color:var(--muted)"></span>
+        <span style="flex:1"></span>
+        <button type="button" class="btn tiny gold" id="serBulkExtend" disabled>Add classes&hellip;</button>
+        <button type="button" class="btn tiny" id="serBulkPause" disabled>Pause a date range&hellip;</button>
+      </div>
       <div id="serList"></div>
       <div class="modal-foot"><div class="right"><button class="btn" data-close="m-series">Close</button></div></div>
+    </div>
+    <div id="serBulkView" style="display:none">
+      <div id="sbHead" style="margin:10px 0 12px"></div>
+      <div id="sbExtend">
+        <div class="form-grid2">
+          <div class="field"><label for="sbMode">Add classes</label><select id="sbMode"><option value="count">A number of classes</option><option value="until">Until a date</option><option value="month">Through the end of a month</option></select></div>
+          <div class="field" id="sbNField"><label for="sbN">How many more</label><input id="sbN" type="number" min="1" max="52" value="4"></div>
+          <div class="field" id="sbUntilField" style="display:none"><label for="sbUntil">Until</label><input id="sbUntil" type="date"></div>
+          <div class="field" id="sbMonthField" style="display:none"><label for="sbMonth">Month</label><select id="sbMonth"></select></div>
+          <div class="field span2"><label class="check"><input type="checkbox" id="sbSkip" checked> Skip holidays &amp; breaks</label></div>
+        </div>
+      </div>
+      <div id="sbPause" style="display:none">
+        <div class="form-grid2">
+          <div class="field"><label for="sbFrom">From</label><input id="sbFrom" type="date"></div>
+          <div class="field"><label for="sbTo">To</label><input id="sbTo" type="date"></div>
+        </div>
+        <div class="tiny" style="color:var(--muted);margin-top:6px">Classes of the selected series in this range that are still marked Scheduled become &ldquo;Cancelled by me&rdquo;. No holiday or break entry is made. Your own lessons are not changed.</div>
+      </div>
+      <div id="sbPreview" class="tiny" style="margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;line-height:1.6"></div>
+      <div class="modal-foot"><div></div><div class="right"><button class="btn" id="sbBack" type="button">Back</button><button class="btn gold" id="sbSave" type="button">Save</button></div></div>
     </div>
     <div id="serEditView" style="display:none">
       <div id="serEditHead" style="margin:10px 0 12px"></div>
@@ -5918,6 +5946,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
             <button type="button" class="btn tiny" data-serext="12">+12 weeks</button>
             <button type="button" class="btn tiny" data-serext="26">+26 weeks</button>
           </div></div>
+        <div class="field span2"><label class="check"><input type="checkbox" id="serSkipBreaks" checked> Skip holidays &amp; breaks when adding classes</label></div>
       </div>
       <div id="serPreview" class="tiny" style="margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;line-height:1.6"></div>
       <div class="modal-foot">
@@ -9569,26 +9598,32 @@ function renderSeriesBadge(){
 }
 
 /* ---------- Repeating classes manager ---------- */
-let serEditId = null;
+let serEditId = null, serSel = new Set(), serShown = [];
+function serSelSync(){
+  const n=serSel.size; $('#serSelCount').textContent = n ? n+' selected' : '';
+  $('#serBulkExtend').disabled = $('#serBulkPause').disabled = !n;
+  const all=$('#serSelAll'); if(all){ all.checked = !!serShown.length && serShown.every(id=>serSel.has(id)); }
+}
 function renderSeriesList(){
   const el=$('#serList'); if(!el) return;
   const q=($('#serSearch').value||'').trim().toLowerCase(), ended=$('#serShowEnded').checked;
   const dowKey = r => ((parseD(r.date).getDay()+6)%7)*10000 + toMin(r.time);   // Monday first
   const all=seriesAll().filter(sr=>(ended || sr.up.length>0) && (!q || fullNamesOf(sr.rep).toLowerCase().includes(q)))
     .sort((a,b)=> dowKey(a.rep)-dowKey(b.rep) || fullNamesOf(a.rep).localeCompare(fullNamesOf(b.rep)));
-  if(!all.length){ el.innerHTML='<div class="empty" style="padding:20px 0">'+(q ? 'No repeating class matches &ldquo;'+esc($('#serSearch').value.trim())+'&rdquo;.' : 'No repeating classes yet. Schedule a class with &ldquo;Weekly&rdquo; repeat, or use &ldquo;Group older recurring classes&rdquo; above.')+'</div>'; return; }
+  if(!all.length){ el.innerHTML='<div class="empty" style="padding:20px 0">'+(q ? 'No repeating class matches &ldquo;'+esc($('#serSearch').value.trim())+'&rdquo;.' : 'No repeating classes yet. Schedule a class with &ldquo;Weekly&rdquo; repeat, or use &ldquo;Group older recurring classes&rdquo; above.')+'</div>'; serShown=[]; serSelSync(); return; }
   el.innerHTML=all.map(sr=>{
     const r=sr.rep, active=sr.up.length>0;
     return '<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px'+(active?'':';opacity:.7')+'">'+
-      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div style="flex:1 1 200px;min-width:0">'+
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><input type="checkbox" class="serchk" data-serchk="'+sr.id+'" aria-label="Select this series"'+(serSel.has(sr.id)?' checked':'')+'><div style="flex:1 1 200px;min-width:0">'+
       '<b>'+esc(fullNamesOf(r))+'</b> <span class="badge hold" style="margin-left:4px">'+typeLabelOf(r)+'</span>'+
       '<div class="tiny" style="color:var(--muted)">Every '+dowName(r.date)+' &middot; '+timingsOf(r)+' &middot; '+r.dur+' min &middot; '+esc(r.mode||'')+'</div>'+
       '<div class="tiny" style="color:var(--muted)">'+(active ? sr.up.length+' upcoming' : 'Ended')+' &middot; '+sr.past+' past &middot; '+fmtDMY(sr.first.date)+' \u2192 '+fmtDMY(sr.last.date)+'</div></div>'+
       '<button type="button" class="btn tiny '+(active?'gold':'')+'" data-seredit="'+sr.id+'">'+(active?'Edit':'Extend')+'</button></div></div>';
   }).join('');
+  serShown = all.map(sr=>sr.id); serSelSync();
 }
 function serBackToList(){
-  serEditId=null;
+  serEditId=null; $('#serBulkView').style.display='none';
   $('#serEditView').style.display='none'; $('#serListView').style.display=''; $('#serSub').style.display='';
   renderSeriesList();
 }
@@ -9615,8 +9650,9 @@ function serPlan(){
   const allDates=sr.list.map(c=>moved.has(c.cid)?moved.get(c.cid):c.date);
   const lastAfter=allDates.reduce((m,d)=>d>m?d:m, allDates[0]);
   let toAdd=[], toRemove=[], tooMany=false;
+  const skipBr = !$('#serSkipBreaks') || $('#serSkipBreaks').checked; let skippedBr = 0;
   if(until){
-    if(until>lastAfter){ for(let d=addDaysS(lastAfter,7); d<=until; d=addDaysS(d,7)){ toAdd.push(d); if(toAdd.length>104){ tooMany=true; break; } } }
+    if(until>lastAfter){ let steps=0; for(let d=addDaysS(lastAfter,7); d<=until; d=addDaysS(d,7)){ if(++steps>104){ tooMany=true; break; } if(skipBr && breakOn(d)){ skippedBr++; continue; } toAdd.push(d); } }
     else toRemove=shiftedEditable.filter(x=>x.newDate>until);
   }
   const gone=new Set(toRemove.map(x=>x.c.cid));
@@ -9626,7 +9662,7 @@ function serPlan(){
     if(newDate!==c.date || time!==c.time || dur!==c.dur){ const w=overlapWarning(newDate,time,dur,c.cid); if(w) clashes.push(fmtD(newDate)+' \u2014 clashes with '+w); }
   });
   if(time) toAdd.forEach(d=>{ const w=overlapWarning(d,time,dur,null); if(w) clashes.push(fmtD(d)+' \u2014 clashes with '+w); });
-  return {sr,r,newDow,shift,time,dur,mode,link,until,lastAfter,shiftedEditable,toAdd,toRemove,tooMany,clashes};
+  return {sr,r,newDow,shift,time,dur,mode,link,until,lastAfter,shiftedEditable,toAdd,toRemove,tooMany,clashes,skippedBr};
 }
 function serPreview(){
   const p=serPlan(), el=$('#serPreview'); if(!p){ el.innerHTML=''; return; }
@@ -9638,7 +9674,8 @@ function serPreview(){
   if(p.mode==='Online' && p.link!==(r.link||'')) lines.push('Class link updated');
   const n=p.shiftedEditable.length;
   let h = lines.length ? lines.join('<br>')+'<div>Applies to <b>'+n+'</b> upcoming class'+(n===1?'':'es')+' still marked Scheduled.</div>' : '<div style="color:var(--muted)">No day, time, duration or mode changes.</div>';
-  if(p.toAdd.length) h+='<div style="color:var(--green-txt)">+ Adds <b>'+p.toAdd.length+'</b> new weekly class'+(p.toAdd.length===1?'':'es')+': '+fmtD(p.toAdd[0])+' \u2192 '+fmtD(p.toAdd[p.toAdd.length-1])+'</div>';
+  if(p.toAdd.length) h+='<div style="color:var(--green-txt)">+ Adds <b>'+p.toAdd.length+'</b> new weekly class'+(p.toAdd.length===1?'':'es')+': '+fmtD(p.toAdd[0])+' \u2192 '+fmtD(p.toAdd[p.toAdd.length-1])+(p.skippedBr?' &middot; skips '+p.skippedBr+' break day'+(p.skippedBr===1?'':'s'):'')+'</div>';
+  else if(p.skippedBr) h+='<div style="color:var(--muted)">Nothing to add: the only weeks up to that date are holidays or breaks ('+p.skippedBr+' skipped).</div>';
   if(p.toRemove.length) h+='<div style="color:var(--red-txt)">&minus; Removes <b>'+p.toRemove.length+'</b> scheduled class'+(p.toRemove.length===1?'':'es')+' after '+fmtDMY(p.until)+' (kept in Recently deleted for 30 days)</div>';
   if(p.tooMany) h+='<div style="color:var(--red-txt)">That end date is more than two years away &mdash; pick an earlier one.</div>';
   if(sessionCategory(r)==='raga' && (p.shift || (p.time && p.time!==r.time)))
@@ -9652,6 +9689,16 @@ function serRemoveClasses(list, now){
     S.recentlyDeletedClasses.push({...c, deletedAt:now});
   });
   if(list.length) renderRecentlyDeletedClassesBadge();
+}
+// Adds one new weekly class per date to a series, copied from its last class (nothing carried over: no attendance, fee, topic or homework)
+function serMakeClasses(sr, dates, time, dur, mode, link, now){
+  const tpl=sr.last;
+  dates.forEach(d=>{
+    const base={cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), seriesId:sr.id, date:d, time, dur, mode, link:(mode==='Online'?link:(tpl.link||'')), topic:'', hw:'', updatedAt:now};
+    if(tpl.kind==='own-lesson') S.classes.push({...base, kind:'own-lesson', withWhom:tpl.withWhom, studentIds:[], att:{}, ownStatus:'Scheduled', feeAmount:null, feeMode:null, feeRef:'', feeReceiptFileId:null, feeReceiptExt:null, feeReceiptMime:null, feeReceiptName:null});
+    else { const att={}; tpl.studentIds.forEach(sid=>att[sid]='Scheduled'); S.classes.push({...base, kind:'teaching', studentIds:tpl.studentIds.slice(), att, inr:{}, mat:{}, rs:{}}); }
+    S.seq.cls++;
+  });
 }
 $('#serSave').addEventListener('click',()=>{
   const p=serPlan(); if(!p) return;
@@ -9669,13 +9716,7 @@ $('#serSave').addEventListener('click',()=>{
     c.updatedAt=now;
   });
   serRemoveClasses(p.toRemove.map(x=>x.c), now);
-  const tpl=p.sr.last;
-  p.toAdd.forEach(d=>{
-    const base={cid:'C'+pad(S.seq.cls).padStart(4,'0')+'-'+uniqueSuffix(), seriesId:p.sr.id, date:d, time:p.time, dur:p.dur, mode:p.mode, link:(p.mode==='Online'?p.link:(tpl.link||'')), topic:'', hw:'', updatedAt:now};
-    if(tpl.kind==='own-lesson') S.classes.push({...base, kind:'own-lesson', withWhom:tpl.withWhom, studentIds:[], att:{}, ownStatus:'Scheduled', feeAmount:null, feeMode:null, feeRef:'', feeReceiptFileId:null, feeReceiptExt:null, feeReceiptMime:null, feeReceiptName:null});
-    else { const att={}; tpl.studentIds.forEach(sid=>att[sid]='Scheduled'); S.classes.push({...base, kind:'teaching', studentIds:tpl.studentIds.slice(), att, inr:{}, mat:{}, rs:{}}); }
-    S.seq.cls++;
-  });
+  serMakeClasses(p.sr, p.toAdd, p.time, p.dur, p.mode, p.link, now);
   const bits=[];
   if(p.shiftedEditable.length-gone.size) bits.push('updated '+(p.shiftedEditable.length-gone.size));
   if(p.toAdd.length) bits.push('added '+p.toAdd.length);
@@ -9691,7 +9732,7 @@ $('#serDeleteRest').addEventListener('click',()=>{
   renderAll(); serBackToList(); toast('Deleted '+sr.editable.length+' upcoming class'+(sr.editable.length===1?'':'es'));
 });
 $('#serBack').addEventListener('click',serBackToList);
-['serDay','serTime','serDur','serMode','serLink','serUntil'].forEach(id=>{
+['serDay','serTime','serDur','serMode','serLink','serUntil','serSkipBreaks'].forEach(id=>{
   $('#'+id).addEventListener('input',serPreview); $('#'+id).addEventListener('change',serPreview);
 });
 $('#serMode').addEventListener('change',serToggleLink);
@@ -9703,7 +9744,82 @@ $('#serList').addEventListener('click',e=>{ const b=e.target.closest('[data-sere
 $('#serSearch').addEventListener('input',renderSeriesList);
 $('#serShowEnded').addEventListener('change',renderSeriesList);
 $('#serDetect').addEventListener('click',()=>{ runDetectSeries(); renderSeriesList(); });
-$('#btnSeriesMgr').addEventListener('click',()=>{ $('#serSearch').value=''; serBackToList(); openModal('m-series'); });
+/* ---------- Repeating classes: several series at once ---------- */
+$('#serList').addEventListener('change',e=>{ const c=e.target.closest('[data-serchk]'); if(!c) return; if(c.checked) serSel.add(c.dataset.serchk); else serSel.delete(c.dataset.serchk); serSelSync(); });
+$('#serSelAll').addEventListener('change',()=>{ if($('#serSelAll').checked) serShown.forEach(id=>serSel.add(id)); else serShown.forEach(id=>serSel.delete(id)); renderSeriesList(); });
+let sbAction = 'extend';
+function sbMonths(){ const o=[], t=parseD(TODAY); for(let i=0;i<13;i++){ const d=new Date(t.getFullYear(), t.getMonth()+i, 1); o.push({v:d.getFullYear()+'-'+pad(d.getMonth()+1), label:d.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}); } return o; }
+function sbOpen(action){
+  sbAction = action;
+  const n=serSel.size; if(!n) return;
+  $('#sbHead').innerHTML='<b>'+(action==='extend'?'Add classes':'Pause a date range')+'</b> &middot; '+n+' repeating class'+(n===1?'':'es')+' selected';
+  $('#sbExtend').style.display = action==='extend' ? '' : 'none'; $('#sbPause').style.display = action==='pause' ? '' : 'none';
+  $('#sbMonth').innerHTML = sbMonths().map(m=>'<option value="'+m.v+'">'+m.label+'</option>').join('');
+  $('#sbUntil').value = addDaysS(TODAY, 28); $('#sbFrom').value = TODAY; $('#sbTo').value = TODAY;
+  $('#sbSave').textContent = action==='extend' ? 'Add classes' : 'Cancel these classes';
+  $('#serListView').style.display='none'; $('#serSub').style.display='none'; $('#serBulkView').style.display='';
+  sbFields(); sbPreview();
+}
+function sbFields(){ const m=$('#sbMode').value; $('#sbNField').style.display = m==='count'?'':'none'; $('#sbUntilField').style.display = m==='until'?'':'none'; $('#sbMonthField').style.display = m==='month'?'':'none'; }
+function monthEnd(ym){ const [y,m]=ym.split('-').map(Number); return dstr(new Date(y, m, 0)); }
+// what Save would do, without changing anything
+function sbPlan(){
+  const sel = seriesAll().filter(sr=>serSel.has(sr.id));
+  if(sbAction==='pause'){
+    const from=$('#sbFrom').value, to=$('#sbTo').value||from;
+    const items = sel.map(sr=>({sr, cls: sr.list.filter(c=>c.kind!=='own-lesson' && c.date>=from && c.date<=to && c.studentIds.some(id=>c.att[id]==='Scheduled'))})).filter(x=>x.cls.length);
+    return {pause:true, from, to, items, bad: !from ? 'Pick the first day' : (to<from ? '"To" must be on or after "From"' : ''), total: items.reduce((n,x)=>n+x.cls.length,0)};
+  }
+  const mode=$('#sbMode').value, skipBr=$('#sbSkip').checked; let until='', want=0, bad='';
+  if(mode==='until'){ until=$('#sbUntil').value; if(!until) bad='Pick an end date'; else if(until<TODAY) bad='Pick a date from today onward'; }
+  else if(mode==='month'){ until=monthEnd($('#sbMonth').value); }
+  else { want=Math.max(1, Math.min(52, parseInt($('#sbN').value,10)||0)); if(!(parseInt($('#sbN').value,10)>0)) bad='Enter how many classes to add'; }
+  const items = sel.map(sr=>{
+    const tpl=sr.last, dates=[]; let skipped=0, steps=0;
+    let d=addDaysS(tpl.date,7); while(d<TODAY) d=addDaysS(d,7);       // never into the past
+    while(steps++<160){
+      if(mode==='count' ? dates.length>=want : d>until) break;
+      if(skipBr && breakOn(d)){ skipped++; } else dates.push(d);
+      d=addDaysS(d,7);
+    }
+    const clashes=[]; dates.forEach(x=>{ const w=overlapWarning(x,tpl.time,tpl.dur,null); if(w) clashes.push(fmtD(x)+' \u2014 '+w); });
+    return {sr, tpl, dates, skipped, clashes};
+  });
+  return {pause:false, mode, until, items, bad, total: items.reduce((n,x)=>n+x.dates.length,0)};
+}
+function sbPreview(){
+  const p=sbPlan(), el=$('#sbPreview'); let h='';
+  if(p.bad){ el.innerHTML='<span style="color:var(--red-txt)">'+esc(p.bad)+'</span>'; return; }
+  if(p.pause){
+    h = p.items.length ? p.items.map(x=>'<div><b>'+esc(fullNamesOf(x.sr.rep))+'</b> &middot; '+x.cls.length+' class'+(x.cls.length===1?'':'es')+': '+x.cls.slice(0,6).map(c=>fmtD(c.date)).join(', ')+(x.cls.length>6?' &hellip;':'')+'</div>').join('')+'<div style="margin-top:6px"><b>'+p.total+'</b> class'+(p.total===1?'':'es')+' will be marked Cancelled by me.</div>'
+      : '<div style="color:var(--muted)">No classes of the selected series are still Scheduled in that range.</div>';
+  } else {
+    h = p.items.map(x=>'<div><b>'+esc(fullNamesOf(x.sr.rep))+'</b> &middot; '+(x.dates.length ? '+'+x.dates.length+' class'+(x.dates.length===1?'':'es')+': '+fmtD(x.dates[0])+(x.dates.length>1?' \u2192 '+fmtD(x.dates[x.dates.length-1]):'') : 'nothing to add')+(x.skipped?' &middot; skips '+x.skipped+' break day'+(x.skipped===1?'':'s'):'')+'</div>').join('');
+    h += '<div style="margin-top:6px"><b>'+p.total+'</b> new class'+(p.total===1?'':'es')+' in total.</div>';
+    const cl=p.items.reduce((a,x)=>a.concat(x.clashes),[]); if(cl.length) h+='<div style="color:var(--red-txt)">&#9888; Time clash: '+esc(cl.slice(0,3).join('; '))+(cl.length>3?' &hellip;+'+(cl.length-3)+' more':'')+'</div>';
+  }
+  el.innerHTML=h;
+}
+$('#serBulkExtend').addEventListener('click',()=>sbOpen('extend'));
+$('#serBulkPause').addEventListener('click',()=>sbOpen('pause'));
+$('#sbBack').addEventListener('click',serBackToList);
+['sbMode','sbN','sbUntil','sbMonth','sbSkip','sbFrom','sbTo'].forEach(id=>{ $('#'+id).addEventListener('input',()=>{ sbFields(); sbPreview(); }); $('#'+id).addEventListener('change',()=>{ sbFields(); sbPreview(); }); });
+$('#sbSave').addEventListener('click',()=>{
+  const p=sbPlan(); if(p.bad){ toast(p.bad); return; }
+  if(!p.total){ toast(p.pause ? 'Nothing to cancel in that range' : 'Nothing to add'); return; }
+  const now=Date.now();
+  if(p.pause){
+    if(!confirm('Mark '+p.total+' class'+(p.total===1?'':'es')+' as "Cancelled by me"?\n\n'+p.items.slice(0,8).map(x=>fullNamesOf(x.sr.rep)+' \u00b7 '+x.cls.length).join('\n')+(p.items.length>8?'\n\u2026':''))) return;
+    p.items.forEach(x=>x.cls.forEach(c=>{ c.studentIds.forEach(id=>{ if(c.att[id]==='Scheduled') c.att[id]='Cancelled by Teacher'; }); c.updatedAt=now; }));
+    serSel.clear(); renderAll(); serBackToList(); toast(p.total+' class'+(p.total===1?'':'es')+' marked Cancelled by me');
+    return;
+  }
+  const cl=p.items.reduce((a,x)=>a.concat(x.clashes),[]);
+  if(cl.length && !confirm('Time clash detected:\n\n'+cl.slice(0,4).join('\n')+(cl.length>4?'\n\u2026and '+(cl.length-4)+' more':'')+'\n\nAdd anyway?')) return;
+  p.items.forEach(x=>{ if(x.dates.length) serMakeClasses(x.sr, x.dates, x.tpl.time, x.tpl.dur, x.tpl.mode||'Offline', x.tpl.link||'', now); });
+  serSel.clear(); renderAll(); serBackToList(); toast('Added '+p.total+' class'+(p.total===1?'':'es')+' to '+p.items.filter(x=>x.dates.length).length+' repeating class'+(p.items.filter(x=>x.dates.length).length===1?'':'es'));
+});
+$('#btnSeriesMgr').addEventListener('click',()=>{ serSel.clear(); $('#serSearch').value=''; serBackToList(); openModal('m-series'); });
 
 /* ---------- Schedule exports (Excel + PDF) ---------- */
 const classFormat = c => (c.kind!=='own-lesson' && c.studentIds.length>1) ? 'Paired (batch)' : 'Individual';
@@ -13706,8 +13822,14 @@ function breaksList(){ return Object.entries((S.meta&&S.meta.breaks)||{}).filter
 function breakOn(d){ return breaksList().find(b=>d>=b.from && d<=b.to) || null; }
 // A student whose usual day this week falls inside a break isn't "missing" a class
 function usualDayOnBreak(s, mondayS){
-  if(s.day==='any' || s.day==null || s.day===''){ for(let i=0;i<7;i++) if(!breakOn(addDaysS(mondayS,i))) return false; return true; }
-  return !!breakOn(addDaysS(mondayS, ((+s.day)+6)%7));
+  // The days this student usually has class: the day on their profile AND the weekday of any weekly (repeating) class they have around this week,
+  // so a student whose repeating class falls on a break is not listed as missing a class
+  const dows = new Set();
+  if(!(s.day==='any' || s.day==null || s.day==='')) dows.add(+s.day);
+  const lo = addDaysS(mondayS,-28), hi = addDaysS(mondayS,35);
+  S.classes.forEach(c=>{ if(c.seriesId && c.kind!=='own-lesson' && c.date>=lo && c.date<=hi && c.studentIds.includes(s.id)) dows.add(parseD(c.date).getDay()); });
+  if(!dows.size){ for(let i=0;i<7;i++) if(!breakOn(addDaysS(mondayS,i))) return false; return true; }
+  return [...dows].some(dw=>!!breakOn(addDaysS(mondayS, (dw+6)%7)));
 }
 function breakClasses(b){ return S.classes.filter(c=>c.kind!=='own-lesson' && c.date>=b.from && c.date<=b.to && c.studentIds.some(id=>c.att[id]==='Scheduled')); }
 let brkEditing=null;
@@ -28574,7 +28696,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17j';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17k';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
