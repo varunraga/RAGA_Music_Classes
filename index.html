@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17n -->
+<!-- Build: 2027-01-17o -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -13845,7 +13845,9 @@ function usualDayOnBreak(s, mondayS){
   const dows = new Set();
   if(!(s.day==='any' || s.day==null || s.day==='')) dows.add(+s.day);
   const lo = addDaysS(mondayS,-28), hi = addDaysS(mondayS,35);
-  S.classes.forEach(c=>{ if(c.seriesId && c.kind!=='own-lesson' && c.date>=lo && c.date<=hi && c.studentIds.includes(s.id)) dows.add(parseD(c.date).getDay()); });
+  const cnt = {};   // a weekday they regularly have class on counts too, even for classes never grouped as a repeating class (two or more in the weeks around this one)
+  S.classes.forEach(c=>{ if(c.kind!=='own-lesson' && c.date>=lo && c.date<=hi && c.studentIds.includes(s.id)){ const w=parseD(c.date).getDay(); if(c.seriesId) dows.add(w); cnt[w]=(cnt[w]||0)+1; } });
+  Object.keys(cnt).forEach(w=>{ if(cnt[w]>=2) dows.add(+w); });
   if(!dows.size){ for(let i=0;i<7;i++) if(!breakOn(addDaysS(mondayS,i))) return false; return true; }
   return [...dows].some(dw=>!!breakOn(addDaysS(mondayS, (dw+6)%7)));
 }
@@ -28886,7 +28888,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17n';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17o';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;

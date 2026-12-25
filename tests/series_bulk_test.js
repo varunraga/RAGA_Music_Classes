@@ -19,6 +19,13 @@ ok(!need.includes('A'),'repeating class on the break (profile day differs): not 
 ok(!need.includes('C'),'profile "any day" with a repeating class on the break: not listed as missing',need);
 ok(need.includes('B'),'a student whose class day is not on a break is still listed',need);
 ok(await p.evaluate(m=>{ S.meta.breaks={}; return studentsNeedingSchedule(m).map(s=>s.id).sort().join(); },d.mon)==='A,B,C','without any break all three are listed as before');
+// ungrouped weekly classes (no series id), profile day empty: the regular weekday still counts
+{ const r=await p.evaluate(({mon,tue})=>{ S.students=[{id:'U',name:'U',cat:'Personal',mode:'Offline',level:'Fundamental',day:'any',time:'17:00',dur:60,fee:500,currency:'INR',updatedAt:Date.now()},{id:'V',name:'V',cat:'Personal',mode:'Offline',level:'Fundamental',day:'any',time:'17:00',dur:60,fee:500,currency:'INR',updatedAt:Date.now()}]; S.classes=[]; const sun=addDaysS(mon,6);
+  [-14,-7].forEach(o=>S.classes.push({cid:'u'+o,kind:'teaching',studentIds:['U'],date:addDaysS(sun,o),time:'17:00',dur:60,mode:'Offline',att:{U:'Completed'},updatedAt:Date.now()}));
+  S.classes.push({cid:'v1',kind:'teaching',studentIds:['V'],date:addDaysS(tue,-7),time:'17:00',dur:60,mode:'Offline',att:{V:'Completed'},updatedAt:Date.now()});   // V had only one class: not a regular day
+  S.meta.breaks={b:{name:'Holiday',from:sun,to:sun,at:Date.now()}}; S.meta.weekSkip={}; return studentsNeedingSchedule(mon).map(s=>s.id); },d);
+  ok(!r.includes('U') && r.includes('V'),'two or more earlier Sunday classes (not grouped) on a Sunday break: not missing; one stray class does not count',r); }
+d=await setup();
 // extending a series skips breaks by default
 const br=await p.evaluate(()=>{ const sr=seriesAll().find(x=>x.id==='sA'); const last=sr.last.date; const b1=addDaysS(last,7); S.meta.breaks={b1:{name:'Break',from:b1,to:b1,at:Date.now()}}; serEditId='sA'; serOpenEdit('sA'); $('#serUntil').value=addDaysS(last,28); serPreview();
   const on=serPlan(); $('#serSkipBreaks').checked=false; serPreview(); const off=serPlan(); $('#serSkipBreaks').checked=true; serPreview(); return {last,b1,on:on.toAdd,onSkipped:on.skippedBr,off:off.toAdd}; });
