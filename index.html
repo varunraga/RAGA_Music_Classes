@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17i -->
+<!-- Build: 2027-01-17j -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -28277,6 +28277,88 @@ renderRecentlyDeletedClassesBadge();
   let tm = 0;
   window.addEventListener('scroll', ()=>{ clearTimeout(tm); tm = setTimeout(()=>{ try{ const av = document.querySelector('.view.active'); if(!av) return; const v = av.id.replace('view-',''); sessionStorage.setItem('raga_sy', JSON.stringify({k:key(v, profileId), y:Math.round(window.scrollY)})); }catch(e){ dbgCatch('restoreSessionView', e); } }, 150); }, {passive:true});
 })();
+// ---- a form you were typing in comes back after a refresh (this session only), with checks against what changed meanwhile ----
+// Kept: the typed values of the class, student, payment and withdrawal forms. Not kept: attendance ticks, picked materials and other things inside the class form that are not plain fields.
+const DRAFT_KINDS = {'m-class':{noun:'class', rec:()=>editingClassId, find:id=>S.classes.find(x=>x.cid===id)},
+  'm-student':{noun:'student', rec:()=>editingStudentId, find:id=>sById(id)},
+  'm-pay':{noun:'payment', rec:()=>editingPaymentId, find:id=>S.payments.find(x=>x.pid===id)},
+  'm-wd':{noun:'withdrawal', rec:()=>editingWithdrawalId, find:id=>S.withdrawals.find(x=>x.wid===id)}};
+const draftHash = o=>{ if(o && o.updatedAt) return 'u'+o.updatedAt; const t = JSON.stringify(o||null); let h = 5381; for(let i=0;i<t.length;i++) h = ((h*33)^t.charCodeAt(i))>>>0; return h; };
+const draftMarks = {};
+(function draftSetup(){
+  const om = openModal;
+  openModal = function(id, fromPop){
+    const r = om.apply(this, arguments);
+    try{ const k = DRAFT_KINDS[id]; if(k && !draftRestoring){ const rid = k.rec(); draftMarks[id] = rid ? draftHash(k.find(rid)) : null; } }catch(e){ dbgCatch('draftSetup', e); }
+    return r;
+  };
+  const cm = closeModal;
+  closeModal = function(id, fromPop){
+    const r = cm.apply(this, arguments);
+    try{ if(DRAFT_KINDS[id]){ const d = JSON.parse(sessionStorage.getItem('raga_draft')||'null'); if(d && d.id===id) sessionStorage.removeItem('raga_draft'); } }catch(e){ dbgCatch('draftSetup', e); }
+    return r;
+  };
+  let tm = 0;
+  const save = id=>{
+    try{
+      const el = document.getElementById(id), k = DRAFT_KINDS[id]; if(!el || !el.classList.contains('open') || !modalDirty.has(id)) return;
+      const fields = {}; el.querySelectorAll('input,select,textarea').forEach(f=>{ if(!f.id || f.type==='file' || f.type==='button' || f.type==='password') return; fields[f.id] = f.type==='checkbox' ? !!f.checked : f.value; });
+      const d = {id, rec:k.rec()||null, mark:draftMarks[id]==null ? null : draftMarks[id], fields};
+      if(id==='m-class') d.kind = clsKind;
+      if(id==='m-wd') d.rows = [...document.querySelectorAll('#wdReceiptRows .wd-receipt-row')].map(r=>[r.querySelector('.wd-r-date').value, r.querySelector('.wd-r-amt').value]);
+      sessionStorage.setItem('raga_draft', JSON.stringify(d));
+    }catch(e){ dbgCatch('draftSave', e); }
+  };
+  ['input','change'].forEach(t=>document.addEventListener(t, e=>{
+    if(!e.target || !e.target.closest) return;
+    const bd = e.target.closest('.modal-backdrop.open'); if(!bd || !DRAFT_KINDS[bd.id]) return;   // (only saved once the form is marked as typed in, which only your own typing does)
+    clearTimeout(tm); tm = setTimeout(()=>save(bd.id), 250);
+  }, true));
+})();
+let draftRestoring = false;
+function restoreDraft(tries){
+  let d = null; try{ d = JSON.parse(sessionStorage.getItem('raga_draft')||'null'); }catch(e){ dbgCatch('restoreDraft', e); }
+  const drop = ()=>{ try{ sessionStorage.removeItem('raga_draft'); }catch(e){ dbgCatch('restoreDraft', e); } };
+  if(!d || !DRAFT_KINDS[d.id]) return drop();
+  // wait for the first Drive sync of this launch (a Heads Up pop-up may stay; the form opens above it)
+  if((tries||0) < 30 && (startupHeadsUpPending || formOpen())) return setTimeout(()=>restoreDraft((tries||0)+1), 1000);
+  const k = DRAFT_KINDS[d.id], F = d.fields || {}; let rec = d.rec ? k.find(d.rec) : null, asNew = !d.rec;
+  if(d.rec && !rec){
+    if(!confirm('This '+k.noun+' was deleted on another device.\n\nOK = keep what you typed as a new '+k.noun+'\nCancel = discard what you typed')) return drop();
+    asNew = true;
+  } else if(rec && draftHash(rec)!==d.mark){
+    if(!confirm('This '+k.noun+' was changed on another device since you opened it.\n\nOK = keep what you typed (saving will replace that change)\nCancel = discard what you typed and keep the saved version')) return drop();
+  } else if(asNew && !d.rec){
+    let dup = false;
+    try{
+      if(d.id==='m-class') dup = S.classes.some(c=>c.date===F.cDate && c.time===F.cTime && (c.studentIds||[]).includes(F.cStu1));
+      else if(d.id==='m-student') dup = !!F.fName && S.students.some(x=>(x.name||'').trim().toLowerCase()===String(F.fName).trim().toLowerCase());
+      else if(d.id==='m-pay') dup = S.payments.some(x=>x.studentId===F.payStudent && x.date===F.payDate && Number(x.amount)===Number(F.payAmount));
+      else if(d.id==='m-wd') dup = S.withdrawals.some(x=>x.date===F.wdDate && Number(x.amount)===Number(F.wdAmount));
+    }catch(e){ dbgCatch('restoreDraft', e); }
+    if(dup && !confirm('This looks like something that is already saved (on this or another device).\n\nOK = keep your form and save anyway\nCancel = discard it')) return drop();
+  }
+  draftRestoring = true;
+  try{
+    const rid = asNew ? null : d.rec;
+    if(d.id==='m-class') openClassModal(rid);
+    else if(d.id==='m-student') openStudentModal(rid);
+    else if(d.id==='m-pay'){ if(rid) startPayEdit(rid); else openPayNew(); }
+    else if(d.id==='m-wd'){ if(rid) startWdEdit(rid); else openWdNew(); }
+    const el = document.getElementById(d.id);
+    const apply = ()=>Object.keys(F).forEach(id=>{ const f = el.querySelector('#'+id); if(!f) return; if(f.type==='checkbox') f.checked = !!F[id]; else if(f.tagName!=='SELECT' || [...f.options].some(o=>o.value===F[id])) f.value = F[id]; });
+    if(d.id==='m-class' && d.kind && d.kind!==clsKind) setClsKind(d.kind, !!rid);
+    apply();
+    if(d.id==='m-wd' && d.rows){ $('#wdReceiptRows').innerHTML=''; d.rows.forEach(r=>wdAddRow(r[0], r[1])); syncWdPendingUI(); }
+    Object.keys(F).forEach(id=>{ const f = el.querySelector('#'+id); if(f && f.type!=='checkbox' && f.tagName!=='TEXTAREA'){ try{ f.dispatchEvent(new Event('change', {bubbles:true})); }catch(e){ dbgCatch('restoreDraft', e); } } });
+    apply();
+    if(d.id==='m-pay' && !rid) payAmountDirty = true;
+    modalDirty.add(d.id); draftMarks[d.id] = asNew ? null : draftHash(k.find(rid));
+    toast('Restored what you were typing');
+  }catch(e){ dbgCatch('restoreDraft', e); }
+  draftRestoring = false;
+}
+setTimeout(()=>restoreDraft(0), 600);
 renderRecentlyDeletedClassesBadge();
 syncBrandDecor();
 // to download — relabel them so the UI isn't misleading.
@@ -28492,7 +28574,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17i';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17j';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
