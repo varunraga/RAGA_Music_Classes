@@ -105,5 +105,13 @@ d=await setup(); await p.evaluate(()=>{ S.meta.breaks={}; document.querySelector
 const one=await p.evaluate(()=>{ serOpenEdit('sB'); const n0=S.classes.filter(c=>c.seriesId==='sB').length; const last=seriesAll().find(x=>x.id==='sB').last; document.querySelector('[data-serext="4"]').click(); document.querySelector('#serSave').click();
   const l=S.classes.filter(c=>c.seriesId==='sB').sort((a,b)=>a.date<b.date?-1:1); return {added:l.length-n0, lastNew:l[l.length-1], tplTime:last.time, tplDur:last.dur, tplMode:last.mode}; });
 ok(one.added===4 && one.lastNew.time===one.tplTime && one.lastNew.dur===one.tplDur && one.lastNew.att.B==='Scheduled','saving one series (+4 weeks) still adds 4 weekly classes like the others',one);
+// undo-skip must survive a merge with a device that still has the old skip
+{ const r=await p.evaluate(()=>{ S.students=[{id:'U',name:'U',cat:'Personal',mode:'Offline',level:'Fundamental',day:4,time:'17:00',dur:60,fee:500,currency:'INR',updatedAt:Date.now()}]; S.classes=[]; S.meta.weekSkip={}; S.meta.weekSkipOps={}; const wk=weekKeyOf(mondayOf(0));
+  S.meta.weekSkip[wk]=['U']; weekSkipMark(wk,'U',true); const old=JSON.parse(JSON.stringify(S));          // other device still has the skip
+  const before=Date.now(); S.meta.weekSkip[wk]=[]; weekSkipMark(wk,'U',false); S.meta.weekSkipOps[wk].U.t=before+5;
+  mergeData(old); const a=(S.meta.weekSkip[wk]||[]).includes('U');
+  const mine=JSON.parse(JSON.stringify(S)); mine.meta.weekSkipOps[wk].U={on:true,t:before+50}; mine.meta.weekSkip[wk]=['U'];   // a newer skip elsewhere wins
+  mergeData(mine); const b2=(S.meta.weekSkip[wk]||[]).includes('U'); return {a,b2}; });
+  ok(r.a===false && r.b2===true,'undo skip survives a merge with an older copy; a newer skip on the other device still wins',r); }
 ok(!errs.length,'no page errors',errs);
 await b.close(); console.log(bad?'SOME FAILED':'ALL PASSED'); process.exit(bad); })();

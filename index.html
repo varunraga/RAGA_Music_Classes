@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17o -->
+<!-- Build: 2027-01-17p -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -13906,6 +13906,9 @@ function studentScheduledDay(s, mondayS){
   const cl = S.classes.filter(c=>c.date>=mondayS && c.date<=sunS && c.studentIds.includes(s.id)).sort((a,b)=>a.date<b.date?-1:1)[0];
   return cl ? cl.date : null;
 }
+// Remembers WHEN each skip / undo-skip was made (week -> student -> {on, t}), so a sync can tell an undone skip
+// from a skip the other device simply hasn't heard about yet.
+function weekSkipMark(wk, id, on){ S.meta.weekSkipOps ||= {}; (S.meta.weekSkipOps[wk] ||= {})[id] = {on, t:Date.now()}; }
 function renderWeekCheck(){
   const panel=$('#weekCheckPanel'); if(!panel) return;
   const mon=mondayOf(0);
@@ -13945,10 +13948,12 @@ function renderWeekCheck(){
   $('#weekCheckList').querySelectorAll('[data-skipwk]').forEach(b=>b.addEventListener('click',()=>{
     S.meta.weekSkip[wk] ||= [];
     S.meta.weekSkip[wk].push(b.dataset.skipwk);
+    weekSkipMark(wk, b.dataset.skipwk, true);
     renderAll();
   }));
   $('#weekCheckList').querySelectorAll('[data-unskip]').forEach(b=>b.addEventListener('click',()=>{
     S.meta.weekSkip[wk] = (S.meta.weekSkip[wk]||[]).filter(id=>id!==b.dataset.unskip);
+    weekSkipMark(wk, b.dataset.unskip, false);
     renderAll();
   }));
 }
@@ -15454,7 +15459,14 @@ function mergeData(inc){
   // a sync conflict was resolved with "Merge": this device's meta stayed exactly as it was, and
   // whatever the other device had skipped never came across. Union-merge those meta dictionaries
   // instead of ignoring them, so a skip made on either device survives a merge on the other.
-  S.meta.weekSkip = mergeIdSetDict(S.meta.weekSkip, incMeta.weekSkip);
+  { const ops = {}, lo = S.meta.weekSkipOps||{}, io = incMeta.weekSkipOps||{};
+    new Set([...Object.keys(lo), ...Object.keys(io)]).forEach(wk=>{ ops[wk] = {}; new Set([...Object.keys(lo[wk]||{}), ...Object.keys(io[wk]||{})]).forEach(id=>{
+      const x=(lo[wk]||{})[id], y=(io[wk]||{})[id]; ops[wk][id] = !y || (x && x.t>=y.t) ? x : y; }); });
+    S.meta.weekSkip = mergeIdSetDict(S.meta.weekSkip, incMeta.weekSkip);
+    Object.keys(ops).forEach(wk=>Object.keys(ops[wk]).forEach(id=>{   // the newer of the two decisions wins
+      const o=ops[wk][id], arr=(S.meta.weekSkip[wk] ||= []), has=arr.includes(id);
+      if(o.on && !has) arr.push(id); else if(!o.on && has) S.meta.weekSkip[wk]=arr.filter(v=>v!==id); }));
+    S.meta.weekSkipOps = ops; }
   S.meta.breaks = mergeTimestampedDict(S.meta.breaks, incMeta.breaks, 'at');   // holidays & breaks (removed ones are kept as deleted so removals sync too)
   S.meta.tanpuraStudioLoops = mergeTimestampedDict(S.meta.tanpuraStudioLoops, incMeta.tanpuraStudioLoops, 'addedAt');
   // Google Calendar: every device must use the SAME "RAGA Classes" calendar, and the alarm/alert settings follow the newest edit.
@@ -28888,7 +28900,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17o';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17p';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
