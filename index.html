@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17t -->
+<!-- Build: 2027-01-17u -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -27468,7 +27468,7 @@ function talaCountClick(when){
 let talaCountInDue = true;
 function talaCountInRoll(){
   const beats = talaCurrentBeats(); if(!beats.length) return;
-  const beatSec = talaTempoMs()/1000, run = talaRunId, b0 = beats[0];
+  const beatSec = 1, run = talaRunId;   // always one second apart, whatever the tempo or tala
   for(let k=0;k<3;k++){
     const when = talaNextBeatTime + k*beatSec, n = 3-k;
     talaCountClick(when);
@@ -28943,7 +28943,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17t';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17u';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
