@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17m -->
+<!-- Build: 2027-01-17n -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -20422,6 +20422,7 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
   add('Studio sections','Tanpura','“tanpura”',['tanpura','tambura','thanpura'],P('tanpura'));
   add('Forms (opens blank — you tap Save)','Add student','“add student”',['add student','new student','create student','add new student'],GB('students','btnAddStudent'));
   add('Forms (opens blank — you tap Save)','Schedule class','“schedule class”',['schedule class','schedule','new class','add class','add new class','create class'],GB('calendar','btnSchedule'));
+  add('Forms (opens blank — you tap Save)','Record payment','“record payment”',['record payment','add payment','new payment','payment received'],()=>{ goEarnings('personal'); openPayNew(); });
   add('Forms (opens blank — you tap Save)','Add notation','“add notation”',['add notation','new notation','create notation','upload notation'],()=>{ goStudio('notation'); clickId('btnAddNotation'); });
   add('Forms (opens blank — you tap Save)','New recording','“new recording”',['new recording','record','start recording','add recording','record audio'],()=>{ goStudio('recordings'); clickId('btnNewRecording'); });
   add('Panels and pop-ups','Heads Up','“heads up”',['heads up','head up','headsup'],GB('dashboard','btnHeadsUp'));
@@ -20492,6 +20493,7 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
       go('students'); const inp = document.getElementById('studentSearch'); if(inp) setSearch(inp, m[1].trim());
       return {msg:hits.length+' students match — pick one from the list'};
     }
+    const act = spokenAction(o); if(act) return act;
     const c = matchCmd(t); if(!c) return null;
     const r = c.run();
     if(r && r.err) return {err:r.err};
@@ -20503,6 +20505,88 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
   let bubT = 0;
   function say(html, o){ o = o||{}; bub.innerHTML = html; bub.classList.add('on'); bub.classList.toggle('bad', !!o.bad); clearTimeout(bubT); if(!o.hold) bubT = setTimeout(()=>bub.classList.remove('on'), o.ms||3200); }
   bub.addEventListener('click', e=>{ if(e.target.closest('[data-vmhelp]')){ bub.classList.remove('on'); vhOpen(); } });
+
+
+  /* ---- spoken actions: only these three, and each one either asks first or opens a form you still have to save ---- */
+  const NUMW = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+  function wordsToNum(str){   // "two thousand four hundred", "2400", "2,400", "1.5 thousand"
+    const t = String(str||'').toLowerCase().replace(/,/g,'').replace(/[₹]|rupees?|rs\.?|only/g,' ').trim();
+    const d = t.match(/^(\d+(?:\.\d+)?)\s*(k|thousand|lakh|lakhs)?$/); if(d){ const n = parseFloat(d[1]); return Math.round(n*(d[2]==='k'||d[2]==='thousand'?1000:(d[2]?100000:1))); }
+    let total = 0, cur = 0, seen = false;
+    for(const w of t.split(/[\s-]+/).filter(x=>x&&x!=='and')){
+      if(w in NUMW){ cur += NUMW[w]; seen = true; }
+      else if(w==='hundred'){ cur = (cur||1)*100; seen = true; }
+      else if(w==='thousand'){ total += (cur||1)*1000; cur = 0; seen = true; }
+      else if(w==='lakh'||w==='lakhs'){ total += (cur||1)*100000; cur = 0; seen = true; }
+      else return null;
+    }
+    return seen ? total+cur : null;
+  }
+  function parseTime(str){   // "6 pm", "6:30 pm", "18:00", "six thirty pm" -> "18:00"
+    let t = String(str||'').toLowerCase().replace(/\./g,'').trim(), m = t.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+    if(!m){ const w = t.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b(?:\s+(thirty|fifteen|forty five|forty-five))?\s*(am|pm)?/); if(!w) return null; m = [0, String(NUMW[w[1]]), w[2]?String({thirty:30,fifteen:15,'forty five':45,'forty-five':45}[w[2]]):undefined, w[3]]; }
+    let h = +m[1], mi = +(m[2]||0); if(h>23||mi>59) return null;
+    if(m[3]==='pm' && h<12) h += 12; if(m[3]==='am' && h===12) h = 0;
+    if(!m[3] && h>=1 && h<=7) h += 12;                   // "class at 5" means the afternoon
+    return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');
+  }
+  function parseDay(str){
+    const t = String(str||'').toLowerCase(), base = new Date(TODAY+'T00:00:00'); const add = n=>{ const d = new Date(base); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+    if(/day after tomorrow/.test(t)) return add(2); if(/tomorrow/.test(t)) return add(1); if(/\btoday\b/.test(t)) return add(0);
+    const wd = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'].findIndex(d=>new RegExp('\\b'+d+'\\b').test(t));
+    if(wd>=0){ let n = (wd - base.getDay() + 7) % 7; if(n===0) n = 7; return add(n); }
+    return null;
+  }
+  let pendingAct = null;
+  function offerAction(title, lines, run){
+    pendingAct = run;
+    say('<div style="text-align:left"><b>'+esc(title)+'</b><div style="margin:4px 0 8px;font-size:.92em;opacity:.9">'+lines.map(esc).join('<br>')+'</div><button type="button" data-vmno style="margin-right:8px">Cancel</button><button type="button" data-vmyes><b>Yes</b></button></div>', {hold:1});
+    return {msg:null, held:true};
+  }
+  function spokenAction(o){
+    let m;
+    // A. "mark Ananya's class completed" / "Ananya's class is done"  -> asks first
+    m = o.match(/^(?:please\s+)?(?:mark\s+)?(.+?)(?:'s|s)?\s+(?:class|lesson|session)\s+(?:as\s+|is\s+|was\s+)?(?:completed?|done|finished)$/i) || o.match(/^(?:please\s+)?mark\s+(.+?)\s+(?:as\s+)?(?:completed?|done)$/i);
+    if(m){
+      const hits = findStudents(m[1].replace(/^(?:the|today'?s)\s+/i,'')); if(!hits.length) return null;
+      if(hits.length>1) return {err:hits.length+' students match — say the full name'};
+      if(!clearModals()) return {err:'Finish or close the open pop-up first'};
+      const st = hits[0], cl = S.classes.filter(c=>!c.deletedAt && c.kind!=='own-lesson' && c.date===TODAY && (c.studentIds||[]).includes(st.id) && c.att[st.id]==='Scheduled').sort((a,b)=>String(a.time).localeCompare(String(b.time)))[0];
+      if(!cl) return {err:'No class today for '+st.name+' is waiting to be marked'};
+      return offerAction('Mark as completed?', [st.name+' · today '+fmtTime12(cl.time)], ()=>{ quickStatus(cl.cid,'Completed'); return 'Marked completed'; });
+    }
+    // B. "record payment 2400 from Ananya" / "Ananya paid two thousand four hundred" -> opens the payment form filled in; you tap Save
+    m = o.match(/^(?:please\s+)?(?:record|add|enter|log)\s+(?:a\s+)?payment\s+(?:of\s+)?(.+?)\s+from\s+(.+)$/i) || o.match(/^(?:please\s+)?(.+?)\s+(?:has\s+)?paid\s+(?:me\s+)?(.+)$/i);
+    if(m){
+      let who = m[2], amt = m[1]; if(/\bpaid\b/i.test(o) && !/payment/i.test(o)){ who = m[1]; amt = m[2]; }
+      const n = wordsToNum(amt.replace(/\s+(?:rupees?|rs\.?)$/i,'')); const hits = findStudents(who);
+      if(!hits.length || !n) return null;
+      if(hits.length>1) return {err:hits.length+' students match — say the full name'};
+      if(!clearModals()) return {err:'Finish or close the open pop-up first'};
+      goEarnings('personal'); openPayNew();
+      const sel = document.getElementById('payStudent'); sel.value = hits[0].id; sel.dispatchEvent(new Event('change',{bubbles:true}));
+      const am = document.getElementById('payAmount'); am.value = n; am.dispatchEvent(new Event('input',{bubbles:true}));
+      return {msg:'Payment form filled — check it and tap Save'};
+    }
+    // C. "schedule class for Meera tomorrow at 6 pm" -> opens the class form filled in; you tap Save
+    m = o.match(/^(?:please\s+)?(?:schedule|add|book|create|set\s+up)\s+(?:a\s+|the\s+)?(?:new\s+)?(?:class|lesson|session)\s+(?:for|with)\s+(.+)$/i);
+    if(m){
+      let rest = m[1], tm = null, day = parseDay(rest);
+      const tmm = rest.match(/\b(?:at\s+)?(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\s+(?:thirty|fifteen|forty[ -]five))?\s*(?:a\.?m\.?|p\.?m\.?))\s*$/i);
+      if(tmm){ tm = parseTime(tmm[1]); rest = rest.slice(0, tmm.index); }
+      rest = rest.replace(/\b(?:on\s+)?(?:day after tomorrow|tomorrow|today|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/ig,' ').replace(/\bat\s*$/i,'').trim();
+      const hits = findStudents(rest); if(!hits.length) return null;
+      if(hits.length>1) return {err:hits.length+' students match — say the full name'};
+      if(!clearModals()) return {err:'Finish or close the open pop-up first'};
+      go('calendar'); openClassModal(null, day||undefined, hits[0].id, tm||undefined);
+      return {msg:'Class form filled — check it and tap Save'};
+    }
+    return null;
+  }
+  bub.addEventListener('click', e=>{
+    if(e.target.closest('[data-vmno]')){ pendingAct = null; bub.classList.remove('on'); return; }
+    if(e.target.closest('[data-vmyes]')){ const f = pendingAct; pendingAct = null; bub.classList.remove('on'); if(f){ let r = null; try{ r = f(); }catch(err){ dbgCatch('voiceAction', err); } if(r) say(esc(r), {ms:2600}); } }
+  });
 
   /* ---- listening ---- */
   let rec = null, cur = null;
@@ -20527,6 +20611,7 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
       }
     }
     if(!res) say('Didn’t catch “'+esc(alts[0])+'”<button type="button" data-vmhelp>What can I say?</button>', {bad:1, ms:7000});
+    else if(res.held) { /* a confirm card is showing */ }
     else if(res.err) say(esc(res.err), {bad:1, ms:4500});
     else say('“'+esc(alts[0])+'”<span class="vm-hint">'+esc(res.msg)+'</span>', {ms:2600});
   }
@@ -20573,6 +20658,9 @@ $('#libActLinkCls').addEventListener('click', ()=>{ if(libActiveKind()!=='record
       html += '<button type="button" class="vh-row" data-vhrun="'+i+'"><span class="vh-say">'+esc(c.say)+'</span><span class="vh-do">'+esc(c.label)+'</span></button>'; });
     html += '<div class="vh-grp">With a name or words</div>'
       + '<div class="vh-row" style="cursor:default"><span class="vh-say">“search Ananya”</span><span class="vh-do">types it in the search box you are on</span></div>'
+      + '<div class="vh-row" style="cursor:default"><span class="vh-say">“mark Ananya’s class completed”</span><span class="vh-do">asks first: tap Yes to mark it</span></div>'
+      + '<div class="vh-row" style="cursor:default"><span class="vh-say">“record payment 2400 from Ananya”, “Meera paid 1500”</span><span class="vh-do">opens the payment form filled in: you tap Save</span></div>'
+      + '<div class="vh-row" style="cursor:default"><span class="vh-say">“schedule class for Meera tomorrow at 6 pm”</span><span class="vh-do">opens the class form filled in: you tap Save</span></div>'
       + '<div class="vh-row" style="cursor:default"><span class="vh-say">“Ananya”, “Shankarabharanam”, “earnings tab”</span><span class="vh-do">any name or screen not in the list above: opens the screen, or searches everything</span></div>'
       + '<div class="vh-row" style="cursor:default"><span class="vh-say">“open student Ananya”</span><span class="vh-do">opens her profile</span></div>';
     document.getElementById('vhList').innerHTML = html; openModal('m-voice-help');
@@ -28798,7 +28886,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17m';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17n';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
