@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17q -->
+<!-- Build: 2027-01-17r -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -16827,7 +16827,8 @@ $('#driveStorageRefreshBtn').addEventListener('click', e=>{ e.preventDefault(); 
 // Belt-and-suspenders: scheduleSync() is a cheap no-op when nothing's pending, so polling this
 // periodically costs nothing in the common case, but quietly recovers from a one-off network
 // hiccup that isn't tied to a fresh edit or a browser online/offline transition.
-setInterval(()=>{ if(gToken && navigator.onLine!==false && !document.hidden) syncNow(true); else if(gToken && navigator.onLine!==false) scheduleSync(); }, 30000);
+var _pollTick=0;   // looks for changes from other devices every 10 s while the app is on screen (only a small file-list request unless something changed); the background housekeeping keeps its old 30 s rhythm
+setInterval(()=>{ _pollTick++; if(gToken && navigator.onLine!==false && !document.hidden) syncNow(true); else if(gToken && navigator.onLine!==false && _pollTick%3===0) scheduleSync(); }, 10000);
 
 /* ---------- day-rollover detection ----------
    TODAY/CURM are computed once at load. If this tab stays open past midnight,
@@ -28912,7 +28913,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17q';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17r';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
