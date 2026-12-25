@@ -1,13 +1,8 @@
-const CACHE_NAME = 'raga-v20261225r';
+const CACHE_NAME = 'raga-v20261225s';
 // the tala hand pictures (img/hand/): clap, finger, wave and palm frames
 const HAND_FRAMES = [];
 (function(){
   const pad = n => String(n).padStart(2,'0');
-  for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand3/h_'+pad(i)+'.webp');
-  ['little','ring','middle','index','thumb'].forEach(f=>{ for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand3/g_'+f+'_'+pad(i)+'.webp'); for(let i=0;i<3;i++) HAND_FRAMES.push('./img/hand3/s_'+f+'_'+pad(i)+'.webp'); });
-  for(let i=0;i<24;i++){ const v = [5,6,13,14,17,18,20,21,22].includes(i) ? '-v2' : ''; HAND_FRAMES.push('./img/hand3/wu_'+pad(i)+v+'.webp'); HAND_FRAMES.push('./img/hand3/wd_'+pad(i)+v+'.webp'); }
-  for(let i=0;i<8;i++) HAND_FRAMES.push('./img/hand3/pb_'+pad(i)+'.webp');
-  ['little','ring','middle','index','thumb'].forEach(f=>{ for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand3/m_'+f+'_'+pad(i)+'.png'); });   // finger shapes for the colour change on the tick
   // the illustrated hand (img/hand4/)
   for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand4/h_'+pad(i)+'.webp');
   ['little','ring','middle','index','thumb'].forEach(f=>{ for(let i=0;i<12;i++) HAND_FRAMES.push('./img/hand4/g_'+f+'_'+pad(i)+'.webp'); for(let i=0;i<3;i++) HAND_FRAMES.push('./img/hand4/s_'+f+'_'+pad(i)+'.webp'); });
