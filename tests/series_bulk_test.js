@@ -68,6 +68,31 @@ await p.click('#sbSave'); await p.waitForTimeout(300);
 const pr=await p.evaluate(r=>({inR:S.classes.filter(c=>c.kind==='teaching'&&c.date>=r.from&&c.date<=r.to&&['A','B'].includes(c.studentIds[0])).map(c=>c.att[c.studentIds[0]]), out:S.classes.filter(c=>c.kind==='teaching'&&(c.date<r.from||c.date>r.to)&&['A','B'].includes(c.studentIds[0])&&c.date>=TODAY).map(c=>c.att[c.studentIds[0]]), own:S.classes.find(c=>c.cid==='own2').ownStatus, br:Object.keys(S.meta.breaks).length}),rng);
 ok(pr.inR.length>0&&pr.inR.every(x=>x==='Cancelled by Teacher'),'pause: scheduled classes in the range are Cancelled by me',pr.inR);
 ok(pr.out.every(x=>x==='Scheduled'),'classes outside the range are untouched',pr.out); ok(pr.own==='Scheduled','your own lesson is untouched'); ok(pr.br===brkBefore,'no Holidays & breaks entry is made');
+// fill the gaps (weeks skipped for a break that was removed)
+d=await setup(); await p.evaluate(()=>{ S.meta.breaks={}; const tue=addDaysS(mondayOf(0),1);
+  // series sA currently has +7 and +14; remove +14 and add +21, +28 so the week at +14 is a gap; also a week at +35 moved to another weekday (not a gap) and a missing week still on a break
+  S.classes=S.classes.filter(c=>!(c.seriesId==='sA'&&c.date===addDaysS(tue,14)));
+  const mk=(date)=>({cid:'g'+date,seriesId:'sA',kind:'teaching',studentIds:['A'],date,time:'17:00',dur:60,mode:'Offline',att:{A:'Scheduled'},updatedAt:Date.now()});
+  S.classes.push(mk(addDaysS(tue,21)), mk(addDaysS(tue,28)), mk(addDaysS(tue,43)) /* week +42 moved from Tue(+42) to Mon(+43)... */, mk(addDaysS(tue,49)));
+  // week +35 missing and on a break
+  S.meta.breaks={b9:{name:'Hol',from:addDaysS(tue,35),to:addDaysS(tue,35),at:Date.now()}}; });
+const g=await p.evaluate(()=>{ const sr=seriesAll().find(x=>x.id==='sA'); const g=serGaps(sr); const tue=addDaysS(mondayOf(0),1); return {dates:g.dates, stillBreak:g.stillBreak, expect:addDaysS(tue,14)}; });
+ok(g.dates.length===1&&g.dates[0]===g.expect,'gap finder: the missing week is found; the week moved within itself is not a gap',g);
+ok(g.stillBreak===1,'a missing week that is still on a break is left out and counted',g);
+await p.evaluate(()=>{ document.querySelector('#btnSeriesMgr').click(); }); await p.waitForTimeout(300);
+ok(/1 week missing/.test(await p.evaluate(()=>$('#serList').innerText)),'the list says how many weeks are missing');
+await p.evaluate(()=>{ serSel.clear(); renderSeriesList(); document.querySelector('[data-serchk="sA"]').click(); }); await p.waitForTimeout(150);
+await p.click('#serBulkGaps'); await p.waitForTimeout(250);
+ok(/1 new class/.test(await p.evaluate(()=>$('#sbPreview').innerText)),'fill the gaps: the preview shows 1 class',await p.evaluate(()=>$('#sbPreview').innerText));
+const n0=await p.evaluate(()=>S.classes.length); await p.click('#sbSave'); await p.waitForTimeout(250);
+const after=await p.evaluate(e=>({n:S.classes.length, has:S.classes.some(c=>c.seriesId==='sA'&&c.date===e&&c.att.A==='Scheduled'), gaps:serGaps(seriesAll().find(x=>x.id==='sA')).dates.length}),g.expect);
+ok(after.n===n0+1&&after.has&&after.gaps===0,'the gap is filled with a Scheduled class and no gap is left',[n0,after]);
+// removing a break tells you about the gaps
+await p.evaluate(()=>{ S.classes=S.classes.filter(c=>!(c.seriesId==='sA'&&c.date===addDaysS(addDaysS(mondayOf(0),1),14))); });
+await p.evaluate(()=>{ const tue=addDaysS(mondayOf(0),1); S.meta.breaks={b7:{name:'Diwali',from:addDaysS(tue,14),to:addDaysS(tue,14),at:Date.now()}}; closeModal('m-series'); openBreaks(); }); await p.waitForTimeout(250);
+await p.evaluate(()=>document.querySelector('[data-brkdel="b7"]').click()); await p.waitForTimeout(250);
+ok(/Fill the gaps/.test(await p.evaluate(()=>$('#toast').innerText)),'removing a break tells you the skipped weeks can be added back',await p.evaluate(()=>$('#toast').innerText));
+await p.evaluate(()=>closeModal('m-breaks'));
 // a single series saved the usual way still works (+4 weeks, no breaks)
 d=await setup(); await p.evaluate(()=>{ S.meta.breaks={}; document.querySelector('#btnSeriesMgr').click(); }); await p.waitForTimeout(300);
 const one=await p.evaluate(()=>{ serOpenEdit('sB'); const n0=S.classes.filter(c=>c.seriesId==='sB').length; const last=seriesAll().find(x=>x.id==='sB').last; document.querySelector('[data-serext="4"]').click(); document.querySelector('#serSave').click();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17k -->
+<!-- Build: 2027-01-17l -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -5904,6 +5904,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         <span class="tiny" id="serSelCount" style="color:var(--muted)"></span>
         <span style="flex:1"></span>
         <button type="button" class="btn tiny gold" id="serBulkExtend" disabled>Add classes&hellip;</button>
+        <button type="button" class="btn tiny" id="serBulkGaps" disabled>Fill the gaps&hellip;</button>
         <button type="button" class="btn tiny" id="serBulkPause" disabled>Pause a date range&hellip;</button>
       </div>
       <div id="serList"></div>
@@ -9601,8 +9602,20 @@ function renderSeriesBadge(){
 let serEditId = null, serSel = new Set(), serShown = [];
 function serSelSync(){
   const n=serSel.size; $('#serSelCount').textContent = n ? n+' selected' : '';
-  $('#serBulkExtend').disabled = $('#serBulkPause').disabled = !n;
+  $('#serBulkExtend').disabled = $('#serBulkPause').disabled = $('#serBulkGaps').disabled = !n;
   const all=$('#serSelAll'); if(all){ all.checked = !!serShown.length && serShown.every(id=>serSel.has(id)); }
+}
+// weeks inside a repeating class that have no class (for example skipped because of a break that was later removed): from today onward, same weekday, not on a break now
+function serGaps(sr){
+  const tpl=sr.last, first=sr.up[0], out={dates:[], stillBreak:0}; if(!first) return out;
+  const weeks=new Set(sr.list.map(c=>mondayOfDate(c.date))), dow=parseD(tpl.date).getDay();
+  let d=first.date; for(let i=0;i<7 && parseD(d).getDay()!==dow;i++) d=addDaysS(d,1);
+  for(; d<=tpl.date; d=addDaysS(d,7)){
+    if(d<TODAY || weeks.has(mondayOfDate(d))) continue;
+    if(breakOn(d)){ out.stillBreak++; continue; }
+    out.dates.push(d);
+  }
+  return out;
 }
 function renderSeriesList(){
   const el=$('#serList'); if(!el) return;
@@ -9617,7 +9630,7 @@ function renderSeriesList(){
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><input type="checkbox" class="serchk" data-serchk="'+sr.id+'" aria-label="Select this series"'+(serSel.has(sr.id)?' checked':'')+'><div style="flex:1 1 200px;min-width:0">'+
       '<b>'+esc(fullNamesOf(r))+'</b> <span class="badge hold" style="margin-left:4px">'+typeLabelOf(r)+'</span>'+
       '<div class="tiny" style="color:var(--muted)">Every '+dowName(r.date)+' &middot; '+timingsOf(r)+' &middot; '+r.dur+' min &middot; '+esc(r.mode||'')+'</div>'+
-      '<div class="tiny" style="color:var(--muted)">'+(active ? sr.up.length+' upcoming' : 'Ended')+' &middot; '+sr.past+' past &middot; '+fmtDMY(sr.first.date)+' \u2192 '+fmtDMY(sr.last.date)+'</div></div>'+
+      '<div class="tiny" style="color:var(--muted)">'+(active ? sr.up.length+' upcoming' : 'Ended')+' &middot; '+sr.past+' past &middot; '+fmtDMY(sr.first.date)+' \u2192 '+fmtDMY(sr.last.date)+'</div>'+(()=>{ const g=serGaps(sr); return g.dates.length ? '<div class="tiny" style="color:var(--red-txt)">'+g.dates.length+' week'+(g.dates.length===1?'':'s')+' missing in between (no class)</div>' : ''; })()+'</div>'+
       '<button type="button" class="btn tiny '+(active?'gold':'')+'" data-seredit="'+sr.id+'">'+(active?'Edit':'Extend')+'</button></div></div>';
   }).join('');
   serShown = all.map(sr=>sr.id); serSelSync();
@@ -9752,11 +9765,11 @@ function sbMonths(){ const o=[], t=parseD(TODAY); for(let i=0;i<13;i++){ const d
 function sbOpen(action){
   sbAction = action;
   const n=serSel.size; if(!n) return;
-  $('#sbHead').innerHTML='<b>'+(action==='extend'?'Add classes':'Pause a date range')+'</b> &middot; '+n+' repeating class'+(n===1?'':'es')+' selected';
+  $('#sbHead').innerHTML='<b>'+({extend:'Add classes',pause:'Pause a date range',gaps:'Fill the gaps'}[action])+'</b> &middot; '+n+' repeating class'+(n===1?'':'es')+' selected'+(action==='gaps'?'<div class="tiny" style="color:var(--muted);margin-top:4px">Adds the weekly classes that are missing between today and the end of each series (for example weeks skipped for a break you have since removed). Weeks still on a break are left out.</div>':'');
   $('#sbExtend').style.display = action==='extend' ? '' : 'none'; $('#sbPause').style.display = action==='pause' ? '' : 'none';
   $('#sbMonth').innerHTML = sbMonths().map(m=>'<option value="'+m.v+'">'+m.label+'</option>').join('');
   $('#sbUntil').value = addDaysS(TODAY, 28); $('#sbFrom').value = TODAY; $('#sbTo').value = TODAY;
-  $('#sbSave').textContent = action==='extend' ? 'Add classes' : 'Cancel these classes';
+  $('#sbSave').textContent = {extend:'Add classes',pause:'Cancel these classes',gaps:'Fill the gaps'}[action];
   $('#serListView').style.display='none'; $('#serSub').style.display='none'; $('#serBulkView').style.display='';
   sbFields(); sbPreview();
 }
@@ -9769,6 +9782,10 @@ function sbPlan(){
     const from=$('#sbFrom').value, to=$('#sbTo').value||from;
     const items = sel.map(sr=>({sr, cls: sr.list.filter(c=>c.kind!=='own-lesson' && c.date>=from && c.date<=to && c.studentIds.some(id=>c.att[id]==='Scheduled'))})).filter(x=>x.cls.length);
     return {pause:true, from, to, items, bad: !from ? 'Pick the first day' : (to<from ? '"To" must be on or after "From"' : ''), total: items.reduce((n,x)=>n+x.cls.length,0)};
+  }
+  if(sbAction==='gaps'){
+    const items=sel.map(sr=>{ const g=serGaps(sr), tpl=sr.last, clashes=[]; g.dates.forEach(x=>{ const w=overlapWarning(x,tpl.time,tpl.dur,null); if(w) clashes.push(fmtD(x)+' \u2014 '+w); }); return {sr, tpl, dates:g.dates, skipped:g.stillBreak, clashes}; });
+    return {pause:false, gaps:true, items, bad:'', total:items.reduce((n,x)=>n+x.dates.length,0)};
   }
   const mode=$('#sbMode').value, skipBr=$('#sbSkip').checked; let until='', want=0, bad='';
   if(mode==='until'){ until=$('#sbUntil').value; if(!until) bad='Pick an end date'; else if(until<TODAY) bad='Pick a date from today onward'; }
@@ -9794,7 +9811,7 @@ function sbPreview(){
     h = p.items.length ? p.items.map(x=>'<div><b>'+esc(fullNamesOf(x.sr.rep))+'</b> &middot; '+x.cls.length+' class'+(x.cls.length===1?'':'es')+': '+x.cls.slice(0,6).map(c=>fmtD(c.date)).join(', ')+(x.cls.length>6?' &hellip;':'')+'</div>').join('')+'<div style="margin-top:6px"><b>'+p.total+'</b> class'+(p.total===1?'':'es')+' will be marked Cancelled by me.</div>'
       : '<div style="color:var(--muted)">No classes of the selected series are still Scheduled in that range.</div>';
   } else {
-    h = p.items.map(x=>'<div><b>'+esc(fullNamesOf(x.sr.rep))+'</b> &middot; '+(x.dates.length ? '+'+x.dates.length+' class'+(x.dates.length===1?'':'es')+': '+fmtD(x.dates[0])+(x.dates.length>1?' \u2192 '+fmtD(x.dates[x.dates.length-1]):'') : 'nothing to add')+(x.skipped?' &middot; skips '+x.skipped+' break day'+(x.skipped===1?'':'s'):'')+'</div>').join('');
+    h = p.items.map(x=>'<div><b>'+esc(fullNamesOf(x.sr.rep))+'</b> &middot; '+(x.dates.length ? '+'+x.dates.length+' class'+(x.dates.length===1?'':'es')+': '+(p.gaps ? x.dates.slice(0,6).map(fmtD).join(', ')+(x.dates.length>6?' &hellip;':'') : fmtD(x.dates[0])+(x.dates.length>1?' \u2192 '+fmtD(x.dates[x.dates.length-1]):'')) : (p.gaps?'no gaps':'nothing to add'))+(x.skipped?' &middot; skips '+x.skipped+' break day'+(x.skipped===1?'':'s'):'')+'</div>').join('');
     h += '<div style="margin-top:6px"><b>'+p.total+'</b> new class'+(p.total===1?'':'es')+' in total.</div>';
     const cl=p.items.reduce((a,x)=>a.concat(x.clashes),[]); if(cl.length) h+='<div style="color:var(--red-txt)">&#9888; Time clash: '+esc(cl.slice(0,3).join('; '))+(cl.length>3?' &hellip;+'+(cl.length-3)+' more':'')+'</div>';
   }
@@ -9802,11 +9819,12 @@ function sbPreview(){
 }
 $('#serBulkExtend').addEventListener('click',()=>sbOpen('extend'));
 $('#serBulkPause').addEventListener('click',()=>sbOpen('pause'));
+$('#serBulkGaps').addEventListener('click',()=>sbOpen('gaps'));
 $('#sbBack').addEventListener('click',serBackToList);
 ['sbMode','sbN','sbUntil','sbMonth','sbSkip','sbFrom','sbTo'].forEach(id=>{ $('#'+id).addEventListener('input',()=>{ sbFields(); sbPreview(); }); $('#'+id).addEventListener('change',()=>{ sbFields(); sbPreview(); }); });
 $('#sbSave').addEventListener('click',()=>{
   const p=sbPlan(); if(p.bad){ toast(p.bad); return; }
-  if(!p.total){ toast(p.pause ? 'Nothing to cancel in that range' : 'Nothing to add'); return; }
+  if(!p.total){ toast(p.pause ? 'Nothing to cancel in that range' : (p.gaps ? 'No gaps to fill' : 'Nothing to add')); return; }
   const now=Date.now();
   if(p.pause){
     if(!confirm('Mark '+p.total+' class'+(p.total===1?'':'es')+' as "Cancelled by me"?\n\n'+p.items.slice(0,8).map(x=>fullNamesOf(x.sr.rep)+' \u00b7 '+x.cls.length).join('\n')+(p.items.length>8?'\n\u2026':''))) return;
@@ -9817,7 +9835,7 @@ $('#sbSave').addEventListener('click',()=>{
   const cl=p.items.reduce((a,x)=>a.concat(x.clashes),[]);
   if(cl.length && !confirm('Time clash detected:\n\n'+cl.slice(0,4).join('\n')+(cl.length>4?'\n\u2026and '+(cl.length-4)+' more':'')+'\n\nAdd anyway?')) return;
   p.items.forEach(x=>{ if(x.dates.length) serMakeClasses(x.sr, x.dates, x.tpl.time, x.tpl.dur, x.tpl.mode||'Offline', x.tpl.link||'', now); });
-  serSel.clear(); renderAll(); serBackToList(); toast('Added '+p.total+' class'+(p.total===1?'':'es')+' to '+p.items.filter(x=>x.dates.length).length+' repeating class'+(p.items.filter(x=>x.dates.length).length===1?'':'es'));
+  serSel.clear(); renderAll(); serBackToList(); toast((p.gaps?'Filled the gaps: ':'Added ')+p.total+' class'+(p.total===1?'':'es')+' to '+p.items.filter(x=>x.dates.length).length+' repeating class'+(p.items.filter(x=>x.dates.length).length===1?'':'es'));
 });
 $('#btnSeriesMgr').addEventListener('click',()=>{ serSel.clear(); $('#serSearch').value=''; serBackToList(); openModal('m-series'); });
 
@@ -13862,7 +13880,7 @@ $('#brkSave').addEventListener('click',()=>{
 $('#brkList').addEventListener('click',e=>{
   const ed=e.target.closest('[data-brkedit]'), del=e.target.closest('[data-brkdel]'), cc=e.target.closest('[data-brkcancel]');
   if(ed){ const b=S.meta.breaks[ed.dataset.brkedit]; brkEditing=ed.dataset.brkedit; $('#brkName').value=b.name||''; $('#brkFrom').value=b.from; $('#brkTo').value=b.to; $('#brkSave').textContent='Save changes'; $('#brkCancelEdit').style.display=''; $('#brkName').focus(); return; }
-  if(del){ const b=S.meta.breaks[del.dataset.brkdel]; if(!confirm('Remove "'+(b.name||'Break')+'"? Classes are not changed.')) return; S.meta.breaks[del.dataset.brkdel]={deleted:true, at:Date.now()}; renderAll(); renderBreaks(); toast('Break removed'); return; }
+  if(del){ const b=S.meta.breaks[del.dataset.brkdel]; if(!confirm('Remove "'+(b.name||'Break')+'"? Classes are not changed.')) return; S.meta.breaks[del.dataset.brkdel]={deleted:true, at:Date.now()}; renderAll(); renderBreaks(); const gp=seriesAll().reduce((n,sr)=>n+serGaps(sr).dates.length,0); toast(gp ? 'Break removed \u2014 '+gp+' weekly class'+(gp===1?'':'es')+' were skipped for it. Repeating classes \u203a Fill the gaps adds them back' : 'Break removed'); return; }
   if(cc){
     const b=Object.assign({id:cc.dataset.brkcancel},S.meta.breaks[cc.dataset.brkcancel]), cls=breakClasses(b);
     if(!cls.length) return;
@@ -28696,7 +28714,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17k';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17l';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
