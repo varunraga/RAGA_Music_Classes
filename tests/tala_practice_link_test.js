@@ -26,19 +26,21 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  await p.evaluate(()=>{ window.__wa=[]; waSendToStudent=function(st,text){ window.__wa.push({n:st.name,text}); return true; }; });
  await p.click('[data-smtl="wa|STUT1"]'); await p.click('[data-smtl="wa|STUT2"]');
  const wa=await p.evaluate(()=>window.__wa);
- const dec=u=>{ const h=u.split('#tala=')[1]; return JSON.parse(Buffer.from(h.replace(/-/g,'+').replace(/_/g,'/'),'base64').toString('utf8')); };
- const u1=wa[0].text.match(/https:\S+/)[0], u2=wa[1].text.match(/https:\S+/)[0], d1=dec(u1), d2=dec(u2);
- ok(u1.startsWith('https://varunraga.github.io/tala-practice/tala.html#tala='),'link goes to the tala practice page');
- ok(d1.b===90 && d1.n==='My Adi Test' && d1.p===1 && d1.sa==='D' && d1.u==='ma' && d1.s==='manjira' && d1.a.length===2,'Anaya: tempo, tala, tanpura Sa D Ma, sound',d1);
- ok(d2.b===90 && d2.p===0 && d2.sa===undefined,'Ravi has no scale: tanpura off',d2);
+ const u1=wa[0].text.match(/https:\S+/)[0], u2=wa[1].text.match(/https:\S+/)[0];
+ const f1=u1.split('#')[1].split(','), f2=u2.split('#')[1].split(',');
+ ok(u1.startsWith('https://varunraga.github.io/tala-practice/tala.html#x,'),'saved tala: link goes to the general tala page, short code',u1);
+ ok(f1[1]==='90' && f1[2]==='D' && f1[3]==='ma' && f1[4]==='m' && decodeURIComponent(f1[5].replace(/\+/g,' '))==='My Adi Test' && f1[8].length===6,'Anaya: tempo, Sa D Ma, sound, name, 2 angas',f1);
+ ok(f2[1]==='90' && f2[2]==='' && f2[3]==='','Ravi has no scale: tanpura off',f2);
+ ok(u1.length<110,'link is short ('+u1.length+' characters)');
  ok(/90 BPM/.test(wa[0].text) && /Sa D \(Ma\)/.test(wa[0].text) && !/tanpura in Sa/.test(wa[1].text),'message text',wa[0].text);
+ ok(/\.\n\nOpen this link to practise:\n\nhttps:/.test(wa[0].text),'blank line between the three parts',wa[0].text);
  // tempo clamp
  await p.fill('#smTlBpm','900'); await p.dispatchEvent('#smTlBpm','change'); ok(await p.inputValue('#smTlBpm')==='400','tempo is limited to 400');
  // ready-made preset
  await p.selectOption('#smTlSel','p:adi1'); await p.fill('#smTlBpm','80'); await p.dispatchEvent('#smTlBpm','change');
  await p.evaluate(()=>{ window.__wa=[]; }); await p.click('[data-smtl="wa|STUT1"]');
- const d3=dec((await p.evaluate(()=>window.__wa))[0].text.match(/https:\S+/)[0]);
- ok(d3.t==='suladi' && d3.a.length===3 && d3.b===80,'ready-made Adi',d3);
+ const u3=(await p.evaluate(()=>window.__wa))[0].text.match(/https:\S+/)[0];
+ ok(u3==='https://varunraga.github.io/tala-practice/adi.html#80,D,ma','ready-made Adi: its own page, short link',u3);
  // the real tala page opens this link
  const q=await ctx.newPage(); const qe=[]; q.on('pageerror',e=>qe.push(String(e)));
  await q.goto('http://localhost:'+tport+'/tala.html#'+u1.split('#')[1]); await q.waitForTimeout(1500);

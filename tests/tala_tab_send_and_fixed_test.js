@@ -1,6 +1,6 @@
 // Tala tab: the 7 fixed Alankara talas, and "Send practice link" for the tala on screen. node tests/tala_tab_send_and_fixed_test.js <port>
 const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(c||x===undefined?'':' '+JSON.stringify(x))); if(!c) bad=1;};
-const dec=u=>JSON.parse(Buffer.from(u.split('#tala=')[1].replace(/-/g,'+').replace(/_/g,'/'),'base64').toString('utf8'));
+
 (async()=>{ const port=process.argv[2];
  const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:390,height:900},deviceScaleFactor:2})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e)));
  await p.goto('http://localhost:'+port+'/index.html'); await p.waitForTimeout(2500); await p.evaluate(()=>[...modalStack].forEach(m=>closeModal(m)));
@@ -28,16 +28,17 @@ const dec=u=>JSON.parse(Buffer.from(u.split('#tala=')[1].replace(/-/g,'+').repla
  await p.evaluate(()=>{ window.__t=null; navigator.clipboard.writeText=t=>{window.__t=t; return Promise.resolve();}; });
  await p.fill('#tsBpm','90'); await p.dispatchEvent('#tsBpm','change');
  await p.click('[data-tsend="copy|T1"]'); await p.waitForTimeout(200);
- const txt=await p.evaluate(()=>window.__t); const d=dec(txt.match(/https:\S+/)[0]);
- ok(d.n==='Jhampa' && d.j==='mishra' && d.a.map(x=>x[0]).join()==='laghu,anudhruta,dhruta' && d.b===90 && d.p===1 && d.sa==='D' && d.u==='ma' && d.s==='classic','link: Jhampa Mishra, 90 BPM, Sa D Ma',d);
+ const txt=await p.evaluate(()=>window.__t), u=txt.match(/https:\S+/)[0];
+ ok(u==='https://varunraga.github.io/tala-practice/jhampa-mishra.html#90,D,ma','link: Jhampa Mishra has its own page, 90 BPM, Sa D Ma',u);
+ ok(/\n\nOpen this link to practise:\n\nhttps/.test(txt),'blank lines in the message');
  await p.screenshot({path:'/tmp/tt_sheet.png'});
  await p.click('[data-close="m-tala-send"]');
  // unsaved custom tala
  await p.evaluate(()=>{ talaApplyPresetState({type:'suladi',chapuPreset:'',jaati:'chatushra',kalai:1,nadai:'normal',dwiNadai:false,mukhi:'off',angas:[{type:'dhruta',kalai:1,nadai:'normal'},{type:'dhruta',kalai:1,nadai:'normal'},{type:'laghu',kalai:1,nadai:'normal'}]}); talaSetTickSound('manjira'); });
  await p.click('#talaSendLink'); await p.waitForTimeout(300);
  await p.click('[data-tsend="copy|T2"]'); await p.waitForTimeout(200);
- const d2=dec((await p.evaluate(()=>window.__t)).match(/https:\S+/)[0]);
- ok(d2.a.length===3 && d2.s==='manjira' && d2.p===0 && !('sa' in d2),'unsaved custom tala sends, Manjira, tanpura off for Ravi',d2);
+ const u2=(await p.evaluate(()=>window.__t)).match(/https:\S+/)[0], f2=u2.split('#')[1].split(',');
+ ok(u2.startsWith('https://varunraga.github.io/tala-practice/tala.html#x,') && f2[8].length===9 && f2[4]==='m' && f2[2]==='' ,'unsaved custom tala sends, Manjira, tanpura off for Ravi',u2);
  await p.click('[data-close="m-tala-send"]');
  // empty pattern
  await p.evaluate(()=>{ talaAngas=[]; renderTalaSequence(); }); await p.click('#talaSendLink'); await p.waitForTimeout(200);

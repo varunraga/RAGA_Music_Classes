@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18b -->
+<!-- Build: 2027-01-18c -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -21962,7 +21962,9 @@ $('#smBody').addEventListener('change', e=>{
 
 /* ---- Tala practice link: a ready-made or saved tala + a tempo. The tanpura follows each student's saved scale. ---- */
 var smTlKey = '', smTlBpm = 80;
-const SM_TL_BASE = 'https://varunraga.github.io/tala-practice/tala.html';
+const SM_TL_BASE = 'https://varunraga.github.io/tala-practice/';
+// every ready-made tala has its own page on the practice site (its own preview title and picture); the link only adds tempo, Sa, Pa/Ma and the click
+const SM_TL_SLUG = {'p:adi1': 'adi', 'p:adi2': 'adi-2-kalai', 'p:rupakam': 'rupakam', 'p:rupakam2': 'rupakam-2-kalai', 'p:adiTishra': 'adi-tishra-nadai', 'p:khandaChapu': 'khanda-chapu', 'p:mishraChapu': 'mishra-chapu', 'p:vilomaChapu': 'viloma-chapu', 'p:ataKhanda': 'ata-khanda-2-kalai', 'f:fx:dhruva': 'dhruva', 'f:fx:matya': 'matya', 'f:fx:rupaka': 'rupaka', 'f:fx:jhampa': 'jhampa-mishra', 'f:fx:triputa': 'triputa-tisra', 'f:fx:ata': 'ata-khanda', 'f:fx:eka': 'eka', 'o:jhampa': 'jhampa-chatushra', 'o:triputa': 'triputa-chatushra', 'o:ata': 'ata-chatushra'};
 function smTlOptions(){
   const out = [];
   Object.keys(TALA_PRESETS).forEach(k=>out.push({key:'p:'+k, group:'Ready-made talas', label:TALA_PRESETS[k].label, p:TALA_PRESETS[k].p}));
@@ -21973,15 +21975,25 @@ function smTlOptions(){
   return out;
 }
 function smTlStudents(){ return smClass ? (smOnlySid ? [smOnlySid] : (smClass.studentIds||[])).map(sById).filter(Boolean) : []; }
+const SM_TL_J = {tishra:'t', chatushra:'c', khanda:'k', mishra:'m', sankeerna:'s'}, SM_TL_N = {normal:'n', tishra:'t', khanda:'k', mishra:'m', sankeerna:'s'},
+  SM_TL_M = {off:'o', trimukhi:'t', panchamukhi:'p', saptamukhi:'s'}, SM_TL_A = {laghu:'l', dhruta:'d', anudhruta:'u'}, SM_TL_C = {khanda:'k', mishra:'m', viloma:'v'};
+// Ready-made tala: .../adi.html#80,Cs,pa,m   (tempo, Sa with s for a sharp, Pa or Ma, m = manjira click; left out when not needed)
+// Any other tala: .../tala.html#x,80,Cs,pa,c,Name,type,flags,angas   (the whole pattern in a short code)
 function smTlLink(o, bpm, sh){
-  const p = o.p, d = {v:1, n:o.label, t:p.type==='chapu'?'chapu':'suladi', c:p.chapuPreset||'', j:p.jaati||'chatushra', k:p.kalai===2?2:1, d:p.nadai||'normal', w:p.dwiNadai?1:0, m:p.mukhi||'off',
-    a:(p.angas||[]).map(a=>[typeof a==='string'?a:a.type, a.kalai===2?2:1, a.nadai||'normal']), b:bpm, s:o.tick==='manjira'?'manjira':'classic', p:sh?1:0};
-  if(sh){ d.sa = sh.pitch; d.u = sh.tuning==='ma' ? 'ma' : 'pa'; }
-  let bin = ''; new TextEncoder().encode(JSON.stringify(d)).forEach(b=>{ bin += String.fromCharCode(b); });
-  return SM_TL_BASE+'#tala='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const sa = sh && sh.pitch ? String(sh.pitch).replace('#','s') : '', tu = sa ? (sh.tuning==='ma' ? 'ma' : 'pa') : '', man = o.tick==='manjira';
+  const slug = SM_TL_SLUG[o.preset || o.key];
+  if(slug){
+    const f = [bpm, sa, tu, man ? 'm' : '']; while(f.length>1 && f[f.length-1]==='') f.pop();
+    return SM_TL_BASE+slug+'.html#'+f.join(',');
+  }
+  const p = o.p, nm = encodeURIComponent(o.label).replace(/%20/g,'+');
+  const ty = p.type==='chapu' ? (SM_TL_C[p.chapuPreset]||'k') : 's';
+  const fl = (SM_TL_J[p.jaati]||'c')+(p.kalai===2?'2':'1')+(SM_TL_N[p.nadai]||'n')+(p.dwiNadai?'1':'0')+(SM_TL_M[p.mukhi]||'o');
+  const an = p.type==='chapu' ? '' : (p.angas||[]).map(a=>(SM_TL_A[typeof a==='string'?a:a.type]||'l')+(a.kalai===2?'2':'1')+(SM_TL_N[a.nadai]||'n')).join('');
+  return SM_TL_BASE+'tala.html#'+['x', bpm, sa, tu, man?'m':'c', nm, ty, fl, an].join(',');
 }
 function smTlText(o, bpm, sh, url){
-  return 'Tala practice: '+o.label+' at '+bpm+' BPM'+(sh ? ', with the tanpura in Sa '+sh.pitch+' ('+(sh.tuning==='ma'?'Ma':'Pa')+')' : '')+'.\nOpen this link to practise:\n'+url;
+  return 'Tala practice: '+o.label+' at '+bpm+' BPM'+(sh ? ', with the tanpura in Sa '+sh.pitch+' ('+(sh.tuning==='ma'?'Ma':'Pa')+')' : '')+'.\n\nOpen this link to practise:\n\n'+url;
 }
 function smTlBpmNow(){ const v = Math.round(+($('#smTlBpm')||{}).value); return isFinite(v) && v>0 ? Math.max(30, Math.min(400, v)) : 80; }
 function smTlRows(){
@@ -22026,7 +22038,10 @@ function talaScreenOption(){
   const fx = TALA_FIXED.find(f=>f.id===talaLoadedId), sv = (S.talaPatterns||[]).find(x=>x.id===talaLoadedId && !x.deletedAt);
   const same = x=>x && talaPatternFp(x)===talaPatternFp(cur) && (x.type||'suladi')===cur.type && (cur.type!=='chapu' || x.chapuPreset===cur.chapuPreset);
   const label = (same(fx) && fx.name) || (same(sv) && sv.name) || talaNameForState(cur) || 'Tala';
-  return {label, p:cur, tick:talaTickSound==='manjira' ? 'manjira' : 'classic', mrid:talaTickSound==='mridangam'};
+  let preset = '';
+  if(same(fx)) preset = 'f:'+fx.id;
+  else if(!same(sv)){ const m = smTlOptions().find(x=>SM_TL_SLUG[x.key] && !x.key.startsWith('f:') && talaPatternFp(x.p)===talaPatternFp(cur) && (x.p.type||'suladi')===cur.type && (cur.type!=='chapu' || x.p.chapuPreset===cur.chapuPreset)); if(m) preset = m.key; }
+  return {label, preset, p:cur, tick:talaTickSound==='manjira' ? 'manjira' : 'classic', mrid:talaTickSound==='mridangam'};
 }
 function tsRows(){
   const box = $('#tsRows'); if(!box || !tsOpt) return;
@@ -28620,7 +28635,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18b';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18c';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
