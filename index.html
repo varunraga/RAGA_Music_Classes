@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17x -->
+<!-- Build: 2027-01-17z -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1547,6 +1547,11 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .tala-saved-head{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
   .tala-saved-head input{flex:1 1 180px;min-width:0;font:inherit;font-size:.85rem;letter-spacing:0;text-transform:none;font-weight:400;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
   .tala-saved-row .tala-saved-tip{grid-column:1/-1}
+  .tala-saved-head .tsh-note{font-size:.82rem;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;line-height:1.4}
+  #talaFixedRow .tala-saved-head{flex-direction:column;align-items:flex-start;gap:2px}
+  #talaFixedRow .tsc-btns .btn{flex:1 1 0}
+  #talaFixedRow{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  #talaFixedRow .tala-saved-chip{padding:10px}
   .tala-saved-chip{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-width:0}
   .tala-saved-chip:hover{border-color:var(--gold)}
   .tala-saved-chip.loaded{border-color:var(--gold);background:var(--gold-bg-subtle)}
@@ -4442,6 +4447,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           </div>
           <div class="tala-actions">
             <button type="button" class="btn gold" id="talaPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
+            <button type="button" class="btn" id="talaSendLink" title="Send this tala, with each student’s tanpura scale, as a practice link">Send practice link</button>
           </div>
           <div class="tala-practice" id="talaPractice">
             <details class="tala-fold" id="talaPracticeFold">
@@ -4495,6 +4501,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           </div>
           <div class="tala-save-row"><button type="button" class="btn" id="talaSaveBtn">Save this pattern</button></div>
 
+          <div class="tala-saved-row" id="talaFixedRow"></div>
           <div class="tala-saved-row" id="talaSavedRow"></div>
           <div id="talaLoadedLine"></div>
 
@@ -5537,6 +5544,18 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="sub">Give it a name so you can reload it any time — e.g. "Adi tala" or "Rupaka practice".</div>
     <div class="field"><label for="talaSaveName">Name</label><input id="talaSaveName" placeholder="e.g. Adi tala"></div>
     <div class="modal-foot"><div class="right"><button class="btn" data-close="m-tala-save">Cancel</button><button class="btn gold" id="talaSaveConfirm">Save</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-tala-send">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tsTitle">
+    <h3 id="tsTitle">Send tala practice link</h3>
+    <div class="sub">The tala on your screen. The tanpura opens in each student’s saved scale.</div>
+    <div class="sm-item" style="cursor:default"><span class="sm-main"><b id="tsName"></b><small id="tsMeta"></small></span></div>
+    <div class="field"><label for="tsBpm">Tempo (BPM)</label><input type="number" id="tsBpm" inputmode="numeric" min="30" max="400"></div>
+    <div class="field"><label for="tsSearch">Student</label><input type="search" id="tsSearch" placeholder="Search students…" autocomplete="off"></div>
+    <div id="tsRows"></div>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-tala-send">Close</button></div></div>
   </div>
 </div>
 
@@ -21899,7 +21918,8 @@ const SM_TL_BASE = 'https://varunraga.github.io/tala-practice/tala.html';
 function smTlOptions(){
   const out = [];
   Object.keys(TALA_PRESETS).forEach(k=>out.push({key:'p:'+k, group:'Ready-made talas', label:TALA_PRESETS[k].label, p:TALA_PRESETS[k].p}));
-  Object.keys(SULADI_TALA_PRESETS).forEach(k=>{ const a = SULADI_TALA_PRESETS[k];
+  TALA_FIXED.forEach(p=>out.push({key:'f:'+p.id, group:'Suladi Sapta Talas (Fundamental Alankaras)', label:p.name+(p.jaati==='chatushra'?'':' ('+(p.jaati==='tishra'?'Tisra':p.jaati.charAt(0).toUpperCase()+p.jaati.slice(1))+')'), p:p}));
+  Object.keys(SULADI_TALA_PRESETS).forEach(k=>{ const a = SULADI_TALA_PRESETS[k]; if(TALA_FIXED.some(f=>f.id==='fx:'+k && f.jaati==='chatushra')) return;
     out.push({key:'o:'+k, group:'Ready-made talas', label:a.name, p:{type:'suladi', chapuPreset:'', jaati:'chatushra', kalai:1, nadai:'normal', dwiNadai:false, mukhi:'off', angas:a.angas.map(t=>({type:t, kalai:1, nadai:'normal'}))}}); });
   (S.talaPatterns||[]).filter(x=>!x.deletedAt).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(x=>out.push({key:'s:'+x.id, group:'My saved talas', label:x.name, p:x, bpm:x.bpm, tick:x.tick}));
   return out;
@@ -21921,7 +21941,7 @@ function smTlRows(){
   const o = smTlOptions().find(x=>x.key===smTlKey), sts = smTlStudents();
   if(!o){ box.innerHTML = '<div class="nv-empty">Choose a tala.</div>'; return; }
   box.innerHTML = sts.length ? sts.map(st=>{ const sh = st.shruti && st.shruti.pitch ? st.shruti : null;
-    return '<div class="sm-item" style="cursor:default;flex-wrap:wrap"><span class="sm-main" style="flex:1 1 140px;min-width:0"><b>'+esc(st.name)+'</b><small>'+(sh ? 'Tanpura: Sa '+esc(sh.pitch)+' &middot; '+(sh.tuning==='ma'?'Ma':'Pa') : 'No scale saved for this student, so the tanpura starts off')+'</small></span>'+
+    return '<div class="sm-item" style="cursor:default;flex-wrap:wrap"><span class="sm-main" style="flex:1 1 100px;min-width:0"><b>'+esc(st.name)+'</b><small>'+(sh ? 'Tanpura: Sa '+esc(sh.pitch)+' &middot; '+(sh.tuning==='ma'?'Ma':'Pa') : 'No scale saved for this student, so the tanpura starts off')+'</small></span>'+
       '<button type="button" class="btn small gold" data-smtl="wa|'+esc(st.id)+'" style="white-space:nowrap">WhatsApp</button><button type="button" class="btn small" data-smtl="copy|'+esc(st.id)+'" style="white-space:nowrap">Copy link</button></div>'; }).join('')
     : '<div class="nv-empty">No student on this class.</div>';
 }
@@ -21931,6 +21951,7 @@ function smTlRender(){
   if(!smTlOpen || !smClass){ box.innerHTML = ''; return; }
   const opts = smTlOptions(); if(!opts.some(o=>o.key===smTlKey)) smTlKey = opts[0] ? opts[0].key : '';
   const groups = []; opts.forEach(o=>{ let g = groups.find(x=>x.n===o.group); if(!g) groups.push(g = {n:o.group, a:[]}); g.a.push(o); });
+  groups.sort((a,b)=>(a.n.indexOf('Suladi')===0 ? 0 : 1)-(b.n.indexOf('Suladi')===0 ? 0 : 1));
   box.innerHTML = '<div class="sm-sect"><div class="sm-h">Tala practice link</div>'+
     '<div class="field"><label for="smTlSel">Tala</label><select id="smTlSel">'+groups.map(g=>'<optgroup label="'+esc(g.n)+'">'+g.a.map(o=>'<option value="'+esc(o.key)+'"'+(o.key===smTlKey?' selected':'')+'>'+esc(o.label)+'</option>').join('')+'</optgroup>').join('')+'</select></div>'+
     '<div class="field"><label for="smTlBpm">Tempo (BPM)</label><input type="number" id="smTlBpm" inputmode="numeric" min="30" max="400" value="'+smTlBpm+'"></div>'+
@@ -21946,6 +21967,45 @@ $('#smTalaBox').addEventListener('click', e=>{
   const b = e.target.closest('[data-smtl]'); if(!b) return; e.preventDefault();
   const [act, sid] = b.dataset.smtl.split('|'), st = sById(sid), o = smTlOptions().find(x=>x.key===smTlKey); if(!st || !o) return;
   const bpm = smTlBpmNow(), sh = st.shruti && st.shruti.pitch ? st.shruti : null, url = smTlLink(o, bpm, sh), text = smTlText(o, bpm, sh, url);
+  if(act==='wa'){ waSendToStudent(st, text); return; }
+  const done = ()=>toast('Link copied'), fail = ()=>toast('Could not copy — use WhatsApp instead');
+  try{ navigator.clipboard.writeText(text).then(done, fail); }catch(_){ fail(); }
+});
+/* ---- Send the tala on screen (Tala tab): any tala, saved or not ---- */
+let tsOpt = null;
+function talaScreenOption(){
+  if(talaType==='suladi' && !talaAngas.length) return null;
+  const cur = {type:talaType, chapuPreset:talaType==='chapu' ? talaChapuPreset : '', jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas.map(a=>({...a}))};
+  const fx = TALA_FIXED.find(f=>f.id===talaLoadedId), sv = (S.talaPatterns||[]).find(x=>x.id===talaLoadedId && !x.deletedAt);
+  const same = x=>x && talaPatternFp(x)===talaPatternFp(cur) && (x.type||'suladi')===cur.type && (cur.type!=='chapu' || x.chapuPreset===cur.chapuPreset);
+  const label = (same(fx) && fx.name) || (same(sv) && sv.name) || talaNameForState(cur) || 'Tala';
+  return {label, p:cur, tick:talaTickSound==='manjira' ? 'manjira' : 'classic', mrid:talaTickSound==='mridangam'};
+}
+function tsRows(){
+  const box = $('#tsRows'); if(!box || !tsOpt) return;
+  const q = ($('#tsSearch').value||'').trim().toLowerCase();
+  const sts = activeStudents().filter(s=>!q || (s.name||'').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  box.innerHTML = sts.length ? sts.map(st=>{ const sh = st.shruti && st.shruti.pitch ? st.shruti : null;
+    return '<div class="sm-item" style="cursor:default;flex-wrap:wrap"><span class="sm-main" style="flex:1 1 100px;min-width:0"><b>'+esc(st.name)+'</b><small>'+(sh ? 'Tanpura: Sa '+esc(sh.pitch)+' &middot; '+(sh.tuning==='ma'?'Ma':'Pa') : 'No scale saved for this student, so the tanpura starts off')+'</small></span>'+
+      '<button type="button" class="btn small gold" data-tsend="wa|'+esc(st.id)+'" style="white-space:nowrap">WhatsApp</button><button type="button" class="btn small" data-tsend="copy|'+esc(st.id)+'" style="white-space:nowrap">Copy link</button></div>'; }).join('')
+    : '<div class="nv-empty">'+(q ? 'No student matches this search.' : 'No students yet.')+'</div>';
+}
+$('#talaSendLink').addEventListener('click', ()=>{
+  const o = talaScreenOption(); if(!o){ toast('Build a pattern first'); return; }
+  tsOpt = o;
+  const bpm = Math.max(30, Math.min(400, Math.round(+$('#talaTempo').value)||80));
+  $('#tsName').textContent = o.label;
+  $('#tsMeta').textContent = (o.mrid ? 'Classic click (the practice page has no Mridangam click)' : o.tick==='manjira' ? 'Manjira click' : 'Classic click');
+  $('#tsBpm').value = bpm; $('#tsSearch').value = '';
+  tsRows(); openModal('m-tala-send');
+});
+$('#tsSearch').addEventListener('input', tsRows);
+$('#tsBpm').addEventListener('change', e=>{ const v = Math.round(+e.target.value); e.target.value = isFinite(v) && v>0 ? Math.max(30, Math.min(400, v)) : 80; });
+$('#tsRows').addEventListener('click', e=>{
+  const b = e.target.closest('[data-tsend]'); if(!b || !tsOpt) return; e.preventDefault();
+  const [act, sid] = b.dataset.tsend.split('|'), st = sById(sid); if(!st) return;
+  const v = Math.round(+$('#tsBpm').value), bpm = isFinite(v) && v>0 ? Math.max(30, Math.min(400, v)) : 80;
+  const sh = st.shruti && st.shruti.pitch ? st.shruti : null, url = smTlLink(tsOpt, bpm, sh), text = smTlText(tsOpt, bpm, sh, url);
   if(act==='wa'){ waSendToStudent(st, text); return; }
   const done = ()=>toast('Link copied'), fail = ()=>toast('Could not copy — use WhatsApp instead');
   try{ navigator.clipboard.writeText(text).then(done, fail); }catch(_){ fail(); }
@@ -22236,6 +22296,7 @@ function renderClsRecs(c){
     '<div class="cls-recs-acts">'+(c.kind!=='own-lesson' ? '<button type="button" class="nv-btn primary rc-sm" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+
     '<button type="button" class="nv-btn rc-sm" id="cRecNow" title="Record now — linked to this class and its notation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button>'+
     '<button type="button" class="nv-btn rc-sm" data-quickshare="1" data-qs-cid="'+c.cid+'" title="Record a short clip to send a student, removed automatically after 2 days">Quick share</button>'+
+    (c.kind!=='own-lesson' ? '<button type="button" class="nv-btn rc-sm" id="cTalaLink" title="Send a tala practice link: a ready-made or saved tala, with each student\u2019s tanpura scale">Tala practice link</button>' : '')+
     '<button type="button" class="nv-btn rc-sm" id="cOpenLinks" title="Open Links for this class">Links\u2026</button>'+
     '<button type="button" class="nv-btn rc-sm" id="cRecAttach" title="Attach a recording you already have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Attach a recording</button></div>';
 }
@@ -22245,6 +22306,7 @@ $('#cRecs').addEventListener('click', e=>{
   if((b=e.target.closest('[data-crecopen]'))){ openRecordingView(b.dataset.crecopen); return; }
   if((b=e.target.closest('[data-rgx]'))){ const r = S.recordings.find(x=>x.id===b.dataset.rgx); if(r){ recSetClass(r, c.cid, false); r.classOff = [...new Set([...(r.classOff||[]), c.cid])]; persist(); renderClsRecs(c); try{ lnkBadge(); }catch(_){ dbgCatch('renderClsRecs', _); } undoToast('Recording unlinked from this class', ()=>{ recSetClass(r, c.cid, true); r.classOff = (r.classOff||[]).filter(x=>x!==c.cid); persist(); renderClsRecs(c); try{ lnkBadge(); }catch(_){ dbgCatch('renderClsRecs', _); } }); } return; }
   if(e.target.closest('#cSendMat')){ openSendMaterials(c); return; }
+  if(e.target.closest('#cTalaLink')){ openSendMaterials(c); smTlOpen = true; smTlRender(); const bx=$('#smTalaBox'); if(bx) setTimeout(()=>bx.scrollIntoView({block:'center'}), 60); return; }
   if(e.target.closest('#cRecNow')){
     const n = (c.notationIds||[]).map(notById).filter(Boolean)[0];
     pendingRecordingTags = {classId:c.cid, source:'teaching', notationId: n ? n.id : null, title: (n ? n.title : (c.topic||'Class')) +' — '+c.studentIds.map(firstName).join(' & ')+' — '+fmtD(c.date), type:n?n.type:'', raga:n?n.raga:'', tala:n?n.tala:'', composer:n?n.composer:''};
@@ -27488,11 +27550,37 @@ function talaLoadPattern(p){
   renderTalaSequence();
   if(p.bpm) talaSetBpm(p.bpm);
   if(p.tick && p.tick!==talaTickSound) talaSetTickSound(p.tick);
-  talaLoadedId = p.id; talaRenderLoadedLine(); renderTalaSavedRow();
+  talaLoadedId = p.id; try{ talaSyncPresetSelect(); }catch(e){ dbgCatch('talaLoadPattern', e); } talaRenderLoadedLine(); renderTalaSavedRow();   // after the id is set, so a fixed card matches its own preset
   toast('Loaded \u2014 '+p.name);
 }
 function talaOpenRename(p){ talaRenameId = p.id; $('#talaSaveTitle').textContent = 'Rename this tala'; $('#talaSaveName').value = p.name; openModal('m-tala-save'); $('#talaSaveName').focus(); }
+/* The seven Suladi Sapta Talas as they are in the Fundamental Alankara lessons: fixed cards, always here, no delete or rename */
+const TALA_FIXED = [['dhruva','chatushra'],['matya','chatushra'],['rupaka','chatushra'],['jhampa','mishra'],['triputa','tishra'],['ata','khanda'],['eka','chatushra']].map(([k,j])=>{
+  const t = SULADI_TALA_PRESETS[k];
+  return {id:'fx:'+k, fixed:true, name:t.name.replace(' Tala',''), type:'suladi', jaati:j, kalai:1, nadai:'normal', dwiNadai:false, mukhi:'off', angas:t.angas.map(a=>({type:a, kalai:1, nadai:'normal'}))};
+});
+function talaFixedBeats(p){ return p.angas.reduce((n,a)=>n+(a.type==='laghu' ? TALA_JAATI_COUNTS[p.jaati] : a.type==='dhruta' ? 2 : 1),0); }
+function renderTalaFixedRow(){
+  const wrap = $('#talaFixedRow'); if(!wrap) return;
+  wrap.innerHTML = '<div class="tala-saved-head"><span>Suladi Sapta Talas</span><span class="tsh-note">The seven talas of the Fundamental Alankaras. Always here.</span></div>';
+  TALA_FIXED.forEach(p=>{
+    const chip = document.createElement('div');
+    chip.className = 'tala-saved-chip'+(p.id===talaLoadedId ? ' loaded' : '');
+    const j = p.jaati==='tishra' ? 'Tisra' : p.jaati.charAt(0).toUpperCase()+p.jaati.slice(1);
+    chip.innerHTML = '<div class="tsc-top"><span class="tsc-name">'+esc(p.name)+'</span>'+(p.id===talaLoadedId ? '<span class="tsc-badge">Loaded</span>' : '')+'</div>'
+      + '<div class="tsc-sym">'+esc(talaAngaSymbolString(p.angas.map(a=>a.type)))+'</div>'
+      + '<div class="tsc-meta">'+esc(j+' '+talaFixedBeats(p))+'</div>'
+      + '<div class="tsc-btns"><button type="button" class="btn tiny" data-tsc="play">'+TALA_IC_PLAY+'Play</button><button type="button" class="btn tiny" data-tsc="load">Load</button></div>';
+    chip.addEventListener('click',(e)=>{
+      const btn = e.target.closest('button[data-tsc]'); const act = btn ? btn.dataset.tsc : 'load';
+      e.stopPropagation();
+      talaLoadPattern(p); if(act==='play' && !talaPlaying) talaStart();
+    });
+    wrap.appendChild(chip);
+  });
+}
 function renderTalaSavedRow(){
+  try{ renderTalaFixedRow(); }catch(e){ dbgCatch('renderTalaSavedRow', e); }
   const wrap = $('#talaSavedRow'); if(!wrap) return;
   const hadFocus = document.activeElement && document.activeElement.id==='talaSavedSearch';
   wrap.innerHTML = '';
@@ -27594,6 +27682,7 @@ function talaPresetKey(){
   if(talaType==='suladi'){
     // a Suladi Sapta preset only matches while EVERYTHING still is that preset: anga order, jaati, kalai, nadai, dwi nadai, mukhi and each anga's own kalai and nadai (tempo and tick sound are not part of it)
     const okJ = ['chatushra'];
+    if(String(talaLoadedId||'').indexOf('fx:')===0){ const fx = TALA_FIXED.find(f=>f.id===talaLoadedId); if(fx) okJ.push(fx.jaati); }   // a fixed card keeps its own jaati
     Object.keys(SULADI_TALA_PRESETS).forEach(k=>{ const a = SULADI_TALA_PRESETS[k].angas;
       if(a.length===talaAngas.length && talaAngas.every((x,i)=>x.type===a[i] && (x.kalai||1)===1 && (x.nadai||'normal')==='normal')
          && okJ.includes(talaJaati) && (talaKalai||1)===1 && talaNadai==='normal' && !talaDwiNadai && talaMukhi==='off') keys.push('o:'+k); });
@@ -28451,7 +28540,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17x';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-17z';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;

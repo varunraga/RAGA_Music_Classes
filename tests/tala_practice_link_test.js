@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  ok(await p.$eval('#smTalaBox',e=>e.innerHTML==='')===true,'panel is closed at first');
  await p.click('#smTalaBtn'); await p.waitForTimeout(200);
  const groups=await p.$$eval('#smTlSel optgroup',g=>g.map(x=>x.label+':'+x.children.length));
- ok(groups.length===2 && /Ready-made/.test(groups[0]) && /My saved/.test(groups[1]),'ready-made and saved talas only',groups);
+ ok(groups.length===3 && /Suladi Sapta/.test(groups[0]) && /Ready-made/.test(groups[1]) && /My saved/.test(groups[2]),'Alankara talas, ready-made and saved talas only',groups);
  const rows=await p.$$eval('#smTlRows .sm-item',r=>r.map(x=>x.innerText.replace(/\s+/g,' ')));
  ok(rows.length===2 && /Anaya.*Sa D.*Ma/.test(rows[0]) && /Ravi.*No scale saved/.test(rows[1]),'each student shows their saved scale',rows);
  // choose the saved tala: tempo follows its saved BPM
