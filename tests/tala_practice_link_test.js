@@ -47,5 +47,5 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  ok(/My Adi Test/.test(txt) && !/could not be opened/.test(txt),'tala page opens the link');
  ok(qe.length===0,'tala page has no errors '+qe.join('|'));
  // closing and re-opening the panel
- await p.click('#smTalaBtn'); ok(await p.$eval('#smTalaBox',e=>e.innerHTML==='')===true,'panel closes');
+ await p.click('#m-sm-tala [data-close]'); await p.waitForTimeout(300); ok(!(await p.$eval('#m-sm-tala',e=>e.classList.contains('open'))),'tala pop-up closes');
  ok(errs.length===0,'no page errors '+errs.join('|').slice(0,300)); await b.close(); process.exit(bad); })();

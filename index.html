@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-17z -->
+<!-- Build: 2027-01-18a -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -2722,6 +2722,41 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .sm-sheet-card .btn{justify-content:center;min-height:44px}
   .sm-sect{margin-bottom:14px}
   .sm-h{font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:4px 2px 6px}
+  .cls-sec-h{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 2px 8px;padding-top:14px;border-top:1px solid var(--line-soft)}
+  #clsBefore{margin-top:2px}
+  #clsBefore #clsLinkWrap{margin:0}
+  #clsRemind{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+  #clsRemind .btn{min-height:44px;justify-content:center;font-weight:700;width:100%;white-space:normal}
+  #clsRemind:empty{display:none}
+  #attRows .att-row{flex-direction:column;align-items:stretch;gap:10px}
+  #attRows .att-row>div:nth-child(2){width:100%}
+  #attRows .att-btns{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;flex:1 1 100%;width:100%}
+  #attRows .att-btn:nth-child(-n+3){grid-column:span 2}
+  #attRows .att-btn:nth-child(n+4){grid-column:span 3}
+  #attRows .att-btn{padding:10px 4px;font-size:.8rem;white-space:normal;line-height:1.2;border-radius:10px}
+  #topicHwBlock .cls-notes{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+  .cls-recs{margin-top:0;padding-top:0;border-top:0}
+  .cls-recs .cls-sec-h{margin-top:22px}
+  .cls-recs-acts{display:block;margin-top:10px}
+  .cls-send-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--gold);color:var(--on-gold,#fff);font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+  .cls-send-big svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .cls-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .cls-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:12px 4px;min-height:84px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-weight:700;font-size:.8rem;line-height:1.2;color:var(--ink);text-align:center;cursor:pointer}
+  .cls-tile:hover{border-color:var(--gold)}
+  .cls-tile svg{width:22px;height:22px;stroke:var(--gold-ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .sm-addrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
+  .sm-addtile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-weight:700;font-size:.8rem;color:var(--ink);cursor:pointer}
+  .sm-addtile:hover{border-color:var(--gold)}
+  .sm-addtile b{font-size:1.15rem;color:var(--gold-ink);line-height:1}
+  .tl-stu{flex-direction:column;align-items:stretch!important;gap:8px!important;cursor:default!important}
+  .tl-stu .sm-main b{white-space:normal;overflow:visible}
+  .tl-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tl-btns .btn{white-space:nowrap;justify-content:center}
+  #smTalaBox{margin-top:6px}
+  #smTalaBox .sm-h,#m-tala-send .sm-h{margin:8px 2px 12px}
+  #smTalaBox .field,#m-tala-send .field{margin:0 0 14px}
+  #m-tala-send .sm-item{margin:0 0 10px}
+  #m-tala-send .field+.sm-item{margin-top:4px}
   .sm-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;margin-bottom:6px;background:var(--card);cursor:pointer}
   .sm-item:has(input:checked){border-color:var(--gold);background:var(--gold-bg-subtle)}
   .sm-item.off{opacity:.55;cursor:default}
@@ -5107,12 +5142,20 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div class="nf-head"><h3 id="smTitle">Send class materials</h3><div class="nf-sub" id="smSub"></div></div>
     <div class="sm-folder" id="smFolder" style="display:none"></div>
     <div id="smBody"></div>
+    <div class="sm-addrow"><button type="button" class="sm-addtile" id="smAddOpenBtn"><b>+</b>Add files</button><button type="button" class="sm-addtile" id="smQuickBtn" data-quickshare="1" title="Record a short clip to send"><b>&#9679;</b>Quick clip</button><button type="button" class="sm-addtile" id="smTalaBtn" title="Send a tala practice link"><b>&#9834;</b>Tala link</button></div>
     <div class="sm-add" id="smAdd"></div>
-    <div style="padding:2px 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" id="smQuickBtn" data-quickshare="1">Quick share: record a short clip</button><button type="button" class="btn small" id="smTalaBtn" aria-expanded="false" aria-controls="smTalaBox">+ Tala practice link</button></div>
-    <div id="smTalaBox"></div>
     <div class="modal-foot"><div class="sm-info"><div class="sm-status" id="smStatus"></div></div><div class="right"><button class="btn" data-close="m-send">Cancel</button><button class="btn" id="smDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button><button class="btn" id="smShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>Share</span></button></div></div>
   </div>
   <div class="sm-sheet" id="smSheet" role="dialog" aria-modal="true" aria-labelledby="smSheetTitle"><div class="sm-sheet-card"><b id="smSheetTitle"></b><button type="button" class="btn gold" id="smSheetSkip"></button><button type="button" class="btn" id="smSheetAll"></button><button type="button" class="btn" id="smSheetCancel">Cancel</button></div></div>
+</div>
+
+<div class="modal-backdrop" id="m-sm-tala">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="smtTitle">
+    <h3 id="smtTitle">Tala practice link</h3>
+    <div class="sub">Pick a tala and tempo. The tanpura opens in each student’s saved scale.</div>
+    <div id="smTalaBox"></div>
+    <div class="modal-foot"><div class="right"><button class="btn" data-close="m-sm-tala">Close</button></div></div>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="m-newnot">
@@ -5586,8 +5629,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <h3 id="clsModalTitle">Schedule class</h3>
     <div class="sub" id="clsModalSub">Pick one student, or two for a batch class.</div>
     <div class="cls-badges" id="clsBadges"></div>
-    <div id="clsRemind"></div>
-    <div id="clsTanpura"></div>
     <div class="kind-seg" id="clsKindToggle" role="group" aria-label="Type of class">
       <button type="button" class="on" id="kindTeachingBtn" data-kind="teaching" aria-pressed="true">Class with a student</button>
       <button type="button" id="kindOwnBtn" data-kind="own-lesson" aria-pressed="false">My lesson with my Guru</button>
@@ -5620,8 +5661,12 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     </div>
     </div>
     </div>
-    <div id="clsLinkWrap" class="form-grid2" style="margin-top:14px">
+    <div id="clsBefore" class="cls-sec"><div class="cls-sec-h" id="clsBeforeH">Before class</div>
+    <div id="clsLinkWrap" class="form-grid2">
       <div class="field span2" id="linkField" style="display:none"><label for="cLink">Class link (Zoom / Meet)</label><input id="cLink" type="url" placeholder="https://…"><div class="tiny" id="cLinkHint" style="margin-top:5px;color:var(--muted)"></div><div id="cLinkSend" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div></div>
+    </div>
+    <div id="clsRemind"></div>
+    <div id="clsTanpura"></div>
     </div>
     <div id="ownStatusBlock" style="margin-top:14px;display:none">
       <div class="form-grid2">
@@ -5638,11 +5683,12 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       </div>
     </div>
     <div id="attBlock" style="margin-top:14px;display:none">
-      <div class="field" style="margin-bottom:8px"><label>Attendance</label></div>
+      <div class="cls-sec-h">Attendance</div>
       <div id="attRows"></div>
     </div>
     <div id="topicHwBlock" style="margin-top:14px;display:none">
-      <div class="form-grid2">
+      <div class="cls-sec-h">Lesson notes</div>
+      <div class="form-grid2 cls-notes">
         <div class="field span2"><label for="cTopic">Topic covered</label><input id="cTopic" placeholder="e.g. Sarali Varisai, speed 2">
           <div class="tiny" id="cTopicLast" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted)"></div>
           <div class="tiny" id="cNotLast" style="margin-top:6px;display:none;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted)"></div></div>
@@ -5653,11 +5699,11 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="cls-recs" id="cRecs"></div>
     </div>
     <div id="matBlock" style="margin-top:14px;display:none">
-      <div class="field" style="margin-bottom:8px"><label>Material</label></div>
+      <div class="cls-sec-h">Material</div>
       <div id="matRows"></div>
     </div>
     <div id="rsBlock" style="margin-top:14px;display:none">
-      <div class="field" style="margin-bottom:4px"><label>On the Raga Shiksha website</label></div>
+      <div class="cls-sec-h">On the Raga Shiksha website</div>
       <div class="tiny" style="color:var(--muted);margin-bottom:8px">Also book it on ragashiksha.com &mdash; scheduling here doesn&#39;t notify the student.</div>
       <div id="rsRows"></div>
     </div>
@@ -8859,7 +8905,7 @@ function clsPlaceDetails(isEdit){
   const wrap=$('#clsDetailsWrap'), body=$('#clsDetailsBody'), tg=$('#clsDetailsToggle');
   if(isEdit){ $('#clsBadges').after(wrap); body.style.display='none'; tg.style.display=''; tg.setAttribute('aria-expanded','false'); }
   else { $('#clsKindToggle').after(wrap); body.style.display=''; tg.style.display='none'; }
-  wrap.after($('#clsLinkWrap'));
+  wrap.after($('#clsBefore'));
   $('#clsModalSub').style.display = 'none';
 }
 $('#clsDetailsToggle').addEventListener('click',()=>{ const b=$('#clsDetailsBody'), on=b.style.display==='none'; b.style.display=on?'':'none'; $('#clsDetailsToggle').setAttribute('aria-expanded',on?'true':'false'); });
@@ -8999,7 +9045,7 @@ function renderAttRows(c){
     const sel=row.querySelector('select'), inp=row.querySelector('input[data-inr]'), matGroup=row.querySelector('.mat-group');
     // Attendance as tap buttons (the dropdown stays underneath, hidden, so saving works exactly as before)
     sel.style.display='none';
-    const ATT=[['Completed','\u2713 Completed'],['Cancelled by Student','\u2717 Cancelled by student'],['Cancelled by Teacher','\u2717 Cancelled by me'],['Absent','A Absent'],['Scheduled','\u25CB Scheduled']];
+    const ATT=[['Completed','\u2713 Completed'],['Absent','A Absent'],['Scheduled','\u25CB Scheduled'],['Cancelled by Student','\u2717 Student cancelled'],['Cancelled by Teacher','\u2717 I cancelled']];
     const ab=document.createElement('div'); ab.className='att-btns';
     ab.innerHTML=ATT.map(([v,l])=>'<button type="button" class="att-btn'+(sel.value===v?' on':'')+'" data-v="'+v+'">'+l+'</button>').join('');
     sel.after(ab);
@@ -21691,12 +21737,13 @@ function smAddList(){
 }
 function smAddRender(){
   const box = $('#smAdd'); if(!box) return;
-  if(!smAddOpen){ box.innerHTML = '<button type="button" class="btn" data-smadd="open">+ Add other files to this send</button>'; return; }
+  if(!smAddOpen){ box.innerHTML = ''; return; }
   box.innerHTML = '<div class="sm-addp"><input type="search" id="smAddQ" placeholder="Search notations and recordings" aria-label="Search notations and recordings" value="'+esc(smAddQ)+'">'+
     '<div class="sm-tabs" role="tablist"><button type="button" data-smtab="not" class="'+(smAddTab==='not'?'on':'')+'">Notations</button><button type="button" data-smtab="rec" class="'+(smAddTab==='rec'?'on':'')+'">Recordings</button><button type="button" data-smtab="next" class="'+(smAddTab==='next'?'on':'')+'">Next class</button></div>'+
     '<div class="sm-addlist" id="smAddList"></div><div class="sm-addfoot"><button type="button" class="btn" data-smadd="cancel">Cancel</button><button type="button" class="btn gold" id="smAddGo" data-smadd="go" disabled>Add</button></div></div>';
   smAddList();
 }
+$('#smAddOpenBtn').addEventListener('click', ()=>{ smAddOpen = true; smAddSel = new Set(); smAddQ = ''; smAddTab = 'not'; smAddRender(); const q = $('#smAddQ'); if(q) q.focus({preventScroll:true}); try{ $('#smAdd').scrollIntoView({block:'nearest'}); }catch(_){} });
 $('#smAdd').addEventListener('click', e=>{
   const t = e.target.closest('[data-smtab]'); if(t){ smAddTab = t.dataset.smtab; smAddRender(); return; }
   const b = e.target.closest('[data-smadd]'); if(!b) return; const act = b.dataset.smadd;
@@ -21860,6 +21907,7 @@ async function smHandleAt(path, create){   // 'Sub/Name.mp3' inside the chosen f
 function smTodo(c){ const out=[]; c.studentIds.forEach(sid=>{ if(smOnlySid && sid!==smOnlySid) return; const m = matStatus(c,sid); if(c.att[sid]==='Completed' && m!=='sent' && m!=='na') out.push(sid); }); return out; }
 var smOnlySid = null;   // opened from one student's row in a class list: only that student is asked about
 function openSendMaterials(c, onlySid){
+  { const tb=$('#smTalaBox'); if(tb) tb.innerHTML=''; }
   smOnlySid = onlySid || null; smClass = c; smBatch = 0; smBlobs = new Map(); smSizes = new Map(); smSkip = new Set(); smSheetDone = false; smSheetHide(); smFolderInfo = new Map(); smNames = new Map(); smAddOpen = false; smAddSel = new Set(); smAddQ = '';
   smItems = [];
   smPieces(c).forEach(n=>smItems.push({key:'n:'+n.id, kind:'not', obj:n, on:false, off:!n.hasPdf}));
@@ -21871,7 +21919,7 @@ function openSendMaterials(c, onlySid){
   const canShare = !!(navigator.share && navigator.canShare);
   $('#smShare').style.display = canShare ? '' : 'none';
   $('#smShare').classList.toggle('gold', canShare); $('#smDownload').classList.toggle('gold', !canShare);
-  smTlOpen = false; smTlRender(); smRender(); smAddRender(); openModal('m-send'); smPrefetch(); smFolderRender(); smFolderInit();
+  smRender(); smAddRender(); openModal('m-send'); smPrefetch(); smFolderRender(); smFolderInit();
 }
 function smRender(){
   const it = smItems, nots = it.filter(x=>x.kind==='not' && x.group!=='extra'), cls = it.filter(x=>x.group==='class'), pc = it.filter(x=>x.group==='piece'), ex = it.filter(x=>x.group==='extra'), exN = ex.filter(x=>x.kind==='not'), exR = ex.filter(x=>x.kind==='rec');
@@ -21885,7 +21933,7 @@ function smRender(){
     (cls.length ? '<div class="sm-sect"><div class="sm-h">Recordings from this class</div>'+recGroupHTML(cls.map(x=>x.obj), {grp:'class', check:on, tag:smRecTag})+'</div>' : '')+
     (pc.length ? '<div class="sm-sect"><div class="sm-h">Other recordings of '+esc(pieceName)+' <span class="sm-hn">'+pc.length+'</span></div>'+recGroupHTML(pc.map(x=>x.obj), {check:on, tag:smRecTag})+'</div>' : '')+
     (ex.length ? '<div class="sm-sect"><div class="sm-h">Added for this send <span class="sm-hn">not linked to the class</span></div>'+exN.map(nrow).join('')+(exR.length ? recGroupHTML(exR.map(x=>x.obj), {grp:'extra', check:on, tag:smRecTag}) : '')+'</div>' : '')+
-    (!it.length ? '<div class="nv-empty">Nothing linked to this class yet. Use &ldquo;Add other files to this send&rdquo; below.</div>' : '');
+    (!it.length ? '<div class="nv-empty">Nothing linked to this class yet. Use &ldquo;Add files&rdquo; below.</div>' : '');
   smUpdateBtns();
 }
 function smChosen(){ return smItems.filter(x=>x.on && !x.off); }
@@ -21913,7 +21961,7 @@ $('#smBody').addEventListener('change', e=>{
 
 
 /* ---- Tala practice link: a ready-made or saved tala + a tempo. The tanpura follows each student's saved scale. ---- */
-var smTlOpen = false, smTlKey = '', smTlBpm = 80;
+var smTlKey = '', smTlBpm = 80;
 const SM_TL_BASE = 'https://varunraga.github.io/tala-practice/tala.html';
 function smTlOptions(){
   const out = [];
@@ -21941,24 +21989,23 @@ function smTlRows(){
   const o = smTlOptions().find(x=>x.key===smTlKey), sts = smTlStudents();
   if(!o){ box.innerHTML = '<div class="nv-empty">Choose a tala.</div>'; return; }
   box.innerHTML = sts.length ? sts.map(st=>{ const sh = st.shruti && st.shruti.pitch ? st.shruti : null;
-    return '<div class="sm-item" style="cursor:default;flex-wrap:wrap"><span class="sm-main" style="flex:1 1 100px;min-width:0"><b>'+esc(st.name)+'</b><small>'+(sh ? 'Tanpura: Sa '+esc(sh.pitch)+' &middot; '+(sh.tuning==='ma'?'Ma':'Pa') : 'No scale saved for this student, so the tanpura starts off')+'</small></span>'+
-      '<button type="button" class="btn small gold" data-smtl="wa|'+esc(st.id)+'" style="white-space:nowrap">WhatsApp</button><button type="button" class="btn small" data-smtl="copy|'+esc(st.id)+'" style="white-space:nowrap">Copy link</button></div>'; }).join('')
+    return '<div class="sm-item tl-stu"><span class="sm-main"><b>'+esc(st.name)+'</b><small>'+(sh ? 'Tanpura: Sa '+esc(sh.pitch)+' &middot; '+(sh.tuning==='ma'?'Ma':'Pa') : 'No scale saved for this student, so the tanpura starts off')+'</small></span>'+
+      '<div class="tl-btns"><button type="button" class="btn small gold" data-smtl="wa|'+esc(st.id)+'">WhatsApp</button><button type="button" class="btn small" data-smtl="copy|'+esc(st.id)+'">Copy link</button></div></div>'; }).join('')
     : '<div class="nv-empty">No student on this class.</div>';
 }
 function smTlRender(){
-  const box = $('#smTalaBox'), btn = $('#smTalaBtn'); if(!box || !btn) return;
-  btn.setAttribute('aria-expanded', smTlOpen ? 'true' : 'false'); btn.classList.toggle('on', smTlOpen);
-  if(!smTlOpen || !smClass){ box.innerHTML = ''; return; }
+  const box = $('#smTalaBox'); if(!box) return;
+  if(!smClass){ box.innerHTML = ''; return; }
   const opts = smTlOptions(); if(!opts.some(o=>o.key===smTlKey)) smTlKey = opts[0] ? opts[0].key : '';
   const groups = []; opts.forEach(o=>{ let g = groups.find(x=>x.n===o.group); if(!g) groups.push(g = {n:o.group, a:[]}); g.a.push(o); });
   groups.sort((a,b)=>(a.n.indexOf('Suladi')===0 ? 0 : 1)-(b.n.indexOf('Suladi')===0 ? 0 : 1));
-  box.innerHTML = '<div class="sm-sect"><div class="sm-h">Tala practice link</div>'+
-    '<div class="field"><label for="smTlSel">Tala</label><select id="smTlSel">'+groups.map(g=>'<optgroup label="'+esc(g.n)+'">'+g.a.map(o=>'<option value="'+esc(o.key)+'"'+(o.key===smTlKey?' selected':'')+'>'+esc(o.label)+'</option>').join('')+'</optgroup>').join('')+'</select></div>'+
+  box.innerHTML = '<div class="field"><label for="smTlSel">Tala</label><select id="smTlSel">'+groups.map(g=>'<optgroup label="'+esc(g.n)+'">'+g.a.map(o=>'<option value="'+esc(o.key)+'"'+(o.key===smTlKey?' selected':'')+'>'+esc(o.label)+'</option>').join('')+'</optgroup>').join('')+'</select></div>'+
     '<div class="field"><label for="smTlBpm">Tempo (BPM)</label><input type="number" id="smTlBpm" inputmode="numeric" min="30" max="400" value="'+smTlBpm+'"></div>'+
-    '<div id="smTlRows"></div></div>';
+    '<div class="sm-h">Send to</div><div id="smTlRows"></div>';
   smTlRows();
 }
-$('#smTalaBtn').addEventListener('click', ()=>{ smTlOpen = !smTlOpen; smTlRender(); });
+function smTlShow(c, onlySid){ smOnlySid = onlySid || null; smClass = c; smTlRender(); openModal('m-sm-tala'); }
+$('#smTalaBtn').addEventListener('click', ()=>{ if(smClass) smTlShow(smClass, smOnlySid); });
 $('#smTalaBox').addEventListener('change', e=>{
   if(e.target.id==='smTlSel'){ smTlKey = e.target.value; const o = smTlOptions().find(x=>x.key===smTlKey); if(o && o.bpm){ smTlBpm = Math.max(30, Math.min(400, Math.round(+o.bpm)||80)); $('#smTlBpm').value = smTlBpm; } smTlRows(); }
   else if(e.target.id==='smTlBpm'){ smTlBpm = smTlBpmNow(); e.target.value = smTlBpm; }
@@ -21986,8 +22033,8 @@ function tsRows(){
   const q = ($('#tsSearch').value||'').trim().toLowerCase();
   const sts = activeStudents().filter(s=>!q || (s.name||'').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   box.innerHTML = sts.length ? sts.map(st=>{ const sh = st.shruti && st.shruti.pitch ? st.shruti : null;
-    return '<div class="sm-item" style="cursor:default;flex-wrap:wrap"><span class="sm-main" style="flex:1 1 100px;min-width:0"><b>'+esc(st.name)+'</b><small>'+(sh ? 'Tanpura: Sa '+esc(sh.pitch)+' &middot; '+(sh.tuning==='ma'?'Ma':'Pa') : 'No scale saved for this student, so the tanpura starts off')+'</small></span>'+
-      '<button type="button" class="btn small gold" data-tsend="wa|'+esc(st.id)+'" style="white-space:nowrap">WhatsApp</button><button type="button" class="btn small" data-tsend="copy|'+esc(st.id)+'" style="white-space:nowrap">Copy link</button></div>'; }).join('')
+    return '<div class="sm-item tl-stu"><span class="sm-main"><b>'+esc(st.name)+'</b><small>'+(sh ? 'Tanpura: Sa '+esc(sh.pitch)+' &middot; '+(sh.tuning==='ma'?'Ma':'Pa') : 'No scale saved for this student, so the tanpura starts off')+'</small></span>'+
+      '<div class="tl-btns"><button type="button" class="btn small gold" data-tsend="wa|'+esc(st.id)+'">WhatsApp</button><button type="button" class="btn small" data-tsend="copy|'+esc(st.id)+'">Copy link</button></div></div>'; }).join('')
     : '<div class="nv-empty">'+(q ? 'No student matches this search.' : 'No students yet.')+'</div>';
 }
 $('#talaSendLink').addEventListener('click', ()=>{
@@ -22290,23 +22337,27 @@ function renderClsRecs(c){
   const nids = clsEffIds(c);
   const viaPiece = recActive().filter(r=>!direct.includes(r) && r.linkedNotationId && nids.includes(r.linkedNotationId));
   const pids = [...new Set(viaPiece.map(r=>r.linkedNotationId))];
-  box.innerHTML = '<div class="cls-recs-h">Recordings</div>'+
+  box.innerHTML = '<div class="cls-sec-h">Recordings and sharing</div>'+
     (direct.length ? recGroupHTML(direct, {albMin:2, ofTotal:true, unlink:c.cid}) : '<div class="cls-recs-none">None from this class yet.</div>')+
     (viaPiece.length ? '<details class="rg-more"><summary>Other recordings of '+(pids.length===1?esc(notById(pids[0]).title):'these notations')+' <span class="rg-n">'+viaPiece.length+'</span></summary>'+recGroupHTML(viaPiece, {albMin:2})+'<button type="button" class="db-btn" id="cRecViaAttach" data-ids="'+viaPiece.map(r=>r.id).join(',')+'" style="margin:6px 0 2px">Choose the ones taught in this class</button></details>' : '')+
-    '<div class="cls-recs-acts">'+(c.kind!=='own-lesson' ? '<button type="button" class="nv-btn primary rc-sm" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+
-    '<button type="button" class="nv-btn rc-sm" id="cRecNow" title="Record now — linked to this class and its notation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button>'+
-    '<button type="button" class="nv-btn rc-sm" data-quickshare="1" data-qs-cid="'+c.cid+'" title="Record a short clip to send a student, removed automatically after 2 days">Quick share</button>'+
-    (c.kind!=='own-lesson' ? '<button type="button" class="nv-btn rc-sm" id="cTalaLink" title="Send a tala practice link: a ready-made or saved tala, with each student\u2019s tanpura scale">Tala practice link</button>' : '')+
-    '<button type="button" class="nv-btn rc-sm" id="cOpenLinks" title="Open Links for this class">Links\u2026</button>'+
-    '<button type="button" class="nv-btn rc-sm" id="cRecAttach" title="Attach a recording you already have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Attach a recording</button></div>';
+    '<div class="cls-recs-acts">'+(c.kind!=='own-lesson' ? '<button type="button" class="cls-send-big" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+
+    '<div class="cls-tiles">'+
+    '<button type="button" class="cls-tile" id="cRecNow" title="Record now — linked to this class and its notation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record now</button>'+
+    '<button type="button" class="cls-tile" data-quickshare="1" data-qs-cid="'+c.cid+'" title="Record a short clip to send a student, removed automatically after 2 days"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>Quick share</button>'+
+    (c.kind!=='own-lesson' ? '<button type="button" class="cls-tile" id="cTalaLink" title="Send a tala practice link: a ready-made or saved tala, with each student\u2019s tanpura scale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20l3-14 3 14M14 20l3-14 3 14"/></svg>Tala practice link</button>' : '')+
+    '<button type="button" class="cls-tile" id="cOpenLinks" title="Open Links for this class"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/></svg>Links\u2026</button>'+
+    '<button type="button" class="cls-tile" id="cRecAttach" title="Attach a recording you already have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg>Attach a recording</button></div></div>';
 }
+(function(){ const g=$('#clsBefore'); if(!g) return; const h=$('#clsBeforeH');
+  const sync=()=>{ const lf=$('#linkField'), rm=$('#clsRemind'); const show = (rm && rm.children.length) || (lf && lf.style.display!=='none'); h.style.display = show ? '' : 'none'; g.style.display = show ? '' : 'none'; };
+  new MutationObserver(sync).observe(g,{subtree:true,childList:true,attributes:true,attributeFilter:['style']}); sync(); })();
 $('#cRecs').addEventListener('click', e=>{
   const c = S.classes.find(x=>x.cid===editingClassId); if(!c) return;
   let b;
   if((b=e.target.closest('[data-crecopen]'))){ openRecordingView(b.dataset.crecopen); return; }
   if((b=e.target.closest('[data-rgx]'))){ const r = S.recordings.find(x=>x.id===b.dataset.rgx); if(r){ recSetClass(r, c.cid, false); r.classOff = [...new Set([...(r.classOff||[]), c.cid])]; persist(); renderClsRecs(c); try{ lnkBadge(); }catch(_){ dbgCatch('renderClsRecs', _); } undoToast('Recording unlinked from this class', ()=>{ recSetClass(r, c.cid, true); r.classOff = (r.classOff||[]).filter(x=>x!==c.cid); persist(); renderClsRecs(c); try{ lnkBadge(); }catch(_){ dbgCatch('renderClsRecs', _); } }); } return; }
   if(e.target.closest('#cSendMat')){ openSendMaterials(c); return; }
-  if(e.target.closest('#cTalaLink')){ openSendMaterials(c); smTlOpen = true; smTlRender(); const bx=$('#smTalaBox'); if(bx) setTimeout(()=>bx.scrollIntoView({block:'center'}), 60); return; }
+  if(e.target.closest('#cTalaLink')){ smTlShow(c); return; }
   if(e.target.closest('#cRecNow')){
     const n = (c.notationIds||[]).map(notById).filter(Boolean)[0];
     pendingRecordingTags = {classId:c.cid, source:'teaching', notationId: n ? n.id : null, title: (n ? n.title : (c.topic||'Class')) +' — '+c.studentIds.map(firstName).join(' & ')+' — '+fmtD(c.date), type:n?n.type:'', raga:n?n.raga:'', tala:n?n.tala:'', composer:n?n.composer:''};
@@ -28540,7 +28591,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-17z';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18a';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;

@@ -7,10 +7,10 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
   const c={cid:'CC1',kind:'teaching',studentIds:['STUC1'],att:{STUC1:'Scheduled'},date:'2026-12-29',time:'17:00',dur:60,mode:'Online',link:'',inr:{},mat:{},rs:{},topic:'t',hw:'',updatedAt:1}; S.classes.push(c); openClassModal('CC1'); });
  await p.waitForTimeout(600);
  const names=await p.$$eval('#cRecs .cls-recs-acts button',bs=>bs.map(x=>x.innerText.trim()));
- ok(names.indexOf('Tala practice link')===names.indexOf('Quick share')+1 && names.includes('Quick share'),'button sits right after Quick share',names);
+ ok(names.indexOf('Tala practice link')===names.indexOf('Quick share')+1 && names.includes('Quick share'),'tile sits right after Quick share',names);
  await p.screenshot({path:'/tmp/class_btn.png'});
  await p.click('#cTalaLink'); await p.waitForTimeout(500);
- ok(await p.$eval('#m-send',e=>e.classList.contains('open')) && await p.$('#smTlSel')!==null,'Send class materials opens with the tala panel already open');
+ ok(await p.$eval('#m-sm-tala',e=>e.classList.contains('open')) && await p.$('#smTlSel')!==null,'the tile opens the Tala practice link pop-up straight away');
  const row=await p.$$eval('#smTlRows .sm-item',r=>r.map(x=>x.innerText.replace(/\s+/g,' ')));
  ok(row.length===1 && /Anaya.*Sa D/.test(row[0]),'the class student with their scale',row);
  await p.screenshot({path:'/tmp/class_tala_open.png'});
