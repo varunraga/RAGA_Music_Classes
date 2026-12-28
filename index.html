@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18c -->
+<!-- Build: 2027-01-18d -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1980,8 +1980,6 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .qs-item .qs-t small{white-space:pre-line;display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
   .qs-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .qs-empty{color:var(--muted);padding:14px 0;font-size:.9rem}
-  #recEchoRow{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;flex-wrap:nowrap;align-items:center;gap:12px}
-  #recEchoRow .rc-card-text{flex:1 1 auto;min-width:0}
   .card-str{display:inline-flex;gap:8px}
   .card-str button{font:inherit;font-weight:600;font-size:.78rem;min-width:44px;min-height:44px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:filter .15s}
   .card-str button.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
@@ -5286,7 +5284,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
 
     <section class="nv-card rc-card rc-solo" id="recHeadphonesField">
       <label class="rc-row rc-tog" for="recHeadphonesToggle"><span class="rc-card-text"><span class="rc-card-title">Using wired earphones</span><span class="rc-card-sub" style="color:var(--muted)">Hides the speaker mute options</span></span><input type="checkbox" class="rc-switch" id="recHeadphonesToggle" role="switch"></label>
-      <label class="rc-row rc-tog" id="recEchoRow" for="recEchoToggle" style="display:none"><span class="rc-card-text"><span class="rc-card-title">Phone echo removal</span><span class="rc-card-sub" style="color:var(--muted)">Keeps earphone sound out of the mic, but can make your voice thinner. Turn on only if the tanpura or metronome leaks into the recording.</span></span><input type="checkbox" class="rc-switch" id="recEchoToggle" role="switch"></label>
+      
     </section>
 
     <section class="nv-card rc-card rc-solo" id="recMicField">
@@ -5342,7 +5340,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
         </div>
         <label class="rc-row rc-tog" id="recMuteSpeakerCheck" for="recMuteSpeakerToggle"><span class="rc-lbl">Mute tanpura from speaker</span><input type="checkbox" class="rc-switch" id="recMuteSpeakerToggle" role="switch"></label>
         <div class="rc-note" id="recMonitorVolNote">Keep this low on the phone speaker to avoid echo. It does not change what is recorded.</div>
-        <label class="rc-row rc-tog" for="recMonMirror"><span class="rc-lbl">Hear it like the recording<span class="rc-lsub">The tanpura and ticks in your earphones get louder or quieter with the &ldquo;Under my voice&rdquo; settings</span></span><input type="checkbox" class="rc-switch" id="recMonMirror" role="switch" checked></label>
+        
       </div>
     </section>
 
@@ -23877,8 +23875,6 @@ function recUpdateTanpuraHint(){
     : ('Synthesized tanpura · '+pitch+' · '+tuningLabel);
 }
 // wired earphones on: nothing can reach the mic from a speaker, so the speaker-mute options are hidden and treated as off
-function recEchoOn(){ const e = $('#recEchoToggle'); return !!(e && e.checked); }
-function recEchoSync(){ const r = $('#recEchoRow'); if(r) r.style.display = (recWired() || recMicChosen()) ? '' : 'none'; }
 /* Microphone choice: pick the phone's own mic and keep Bluetooth earbuds for listening only, so the earbuds are far from the mic that records you */
 function recMicChosen(){ const e = $('#recMicSel'); return e && e.value ? e.value : ''; }
 async function recMicRefresh(){
@@ -23891,16 +23887,12 @@ async function recMicRefresh(){
   sel.innerHTML = '<option value="">Automatic</option>' + list.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label || ('Microphone '+(i+1)))+'</option>').join('');
   sel.value = list.some(d=>d.deviceId===keep) ? keep : '';
   if(note) note.textContent = !list.length ? 'Your phone has not listed its microphones yet. They appear after the first recording.' : list.length===1 ? 'Your phone lists only one microphone, so there is nothing to choose between.' : 'Choose the phone\u2019s own microphone to keep Bluetooth earbuds for listening only.';
-  recEchoSync();
 }
-$('#recMicSel').addEventListener('change', ()=>{ try{ localStorage.setItem('raga.recMicId', recMicChosen()); }catch(e){ dbgCatch('recMicSel', e); } recEchoSync(); });
+$('#recMicSel').addEventListener('change', ()=>{ try{ localStorage.setItem('raga.recMicId', recMicChosen()); }catch(e){ dbgCatch('recMicSel', e); } });
 if(navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', ()=>{ try{ recMicRefresh(); }catch(e){ dbgCatch('devicechange', e); } });
 function recWired(){ const h=$('#recHeadphonesToggle'); return !!(h && h.checked); }
 function recTpDb(){ return rsTpDb(+($('#recTanpuraVol')||{}).value); }
 function recMtDb(){ return rsMtDb(+($('#recMetroVol')||{}).value); }
-// "Hear it like the recording": what you hear follows the Under-my-voice setting (relative to its usual place), within a safe range
-function recMirror(refDb, db){ const m = $('#recMonMirror'); if(!m || !m.checked) return 1; if(db===-Infinity) return 0.05; return Math.max(0.1, Math.min(2, Math.pow(10, (db-refDb)/20))); }
-function recMirrorApply(){ try{ if(recMonitorGain) recMonitorGain.gain.value = recEffectiveMonitorVol(); if(recMetroMon) recMetroMon.gain.value = recMetroMonVolEff(); }catch(e){ dbgCatch('recMirrorApply', e); } }
 function recEffectiveMonitorVol(){
   // Zero bleed mode: speaker output silenced entirely, regardless of whatever the Monitor
   // volume slider is set to. The recording itself is untouched either way — it's always fed by
@@ -23908,7 +23900,7 @@ function recEffectiveMonitorVol(){
   // hear Tanpura as a pitch reference while singing, in exchange for guaranteeing nothing from
   // the speaker can possibly bleed into the mic at all.
   if($('#recMuteSpeakerToggle') && $('#recMuteSpeakerToggle').checked && !recWired()) return 0;
-  return (+$('#recMonitorVol').value)/100 * 1.2 * recMirror(-22, recTpDb());
+  return (+$('#recMonitorVol').value)/100 * 1.2;
 }
 function recTpMode(){ const e=$('#recTpMode'); return e && e.value==='listen' ? 'listen' : 'mix'; }
 function recMetroModeV(){ const e=$('#recMetroMode'); return e && e.value==='listen' ? 'listen' : 'mix'; }
@@ -23930,7 +23922,6 @@ function recSyncTanpuraOpts(){
   if($('#recTpListenField')) $('#recTpListenField').style.display = (on && listen) ? '' : 'none';
 }
 function recSyncMetroUI(){
-  try{ recEchoSync(); }catch(e){}
   recModeSegSync(); try{ recTempoNote(); }catch(e){ dbgCatch('recSyncMetroUI', e); }
   recSyncTanpuraOpts();
   const m=$('#recMetroToggle') ? $('#recMetroToggle').checked : false, t=$('#recTanpuraToggle') ? $('#recTanpuraToggle').checked : false;
@@ -24054,7 +24045,7 @@ function recMetroApplySync(){
   if(recMicDelay) recMicDelay.delayTime.value = Math.max(0, Math.min(0.95, -net));
   const lbl=$('#recMetroSyncLabel'); if(lbl) lbl.textContent = (manual? (manual>0?'+':'')+Math.round(manual*1000)+' ms · ' : '')+'auto'+(recMetroDelay? ' '+Math.round(auto*1000)+' ms':'');
 }
-function recMetroMonVolEff(){ if($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked && !recWired()) return 0; return (+$('#recMetroMonVol').value)/100 * recMirror(-16, recMtDb()); }
+function recMetroMonVolEff(){ if($('#recMetroMuteSpk') && $('#recMetroMuteSpk').checked && !recWired()) return 0; return (+$('#recMetroMonVol').value)/100; }
 var REC_CAL_MAX_BPM = 80;   // a clap can land ~0.4-0.5 s after its tick; the ticks must be further apart than that, or a clap gets matched to the wrong tick
 async function recCalibrateSync(){
   const btn=$('#recMetroCalBtn'), msg=$('#recMetroCalMsg');
@@ -24064,7 +24055,10 @@ async function recCalibrateSync(){
     if(b0>REC_CAL_MAX_BPM){ msg.style.color='var(--ink)'; msg.textContent='The ticks are too close together at '+b0+' BPM to tell which tick each clap is for. Set the tempo to '+REC_CAL_MAX_BPM+' BPM or slower and calibrate again.'; return; } }
   btn.disabled=true; msg.style.color='var(--ink)'; msg.textContent='Starting the microphone…';
   let stream;
-  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
+  try{
+    const base={echoCancellation:false,noiseSuppression:false,autoGainControl:false}, micId=recMicChosen();   // the same microphone you pick for recording, so the delay measured is the one you will have
+    if(micId){ try{ stream=await navigator.mediaDevices.getUserMedia({audio:Object.assign({}, base, {deviceId:{exact:micId}})}); }catch(e){ dbgCatch('recCalibrateSync chosen mic', e); } }
+    if(!stream) stream=await navigator.mediaDevices.getUserMedia({audio:base}); }
   catch(e){ btn.disabled=false; msg.textContent=micErrorText(e, 'Microphone access was blocked — check your browser site settings.'); return; }
   if(!tpCtx) tpCtx=getSharedAudioCtx();
   if(tpCtx.state==='suspended') await tpCtx.resume();
@@ -24361,12 +24355,27 @@ function rsMeasureTickLag(v, sr, ticks){
   if(conf < 2.2 || near < 0.35) return null;
   return {lag:best/1000, conf, near, used};
 }
-function rsTickScrub(v, sr, ticks, activeRms){
-  const pre = Math.round(sr*0.01), len = Math.round(sr*0.1), fade = Math.round(sr*0.006); let cut = 0;
-  for(const t of ticks){ const s = Math.round(t*sr)-pre, e = Math.min(v.length, s+len); if(s<0 || e-s<fade*3) continue;
-    let sum = 0; for(let i=s; i<e; i++) sum += v[i]*v[i]; if(Math.sqrt(sum/(e-s)) > activeRms*0.35) continue;   // you are singing there: leave it alone
-    for(let i=s; i<e; i++){ const d = Math.min(i-s, e-1-i); const w = d>=fade ? 1 : 0.5-0.5*Math.cos(Math.PI*d/fade); v[i] *= 1 - 0.9*w; } cut++; }
-  return cut;
+// The leaked clicks are taken out by learning what one leaked click looks like in this take (the middle of the quiet clicks, which are all the same) and taking exactly that away
+// at every quiet click. The tanpura leaking in at the same time is not the same at each click, so it stays whole: it no longer pulses or drops out at the clicks.
+function rsTickClean(v, sr, ticks, activeRms){
+  const pre = Math.round(sr*0.008), len = Math.round(sr*0.09), fade = Math.round(sr*0.004), segs = [];
+  // the click is high; the tanpura is low. The click is learned from the part above about 600 Hz only, so the tanpura is never touched
+  const lpf = new Float32Array(v.length), a = 1-Math.exp(-2*Math.PI*600/sr); let lp = 0;   // the low part, found forwards and backwards so the click keeps its exact timing and shape
+  for(let i=0;i<v.length;i++){ lp += a*(v[i]-lp); lpf[i] = lp; }
+  lp = 0; for(let i=v.length-1;i>=0;i--){ lp += a*(lpf[i]-lp); lpf[i] = lp; }
+  const hp = new Float32Array(v.length); for(let i=0;i<v.length;i++) hp[i] = v[i]-lpf[i];
+  for(const t of ticks){ const s = Math.round(t*sr)-pre, e = s+len; if(s<0 || e>v.length) continue;
+    let sum = 0; for(let i=s; i<e; i++) sum += v[i]*v[i]; if(Math.sqrt(sum/len) > activeRms*0.35) continue;   // you are singing there: leave it alone
+    segs.push(s); }
+  if(segs.length < 6) return 0;
+  const use = segs.length>40 ? segs.filter((_,i)=>i%Math.ceil(segs.length/40)===0) : segs, tpl = new Float32Array(len), col = new Float32Array(use.length);
+  for(let i=0;i<len;i++){ for(let k=0;k<use.length;k++) col[k] = hp[use[k]+i]; col.sort(); tpl[i] = col[col.length>>1]; }
+  for(let i=0;i<fade;i++){ const w = 0.5-0.5*Math.cos(Math.PI*i/fade); tpl[i] *= w; tpl[len-1-i] *= w; }
+  let tt = 0; for(let i=0;i<len;i++) tt += tpl[i]*tpl[i]; if(tt <= 0) return 0;
+  for(const s of segs){ let d = 0; for(let i=0;i<len;i++) d += hp[s+i]*tpl[i];
+    const g = Math.max(0, Math.min(1.4, d/tt)); if(g < 0.25) continue;
+    for(let i=0;i<len;i++) v[s+i] -= g*tpl[i]; }
+  return segs.length;
 }
 async function rsVoiceChain(voice, sr, polish){
   if(!polish) return Float32Array.from(voice);
@@ -24406,7 +24415,7 @@ async function rsRender(st){
   const vin = st.voice, ck = 'clean';
   if(p.polish && !st[ck]){ try{
     let src = vin;   // the leaked clicks are taken out first (known times), so a click never holds the quiet-gap dip open
-    if(st.mt && st.ticks && st.ticks.length){ src = Float32Array.from(vin); rsTickScrub(src, sr, st.ticks, rsActiveRms(vin, sr)); }
+    if(st.mt && st.ticks && st.ticks.length){ src = Float32Array.from(vin); rsTickClean(src, sr, st.ticks, rsActiveRms(vin, sr)); }
     st[ck] = rsGapDip(src, sr, 18); }catch(e){ dbgCatch('rsGapDip', e); st[ck] = vin; } }
   if(st.floorDb===undefined) st.floorDb = rsFloorDb(vin, sr);
   let base = p.polish ? st[ck] : vin;
@@ -24458,7 +24467,7 @@ function rsInfoText(info){
   if(info.rawDb < -46) t += 'It was very quiet ('+Math.round(info.rawDb)+' dB), so it has been lifted a lot. Next time sing closer to the phone. ';
   else if(info.rawDb < -36) t += 'It was a little quiet ('+Math.round(info.rawDb)+' dB) and has been lifted. ';
   if(info.rawPeakDb > -1) t += 'The mic was clipping on the loudest notes: move a little back next time. ';
-  if(info.hasBg && info.floorDb > -48) t += 'The tanpura or metronome you were hearing is reaching the mic (quiet parts at '+Math.round(info.floorDb)+' dB). Turn "Volume you hear" down a little (or, with wired earphones, try Phone echo removal), and keep the earphones away from the phone mic. ';
+  if(info.hasBg && info.floorDb > -48) t += 'The tanpura or metronome you were hearing is reaching the mic (quiet parts at '+Math.round(info.floorDb)+' dB). Turn "Volume you hear" down a little (or choose the phone's own microphone), and keep the earphones away from the phone mic. ';
   return t.trim();
 }
 async function rsRerender(){
@@ -24643,8 +24652,8 @@ async function startRecording(){
   // together, not just losing noise cancellation. The checkbox is worded "wired" specifically
   // so a Bluetooth user leaves it unchecked and keeps the existing (still-necessary) behavior.
   const usingWiredHeadphones = $('#recHeadphonesToggle') ? $('#recHeadphonesToggle').checked : false;
-  // wired earphones: the phone's echo removal is OFF unless you turn it on (it can make the voice on-and-off and thin); speaker or Bluetooth: always on while something plays
-  const needsEchoCancellation = (wantMix || wantListen) && ((!usingWiredHeadphones && !recMicChosen()) || recEchoOn());
+  // wired earphones: the phone's echo removal is OFF (it can make the voice on-and-off and thin); the phone's own mic with nothing chosen: always on while something plays
+  const needsEchoCancellation = (wantMix || wantListen) && (!usingWiredHeadphones && !recMicChosen());
   try{
     const audioConstraints = {
       // echoCancellation is now ONLY switched on when the Tanpura mix is actually going to
@@ -24673,7 +24682,7 @@ async function startRecording(){
     const micId = recMicChosen();
     if(micId){
       try{ recStream = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({}, audioConstraints, {deviceId:{exact:micId}}) }); }
-      catch(e){ dbgCatch('startRecording chosen mic', e); toast('That microphone is not available now \u2014 using the automatic one'); try{ $('#recMicSel').value = ''; recEchoSync(); }catch(_){ dbgCatch('startRecording', _); } }
+      catch(e){ dbgCatch('startRecording chosen mic', e); toast('That microphone is not available now \u2014 using the automatic one'); try{ $('#recMicSel').value = ''; }catch(_){ dbgCatch('startRecording', _); } }
     }
     if(!recStream || !recStream.active) recStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
     try{ recMicRefresh(); }catch(e){ dbgCatch('startRecording', e); }   // names of the microphones show once the mic is allowed
@@ -24944,9 +24953,7 @@ function recFoldSummary(){
   });
 
   // earphones: re-evaluate the mute rows and the playing gains
-  $('#recEchoToggle').checked = (function(){ try{ return localStorage.getItem('raga.recEcho')==='1'; }catch(e){ return false; } })();
-  $('#recEchoToggle').addEventListener('change',()=>{ try{ localStorage.setItem('raga.recEcho', $('#recEchoToggle').checked ? '1' : '0'); }catch(e){} });
-  $('#recHeadphonesToggle').addEventListener('change',()=>{ recEchoSync();  recSyncMetroUI(); if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); try{ if(typeof recMonitorGain!=='undefined' && recMonitorGain) recMonitorGain.gain.value=recEffectiveMonitorVol(); }catch(e){ dbgCatch('recFoldSummary', e); } });
+  $('#recHeadphonesToggle').addEventListener('change',()=>{ recSyncMetroUI(); if(recMetroMon) recMetroMon.gain.value=recMetroMonVolEff(); try{ if(typeof recMonitorGain!=='undefined' && recMonitorGain) recMonitorGain.gain.value=recEffectiveMonitorVol(); }catch(e){ dbgCatch('recFoldSummary', e); } });
   $('#recMetroSyncFold').addEventListener('input',recFoldSummary); $('#recMetroSyncFold').addEventListener('change',recFoldSummary);
   recBpmShow(); recFoldSummary();
 })();
@@ -24955,11 +24962,8 @@ $('#recTpTuning').addEventListener('change', recUpdateTanpuraHint);
 function recDbReadouts(){ const a=$('#recTpDbVal'), b=$('#recMtDbVal'); if(a) a.textContent = rsDbText(recTpDb()); if(b) b.textContent = rsDbText(recMtDb()); }
 $('#recTanpuraVol').addEventListener('input', ()=>{
   if(recMixStudioGain) recMixStudioGain.gain.value = recTpRecLevel();   // only used by the fallback way of recording
-  recDbReadouts(); recMirrorApply();
-});
-$('#recMetroVol').addEventListener('input', ()=>{ recDbReadouts(); recMirrorApply(); });
-$('#recMonMirror').addEventListener('change', ()=>{ try{ localStorage.setItem('raga.recMonMirror', $('#recMonMirror').checked ? '1' : '0'); }catch(e){ dbgCatch('recMonMirror', e); } recMirrorApply(); });
-try{ if(localStorage.getItem('raga.recMonMirror')==='0') $('#recMonMirror').checked = false; }catch(e){ dbgCatch('recMonMirror', e); }
+  recDbReadouts(); });
+$('#recMetroVol').addEventListener('input', ()=>{ recDbReadouts(); });
 recDbReadouts();
 function recAdjustTanpuraVol(delta){
   const el = $('#recTanpuraVol');
@@ -28635,7 +28639,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18c';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18d';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;

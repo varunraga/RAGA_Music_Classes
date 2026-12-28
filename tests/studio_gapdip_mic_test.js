@@ -30,7 +30,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  ok(opts.join('|')==='Automatic|Default|Phone microphone|Nothing Ear (2024)','the sheet lists the phone\'s microphones (no speakers)',opts);
  await p.screenshot({path:'/tmp/mx/mic_sheet.png'});
  await p.selectOption('#recMicSel','phoneMic'); await p.waitForTimeout(200);
- ok(await p.evaluate(()=>localStorage.getItem('raga.recMicId')==='phoneMic' && $('#recEchoRow').style.display===''),'the choice is remembered and the Phone echo removal switch appears');
+ ok(await p.evaluate(()=>localStorage.getItem('raga.recMicId')==='phoneMic' && !document.getElementById('recEchoRow')),'the choice is remembered; there is no Phone echo removal switch any more');
  await p.evaluate(()=>{ $('#recTanpuraToggle').checked=true; $('#recTanpuraToggle').dispatchEvent(new Event('change',{bubbles:true})); });
  await p.evaluate(()=>{ $('#recMicBtn').click(); }); await p.waitForTimeout(2500);
  const c1=await p.evaluate(()=>window.__cons.slice());

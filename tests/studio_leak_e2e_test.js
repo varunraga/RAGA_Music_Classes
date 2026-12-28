@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  await p.waitForFunction(()=>typeof rsState!=='undefined' && rsState && rsState.mix && !rsBusy,null,{timeout:60000}); await p.waitForTimeout(500);
  const gums=await p.evaluate(()=>window.__gum); const rec=gums.filter(g=>/echoCancellation/.test(g)).pop()||'';
  ok(ecOn ? /"echoCancellation":true/.test(rec) : /"echoCancellation":false/.test(rec), ecOn ? 'wired earphones with Phone echo removal turned on: echo cancellation requested' : 'wired earphones, switch left off: echo cancellation NOT requested (the voice stays untouched)',rec);
- ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#recEchoRow')).display!=='none'),'the Phone echo removal switch shows with wired earphones');
+ ok(await p.evaluate(()=>!document.querySelector('#recEchoRow') && !document.querySelector('#recEchoToggle')),'the Phone echo removal switch is gone');
  const gap=()=>p.evaluate(()=>{ const d=rsState.mix.getChannelData(0), v=rsState.voice, sr=rsState.mix.sampleRate, w=Math.round(sr*0.1); let vm=0; const r=[]; for(let i=0;i+w<d.length;i+=w){ let s=0,t=0; for(let j=0;j<w;j++){ s+=d[i+j]**2; t+=v[i+j]**2; } r.push([Math.sqrt(s/w),Math.sqrt(t/w)]); vm=Math.max(vm,Math.sqrt(t/w)); }
    const g=r.filter(x=>x[1]<vm*0.25).map(x=>x[0]), s=r.filter(x=>x[1]>vm*0.5).map(x=>x[0]); const a=q=>Math.sqrt(q.reduce((x,y)=>x+y*y,0)/q.length); return {gap:20*Math.log10(a(g)), sung:20*Math.log10(a(s)), n:g.length}; });
  const on=await gap(); await p.evaluate(()=>{ $('#rsPolish').checked=false; $('#rsPolish').dispatchEvent(new Event('change')); }); await p.waitForFunction(()=>!rsBusy && rsState.p.polish===false,null,{timeout:60000}); await p.waitForTimeout(400);

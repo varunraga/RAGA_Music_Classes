@@ -10,7 +10,5 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m)=>{console.
  ok(sc.t0===-Infinity && Math.round(sc.t70)===-22 && Math.round(sc.t100)===-10 && Math.round(sc.m75)===-16,'scale: 0 off, 70 = -22 dB, 100 = -10 dB, ticks 75 = -16 dB');
  ok(sc.lab==='-22 dB','the slider shows its dB value');
  // hear-it-like-the-recording: earphone level follows the setting, and can be switched off
- const mir=await p.evaluate(()=>{ const o={}; $('#recMonMirror').checked=true; for(const v of [40,70,100]){ $('#recTanpuraVol').value=v; o['on'+v]=recMirror(-22, recTpDb()); } $('#recMonMirror').checked=false; o.off=recMirror(-22, rsTpDb(40)); $('#recMonMirror').checked=true; $('#recTanpuraVol').value=0; o.zero=recMirror(-22, recTpDb()); return o; });
- ok(mir.on40<mir.on70 && mir.on70<mir.on100 && Math.abs(mir.on70-1)<0.01,'what you hear follows the setting (quieter below -22 dB, louder above)');
- ok(mir.off===1,'switched off: what you hear stays as set by Volume you hear'); ok(mir.zero<0.1,'setting 0 (off) makes it nearly silent in your ears too');
+ ok(await p.evaluate(()=>!document.getElementById('recMonMirror') && typeof recMirror==='undefined'),'"Hear it like the recording" is gone');
  ok(errs.length===0,'no page errors '+errs.join('|').slice(0,200)); console.log(bad?'SOME FAILED':'ALL PASSED'); await b.close(); process.exit(bad); })();
