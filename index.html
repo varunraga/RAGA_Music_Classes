@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18d -->
+<!-- Build: 2027-01-18e -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -24467,7 +24467,7 @@ function rsInfoText(info){
   if(info.rawDb < -46) t += 'It was very quiet ('+Math.round(info.rawDb)+' dB), so it has been lifted a lot. Next time sing closer to the phone. ';
   else if(info.rawDb < -36) t += 'It was a little quiet ('+Math.round(info.rawDb)+' dB) and has been lifted. ';
   if(info.rawPeakDb > -1) t += 'The mic was clipping on the loudest notes: move a little back next time. ';
-  if(info.hasBg && info.floorDb > -48) t += 'The tanpura or metronome you were hearing is reaching the mic (quiet parts at '+Math.round(info.floorDb)+' dB). Turn "Volume you hear" down a little (or choose the phone's own microphone), and keep the earphones away from the phone mic. ';
+  if(info.hasBg && info.floorDb > -48) t += 'The tanpura or metronome you were hearing is reaching the mic (quiet parts at '+Math.round(info.floorDb)+' dB). Turn "Volume you hear" down a little (or choose the phone\u2019s own microphone), and keep the earphones away from the phone mic. ';
   return t.trim();
 }
 async function rsRerender(){
@@ -28639,7 +28639,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18d';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18e';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
