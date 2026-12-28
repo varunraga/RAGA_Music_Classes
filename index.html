@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18a -->
+<!-- Build: 2027-01-18b -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -24304,7 +24304,7 @@ function rsGapDip(x, sr, depthDb){
   for(let f=0; f<nf; f++){ let a = 0; const o = f*hop, e = Math.min(x.length, o+win); for(let i=o; i<e; i++) a += x[i]*x[i]; env[f] = Math.sqrt(a/Math.max(1, e-o)); }
   const so = Float32Array.from(env).sort(), lo = so[Math.floor(nf*0.05)] + 1e-7, hi = so[Math.floor(nf*0.95)] + 1e-7;
   if(hi/lo < 3.2) return Float32Array.from(x);                 // no clear difference between singing and not singing: leave it alone
-  const th = Math.sqrt(lo*hi);                                 // halfway (in dB) between the quiet parts and the singing
+  const th = Math.max(Math.sqrt(lo*hi), hi*0.25);              // halfway (in dB) between the quiet parts and the singing, but never lower than 12 dB under the sung level: a strong tanpura leak is not 'singing'
   const look = 6, hold = 30, g = new Float32Array(nf), dep = Math.pow(10, -(depthDb||14)/20);
   let since = 1e9, cur = env[0] > th ? 1 : dep;
   const aOpen = 1-Math.exp(-0.005/0.008), aClose = 1-Math.exp(-0.005/0.1);
@@ -24323,6 +24323,29 @@ function rsFloorDb(x, sr){   // how loud the quietest parts of the take are
   if(vals.length<4) return -120; vals.sort((a,b)=>a-b); return rsDb(vals[Math.floor(vals.length*0.1)]);
 }
 // the metronome ticks leaking into the mic are known (we know when each one played): in the quiet parts, the mic is turned down for that instant
+// Where do the metronome clicks that leak into the mic really land? Every phone is a little different, so look in the take itself:
+// the sound right after each known tick time, averaged over all the ticks. A clear, repeating bump is the leaked click. No clear bump: null (the estimate is used).
+function rsMeasureTickLag(v, sr, ticks){
+  if(!ticks || ticks.length < 8) return null;
+  const hop = Math.max(1, Math.round(sr*0.001)), nf = Math.floor(v.length/hop), L = 600;
+  const env = new Float32Array(nf);
+  for(let f=0; f<nf; f++){ let a = 0; const o = f*hop; for(let i=0; i<hop; i++){ const k = o+i, d = v[k] - (k ? v[k-1] : 0); a += d*d; } env[f] = Math.sqrt(a/hop); }
+  const prof = new Float32Array(L), peaks = []; let used = 0;
+  for(const t of ticks){
+    const f0 = Math.round(t*1000); if(f0 < 0 || f0+L >= nf) continue;
+    const seg = env.subarray(f0, f0+L), med = Float32Array.from(seg).sort()[L>>1] + 1e-7; let bi = 0, bv = 0;
+    for(let d=0; d<L; d++){ const q = seg[d]/med; prof[d] += q; if(q>bv){ bv = q; bi = d; } }
+    peaks.push(bi); used++;
+  }
+  if(used < 8) return null;
+  for(let d=0; d<L; d++) prof[d] /= used;
+  const sm = new Float32Array(L); for(let d=0; d<L; d++){ let a = 0, c = 0; for(let k=-2; k<=2; k++){ const j = d+k; if(j>=0 && j<L){ a += prof[j]; c++; } } sm[d] = a/c; }
+  let best = 0; for(let d=1; d<L; d++) if(sm[d] > sm[best]) best = d;
+  const med = Float32Array.from(sm).sort()[L>>1] + 1e-7, conf = sm[best]/med;
+  const near = peaks.filter(p=>Math.abs(p-best) <= 4).length/used;
+  if(conf < 2.2 || near < 0.35) return null;
+  return {lag:best/1000, conf, near, used};
+}
 function rsTickScrub(v, sr, ticks, activeRms){
   const pre = Math.round(sr*0.01), len = Math.round(sr*0.1), fade = Math.round(sr*0.006); let cut = 0;
   for(const t of ticks){ const s = Math.round(t*sr)-pre, e = Math.min(v.length, s+len); if(s<0 || e-s<fade*3) continue;
@@ -24366,10 +24389,12 @@ function rsTickWave(sr, high){
 async function rsRender(st){
   const sr = st.sr, n = st.voice.length, p = st.p;
   const vin = st.voice, ck = 'clean';
-  if(p.polish && !st[ck]){ try{ st[ck] = rsGapDip(vin, sr, 18); }catch(e){ dbgCatch('rsGapDip', e); st[ck] = vin; } }
+  if(p.polish && !st[ck]){ try{
+    let src = vin;   // the leaked clicks are taken out first (known times), so a click never holds the quiet-gap dip open
+    if(st.mt && st.ticks && st.ticks.length){ src = Float32Array.from(vin); rsTickScrub(src, sr, st.ticks, rsActiveRms(vin, sr)); }
+    st[ck] = rsGapDip(src, sr, 18); }catch(e){ dbgCatch('rsGapDip', e); st[ck] = vin; } }
   if(st.floorDb===undefined) st.floorDb = rsFloorDb(vin, sr);
   let base = p.polish ? st[ck] : vin;
-  if(p.polish && st.mt && st.ticks && st.ticks.length){ base = Float32Array.from(base); rsTickScrub(base, sr, st.ticks, rsActiveRms(base, sr)); }
   let voice = await rsVoiceChain(base, sr, p.polish);
   const raw = rsActiveRms(st.voice, sr);
   let rms = rsActiveRms(voice, sr);
@@ -24476,7 +24501,11 @@ async function rsFinishTake(){
   const cap = L.cap, sr = cap.sr;
   if(cap.n < sr*0.5 || cap.t0===null) return false;
   const voice = rsCapVoice(cap), net = L.net;
-  const ticks = L.mtOn ? L.ticks.map(t=>t - cap.t0 + net).filter(t=>t > -0.06) : [];
+  const rawTicks = L.mtOn ? L.ticks.map(t=>t - cap.t0) : [];
+  let lag = net, lagInfo = null;
+  if(rawTicks.length){ try{ lagInfo = rsMeasureTickLag(voice, sr, rawTicks); if(lagInfo) lag = lagInfo.lag; }catch(e){ dbgCatch('rsMeasureTickLag', e); } }
+  try{ debugLog('Studio mix ticks: '+(lagInfo ? 'measured delay '+Math.round(lag*1000)+' ms (estimate was '+Math.round(net*1000)+' ms)' : 'no clear click in the take, using the estimate '+Math.round(net*1000)+' ms')); }catch(e){ dbgCatch('rsFinishTake', e); }
+  const ticks = rawTicks.map(t=>t + lag).filter(t=>t > -0.06);
   const studioBuf = (L.tpOn && L.useStudio) ? (tpStudioBufferFor(L.scale, L.tuning) || null) : null;
   rsState = { voice, sr, ticks, p:{ tpV:+$('#recTanpuraVol').value, mtV:+$('#recMetroVol').value, polish:true } ,
     tp: L.tpOn ? {scale:L.scale, tuning:L.tuning, studioBuf} : null, mt: (L.mtOn && ticks.length) ? {high:L.high} : null, stem:null, stemRms:0, dirty:false };
@@ -28591,7 +28620,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18a';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18b';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
