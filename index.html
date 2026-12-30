@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18g -->
+<!-- Build: 2027-01-18h -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1314,6 +1314,14 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .tp-more>summary .c{font-size:.8rem;color:var(--muted);transition:transform .15s;margin-left:auto}
   .tp-more[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:var(--line-soft)}
   .tp-more[open]>summary .c{transform:rotate(180deg)}
+  .tp-more{border:1.5px solid var(--line,#cdd5e0);border-radius:16px;background:var(--card)}
+  .tp-more>summary{display:grid;grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:"t c" "h c";align-items:center;column-gap:12px;padding:12px 14px;min-height:60px;border:0;border-radius:0;background:none}
+  .tp-more[open]>summary{border-bottom:0}
+  .tp-more>summary .t{grid-area:t;font-size:1.1rem;font-weight:800;color:var(--ink)}
+  .tp-more>summary .h{grid-area:h;display:block;font-size:.82rem;color:var(--muted);white-space:normal;overflow:visible}
+  .tp-more>summary .c{grid-area:c;font-size:0;width:24px;height:24px;position:relative;margin:0}
+  .tp-more>summary .c::after{content:"";position:absolute;left:6px;top:5px;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg)}
+  .tp-more[open]>summary .c{transform:none}.tp-more[open]>summary .c::after{transform:rotate(225deg);top:9px}
   .tp-set{border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;background:var(--card)}
   .tp-set-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:13px 14px}
   .tp-set-row+.tp-set-row{border-top:1px solid var(--line-soft)}
@@ -1323,7 +1331,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .tp-set-ctl{flex:0 0 auto;display:flex;align-items:center;gap:8px}
   .tp-set-ctl .tp-seg{min-width:270px}
   .tp-set-ctl .tp-seg button{padding:6px 12px;font-size:.82rem}
-  @media (max-width:600px){ .tp-set-text{flex:1 1 120px} .tp-set-row.tp-seg-row .tp-set-ctl{flex:1 1 100%} .tp-set-ctl .tp-seg{min-width:0;flex:1 1 auto} .tp-more{margin:8px 14px 16px} .tp-more>summary .h{display:none} }
+  @media (max-width:600px){ .tp-set-text{flex:1 1 120px} .tp-set-row.tp-seg-row .tp-set-ctl{flex:1 1 100%} .tp-set-ctl .tp-seg{min-width:0;flex:1 1 auto} .tp-more{margin:8px 14px 16px} .tp-more>summary .h{display:block!important} }
   .tp-stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
   .tp-stepper button{font:inherit;font-weight:800;font-size:1rem;width:38px;height:34px;border:none;background:transparent;color:var(--ink);cursor:pointer}
   .tp-stepper button:hover{background:var(--gold-bg-subtle)}
@@ -4144,7 +4152,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
             </div>
           </div>
           <details class="tp-more" id="tpMore">
-            <summary><span class="t">More settings</span><span class="h">Fine tune &middot; Match from mic &middot; Tone &middot; Pause &middot; Studio recordings</span><span class="c" aria-hidden="true">&#9662;</span></summary>
+            <summary><span class="t">More settings</span><span class="h">Fine tune &middot; Match from mic &middot; Tone &middot; Pause</span><span class="c" aria-hidden="true">&#9662;</span></summary>
             <div class="tp-set">
               <div class="tp-set-row">
                 <div class="tp-set-text"><div class="tp-set-title">Fine tune</div><div class="tp-set-sub"><span id="tpFineVal">Sa 261.6 Hz</span> &middot; remembered for each scale <button type="button" class="tp-linkbtn" id="tpFineReset">Reset</button></div></div>
@@ -28701,7 +28709,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18g';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18h';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
