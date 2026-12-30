@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18f -->
+<!-- Build: 2027-01-18g -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3569,6 +3569,27 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .studio-pane[data-pane="tala"] .tala-train .field{align-self:end}   /* a label on two lines keeps the boxes level */
   .studio-pane[data-pane="tala"] .tala-train .tp-seg{border:0;border-radius:0;overflow:visible}   /* three separate buttons, without the round outline that did not fit them */
   @media (max-width:760px){ .studio-pane[data-pane="tala"] .tala-layout>.tp-controls{padding-left:10px;padding-right:10px} }   /* Tempo and Click volume line up with the Tanpura row above */
+
+  /* Laya Trainer as a tappable card (open = On); Practice helpers as a folding card; the seven talas in one folding card */
+  .rpl-card{margin:14px 0}
+  .rpl-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;min-height:64px;border:2px solid var(--gold);border-radius:16px;background:var(--gold-bg);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 2px 10px rgba(255,149,0,.22)}
+  .rpl-head>svg:first-child{flex:none;width:30px;height:30px;color:var(--gold-ink)}
+  .rpl-t{flex:1;min-width:0}.rpl-t b{display:block;font-size:1.15rem;font-weight:800;line-height:1.25}.rpl-t small{display:block;font-size:.88rem;color:var(--muted);line-height:1.35}
+  .rpl-chev{flex:none;width:24px;height:24px;transition:transform .15s}.rpl-head[aria-expanded="true"] .rpl-chev,.rph-card[open] .rpl-chev{transform:rotate(180deg)}
+  .rpl-card .tala-train{margin-top:8px;border:2px solid var(--gold);border-radius:16px;background:var(--card);padding:12px}
+  .rph-card{margin:12px 0;border:1.5px solid var(--line,#cdd5e0);border-radius:16px;background:var(--card)}
+  .rph-card>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px;cursor:pointer}
+  .rph-card>summary::-webkit-details-marker{display:none}
+  .rph-body{padding:0 14px 14px}
+  .tala-tc{border:2px solid var(--gold);border-radius:16px;background:var(--card);box-shadow:0 2px 10px rgba(255,149,0,.22);padding:0 12px;margin:12px 0}
+  .tala-tc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 0}
+  .tala-tc>summary::-webkit-details-marker{display:none}
+  .tc-ic{width:44px;height:44px;border-radius:50%;background:var(--gold-bg);color:var(--gold-ink);display:grid;place-items:center;flex:none}.tc-ic svg{width:24px;height:24px}
+  .tc-tx{flex:1;min-width:0}.tc-tx b{display:block;font-size:1.1rem;font-weight:800;line-height:1.25;color:var(--ink)}.tc-tx small{display:block;font-size:.82rem;color:var(--muted);line-height:1.35}
+  .tc-n{flex:none;padding:3px 10px;border-radius:999px;background:var(--gold-bg);color:var(--gold-ink);font-weight:800;font-size:.8rem}
+  .tc-c{flex:none;font-size:1.2rem;transition:transform .15s}.tala-tc[open] .tc-c{transform:rotate(180deg)}
+  .tc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px 0 12px}.tc-grid .tala-saved-chip{min-width:0}
+  #talaFixedRow{display:block!important;grid-template-columns:none!important}
 </style>
 </head>
 <body>
@@ -4483,20 +4504,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
             <button type="button" class="btn" id="talaSendLink" title="Send this tala, with each student’s tanpura scale, as a practice link">Send practice link</button>
           </div>
           <div class="tala-practice" id="talaPractice">
-            <details class="tala-fold" id="talaPracticeFold">
-              <summary><span>Practice Tools</span><span class="tala-fold-hint" id="talaPracticeHint">Count-in off &middot; Laya Trainer off</span><span class="c" aria-hidden="true">&#9662;</span></summary>
-              <div class="tala-fold-body">
-            <div class="tala-chips" role="group" aria-label="Practice helpers">
-              <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="3 count-in clicks before the tala starts: when the app opens and when you pick a new tala">Count-in</button>
-              <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Laya Trainer</button>
-              <button type="button" class="tala-chip" id="talaAccentBtn" aria-pressed="false" title="The first beat of each anga is louder and brighter; the other beats are softer">Accent each anga</button>
-            </div>
-            <div class="field tala-sync" style="margin-top:12px">
-              <div class="tp-sl"><label for="talaSync">Sound and picture sync</label><span class="lab" id="talaSyncOut">Auto</span></div>
-              <input type="range" id="talaSync" min="-300" max="300" step="10" value="0" aria-label="Sound and picture sync in milliseconds" style="height:44px">
-              <div class="tala-chips" role="group" aria-label="Sync options"><button type="button" class="tala-chip" id="talaSyncAuto" aria-pressed="true">Auto</button><button type="button" class="tala-chip" id="talaSyncReset">Reset</button></div>
-              <div class="tb-hint" style="margin-top:8px">If the hand moves before you hear the tick (for example with Bluetooth earphones), move the slider towards +. Auto uses the delay your phone reports. Reset goes back to Auto.</div>
-            </div>
+            <div class="rpl-card" id="talaPlanCard">
+              <button type="button" class="rpl-head" id="talaTrainBtn" aria-pressed="false" aria-expanded="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 22V17M11 22V12M17 22V8M23 22V4"/></svg><span class="rpl-t"><b>Laya Trainer</b><small id="talaPlanSub">Off · tap to build speed round by round</small></span><svg class="rpl-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
             <div class="tala-train" id="talaTrainBox" style="display:none">
               <div class="tp-head"><b>Laya Trainer</b><span class="lab" id="talaPlanTot"></span></div>
               <div class="lab">One round is one full cycle of the tala. Pick a plan type, then set it up.</div>
@@ -4527,7 +4536,21 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
               <div class="tp-seg" id="talaPlanFin"><button type="button" data-f="stop" class="on">Stop</button><button type="button" data-f="repeat">Repeat plan</button><button type="button" data-f="hold">Hold last tempo</button></div>
               <button type="button" class="btn" id="talaTrainResume" style="display:none;margin-top:10px;width:100%">Resume plan</button>
             </div>
-            <div class="tala-train-status" id="talaTrainStatus"></div>
+              <div class="tala-train-status" id="talaTrainStatus"></div>
+            </div>
+            <details class="rph-card" id="talaPracticeFold">
+              <summary><span class="rpl-t"><b>Practice helpers</b><small id="talaPracticeHint">Count-in off · Accent off</small></span><svg class="rpl-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <div class="rph-body">
+            <div class="tala-chips" role="group" aria-label="Practice helpers">
+              <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="3 count-in clicks before the tala starts: when the app opens and when you pick a new tala">Count-in</button>
+              <button type="button" class="tala-chip" id="talaAccentBtn" aria-pressed="false" title="The first beat of each anga is louder and brighter; the other beats are softer">Accent each anga</button>
+            </div>
+            <div class="field tala-sync" style="margin-top:12px">
+              <div class="tp-sl"><label for="talaSync">Sound and picture sync</label><span class="lab" id="talaSyncOut">Auto</span></div>
+              <input type="range" id="talaSync" min="-300" max="300" step="10" value="0" aria-label="Sound and picture sync in milliseconds" style="height:44px">
+              <div class="tala-chips" role="group" aria-label="Sync options"><button type="button" class="tala-chip" id="talaSyncAuto" aria-pressed="true">Auto</button><button type="button" class="tala-chip" id="talaSyncReset">Reset</button></div>
+              <div class="tb-hint" style="margin-top:8px">If the hand moves before you hear the tick (for example with Bluetooth earphones), move the slider towards +. Auto uses the delay your phone reports. Reset goes back to Auto.</div>
+            </div>
               </div>
             </details>
           </div>
@@ -26596,6 +26619,7 @@ function talaCountNumShow(n){
 }
 function talaChipsSync(){
   $('#talaAccentBtn').setAttribute('aria-pressed', talaAccent?'true':'false');
+  try{ const h = $('#talaPracticeHint'); if(h) h.textContent = 'Count-in '+(talaCountIn?'on':'off')+' \u00b7 Accent '+(talaAccent?'on':'off'); }catch(e){}   // Count-in may not exist yet at start-up
 }
 $('#talaAccentBtn').addEventListener('click', ()=>{ talaAccent = !talaAccent; try{ localStorage.setItem('raga_tala_accent', talaAccent?'1':'0'); }catch(e){ dbgCatch('talaAccentBtn', e); } talaChipsSync(); });
 talaChipsSync();
@@ -27682,9 +27706,14 @@ const TALA_FIXED = [['dhruva','chatushra'],['matya','chatushra'],['rupaka','chat
   return {id:'fx:'+k, fixed:true, name:t.name.replace(' Tala',''), type:'suladi', jaati:j, kalai:1, nadai:'normal', dwiNadai:false, mukhi:'off', angas:t.angas.map(a=>({type:a, kalai:1, nadai:'normal'}))};
 });
 function talaFixedBeats(p){ return p.angas.reduce((n,a)=>n+(a.type==='laghu' ? TALA_JAATI_COUNTS[p.jaati] : a.type==='dhruta' ? 2 : 1),0); }
+let talaFundOpen = false;
 function renderTalaFixedRow(){
   const wrap = $('#talaFixedRow'); if(!wrap) return;
-  wrap.innerHTML = '<div class="tala-saved-head"><span>Suladi Sapta Talas</span><span class="tsh-note">The seven talas of the Fundamental Alankaras. Always here.</span></div>';
+  wrap.innerHTML = '';
+  const det = document.createElement('details'); det.className = 'tala-tc'; det.id = 'talaFundCard'; det.open = talaFundOpen || (talaLoadedId && TALA_FIXED.some(p=>p.id===talaLoadedId));
+  det.innerHTML = '<summary><span class="tc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg></span><span class="tc-tx"><b>Fundamental Alankara talas</b><small>The seven Suladi Sapta talas of the Fundamental Alankaras.</small></span><span class="tc-n">7 talas</span><span class="tc-c" aria-hidden="true">&#9662;</span></summary><div class="tc-grid"></div>';
+  det.addEventListener('toggle', ()=>{ talaFundOpen = det.open; });
+  const grid = det.querySelector('.tc-grid');
   TALA_FIXED.forEach(p=>{
     const chip = document.createElement('div');
     chip.className = 'tala-saved-chip'+(p.id===talaLoadedId ? ' loaded' : '');
@@ -27698,8 +27727,9 @@ function renderTalaFixedRow(){
       e.stopPropagation();
       talaLoadPattern(p); if(act==='play' && !talaPlaying) talaStart();
     });
-    wrap.appendChild(chip);
+    grid.appendChild(chip);
   });
+  wrap.appendChild(det);
 }
 function renderTalaSavedRow(){
   try{ renderTalaFixedRow(); }catch(e){ dbgCatch('renderTalaSavedRow', e); }
@@ -28119,7 +28149,9 @@ function talaChipSync(){
   $('#talaCountInBtn').setAttribute('aria-pressed', talaCountIn?'true':'false');
   $('#talaTrainBtn').setAttribute('aria-pressed', talaTrain.on?'true':'false');
   $('#talaTrainBox').style.display = talaTrain.on ? '' : 'none';
-  const h = $('#talaPracticeHint'); if(h) h.textContent = 'Count-in '+(talaCountIn?'on':'off')+' \u00b7 Laya Trainer '+(talaTrain.on?'on':'off');
+  $('#talaTrainBtn').setAttribute('aria-expanded', talaTrain.on?'true':'false');
+  try{ const h = $('#talaPracticeHint'); if(h) h.textContent = 'Count-in '+(talaCountIn?'on':'off')+' \u00b7 Accent '+(talaAccent?'on':'off'); }catch(e){}   // before the Accent setting exists at start-up
+  try{ talaPlanSub(); }catch(e){ dbgCatch('talaPlanSub', e); }
 }
 $('#talaCountInBtn').addEventListener('click', ()=>{ talaCountIn = !talaCountIn; try{ localStorage.setItem('raga_tala_countin', talaCountIn?'1':'0'); }catch(e){ dbgCatch('talaChipSync', e); } talaChipSync(); });
 /* ---------- Laya Trainer (tempo plan): steps of "N rounds at X BPM" (a round = one full cycle of the tala) ---------- */
@@ -28162,6 +28194,13 @@ function talaPlanFromRamp(){
   if(res.tempos.length>40) return {err:'That makes '+res.tempos.length+' steps. Try a bigger Change by.'};
   talaPlan.steps = res.tempos.map(v=>[Math.min(50,Math.round(r.rounds)), v]);
   return res;
+}
+function talaPlanSub(){
+  const el = $('#talaPlanSub'); if(!el) return;
+  if(!talaTrain.on){ el.textContent = 'Off \u00b7 tap to build speed round by round'; return; }
+  const P = talaPlan.steps || []; if(!P.length){ el.textContent = 'On'; return; }
+  let r = 0; P.forEach(x=>{ r += x[0]; });
+  el.textContent = 'On \u00b7 '+r+' round'+(r===1?'':'s')+', '+P[0][1]+' \u2192 '+P[P.length-1][1]+' BPM';
 }
 function talaPlanRenderBars(now){
   const el = $('#talaPlanBars'); if(!el) return;
@@ -28662,7 +28701,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18f';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18g';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
