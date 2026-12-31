@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18i -->
+<!-- Build: 2027-01-18j -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -898,6 +898,14 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   @media (max-width:760px){ .rep-selbar{bottom:calc(env(safe-area-inset-bottom) + 70px)} }
   .rep-type{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 2px}
   .rep-type:first-child{margin-top:0}
+  /* each type of song is its own box, with a gold heading strip */
+  .rep-grp{border:1px solid var(--gold-bg);border-radius:14px;overflow:hidden;background:var(--card);margin:0 0 18px}
+  .rep-grp:last-child{margin-bottom:0}
+  .rep-grp .rep-type{display:flex;align-items:center;gap:10px;margin:0;padding:11px 14px;background:var(--gold-bg-subtle);border-bottom:1px solid var(--gold-bg);color:var(--ink);font-family:'Marcellus',serif;font-size:1.15rem;font-weight:400;letter-spacing:.01em;text-transform:none;line-height:1.3}
+  .rep-grp .rep-type > :first-child{color:var(--gold-ink);background:var(--gold-bg);border-radius:999px;padding:4px 14px}
+  .rep-grp .rep-type .rep-n{margin-left:auto;flex:0 0 auto;font-family:'Karla',system-ui,sans-serif;font-size:.8rem;font-weight:700;letter-spacing:0;color:var(--gold-ink);background:var(--gold-bg);border-radius:999px;padding:3px 10px}
+  .rep-grp .rep-item,.rep-grp .rep-row.rep-found{padding-left:14px;padding-right:14px;border-radius:0}
+  .rep-grp .rep-type + .rep-item,.rep-grp .rep-type + .rep-item > .rep-row,.rep-grp .rep-type + .rep-found{border-top:0}
   .rep-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line-soft)}
   .rep-title{font:inherit;font-weight:700;font-size:.92rem;background:none;border:none;color:var(--ink);cursor:pointer;padding:0;text-align:left;flex:1 1 200px}
   .rep-title small{display:block;font-weight:500;font-size:.76rem;color:var(--muted);margin-top:1px}
@@ -3429,6 +3437,22 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .tab-add-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;font-weight:600;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
   .tab-add-menu button:last-child{border-bottom:0}
   .tab-add-menu button:hover{background:var(--line-soft)}
+  /* ---- Searching on a phone: the box and its results stay at the top, above the keyboard ---- */
+  .gsearch .results{overflow-y:auto;overscroll-behavior:contain;max-height:var(--gs-max,70vh)}
+  @media (max-width:760px){
+    body.m-search .topbar > :not(.top-actions){display:none!important}
+    .gsearch .results{right:0}
+    body.kb-open .modal-backdrop.open:not(#m-file-viewer){top:var(--vv-top,0px);bottom:auto;height:var(--vv-h,100vh)}
+    body.kb-open .modal-backdrop.open:not(#m-file-viewer) > .modal{max-height:calc(var(--vv-h,100vh) - 8px)}
+    .modal-backdrop.open.srch-top{align-items:flex-start;padding-top:8px;top:var(--vv-top,0px);bottom:auto;height:var(--vv-h,100vh)}
+    .modal-backdrop.open.srch-top > .modal{height:calc(var(--vv-h,100vh) - 8px);max-height:calc(var(--vv-h,100vh) - 8px);animation:none}
+    .srch-top .pk-list,.srch-top #sharePickerList{max-height:max(150px,calc(var(--vv-h,100vh) - 250px))}
+    body.kb-open .srch-top .pk-list,body.kb-open .srch-top #sharePickerList{max-height:none}
+    body.kb-open .srch-top .nf-head,body.kb-open .srch-top .lk-tabs,body.kb-open .srch-top .lk-seg,body.kb-open .srch-top .lk-fold,
+    body.kb-open .srch-top .lk-chiprow,body.kb-open .srch-top .lk-selrow,body.kb-open .srch-top .modal-foot{display:none!important}
+    body.kb-open .srch-top > .modal::after{content:'';display:block;height:calc(var(--vv-h,100vh) * .8)}
+  }
+  #recClassBody > * + *{margin-top:12px}
   .gsearch .gs-h{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 12px 3px;font-weight:700}
   .gsearch .res .gs-ic{width:30px;height:30px;border-radius:8px;background:var(--line-soft);display:grid;place-items:center;font-size:.9rem;flex:0 0 auto}
 
@@ -7282,7 +7306,8 @@ const TOPBAR_ACTIONS_VIEWS = ['dashboard','students','calendar','student'];
 var VIEW_ALIAS = {reports:['analytics','reports'], insights:['analytics','insights']};
 function go(view, fromPop){
   if(VIEW_ALIAS[view]){ const a = VIEW_ALIAS[view]; try{ if(!S.meta) S.meta = {}; S.meta.lastAnalyticsPane = a[1]; }catch(e){ dbgCatch('go', e); } view = a[0]; }
-  libExitAll();
+  libExitAll(); srchRelease();
+  if(document.body.classList.contains('m-search') || document.body.classList.contains('t-search')) gsClose(fromPop);
   if(view==='studio' || view==='mylessons'){ try{ libPlace($('#view-'+view)); }catch(e){ dbgCatch('go', e); } }
   if(renderAllDeferredPending) renderAll(true);
   const navView = view==='student' ? 'students' : view;
@@ -7459,7 +7484,7 @@ function closeModal(id, fromPop){
     try{ quickCaptureEnd(); }catch(_){ dbgCatch('closeModal', _); }
   }
   el.querySelectorAll('audio, video').forEach(m => { try{ m.pause(); }catch(e){} });
-  el.classList.remove('open');
+  el.classList.remove('open','srch-top');
   { const i = modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); } modalDirty.delete(id);
   modalOpenCount = document.querySelectorAll('.modal-backdrop.open').length;
   if(id!=='m-reminder') huAfterClose();
@@ -7493,6 +7518,7 @@ window.addEventListener('popstate', e=>{
     if(!modalMayClose(top)){ navPush({t:'modal', modalId:top}); return; }
     closeModal(top, true); if(exit) navPush(currentViewState()); return;
   }
+  if(gsActive()){ gsClose(true); if(exit) navPush(currentViewState()); return; }
   if(talaPvIsOpen){ talaPvClose(true); if(exit) navPush(currentViewState()); return; }
   const now = currentViewState();
   if(exit){
@@ -16870,6 +16896,40 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') $$('.tab-add-menu.open').forEach(m=>m.classList.remove('open')); });
 
+/* ---------- searching with the phone's keyboard open ----------
+   The keyboard lies over the page without making it smaller, so a pop-up standing at the bottom ends up behind it. While the keyboard is open, pop-ups
+   use only the part of the screen you can see. A pop-up you search in also moves to the top and stays there, so a short list of results never drops
+   down; on a normal screen the search box moves to the top with its results under it. Suggestion fields (topic, notation name) do the same. */
+const srchPhone = window.matchMedia('(max-width:760px)');
+const srchIs = el => !!el && el.tagName==='INPUT' && el.id!=='gsearch' && (el.type==='search' || /^search/i.test(el.placeholder||'') || /Search$/.test(el.id));
+const srchSug = el => !!el && el.matches && el.matches('#raName,#cTopic,#lkAddInput,#laPickInput');
+function srchFit(){
+  const vv = window.visualViewport; if(!vv) return;
+  const kb = srchPhone.matches && vv.scale<1.05 && window.innerHeight-vv.height>130, was = document.body.classList.contains('kb-open');
+  document.documentElement.style.setProperty('--vv-top', (kb?vv.offsetTop:0)+'px'); document.documentElement.style.setProperty('--vv-h', (kb?vv.height:window.innerHeight)+'px');
+  document.body.classList.toggle('kb-open', kb);
+  if(kb!==was && kb){ const el = document.activeElement; if(srchIs(el) || srchSug(el)) srchRaise(el); }
+  if(typeof gsFit==='function') gsFit();
+}
+function srchRaise(inp){
+  if(!srchPhone.matches) return;
+  const bd = inp.closest('.modal-backdrop'), kb = document.body.classList.contains('kb-open');
+  if(bd){
+    if(srchIs(inp)) bd.classList.add('srch-top');
+    if(!kb) return;
+    const m = bd.querySelector('.modal'), d = inp.getBoundingClientRect().top - m.getBoundingClientRect().top - (srchSug(inp) ? 40 : 14); if(d>0) m.scrollTop += d;
+    return;
+  }
+  const v = inp.closest('.view'); if(!v || !srchIs(inp)) return;
+  const y = inp.getBoundingClientRect().top; v.style.minHeight = Math.ceil(y - v.getBoundingClientRect().top + window.innerHeight)+'px';
+  if(Math.abs(y-10)>2) window.scrollTo(0, Math.max(0, window.scrollY + y - 10));
+}
+function srchRelease(){ $$('.view').forEach(v=>{ if(v.style.minHeight) v.style.minHeight=''; }); }
+if(window.visualViewport){ visualViewport.addEventListener('resize', srchFit); visualViewport.addEventListener('scroll', srchFit); }
+document.addEventListener('focusin', e=>{ if(srchIs(e.target) || srchSug(e.target)){ srchFit(); srchRaise(e.target); } });
+document.addEventListener('input', e=>{ if(srchIs(e.target) || srchSug(e.target)){ const t = e.target; requestAnimationFrame(()=>{ if(t.isConnected) srchRaise(t); }); } });
+document.addEventListener('focusout', e=>{ const t = e.target; if(srchIs(t) && t.closest('.view')) setTimeout(()=>{ if(!t.value.trim() && document.activeElement!==t) srchRelease(); }, 400); });
+
 /* ---------- global search / quick-jump ----------
    Spelling-forgiving, best match first, "Show all" for each group, recent picks, and the app's own screens ("students tab", "earnings"). */
 const gs=$('#gsearch'), gsr=$('#gsearchResults');
@@ -16964,15 +17024,35 @@ function gsRender(){
   if(!q){
     const all=gsItems(), rec=gsRecent().map(r=>all.find(x=>x.t===r.t && x.id===r.id)).filter(Boolean);
     gsLast=rec; if(!rec.length){ gsr.classList.remove('open'); gsr.innerHTML=''; return; }
-    gsr.innerHTML='<div class="gs-h">Recent</div>'+rec.map(gsRow).join(''); gsr.classList.add('open'); return;
+    gsr.innerHTML='<div class="gs-h">Recent</div>'+rec.map(gsRow).join(''); gsShow(); return;
   }
   const R=gsQuery(q); gsLast=R.flat;
   gsr.innerHTML = R.groups.length
     ? R.groups.map((g,i)=>{ const cut=gsMore===g.k?g.items.length:(i===0?6:4); return '<div class="gs-h">'+g.label+'</div>'+g.items.slice(0,cut).map(gsRow).join('')+(g.items.length>cut?'<div class="res gs-more" data-more="'+g.k+'" style="justify-content:center;color:var(--gold-ink);font-weight:700"><span>Show all '+g.items.length+'</span></div>':''); }).join('')
     : '<div class="res" style="cursor:default"><div class="sub">Nothing matches "'+esc(q)+'". Try one word, or part of a name.</div></div>';
-  gsr.classList.add('open');
+  gsr.scrollTop=0; gsShow();
 }
-function gsPick(it){ gsRemember(it); gs.value=''; gsMore=''; gsr.classList.remove('open'); gs.blur(); it.run(); }
+function gsActive(){ const c=document.body.classList; return c.contains('m-search') || c.contains('t-search') || !!document.querySelector('#gsearchResults.open'); }
+function gsNav(){ if(!(history.state && history.state.t==='search')) navPush({t:'search'}); }   // one Back step, so the phone's Back closes the search
+function gsClose(fromPop){   // closes the box and its list and forgets what was typed: the next search starts from Recent
+  gs.value=''; gsMore=''; gsLast=[]; gsr.classList.remove('open'); gsr.innerHTML='';
+  document.body.classList.remove('m-search','t-search'); const mb=document.getElementById('mSearch'); if(mb) mb.classList.remove('on');
+  if(document.activeElement===gs) gs.blur();
+  if(!fromPop && history.state && history.state.t==='search') history.replaceState({...currentViewState(), sid:NAV_SID}, '');
+}
+function gsFit(){   // the list ends above the keyboard (or the bottom tabs) and scrolls inside itself
+  if(!gsr.classList.contains('open')) return;
+  const vv=window.visualViewport, kb=document.body.classList.contains('kb-open'), nav=document.querySelector('.bottom-nav');
+  const end=kb ? vv.offsetTop+vv.height : window.innerHeight-(nav?nav.offsetHeight:0);
+  gsr.style.setProperty('--gs-max', Math.max(160, end-gsr.getBoundingClientRect().top-10)+'px');
+}
+function gsShow(){ gsr.classList.add('open'); gsNav(); gsFit(); setTimeout(gsFit,400); }
+window.addEventListener('scroll',gsFit,{passive:true}); window.addEventListener('resize',gsFit);
+document.addEventListener('click',e=>{   // a tap outside only closes the search; the tabs and top buttons still work in the same tap
+  if(!gsActive() || !e.isTrusted || e.target.closest('.gsearch,#mSearch,#tSearch,#vmBubble,.modal-backdrop,#toast')) return;
+  gsClose(); if(!e.target.closest('.bottom-nav,.sidebar,.top-actions')){ e.preventDefault(); e.stopPropagation(); }
+},true);
+function gsPick(it){ gsRemember(it); gsClose(); it.run(); }
 gsr.addEventListener('mousedown',e=>{
   const m=e.target.closest('.gs-more'); if(m){ e.preventDefault(); gsMore=m.dataset.more; gsRender(); return; }
   const r=e.target.closest('.res[data-id]'); if(!r) return; e.preventDefault();
@@ -16986,7 +17066,7 @@ document.addEventListener('keydown',e=>{
   const tag=document.activeElement && document.activeElement.tagName;
   const typing = tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';
   if((e.key==='/' && !typing) || ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k')){ e.preventDefault(); document.body.classList.add('t-search'); gs.focus(); gs.select(); }
-  if(e.key==='Escape') gsr.classList.remove('open');
+  if(e.key==='Escape' && gsActive() && !document.querySelector('.modal-backdrop.open')) gsClose();
 });
 
 /* =====================================================
@@ -19995,19 +20075,20 @@ function renderRepertoire(st){
   if(repSort==='type'){
     items.forEach(it=>{
       const g = it.kind==='rec' ? 'Recordings without a notation' : (it.n.type || 'Other');
-      if(g!==last){ last = g; html += '<div class="rep-type"'+(it.kind==='rec'?' data-repgrp="~rec"':' data-repgrp="'+esc(it.n.type||'')+'"')+'>'+esc(g)+'</div>'; }
+      if(g!==last){ html += (last===null ? '' : '</div>')+repGrpOpen(g, items.filter(x=>(x.kind==='rec' ? 'Recordings without a notation' : (x.n.type || 'Other'))===g).length, it.kind==='rec'?' data-repgrp="~rec"':' data-repgrp="'+esc(it.n.type||'')+'"'); last = g; }
       html += rowHTML(it, false);
     });
+    if(last!==null) html += '</div>';
   } else html = items.map(it=>rowHTML(it, true)).join('');
   if(!all.length) html = '<div class="rep-empty">Nothing yet. Notations appear here when classes are linked to them, recordings when they are attached to a class, or tap <b>Add to repertoire</b> to list what the student has learnt.</div>';
   else if(!items.length) html = '<div class="rep-empty">Nothing in this filter.</div>';
   if(found.length){
-    html += '<div class="rep-type rep-found-h">Found in class topics <span>not in your library yet</span></div>'+found.map(f=>{
+    html += '<div class="rep-grp"><div class="rep-type rep-found-h"><b style="font-weight:400">Found in class topics</b><span>not in your library yet</span></div>'+found.map(f=>{
       const ds = f.classes.map(c=>c.date).sort();
       return '<div class="rep-row rep-found"><div class="rep-title"><b>'+esc(f.cand.title)+'</b><small>'+[f.cand.type,f.cand.raga].filter(Boolean).map(esc).join(' · ')+'</small></div>'+
         '<span class="rep-meta">'+f.classes.length+' class'+(f.classes.length===1?'':'es')+' · '+(ds[0]===ds[ds.length-1]?fmtD(ds[0]):fmtD(ds[0])+' → '+fmtD(ds[ds.length-1]))+'</span>'+
         '<span class="rep-found-acts"><button type="button" class="nv-btn rep-sbtn" data-repfound="'+f.cand.key+'|add">Add to library</button><button type="button" class="nv-btn rep-sbtn" data-repfound="'+f.cand.key+'|learnt">Mark learnt</button><button type="button" class="lk-x rep-x" data-repfound="'+f.cand.key+'|ignore" title="Not a notation">&#10005;</button></span></div>';
-    }).join('');
+    }).join('')+'</div>';
   }
   $('#profRepList').innerHTML = html;
   repSelBarRender(st, all);
@@ -20234,7 +20315,8 @@ function renderMyRep(){
     return '<div class="rep-item'+(on?' sel':'')+'" data-mrkey="'+esc(it.key)+'"><div class="rep-row"><span class="rep-ck" aria-hidden="true">&#10003;</span><button type="button" class="rep-title" data-mropen="'+esc(it.key)+'">'+esc(it.title)+'<small>'+small+'</small></button><span class="rep-meta">'+meta+'</span></div>'+
       (it.kind==='own' ? '<div class="rep-mk"><button type="button" class="nv-btn rc-sm" data-mrmk="'+esc(it.key)+'">&#128196; Make this a notation</button></div>' : '')+'</div>'; };
   let html = '', last = null;
-  items.forEach(it=>{ if(mrSort==='type'){ const g = it.type || 'Other'; if(g!==last){ last = g; html += '<div class="rep-type">'+esc(g)+'</div>'; } } html += row(it); });
+  items.forEach(it=>{ if(mrSort==='type'){ const g = it.type || 'Other'; if(g!==last){ html += (last===null ? '' : '</div>')+repGrpOpen(g, items.filter(x=>(x.type || 'Other')===g).length); last = g; } } html += row(it); });
+  if(mrSort==='type' && last!==null) html += '</div>';
   $('#mrList').innerHTML = html || '<div class="rep-empty">Nothing yet. Notations learnt in your lessons appear here by themselves, or tap <b>Add to my repertoire</b> for pieces you learnt before the app.</div>';
   $('#myRepPanel').classList.toggle('rep-selmode', mrSelOn);
   const bar = $('#mrSelBar'); bar.hidden = !mrSelOn;
@@ -21338,6 +21420,9 @@ $('#rlSelRec').addEventListener('click', ()=>{ const cs = [...rlSel].map(id=>S.c
 /* ---- Repertoire: notations with their recordings, plus recordings with no notation ---- */
 // the order a student meets the types in the music school; Varase & Alankaras sit at the bottom
 const REP_TYPE_ORDER = ['Geetham','Swarajathi','Jatiswaram','Varnam','Kriti','Padam','Javali','Thillana','Devarnama','Abhang','Ashtapadi','Bhajan','Ugabhoga/Virutham','Tiruppugazh','Thiruppavai','Nottuswaram'];
+// heading strip for one type of song: opens its box (close it with </div>)
+const REP_ONE_FORM = new Set(['Varase & Alankaras','Ugabhoga/Virutham','Tiruppugazh','Thiruppavai','Other','Recordings without a notation']);
+function repGrpOpen(g, n, attr){ return '<div class="rep-grp"><div class="rep-type"'+(attr||'')+'><span>'+esc(g)+(n>1 && NOTATION_TYPES.includes(g) && !REP_ONE_FORM.has(g) ? 's' : '')+'</span><span class="rep-n" aria-label="'+n+' item'+(n===1?'':'s')+'">'+n+'</span></div>'; }
 function repTypeRank(t){ if(t==='Varase & Alankaras') return 100; const i = REP_TYPE_ORDER.indexOf(t); return i<0 ? 50 : i; }
 function repAllItems(st){
   const done = S.classes.filter(c=>c.kind!=='own-lesson' && c.studentIds.includes(st.id) && c.att[st.id]==='Completed');
@@ -28596,7 +28681,7 @@ updateOfflineBar();
   pill.addEventListener('click',e=>{ e.stopPropagation(); const on=!sb.classList.contains('m-foot-open'); sb.classList.toggle('m-foot-open',on); pill.setAttribute('aria-expanded',on?'true':'false'); });
   $('#mTheme').addEventListener('click',()=>$('#themeToggle').click());
   $('#mSearch').addEventListener('click',()=>{
-    const on=!document.body.classList.contains('m-search');
+    const on=!document.body.classList.contains('m-search'); if(!on){ gsClose(); return; } gsNav();
     document.body.classList.toggle('m-search',on); $('#mSearch').classList.toggle('on',on);
     if(on){ const i=$('#gsearch'); setTimeout(()=>{ try{ i.focus({preventScroll:true}); }catch(_){ i.focus(); } const tb=document.querySelector('.topbar'); if(tb && tb.scrollIntoView) tb.scrollIntoView({block:'start',behavior:'smooth'}); },30); }
   });
@@ -28609,7 +28694,7 @@ updateOfflineBar();
   $('#tPlusMenu').addEventListener('click',pick);
   $('#tPlus').addEventListener('click',e=>{ e.stopPropagation(); const tm=$('#tPlusMenu'), on=!tm.classList.contains('open'); tm.classList.toggle('open',on); $('#tPlus').setAttribute('aria-expanded',on?'true':'false'); });
   $('#tSearch').addEventListener('click',()=>{
-    const on=!document.body.classList.contains('t-search'); document.body.classList.toggle('t-search',on);
+    const on=!document.body.classList.contains('t-search'); if(!on){ gsClose(); return; } document.body.classList.toggle('t-search',on);
     if(on){ const i=$('#gsearch'); i.focus(); i.select(); }
   });
   document.addEventListener('click',e=>{ if((menu.classList.contains('open') && !e.target.closest('#mTools')) || ($('#tPlusMenu').classList.contains('open') && !e.target.closest('#tPlusWrap'))) closeMenu(); });
@@ -28724,7 +28809,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18i';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18j';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
