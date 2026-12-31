@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18j -->
+<!-- Build: 2027-01-18k -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1728,6 +1728,19 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .heat i.hs{background:transparent;border:1px solid var(--line)}
   .mat-btn{border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:.74rem;padding:5px 9px;border-radius:7px;cursor:pointer}
   .mat-btn:hover{border-color:var(--gold)}
+  .mat-btn.on[data-matval=""]{background:var(--gold-bg);color:var(--gold-ink);border-color:var(--gold-bg);font-weight:700}
+  #matRows .att-row{flex-direction:column;align-items:stretch;gap:8px}
+  #matRows .mat-group{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px!important}
+  #matRows .mat-btn{min-height:44px;font-size:.84rem;border-radius:10px}
+  .rev-tips{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px}
+  .rev-tips:empty{display:none}
+  .rev-tips .rv-lbl{flex-basis:100%;font-size:.78rem;color:var(--muted)}
+  .rev-chip{font:inherit;font-size:.82rem;font-weight:700;text-align:left;border:1px solid var(--gold-bg);background:var(--gold-bg-subtle);color:var(--gold-ink);border-radius:20px;padding:8px 13px;min-height:40px;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+  .rev-chip[aria-pressed="true"]{background:var(--green-bg);border-color:var(--green-bg);color:var(--green-ink)}
+  .card-lbl{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+  .card-topic .card-lbl:first-child{margin-top:0}
+  .card-topic .card-hw-in{margin-top:0}
+  .card-last-acts{display:flex;gap:7px;flex-wrap:wrap;flex-basis:100%}
   .mat-btn.on[data-matval="sent"]{background:rgba(46,139,103,.14);color:var(--green-txt);border-color:var(--green);font-weight:700}
   .mat-btn.on[data-matval="na"]{background:var(--paper);color:var(--muted);border-color:var(--line);font-weight:700}
   .mat-btn.on[data-rsval=""]{background:rgba(201,76,76,.12);color:var(--red-txt);border-color:var(--red);font-weight:700}
@@ -5742,18 +5755,18 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
     <div id="topicHwBlock" style="margin-top:14px;display:none">
       <div class="cls-sec-h">Lesson notes</div>
       <div class="form-grid2 cls-notes">
-        <div class="field span2"><label for="cTopic">Topic covered</label><input id="cTopic" placeholder="e.g. Sarali Varisai, speed 2">
+        <div class="field span2"><label for="cTopic" id="cTopicLabel">New lesson</label><input id="cTopic" placeholder="e.g. Sarali Varisai, speed 2">
           <div class="tiny" id="cTopicLast" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted)"></div>
-          <div class="tiny" id="cNotLast" style="margin-top:6px;display:none;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted)"></div></div>
+          </div>
+        <div class="field span2" id="cRevField"><label for="cRev">Revised</label><input id="cRev" placeholder="Old lessons revised today" maxlength="600" autocomplete="off">
+          <div class="rev-tips" id="cRevTips"></div></div>
         <div class="field span2"><label for="cHw" id="cHwLabel">Homework</label><input id="cHw" placeholder="e.g. Practice at both speeds daily">
           <div class="tiny" id="cHwLast" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted)"></div></div>
       </div>
       <div class="cls-taught" id="cTaught"></div>
+      <div class="cls-sec-h" id="cMatH">Material</div>
+      <div id="matBlock" style="display:none"><div id="matRows"></div></div>
       <div class="cls-recs" id="cRecs"></div>
-    </div>
-    <div id="matBlock" style="margin-top:14px;display:none">
-      <div class="cls-sec-h">Material</div>
-      <div id="matRows"></div>
     </div>
     <div id="rsBlock" style="margin-top:14px;display:none">
       <div class="cls-sec-h">On the Raga Shiksha website</div>
@@ -8848,6 +8861,46 @@ function prevClassOf(c){
   const cands = c.kind==='own-lesson' ? S.classes.filter(x=>before(x) && x.withWhom===c.withWhom) : S.classes.filter(x=>before(x) && x.studentIds.includes(c.studentIds[0]));
   return cands.sort(byDateTime).pop() || null;
 }
+/* New lesson / Revised. "Revised" (c.revised) is a note for this class alone: it is shown only in the class pop-up and on the Now card, never in
+   reports, history, repertoire, search or messages, and it links nothing. */
+const LESSON_TIPS = 3;   // last class's lesson and the two different ones before it
+const lsnKey = t => ', '+String(t||'').trim().replace(/\s+/g,' ').toLowerCase()+', ';
+const lsnHas = (v,t) => lsnKey(v).includes(lsnKey(t));
+const lsnAdd = (v,t) => { v = String(v||'').trim().replace(/,\s*$/,''); return !v ? t : (lsnHas(v,t) ? v : v+', '+t); };
+function lsnToggle(v,t){
+  v = String(v||'').trim().replace(/\s+/g,' '); if(!lsnHas(v,t)) return lsnAdd(v,t);
+  const k = ', '+v+', ', at = k.toLowerCase().indexOf(lsnKey(t)); return (k.slice(0,at)+', '+k.slice(at+lsnKey(t).length)).replace(/^[,\s]+|[,\s]+$/g,'');
+}
+function lsnRecent(c, max){   // [{topic, last}] newest first, each lesson once
+  const lasts = liveLastTopics(c), out = [], add = (topic,last)=>{ if(out.length<max && !out.some(o=>lsnKey(o.topic)===lsnKey(topic))) out.push({topic, last}); };
+  lasts.slice().sort((a,b)=>a.date<b.date?1:-1).forEach(l=>add(l.topic, true));
+  S.classes.filter(x=>x.cid!==c.cid && x.kind!=='own-lesson' && !x.deletedAt && (x.topic||'').trim() && x.studentIds.some(s=>c.studentIds.includes(s) && x.att[s]==='Completed') &&
+      (x.date<c.date || (x.date===c.date && toMin(x.time||'00:00')<toMin(c.time||'00:00')))).sort(byDateTime).reverse().forEach(x=>add(x.topic.trim(), false));
+  return out;
+}
+function lsnContinueIds(l){ const x = S.classes.find(y=>y.cid===l.cid); return x ? (x.notationIds||[]).filter(id=>notById(id)) : []; }
+function clsLessonTips(c){
+  const tips = $('#cRevTips'), box = $('#cTopicLast'); if(!tips) return;
+  const own = !c || c.kind==='own-lesson'; $('#cRevField').style.display = own ? 'none' : ''; tips.innerHTML = ''; if(own) return;
+  const v = $('#cRev').value, L = lsnRecent(c, LESSON_TIPS);
+  if(L.length) tips.innerHTML = '<span class="rv-lbl">Tap to add or remove:</span>'+L.map(o=>{ const on = lsnHas(v,o.topic); return '<button type="button" class="rev-chip" data-revtip="'+esc(o.topic)+'" aria-pressed="'+on+'">'+(on?'\u2713 ':'+ ')+(o.last?'Last class: ':'')+esc(o.topic)+'</button>'; }).join('');
+  const go = liveLastTopics(c).map((l,i)=>[l,i]).filter(([l])=>!lsnHas($('#cTopic').value, l.topic));
+  box.innerHTML = go.map(([l,i])=>'<button type="button" class="rev-chip" data-lsncont="'+i+'" title="Taught on '+esc(fmtD(l.date))+'. Fills in the lesson and links its notation">&#8618; Continue from last class'+(l.who?' ('+esc(l.who)+')':'')+': '+esc(l.topic)+'</button>').join('');
+  box.style.display = go.length ? 'flex' : 'none';
+}
+const clsEditing = () => editingClassId ? S.classes.find(x=>x.cid===editingClassId) : null;
+$('#cRev').addEventListener('input', ()=>clsLessonTips(clsEditing()));
+$('#cTopic').addEventListener('input', ()=>clsLessonTips(clsEditing()));
+$('#topicHwBlock').addEventListener('click', e=>{
+  const c = clsEditing(); if(!c) return; let b;
+  if((b=e.target.closest('[data-revtip]'))){ $('#cRev').value = lsnToggle($('#cRev').value, b.dataset.revtip); modalDirty.add('m-class'); clsLessonTips(c); return; }
+  if((b=e.target.closest('[data-lsncont]'))){
+    const l = liveLastTopics(c)[+b.dataset.lsncont]; if(!l) return;
+    $('#cTopic').value = lsnAdd($('#cTopic').value, l.topic); modalDirty.add('m-class');
+    lsnContinueIds(l).forEach(id=>{ if(!clsNotPicked.includes(id)) clsNotPicked.push(id); clsNotOff = clsNotOff.filter(v=>v!==id); if(!clsNotOk.includes(id)) clsNotOk.push(id); });
+    clsRenderNotLinks(); clsLessonTips(c); try{ renderClsRemind(); }catch(x){ dbgCatch('lsnContinue', x); }
+  }
+});
 function refreshLastLesson(c){
   [['topic','cTopicLast','Last lesson covered'], ['hw','cHwLast', (c && c.kind==='own-lesson') ? 'Last notes' : 'Last week\u2019s homework']].forEach(([f,box,label])=>{
     const el=$('#'+box); if(!el) return;
@@ -8859,6 +8912,7 @@ function refreshLastLesson(c){
       : '');
     el.style.display = el.innerHTML ? 'flex' : 'none';
   });
+  clsLessonTips(c);
 }
 $('#topicHwBlock').addEventListener('click',e=>{
   const b=e.target.closest('[data-samelast]'); if(!b) return;
@@ -8908,7 +8962,7 @@ function openClassModal(cid, presetDate, presetStu, presetTime){
   $('#cDur').value  = c ? String(c.dur) : '60';
   $('#cMode').value = c ? c.mode : 'Offline';
   $('#cLink').value = c ? (c.link||'') : ''; $('#cLink').dataset.auto=''; $('#cLinkHint').textContent='';
-  $('#cTopic').value = c ? (c.topic||'') : '';
+  $('#cTopic').value = c ? (c.topic||'') : ''; $('#cRev').value = c ? (c.revised||'') : '';
   clsNotReset(c);
   try{ renderClsRecs(c); }catch(e){ dbgCatch('openClassModal', e); }
   clsTaughtOff = new Set(); clsTaughtOn = new Set(); try{ renderClsTaught(); }catch(e){ dbgCatch('openClassModal', e); }
@@ -9016,7 +9070,7 @@ function clsSyncTopic(){
   if(!editingClassId){ $('#clsTopicAdd').style.display='none'; return; }
   const c=S.classes.find(x=>x.cid===editingClassId); if(!c) return;
   const anyDone=[...document.querySelectorAll('#attRows select[data-att]')].some(x=>x.value==='Completed');
-  const show = clsTopicForced || c.kind==='own-lesson' || c.date<=TODAY || anyDone || ($('#cTopic').value||$('#cHw').value).trim()!=='';
+  const show = clsTopicForced || c.kind==='own-lesson' || c.date<=TODAY || anyDone || ($('#cTopic').value||$('#cRev').value||$('#cHw').value).trim()!=='';
   $('#topicHwBlock').style.display = show ? '' : 'none';
   $('#clsTopicAdd').style.display = show ? 'none' : '';
 }
@@ -9084,10 +9138,9 @@ function renderAttRows(c){
       (!usd ? '<span class="rate-adjust-toggle" data-rate-toggle="'+sid+'" title="Change the billed amount for just this one class — future classes keep using the normal rate" style="display:'+(c.att[sid]==='Completed'?'':'none')+';font-size:.78rem;color:var(--muted);text-decoration:underline dotted;cursor:pointer;white-space:nowrap">Adjust ₹ for this class</span>'+
         '<input type="number" min="0" data-inr="'+sid+'" title="One-off override for this class only — the student\'s standard rate is unchanged" value="'+(cur==null?'':cur)+'" style="width:120px;font:inherit;font-size:.82rem;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:none"> ' : '')+
       '<div class="mat-group" data-matgroup="'+sid+'" data-selected="'+(mv||'')+'" style="display:'+(c.att[sid]==='Completed'?'flex':'none')+';gap:5px;align-items:center;flex-wrap:wrap">'+
+        '<button type="button" class="mat-btn'+(mv?'':' on')+'" data-matval="" title="Still to be sent">Pending</button>'+
         '<button type="button" class="mat-btn'+(mv==='sent'?' on':'')+'" data-matval="sent" title="Recording/notation sent">♪ Sent</button>'+
-        '<button type="button" class="mat-btn'+(mv==='na'?' on':'')+'" data-matval="na" title="Nothing needed for this class">– Not required</button>'+
-        '<button type="button" class="mat-btn" data-share="notation" title="Share a notation and mark sent">&#128214; Notation</button>'+
-        '<button type="button" class="mat-btn" data-share="recording" title="Share a recording and mark sent">&#127908; Recording</button>'+
+        '<button type="button" class="mat-btn'+(mv==='na'?' on':'')+'" data-matval="na" title="Nothing needed for this class">– Not needed</button>'+
       '</div>'+
       '</div>';
     if(c.studentIds.length>1){
@@ -9139,12 +9192,6 @@ function renderAttRows(c){
       const cur=matGroup.dataset.selected;
       matGroup.dataset.selected = cur===val ? '' : val; // tap again to clear back to pending
       matGroup.querySelectorAll('.mat-btn[data-matval]').forEach(x=>x.classList.toggle('on', x.dataset.matval===matGroup.dataset.selected));
-    }));
-    if(matGroup) matGroup.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',()=>{
-      openSharePicker(b.dataset.share, sid, ()=>{
-        matGroup.dataset.selected = 'sent';
-        matGroup.querySelectorAll('.mat-btn[data-matval]').forEach(x=>x.classList.toggle('on', x.dataset.matval==='sent'));
-      });
     }));
   });
 }
@@ -9209,7 +9256,7 @@ function setClsKind(kind, isEdit){
   $('#ownStatusBlock').style.display = (!teaching && isEdit) ? '' : 'none';
   $('#topicHwBlock').style.display = isEdit ? '' : 'none';
   if(typeof clsSyncStu2==='function'){ clsSyncStu2(); }
-  $('#cHwLabel').textContent = teaching ? 'Homework' : 'Notes / feedback from Guru';
+  $('#cHwLabel').textContent = teaching ? 'Homework' : 'Notes / feedback from Guru'; $('#cTopicLabel').textContent = teaching ? 'New lesson' : 'Topic covered'; $('#cRevField').style.display = teaching ? '' : 'none';
   $('#cHw').placeholder = teaching ? 'e.g. Practice at both speeds daily' : 'e.g. Focus on gamakas in Todi next time';
   refreshRsBlock();
   if(!isEdit){
@@ -9537,6 +9584,7 @@ $('#clsSave').addEventListener('click', async ()=>{
       topic:$('#cTopic').value.trim(), hw:$('#cHw').value.trim(), updatedAt:Date.now(),
       notationIds: clsNotationIds($('#cTopic').value, clsNotPicked, clsNotOff, clsNotOk), notationOff: clsNotOff.slice()});
     c.notationOk = clsNotOk.filter(id=>(c.notationIds||[]).includes(id));
+    { const rv = $('#cRev').value.trim(); if(rv || c.revised) c.revised = rv; }
     let seriesCount = 0;
     if($('#cApplySeries').checked && c.seriesId){
       seriesCount = applyToFutureSeries(c, {studentIds:ids.slice(), time, dur, mode, link});
@@ -12255,11 +12303,33 @@ function joinTarget(c){
 /* Topic covered, typed straight on the Join / Class-in-progress cards. It is the same field as "Topic covered" in Manage class. */
 function cardTopicHTML(c){
   if(!c || c.kind==='own-lesson') return '';
-  const lasts = (c.topic||'').trim() ? [] : liveLastTopics(c);
-  const row = lasts.length ? '<div class="card-topic-last-wrap">'+lasts.map((l,i)=>'<div class="card-topic-last"><span>Last class'+(l.who?' ('+esc(l.who)+')':'')+' &middot; '+esc(fmtD(l.date))+': <b>'+esc(l.topic)+'</b></span><button type="button" class="btn tiny" data-cardtopiclast="'+c.cid+'" data-lt="'+i+'">Same as last class</button></div>').join('')+'</div>' : '';
-  return '<div class="card-topic"><input type="text" class="card-topic-in" data-cardtopic="'+c.cid+'" value="'+esc(c.topic||'')+'" placeholder="Topic covered today" aria-label="Topic covered" maxlength="300" autocomplete="off">'+row+
-    '<input type="text" class="card-topic-in card-hw-in" data-cardhw="'+c.cid+'" value="'+esc(c.hw||'')+'" placeholder="Homework for next class" aria-label="Homework" maxlength="300" autocomplete="off"></div>';
+  const inp = (cls,attr,lbl,val,ph,max)=>'<label class="card-lbl" for="'+attr+'-'+c.cid+'">'+lbl+'</label><input type="text" id="'+attr+'-'+c.cid+'" class="card-topic-in'+cls+'" data-'+attr+'="'+c.cid+'" value="'+esc(val||'')+'" placeholder="'+ph+'" maxlength="'+max+'" autocomplete="off">';
+  return '<div class="card-topic">'+inp('','cardtopic','New lesson',c.topic,'Taught today',300)+'<div class="card-topic-last-wrap">'+cardLastHTML(c, c.topic, c.revised)+'</div>'+
+    inp('','cardrev','Revised',c.revised,'Old lessons revised today',600)+inp(' card-hw-in','cardhw','Homework',c.hw,'For next class',300)+'</div>';
 }
+function cardLastHTML(c, topic, rev){   // last class's lesson, once, with its two buttons
+  return liveLastTopics(c).map((l,i)=>{ const on = lsnHas(rev, l.topic);
+    return '<div class="card-topic-last"><span>Last class'+(l.who?' ('+esc(l.who)+')':'')+' &middot; '+esc(fmtD(l.date))+': <b>'+esc(l.topic)+'</b></span><span class="card-last-acts">'+
+      (lsnHas(topic, l.topic) ? '' : '<button type="button" class="rev-chip" data-cardtopiclast="'+c.cid+'" data-lt="'+i+'" title="Continue this lesson today">&#8618; Continue</button>')+
+      '<button type="button" class="rev-chip" data-cardrevlast="'+c.cid+'" data-lt="'+i+'" aria-pressed="'+on+'">'+(on?'\u2713':'+')+' Revised</button></span></div>'; }).join('');
+}
+function cardLastSync(cid){
+  const c = S.classes.find(x=>x.cid===cid); if(!c) return;
+  document.querySelectorAll('[data-cardtopic="'+cid+'"]').forEach(t=>{ const w = t.closest('.card-topic'); w.querySelector('.card-topic-last-wrap').innerHTML = cardLastHTML(c, t.value, w.querySelector('[data-cardrev]').value); });
+}
+var cardRevT = {};
+function cardRevSave(inp){
+  const c=S.classes.find(x=>x.cid===inp.dataset.cardrev); if(!c) return;
+  clearTimeout(cardRevT[c.cid]); const v=inp.value.trim(); if((c.revised||'')===v) return;
+  c.revised=v; c.updatedAt=Date.now(); persist();
+}
+document.addEventListener('input',e=>{ const i=e.target.closest && e.target.closest('[data-cardrev]'); if(!i) return; const id=i.dataset.cardrev; clearTimeout(cardRevT[id]); cardRevT[id]=setTimeout(()=>cardRevSave(i),600); cardLastSync(id); });
+document.addEventListener('focusout',e=>{ const i=e.target.closest && e.target.closest('[data-cardrev]'); if(i) cardRevSave(i); });
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-cardrevlast]'); if(!b) return; e.preventDefault();
+  const c=S.classes.find(x=>x.cid===b.dataset.cardrevlast), l=c && liveLastTopics(c)[+b.dataset.lt||0], inp=b.closest('.card-topic').querySelector('[data-cardrev]'); if(!l || !inp) return;
+  inp.value=lsnToggle(inp.value, l.topic); cardRevSave(inp); cardLastSync(c.cid);
+});
 var cardHwT = {};
 function cardHwSave(inp){
   const c=S.classes.find(x=>x.cid===inp.dataset.cardhw); if(!c) return;
@@ -12269,7 +12339,7 @@ function cardHwSave(inp){
 }
 document.addEventListener('input',e=>{ const i=e.target.closest && e.target.closest('[data-cardhw]'); if(!i) return; const id=i.dataset.cardhw; clearTimeout(cardHwT[id]); cardHwT[id]=setTimeout(()=>cardHwSave(i),600); });
 document.addEventListener('focusout',e=>{ const i=e.target.closest && e.target.closest('[data-cardhw]'); if(i) cardHwSave(i); });
-function cardSaveAll(cid){ document.querySelectorAll('[data-cardtopic="'+cid+'"]').forEach(cardTopicSave); document.querySelectorAll('[data-cardhw="'+cid+'"]').forEach(cardHwSave); }
+function cardSaveAll(cid){ document.querySelectorAll('[data-cardtopic="'+cid+'"]').forEach(cardTopicSave); document.querySelectorAll('[data-cardrev="'+cid+'"]').forEach(cardRevSave); document.querySelectorAll('[data-cardhw="'+cid+'"]').forEach(cardHwSave); }
 var cardTopicT = {};
 function cardTopicSave(inp){
   const c=S.classes.find(x=>x.cid===inp.dataset.cardtopic); if(!c) return;
@@ -12281,17 +12351,19 @@ function cardTopicSave(inp){
   c.updatedAt=Date.now(); persist();
 }
 document.addEventListener('input',e=>{ const i=e.target.closest && e.target.closest('[data-cardtopic]'); if(!i) return; const id=i.dataset.cardtopic; clearTimeout(cardTopicT[id]); cardTopicT[id]=setTimeout(()=>cardTopicSave(i),600);
-  const lr=i.closest('.card-topic') && i.closest('.card-topic').querySelector('.card-topic-last-wrap'); if(lr) lr.style.display = i.value.trim() ? 'none' : '';   // the "same as last class" tip hides once something is written
+  cardLastSync(id);
 });
 document.addEventListener('focusout',e=>{ const i=e.target.closest && e.target.closest('[data-cardtopic]'); if(i) cardTopicSave(i); });
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-cardtopiclast]'); if(!b) return; e.preventDefault();
   const c=S.classes.find(x=>x.cid===b.dataset.cardtopiclast); if(!c) return;
   const l=liveLastTopics(c)[+b.dataset.lt||0], inp=document.querySelector('[data-cardtopic="'+c.cid+'"]'); if(!l || !inp) return;
-  inp.value=l.topic; cardTopicSave(inp); const row=b.closest('.card-topic-last-wrap'); if(row) row.remove();
+  inp.value=lsnAdd(inp.value, l.topic);
+  const ids=lsnContinueIds(l); if(ids.length){ c.notationIds=[...new Set([...(c.notationIds||[]),...ids])]; c.notationOk=[...new Set([...(c.notationOk||[]),...ids])]; c.notationOff=(c.notationOff||[]).filter(id=>!ids.includes(id)); }
+  cardTopicSave(inp); cardLastSync(c.cid);
 });
 // the cards refresh every 20 s — never while a topic is being typed
-function cardTypingIn(el){ const a=document.activeElement; return !!(el && a && a.matches && a.matches('[data-cardtopic],[data-cardhw]') && el.contains(a)); }
+function cardTypingIn(el){ const a=document.activeElement; return !!(el && a && a.matches && a.matches('[data-cardtopic],[data-cardrev],[data-cardhw]') && el.contains(a)); }
 /* scale for one class on the Now cards: starts at the student's saved shruti (or your last scale); stepping it changes only this class */
 var cardScaleMap = {};
 function cardScaleFor(c){
@@ -12364,7 +12436,7 @@ function liveLastTopics(c){
     groups[prev.cid].names.push(firstName(sid));
   });
   const multi=order.length>1;
-  return order.map(k=>groups[k]).filter(g=>(g.cls.topic||'').trim()).map(g=>({who: multi ? g.names.join(' & ') : '', date:g.cls.date, topic:g.cls.topic.trim()}));
+  return order.map(k=>groups[k]).filter(g=>(g.cls.topic||'').trim()).map(g=>({who: multi ? g.names.join(' & ') : '', date:g.cls.date, cid:g.cls.cid, topic:g.cls.topic.trim()}));
 }
 var liveWarned = {};
 function renderLiveCard(){
@@ -22474,15 +22546,15 @@ $('#recClassBody').addEventListener('click', e=>{
 });
 // the class pop-up: its recordings, and recordings of the pieces it covers
 function renderClsRecs(c){
-  const box = $('#cRecs'); if(!box) return;
+  const box = $('#cRecs'); if(!box) return; $('#cMatH').style.display = !c || c.kind==='own-lesson' ? 'none' : '';
   if(!c || c.kind==='own-lesson'){ box.innerHTML = ''; box.style.display = 'none'; return; }
   box.style.display = '';
   const direct = recActive().filter(r=>(r.classIds||[]).includes(c.cid));
   const nids = clsEffIds(c);
   const viaPiece = recActive().filter(r=>!direct.includes(r) && r.linkedNotationId && nids.includes(r.linkedNotationId));
   const pids = [...new Set(viaPiece.map(r=>r.linkedNotationId))];
-  box.innerHTML = '<div class="cls-sec-h">Recordings and sharing</div>'+
-    (direct.length ? recGroupHTML(direct, {albMin:2, ofTotal:true, unlink:c.cid}) : '<div class="cls-recs-none">None from this class yet.</div>')+
+  box.innerHTML =
+    (direct.length ? recGroupHTML(direct, {albMin:2, ofTotal:true, unlink:c.cid}) : '<div class="cls-recs-none">No recordings from this class yet.</div>')+
     (viaPiece.length ? '<details class="rg-more"><summary>Other recordings of '+(pids.length===1?esc(notById(pids[0]).title):'these notations')+' <span class="rg-n">'+viaPiece.length+'</span></summary>'+recGroupHTML(viaPiece, {albMin:2})+'<button type="button" class="db-btn" id="cRecViaAttach" data-ids="'+viaPiece.map(r=>r.id).join(',')+'" style="margin:6px 0 2px">Choose the ones taught in this class</button></details>' : '')+
     '<div class="cls-recs-acts">'+(c.kind!=='own-lesson' ? '<button type="button" class="cls-send-big" id="cSendMat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Send materials</button>' : '')+
     '<div class="cls-tiles">'+
@@ -28809,7 +28881,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18j';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18k';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;

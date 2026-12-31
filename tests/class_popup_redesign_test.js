@@ -7,7 +7,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
   S.classes.push({cid:'CR',kind:'teaching',studentIds:['R1'],att:{R1:'Scheduled'},date:'2026-12-29',time:'17:00',dur:60,mode:'Online',link:'',inr:{},mat:{},rs:{},topic:'x',hw:'',updatedAt:1}); openClassModal('CR'); });
  await p.waitForTimeout(600);
  const heads=await p.$$eval('#m-class .cls-sec-h',h=>h.filter(x=>x.offsetParent).map(x=>x.textContent));
- ok(['Before class','Attendance','Lesson notes','Recordings and sharing'].every(t=>heads.includes(t)),'section headings',heads);
+ ok(['Before class','Attendance','Lesson notes','Material'].every(t=>heads.includes(t)),'section headings',heads);
  const order=await p.evaluate(()=>{ const q=s=>document.querySelector(s).getBoundingClientRect().top; return [q('#clsBeforeH'),q('#attBlock'),q('#topicHwBlock'),q('#cRecs')]; });
  ok(order.every((v,i)=>i===0||v>order[i-1]),'sections in order',order);
  ok(await p.$eval('#clsBefore',e=>e.previousElementSibling.id)==='clsDetailsWrap','Before class sits right after the class details');

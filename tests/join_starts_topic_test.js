@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  ok(rows.length===1 && /Trivikram/.test(rows[0]) && /Individual varnam/.test(rows[0]),'batch: Narayan\'s latest class has no topic, so only Trivikram\'s line (his latest is the individual class)',rows);
  await p.screenshot({path:'/tmp/mx/join_topic.png'});
  await p.click('#joinCard [data-cardtopiclast]'); await p.waitForTimeout(300);
- ok(await p.evaluate(()=>S.classes.find(c=>c.cid==='n1').topic==='Individual varnam'),'"Same as last class" fills that topic');
+ ok(await p.evaluate(()=>S.classes.find(c=>c.cid==='n1').topic==='Individual varnam'),'"Continue" fills that topic');
  // Join starts the class
  await p.evaluate(()=>{ S.classes.find(c=>c.cid==='n1').topic=''; renderJoinCard(); });
  const [pop]=await Promise.all([ctx.waitForEvent('page').catch(()=>null), p.click('#joinCard [data-joinstart]')]); await p.waitForTimeout(600);
