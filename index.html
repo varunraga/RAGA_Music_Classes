@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18h -->
+<!-- Build: 2027-01-18i -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -17441,22 +17441,33 @@ function tpEnsureGraph(){
   for(let i=0;i<n;i++){ const x=(i/(n-1))*2-1, ax=Math.abs(x); curve[i] = ax<=ceiling ? x : Math.sign(x)*(ceiling+(1-ceiling)*Math.tanh((ax-ceiling)/(1-ceiling))); }
   safety.curve = curve; safety.oversample = '2x';
   tpSynthBus = ctx.createGain(); tpStudioBus = ctx.createGain();
-  tpSynthBus.connect(lim); lim.connect(safety); tpStudioBus.connect(safety); safety.connect(ctx.destination);
+  tpSynthFade = ctx.createGain(); tpStudioFade = ctx.createGain();
+  tpSynthBus.connect(tpSynthFade); tpSynthFade.connect(lim); lim.connect(safety); tpStudioBus.connect(tpStudioFade); tpStudioFade.connect(safety); safety.connect(ctx.destination);
   ctx.addEventListener('statechange', tpCtxStateChanged);
   tpGraphReady = true;
   tpApplyVolume(true);
 }
 // One volume curve for both sources, applied in one smooth step (squared, so the slider feels even to the ear).
-function tpApplyVolume(instant){
+function tpApplyVolume(instant){   // each sound keeps its own saved volume, so changing between Studio and Synth never moves the one still sounding
   if(!tpGraphReady) return;
-  const v = (+$('#tpVol').value)/100, g = v*v, now = tpCtx.currentTime;
-  [[tpSynthBus, g], [tpStudioBus, g*TP_STUDIO_LEVEL]].forEach(([node,val])=>{
+  const cur = tpVolLoaded || tpVolSrc(), sq = v=>(v/100)*(v/100), now = tpCtx.currentTime;     // squared: even to the ear
+  const vol = src=>src===cur ? +$('#tpVol').value : tpVolOf(src);
+  [[tpSynthBus, sq(vol('synth'))], [tpStudioBus, sq(vol('studio'))*TP_STUDIO_LEVEL]].forEach(([node,val])=>{
     const p = node.gain;
     p.cancelScheduledValues(now);
     if(instant) p.setValueAtTime(val, now);
     else { p.setValueAtTime(p.value, now); p.setTargetAtTime(val, now, 0.04); }
   });
 }
+/* Studio <-> Synth: the old sound fades right out, then the new one fades in */
+let tpSynthFade = null, tpStudioFade = null;
+const TP_SWAP = {out:0.7, wait:0.55, rise:1.1};
+function tpKind(v){ return v && !v.dead && v.cfg ? v.cfg.kind : ''; }
+function tpSwapIn(kind){
+  const p = (kind==='studio' ? tpStudioFade : tpSynthFade).gain, now = tpCtx.currentTime;
+  try{ p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(0, now + 0.05); p.setValueAtTime(0, now + TP_SWAP.wait); p.linearRampToValueAtTime(1, now + TP_SWAP.wait + TP_SWAP.rise); }catch(e){ p.value = 1; }
+}
+function tpSwapReset(){ [tpSynthFade, tpStudioFade].forEach(g=>{ if(!g) return; const now = tpCtx.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(1, now); }); }
 function tpEqCurve(from, to){
   const c = new Float32Array(48);
   for(let i=0;i<c.length;i++){ const x=i/(c.length-1); c[i] = to>=from ? from+(to-from)*Math.sin(x*Math.PI/2) : to+(from-to)*Math.cos(x*Math.PI/2); }
@@ -17710,7 +17721,10 @@ function tpPlayCurrent(isStart){
   if(old && !old.dead && old.key===cfg.key) return;
   const gen = ++tpGen;
   tpSetPreparing(false);
+  if(isStart) tpSwapReset();
+  const swap = !isStart && !!tpKind(old) && tpKind(old) !== cfg.kind;   // Studio <-> Synth
   if(cfg.kind==='synth'){
+    if(swap){ tpRetireVoice(old, TP_SWAP.out); tpSwapIn('synth'); tpStartSynthVoice(cfg, false, gen); return; }
     // a change while the synth plays (scale, Pa/Ma/Sa, speed, pause, tone): no restart. The old drone hands over exactly
     // where its next string was due, and the new one carries on from that string, in the same rhythm.
     const nx = !isStart ? tpNextPluck(old, tpCtx.currentTime + 0.15) : null;
@@ -17720,8 +17734,9 @@ function tpPlayCurrent(isStart){
   }
   const buf = tpStudioBufferFor(cfg.pitch, cfg.tuning);
   if(buf){
-    tpRetireVoice(old, isStart ? 0.05 : 0.8);
-    tpVoice = tpStartLoopVoice({buffer:buf}, cfg, tpStudioBus, 0, isStart ? 0.3 : 0.8);
+    if(swap) tpSwapIn('studio');
+    tpRetireVoice(old, isStart ? 0.05 : swap ? TP_SWAP.out : 0.8);
+    tpVoice = tpStartLoopVoice({buffer:buf}, cfg, tpStudioBus, 0, isStart ? 0.3 : swap ? 0.05 : 0.8);
     return;
   }
   // Studio recording not ready yet: keep the drone going (synthesized, same scale), then blend across.
@@ -17739,8 +17754,8 @@ function tpPlayCurrent(isStart){
       return;
     }
     ++tpGen;
-    tpRetireVoice(tpVoice, 0.8);
-    tpVoice = tpStartLoopVoice({buffer:b}, cfg, tpStudioBus, 0, 0.8);
+    tpRetireVoice(tpVoice, TP_SWAP.out); tpSwapIn('studio');
+    tpVoice = tpStartLoopVoice({buffer:b}, cfg, tpStudioBus, 0, 0.05);
   });
 }
 /* ---- coming back after the phone or another app paused the sound ---- */
@@ -28709,7 +28724,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18h';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18i';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
