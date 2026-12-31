@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18k -->
+<!-- Build: 2027-01-18l -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -41,7 +41,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   :root{
     --paper:#F4F7FB; --card:#FFFFFF; --ink:#0E1420; --muted:#5B6675;
     --line:#D8E0EA; --line-soft:#E9EEF4;
-    --gold:#FF9500; --gold-ink:#7A3E00; --gold-bg:#FFE3B0; --gold-bg-subtle:#FFF7E8;
+    --gold:#FF9500; --gold-ink:#7A3E00; --gold-bg:#FFE3B0; --gold-bg-subtle:#FFF7E8; --rep-strip:#FFD084; --rep-badge:#FFB84A;
     --green:#00C853; --green-bg:#C6F7D9; --green-ink:#00752E;
     --on-gold:#1F1300; --red-txt:#C62818; --green-txt:#0B7A3B;
     --purple:#7C3AED; --purple-bg:#E6D9FF; --purple-ink:#4C1D95;
@@ -56,7 +56,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   [data-theme="dark"]{
     --paper:#090D14; --card:#131A24; --ink:#F5F8FC; --muted:#9FB0C3;
     --line:#293646; --line-soft:#1C2530;
-    --gold:#FFB100; --gold-ink:#FFD670; --gold-bg:#4A3200; --gold-bg-subtle:#241C0C;
+    --gold:#FFB100; --gold-ink:#FFD670; --gold-bg:#4A3200; --gold-bg-subtle:#241C0C; --rep-strip:#4E380C; --rep-badge:#7C5706;
     --green:#22FF9E; --green-bg:#0A3D28; --green-ink:#7FFFC8;
     --on-gold:#1F1300; --red-txt:#FF5C50; --green-txt:#22FF9E;
     --purple:#B98CFF; --purple-bg:#3A2170; --purple-ink:#E2CFFF;
@@ -72,7 +72,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   :root[data-lt="cream"][data-theme="light"]{
     --paper:#FBF3E0; --card:#FFFFFF; --ink:#3A2A1A; --muted:#7A6650;
     --line:#E4D3AE; --line-soft:#F0E5C8;
-    --gold:#C8780A; --gold-ink:#6B3A02; --gold-bg:#F5DDA6; --gold-bg-subtle:#FFF4D1; --on-gold:#FFFFFF;
+    --gold:#C8780A; --gold-ink:#6B3A02; --gold-bg:#F5DDA6; --gold-bg-subtle:#FFF4D1; --rep-strip:#F0CB82; --rep-badge:#E4AE4C; --on-gold:#FFFFFF;
     --shadow:0 1px 2px rgba(58,42,26,.06),0 4px 16px rgba(58,42,26,.08);
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -878,9 +878,22 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rep-mrsel .rsb-note{flex-basis:100%;font-size:.74rem;color:var(--muted)}
   .rep-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px 0}
   .rep-bar:empty{display:none}
-  .rep-chip{font:inherit;font-size:.78rem;font-weight:700;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+  .rep-chip{font:inherit;font-size:1rem;font-weight:700;height:48px;padding:0 18px;white-space:nowrap;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
   .rep-chip.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
-  .rep-bar-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-basis:100%}
+  .rep-bar-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex-basis:100%;margin-top:4px}
+  .rep-bar .rep-bar-r label,.rep-bar .rep-sort,.rep-bar .rep-hbtn{font-family:inherit;font-size:1rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
+  .rep-bar .rep-sort,.rep-bar .rep-hbtn{height:48px;border-radius:12px;padding:0 14px;justify-content:center}
+  .rep-bar-l{display:flex;align-items:center;gap:10px;margin-left:auto;min-height:32px}
+  .rep-bar-l .nv-link{font-size:.92rem}
+  .rep-chip.small{font-size:.86rem;height:40px;padding:0 13px}
+  @media (max-width:760px){
+    .rep-bar > .rep-chip{flex:1 1 0;min-width:max-content;padding:0 5px}
+    #mrBar > .rep-chip{flex:1 1 auto;padding:0 12px}
+    .rep-bar-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+    .rep-bar .rep-sort{width:100%}
+    .rep-bar-l{grid-column:1/-1;margin-left:0}
+    .rep-bar-l .nv-link{margin-left:auto}
+  }
   .rep-sort{font:inherit;font-size:.8rem;font-weight:600;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
   .rep-item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .rep-ck{display:none;flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);background:var(--card);align-items:center;justify-content:center;font-size:.8rem;font-weight:900;color:transparent}
@@ -899,11 +912,11 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rep-type{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 2px}
   .rep-type:first-child{margin-top:0}
   /* each type of song is its own box, with a gold heading strip */
-  .rep-grp{border:1px solid var(--gold-bg);border-radius:14px;overflow:hidden;background:var(--card);margin:0 0 18px}
+  .rep-grp{border:1px solid var(--rep-badge);border-radius:14px;overflow:hidden;background:var(--card);margin:0 0 18px}
   .rep-grp:last-child{margin-bottom:0}
-  .rep-grp .rep-type{display:flex;align-items:center;gap:10px;margin:0;padding:11px 14px;background:var(--gold-bg-subtle);border-bottom:1px solid var(--gold-bg);color:var(--ink);font-family:'Marcellus',serif;font-size:1.15rem;font-weight:400;letter-spacing:.01em;text-transform:none;line-height:1.3}
-  .rep-grp .rep-type > :first-child{color:var(--gold-ink);background:var(--gold-bg);border-radius:999px;padding:4px 14px}
-  .rep-grp .rep-type .rep-n{margin-left:auto;flex:0 0 auto;font-family:'Karla',system-ui,sans-serif;font-size:.8rem;font-weight:700;letter-spacing:0;color:var(--gold-ink);background:var(--gold-bg);border-radius:999px;padding:3px 10px}
+  .rep-grp .rep-type{display:flex;align-items:center;gap:10px;margin:0;padding:11px 14px;background:var(--rep-strip);border-bottom:1px solid var(--rep-badge);color:var(--ink);font-family:'Marcellus',serif;font-size:1.15rem;font-weight:400;letter-spacing:.01em;text-transform:none;line-height:1.3}
+  .rep-grp .rep-type > :first-child{color:var(--gold-ink);background:var(--rep-badge);border-radius:999px;padding:4px 14px}
+  .rep-grp .rep-type .rep-n{margin-left:auto;flex:0 0 auto;font-family:'Karla',system-ui,sans-serif;font-size:.8rem;font-weight:700;letter-spacing:0;color:var(--gold-ink);background:var(--rep-badge);border-radius:999px;padding:3px 10px}
   .rep-grp .rep-item,.rep-grp .rep-row.rep-found{padding-left:14px;padding-right:14px;border-radius:0}
   .rep-grp .rep-type + .rep-item,.rep-grp .rep-type + .rep-item > .rep-row,.rep-grp .rep-type + .rep-found{border-top:0}
   .rep-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line-soft)}
@@ -5837,7 +5850,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
       <div class="nv-card-h"><span class="nv-card-t">Withdrawal</span></div>
       <div class="nf-grid">
         <div class="field"><label for="wdDate">Withdrawal date</label><input id="wdDate" type="date"></div>
-        <div class="field"><label for="wdAmount">Amount (₹)</label><input id="wdAmount" type="number" min="1" placeholder="e.g. 4500"></div>
+        <div class="field"><label for="wdAmount">Amount (₹)</label><input id="wdAmount" type="number" min="1" placeholder="e.g. 4500"><div class="nf-note" id="wdAutoNote" style="display:none;margin-top:5px"></div></div>
         <div class="field"><label for="wdMode">Mode</label><select id="wdMode"><option>Bank Transfer</option><option>UPI</option><option>Cash</option><option>Cheque</option></select></div>
         <div class="field"><label for="wdRef">Reference no. <span class="rv-opt">optional</span></label><input id="wdRef" placeholder="UTR / txn ref"></div>
         <div class="field nf-full"><label for="wdRemarks">Remarks <span class="rv-opt">optional</span></label><input id="wdRemarks" placeholder="e.g. June payout"></div>
@@ -7416,8 +7429,24 @@ function openPayNew(){
   payUpTo = CURM; payAmountDirty=false; payApplyDefaults();
   openModal('m-pay');
 }
+// A new withdrawal starts with everything still to be withdrawn. Until you type your own amount it follows the withdrawal date:
+// for an earlier date it is what was pending on that day.
+let wdAutoAmt=false;
+function wdPendingOn(date){
+  if(!date || date>=TODAY) return ragaEligible();
+  return ragaStudents().reduce((t,s)=>t+sumCompletedUpTo(s,null,date),0) - ragaWithdrawnAll();
+}
+function wdAutoFill(){
+  if(!wdAutoAmt || editingWithdrawalId) return;
+  const d=$('#wdDate').value||TODAY, v=Math.floor(wdPendingOn(d)), n=$('#wdAutoNote');
+  $('#wdAmount').value = v>0 ? v : '';
+  n.textContent = v>0 ? 'All that is pending'+(d<TODAY?' up to '+fmtD(d):'')+'. Change it if you withdrew less.' : 'Nothing is pending for withdrawal'+(d<TODAY?' up to '+fmtD(d):'')+'.';
+  n.style.display=''; wdUpdateSummary();
+}
+$('#wdAmount').addEventListener('input',()=>{ wdAutoAmt=false; $('#wdAutoNote').style.display='none'; });
+$('#wdDate').addEventListener('change',()=>wdAutoFill());
 function openWdNew(){
-  cancelWdEdit(); $('#wdDate').value=TODAY; wdUpdateSummary();
+  cancelWdEdit(); $('#wdDate').value=TODAY; wdAutoAmt=true; wdAutoFill(); wdUpdateSummary();
   openModal('m-wd');
 }
 $('#payNewBtn').addEventListener('click',openPayNew);
@@ -11925,7 +11954,7 @@ $('#wdAmount').addEventListener('input', wdUpdateSummary);
 $('#wdDate').addEventListener('change', wdUpdateSummary);
 function startWdEdit(wid){
   const w=S.withdrawals.find(x=>x.wid===wid); if(!w) return;
-  editingWithdrawalId=wid;
+  editingWithdrawalId=wid; wdAutoAmt=false; $('#wdAutoNote').style.display='none';
   $('#wdDate').value=w.date; $('#wdAmount').value=w.amount;
   $('#wdReceiptRows').innerHTML='';
   const rs = wdReceipts(w);
@@ -11947,7 +11976,7 @@ function startWdEdit(wid){
   openModal('m-wd'); setTimeout(()=>$('#wdAmount').focus(),120);
 }
 function cancelWdEdit(){
-  editingWithdrawalId=null;
+  editingWithdrawalId=null; wdAutoAmt=false; $('#wdAutoNote').style.display='none';
   pendingWdReceiptFile = null; wdReceiptRemoved = false;
   $('#wdReceiptFile').value=''; $('#wdReceiptChip').style.display='none';
   $('#wdFormTitle').textContent='Record a withdrawal';
@@ -20123,9 +20152,9 @@ function renderRepertoire(st){
   panel.classList.toggle('rep-selmode', repSelOn);
   // bar: filter chips, sort and Select
   const chip = (k,l,n)=>'<button type="button" class="rep-chip'+(repFilter===k?' on':'')+'" data-repf="'+k+'" aria-pressed="'+(repFilter===k)+'">'+l+' '+n+'</button>';
-  $('#profRepBar').innerHTML = all.length ? chip('all','All',all.length)+chip('learning','Learning',all.length-learnt)+chip('learnt','Learnt',learnt)+(noNot?chip('nonot','No notation',noNot):'')+
+  $('#profRepBar').innerHTML = all.length ? chip('all','All',all.length)+chip('learning','Learning',all.length-learnt)+chip('learnt','Learnt',learnt)+
     '<div class="rep-bar-r"><label class="hint" for="repSortSel">Sort</label><select class="rep-sort" id="repSortSel" aria-label="Sort the repertoire"><option value="type"'+(repSort==='type'?' selected':'')+'>By type</option><option value="name"'+(repSort==='name'?' selected':'')+'>By name</option><option value="date"'+(repSort==='date'?' selected':'')+'>By date learnt, newest first</option></select>'+
-    '<button type="button" class="nv-btn rep-hbtn" id="repSelBtn">'+(repSelOn?'Done selecting':'Select')+'</button><button type="button" class="nv-link" id="profRepLinks" title="Review this student\u2019s class and recording links">Review links</button></div>' : '';
+    '<button type="button" class="nv-btn rep-hbtn" id="repSelBtn">'+(repSelOn?'Done selecting':'Select')+'</button><span class="rep-bar-l">'+(noNot?chip('nonot','No notation',noNot).replace('class="rep-chip','class="rep-chip small'):'')+'<button type="button" class="nv-link" id="profRepLinks" title="Review this student\u2019s class and recording links">Review links</button></span></div>' : '';
   const rowHTML = (it, flat)=>{
     const t = it.t, on = repSel.has(it.key);
     const small = (flat ? [it.n&&it.n.type, it.n&&it.n.raga, it.n&&it.n.tala] : [it.n&&it.n.raga, it.n&&it.n.tala]);
@@ -28881,7 +28910,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18k';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18l';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
