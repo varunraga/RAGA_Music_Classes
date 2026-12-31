@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18l -->
+<!-- Build: 2027-01-18m -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -878,14 +878,14 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .rep-mrsel .rsb-note{flex-basis:100%;font-size:.74rem;color:var(--muted)}
   .rep-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px 0}
   .rep-bar:empty{display:none}
-  .rep-chip{font:inherit;font-size:1rem;font-weight:700;height:48px;padding:0 18px;white-space:nowrap;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+  .rep-chip{font:inherit;font-size:.88rem;font-weight:700;height:38px;min-height:38px;padding:0 15px;white-space:nowrap;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
   .rep-chip.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
   .rep-bar-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex-basis:100%;margin-top:4px}
-  .rep-bar .rep-bar-r label,.rep-bar .rep-sort,.rep-bar .rep-hbtn{font-family:inherit;font-size:1rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
-  .rep-bar .rep-sort,.rep-bar .rep-hbtn{height:48px;border-radius:12px;padding:0 14px;justify-content:center}
+  .rep-bar .rep-bar-r label,.rep-bar .rep-sort,.rep-bar .rep-hbtn{font-family:inherit;font-size:.88rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
+  .rep-bar .rep-sort,.rep-bar .rep-hbtn{height:40px;min-height:40px;border-radius:10px;padding:0 12px;justify-content:center}
   .rep-bar-l{display:flex;align-items:center;gap:10px;margin-left:auto;min-height:32px}
-  .rep-bar-l .nv-link{font-size:.92rem}
-  .rep-chip.small{font-size:.86rem;height:40px;padding:0 13px}
+  .rep-bar-l .nv-link{font-size:.84rem}
+  .rep-chip.small{font-size:.82rem;height:34px;min-height:34px;padding:0 12px}
   @media (max-width:760px){
     .rep-bar > .rep-chip{flex:1 1 0;min-width:max-content;padding:0 5px}
     #mrBar > .rep-chip{flex:1 1 auto;padding:0 12px}
@@ -28910,7 +28910,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18l';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18m';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
