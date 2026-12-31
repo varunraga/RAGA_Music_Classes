@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18m -->
+<!-- Build: 2027-01-18n -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3648,6 +3648,32 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .tc-c{flex:none;font-size:1.2rem;transition:transform .15s}.tala-tc[open] .tc-c{transform:rotate(180deg)}
   .tc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px 0 12px}.tc-grid .tala-saved-chip{min-width:0}
   #talaFixedRow{display:block!important;grid-template-columns:none!important}
+
+/* small minus and plus beside the sliders of the fixed cards */
+.sl-pm{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+.sl-pm input[type=range]{flex:1 1 0;min-width:0;width:0!important}
+.tala-vol-row>.sl-pm{flex:1 1 0}
+@media (max-width:640px){ .tala-vol-row:has(.sl-pm){flex-wrap:wrap} .tala-vol-row>.sl-pm{flex:1 1 100%} }
+@media (max-width:340px){ .mt-title img.pic-mt{display:none!important} }
+.sl-st{position:relative;flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 20px/1 inherit;font-size:20px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.sl-st::after{content:"";position:absolute;inset:-5px}
+.sl-st:active{background:var(--acc,var(--gold));color:#1b1410}
+.mt-head{margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:18px;font-weight:800;line-height:1.25;color:var(--head,var(--ink))}
+.mt-head small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+/* Tala tab: the two boxes at the top are twins; the beat card and the Hand / Circle switch have one height */
+.tala-layout .tsel-btn .c,.tala-layout .tala-fold>summary>.c{margin-left:auto;flex:none;font-size:14px;line-height:1}
+@media (max-width:760px){
+  .tala-layout .tala-builder{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tala-layout .tala-builder>.tala-fold{border-radius:10px;margin:0;box-sizing:border-box}
+  .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-fold:not([open])>summary{box-sizing:border-box;padding:0 10px;gap:4px;font-size:15px;font-weight:700}
+  .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn{height:48px;min-height:48px}
+  .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-fold:not([open])>summary{height:46px;min-height:46px}
+  .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-fold>summary>span:first-child{font-size:15px;font-weight:700;letter-spacing:0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-stage{padding-left:14px;padding-right:14px}
+  .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-stage>.tala-status,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-stage>.tala-viewsw{align-self:stretch;height:auto;min-height:0;box-sizing:border-box;margin:0}
+  .tala-layout .tala-stage>.tala-viewsw button{height:auto;align-self:stretch}
+}
+@media (max-width:340px){ .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn>span:first-child,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-fold>summary>span:first-child{font-size:12.5px} }
 </style>
 </head>
 <body>
@@ -4186,18 +4212,19 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
                 <div><div class="tp-sl">Sound</div><div class="tp-seg" id="tpSourceSeg" role="group" aria-label="Sound"><button type="button" data-v="studio">Studio</button><button type="button" data-v="synth">Synth</button></div></div>
               </div>
               <div class="tp-sec" style="padding-top:0"><div class="tp-note" id="tpSrcNote"></div></div>
-              <div class="tp-sec" id="tpTempoField"><div class="tp-sl"><label for="tpTempo">Tempo</label><b id="tpTempoVal">Medium</b></div><input type="range" id="tpTempo" min="1" max="10" value="5" step="1"></div>
-              <div class="tp-sec"><div class="tp-sl"><label for="tpVol">Volume</label><b id="tpVolVal">70%</b></div><input type="range" id="tpVol" min="0" max="100" value="70" step="1"></div>
+              <div class="tp-sec" id="tpTempoField"><div class="tp-sl"><label for="tpTempo">Tempo</label><b id="tpTempoVal">Medium</b></div><div class="sl-pm"><button type="button" class="sl-st" data-for="tpTempo" data-d="-1" aria-label="Tanpura tempo down">&minus;</button><input type="range" id="tpTempo" min="1" max="10" value="5" step="1"><button type="button" class="sl-st" data-for="tpTempo" data-d="1" aria-label="Tanpura tempo up">+</button></div></div>
+              <div class="tp-sec"><div class="tp-sl"><label for="tpVol">Volume</label><b id="tpVolVal">70%</b></div><div class="sl-pm"><button type="button" class="sl-st" data-for="tpVol" data-d="-5" aria-label="Tanpura volume down">&minus;</button><input type="range" id="tpVol" min="0" max="100" value="70" step="1"><button type="button" class="sl-st" data-for="tpVol" data-d="5" aria-label="Tanpura volume up">+</button></div></div>
               <div class="tp-sec tp-metro" id="mtSec" role="group" aria-label="Metronome">
-                <div class="mt-row">
+                <div class="mt-head">Metronome<small>Even beat, no tala</small></div>
+            <div class="mt-row">
                   <button type="button" class="mt-play" id="mtPlay" aria-pressed="false" aria-label="Play metronome"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
-                  <div class="mt-title"><img class="pic pic-mt" src="img/snd-classic-v1.webp" alt=""><span class="mtt">Metronome<small>even beat, no tala</small></span></div>
+                  <div class="mt-title"><img class="pic pic-mt" src="img/snd-classic-v1.webp" alt=""></div>
                   <button type="button" class="mt-step" id="mtDown" aria-label="Decrease metronome BPM">&minus;</button>
                   <label class="mt-bpm"><input type="number" id="mtBpm" min="1" max="500" value="80" inputmode="numeric" aria-label="Metronome tempo in BPM"><span>BPM</span></label>
                   <button type="button" class="mt-step" id="mtUp" aria-label="Increase metronome BPM">+</button>
                 </div>
                 <button type="button" class="mt-tap" id="mtTap">Tap to the beat to set the tempo</button>
-                <div class="mt-vol"><div class="tp-sl"><label for="mtVol">Metronome volume</label><b id="mtVolVal">60%</b></div><input type="range" id="mtVol" min="0" max="100" value="60" step="1"></div>
+                <div class="mt-vol"><div class="tp-sl"><label for="mtVol">Metronome volume</label><b id="mtVolVal">60%</b></div><div class="sl-pm"><button type="button" class="sl-st" data-for="mtVol" data-d="-5" aria-label="Metronome volume down">&minus;</button><input type="range" id="mtVol" min="0" max="100" value="60" step="1"><button type="button" class="sl-st" data-for="mtVol" data-d="5" aria-label="Metronome volume up">+</button></div></div>
               </div>
             </div>
           </div>
@@ -4548,7 +4575,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
               </div>
             </div>
             <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div>
-              <div class="tala-vol-row"><input type="range" id="talaVol" min="0" max="100" value="60" step="1">
+              <div class="tala-vol-row"><div class="sl-pm"><button type="button" class="sl-st" data-for="talaVol" data-d="-5" aria-label="Click volume down">&minus;</button><input type="range" id="talaVol" min="0" max="100" value="60" step="1"><button type="button" class="sl-st" data-for="talaVol" data-d="5" aria-label="Click volume up">+</button></div>
               <button type="button" class="tala-chip tala-tick" id="talaTickToggleBtn" aria-pressed="false" aria-haspopup="dialog" title="Choose the click sound: Classic, Manjira or Mridangam">
                 <img id="talaTickIconClassic" class="snd-ic" src="img/snd-classic-v1.webp" alt="">
                 <img id="talaTickIconManjira" class="snd-ic" src="img/snd-manjira-v2.webp" alt="" style="display:none">
@@ -27814,11 +27841,14 @@ function talaStop(){
 }
 const talaDockMQ = window.matchMedia('(max-width:760px)');
 function talaPaneVisible(){ const b = $('#talaPlay'); return !!(b && b.offsetParent!==null); }
-function talaPlayInView(){ const r = $('#talaPlay').getBoundingClientRect(); return r.bottom>0 && r.top < window.innerHeight-90; }
+/* the small minus and plus beside a slider: they move it like a finger would, so everything that follows the slider follows them */
+document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('.sl-st'); if(!b) return; const r = document.getElementById(b.dataset.for), d = +b.dataset.d, st = Math.abs(d);
+  const v = d>0 ? (Math.floor(+r.value/st + 1e-6) + 1)*st : (Math.ceil(+r.value/st - 1e-6) - 1)*st, n = Math.max(+r.min, Math.min(+r.max, v)); if(n===+r.value) return;
+  r.value = n; r.dispatchEvent(new Event('input', {bubbles:true})); r.dispatchEvent(new Event('change', {bubbles:true})); });
 // while you're on the Tala tab and the Play button has scrolled away, a small Play/Stop + tempo bar stays at the bottom
 function talaDockUpdate(){
   const dock = $('#talaDock'); if(!dock) return false;
-  const show = talaPaneVisible() && !talaPlayInView();
+  const show = talaPaneVisible() && $('#talaPlay').getBoundingClientRect().top >= window.innerHeight - 90;   // only until the fixed Play button comes up; below it the bar stays away
   dock.style.display = show ? 'flex' : 'none';
   if(show){ $('#talaDockPlay').innerHTML = talaPlayHTML(talaPlaying); talaUpdateBpmLabel(); }
   return show;
@@ -28910,7 +28940,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18m';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18n';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
