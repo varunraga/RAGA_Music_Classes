@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18n -->
+<!-- Build: 2027-01-18o -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3671,6 +3671,10 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-fold>summary>span:first-child{font-size:15px;font-weight:700;letter-spacing:0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-stage{padding-left:14px;padding-right:14px}
   .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-stage>.tala-status,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-stage>.tala-viewsw{align-self:stretch;height:auto;min-height:0;box-sizing:border-box;margin:0}
+  /* the Hand / Circle switch looks like the box beside it: the same corners, card and shadow */
+  .studio-pane[data-pane="tala"]:not(#_) .tala-stage>.tala-viewsw{border-radius:16px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+  .studio-pane[data-pane="tala"]:not(#_) .tala-stage>.tala-viewsw button{border:0;border-radius:0}
+  .studio-pane[data-pane="tala"]:not(#_) .tala-stage>.tala-viewsw button:not(.on){background:transparent}
   .tala-layout .tala-stage>.tala-viewsw button{height:auto;align-self:stretch}
 }
 @media (max-width:340px){ .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn>span:first-child,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-fold>summary>span:first-child{font-size:12.5px} }
@@ -28940,7 +28944,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18n';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18o';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
