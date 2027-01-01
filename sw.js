@@ -26,6 +26,8 @@ const PRECACHE_URLS = [
   './img/tp-art-192-v2.webp',
   './img/tp-art-512-v2.webp',
   './img/ic-mic-v1.webp',
+  './img/ic-palm-v1.webp',
+  './img/ic-helpers-v1.webp',
   './img/mt-art-192-v1.webp',
   './img/vsw-hand-v2.webp',
   './img/vsw-circle-v1.webp',

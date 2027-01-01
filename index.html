@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18q -->
+<!-- Build: 2027-01-18r -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3632,7 +3632,6 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   /* Laya Trainer as a tappable card (open = On); Practice helpers as a folding card; the seven talas in one folding card */
   .rpl-card{margin:14px 0}
   .rpl-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;min-height:64px;border:2px solid var(--gold);border-radius:16px;background:var(--gold-bg);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 2px 10px rgba(255,149,0,.22)}
-  .rpl-head>svg:first-child{flex:none;width:30px;height:30px;color:var(--gold-ink)}
   .rpl-t{flex:1;min-width:0}.rpl-t b{display:block;font-size:1.15rem;font-weight:800;line-height:1.25}.rpl-t small{display:block;font-size:.88rem;color:var(--muted);line-height:1.35}
   .rpl-chev{flex:none;width:24px;height:24px;transition:transform .15s}.rpl-head[aria-expanded="true"] .rpl-chev,.rph-card[open] .rpl-chev{transform:rotate(180deg)}
   .rpl-card .tala-train{margin-top:8px;border:2px solid var(--gold);border-radius:16px;background:var(--card);padding:12px}
@@ -3643,7 +3642,8 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .tala-tc{border:2px solid var(--gold);border-radius:16px;background:var(--card);box-shadow:0 2px 10px rgba(255,149,0,.22);padding:0 12px;margin:12px 0}
   .tala-tc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 0}
   .tala-tc>summary::-webkit-details-marker{display:none}
-  .tc-ic{width:44px;height:44px;border-radius:50%;background:var(--gold-bg);color:var(--gold-ink);display:grid;place-items:center;flex:none}.tc-ic svg{width:24px;height:24px}
+  .tc-ic{width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--on-gold);display:grid;place-items:center;flex:none}.tc-ic svg{width:28px;height:28px}
+  .ic-mk{display:block;width:32px;height:32px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}.ic-mk.wd{width:35px;height:35px}   /* a black drawing used as a stencil, so it takes the theme's colour */
   .tc-tx{flex:1;min-width:0}.tc-tx b{display:block;font-size:1.1rem;font-weight:800;line-height:1.25;color:var(--ink)}.tc-tx small{display:block;font-size:.82rem;color:var(--muted);line-height:1.35}
   .tc-n{flex:none;padding:3px 10px;border-radius:999px;background:var(--gold-bg);color:var(--gold-ink);font-weight:800;font-size:.8rem}
   .tc-c{flex:none;font-size:1.2rem;transition:transform .15s}.tala-tc[open] .tc-c{transform:rotate(180deg)}
@@ -4595,7 +4595,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           </div>
           <div class="tala-practice" id="talaPractice">
             <div class="rpl-card" id="talaPlanCard">
-              <button type="button" class="rpl-head" id="talaTrainBtn" aria-pressed="false" aria-expanded="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 22V17M11 22V12M17 22V8M23 22V4"/></svg><span class="rpl-t"><b>Laya Trainer</b><small id="talaPlanSub">Off · tap to build speed round by round</small></span><svg class="rpl-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+              <button type="button" class="rpl-head" id="talaTrainBtn" aria-pressed="false" aria-expanded="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)"><span class="tc-ic"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 22V17M11 22V12M17 22V8M23 22V4"/></svg></span><span class="rpl-t"><b>Laya Trainer</b><small id="talaPlanSub">Off · tap to build speed round by round</small></span><svg class="rpl-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
             <div class="tala-train" id="talaTrainBox" style="display:none">
               <div class="tp-head"><b>Laya Trainer</b><span class="lab" id="talaPlanTot"></span></div>
               <div class="lab">One round is one full cycle of the tala. Pick a plan type, then set it up.</div>
@@ -4629,7 +4629,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
               <div class="tala-train-status" id="talaTrainStatus"></div>
             </div>
             <details class="rph-card" id="talaPracticeFold">
-              <summary><span class="rpl-t"><b>Practice helpers</b><small id="talaPracticeHint">Count-in off · Accent off</small></span><svg class="rpl-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <summary><span class="tc-ic" aria-hidden="true"><i class="ic-mk wd" style="--m:url(img/ic-helpers-v1.webp)"></i></span><span class="rpl-t"><b>Practice helpers</b><small id="talaPracticeHint">Count-in off · Accent off</small></span><svg class="rpl-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
               <div class="rph-body">
             <div class="tala-chips" role="group" aria-label="Practice helpers">
               <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="3 count-in clicks before the tala starts: when the app opens and when you pick a new tala">Count-in</button>
@@ -27942,7 +27942,7 @@ function renderTalaFixedRow(){
   const wrap = $('#talaFixedRow'); if(!wrap) return;
   wrap.innerHTML = '';
   const det = document.createElement('details'); det.className = 'tala-tc'; det.id = 'talaFundCard'; det.open = talaFundOpen || (talaLoadedId && TALA_FIXED.some(p=>p.id===talaLoadedId));
-  det.innerHTML = '<summary><span class="tc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg></span><span class="tc-tx"><b>Fundamental Alankara talas</b><small>The seven Suladi Sapta talas of the Fundamental Alankaras.</small></span><span class="tc-n">7 talas</span><span class="tc-c" aria-hidden="true">&#9662;</span></summary><div class="tc-grid"></div>';
+  det.innerHTML = '<summary><span class="tc-ic" aria-hidden="true"><i class="ic-mk" style="--m:url(img/ic-palm-v1.webp)"></i></span><span class="tc-tx"><b>Fundamental Alankara talas</b><small>The seven Suladi Sapta talas of the Fundamental Alankaras.</small></span><span class="tc-n">7 talas</span><span class="tc-c" aria-hidden="true">&#9662;</span></summary><div class="tc-grid"></div>';
   det.addEventListener('toggle', ()=>{ talaFundOpen = det.open; });
   const grid = det.querySelector('.tc-grid');
   TALA_FIXED.forEach(p=>{
@@ -28932,7 +28932,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18q';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18r';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
