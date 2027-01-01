@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18w -->
+<!-- Build: 2027-01-18x -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3569,8 +3569,17 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
 .tala-fold .tala-anga-block.t-anudhruta span{font-size:11px}
   .tala-fold .tala-anga-block b{font-size:1.15rem;font-weight:800}
   .tala-fold .tala-anga-block span{white-space:normal;line-height:1.15;font-size:12px;font-weight:600;color:var(--muted)}
-  .tala-fold .tb-special{border:2px dashed var(--line)}
-  .tala-fold .tb-special>summary{font-weight:800;font-size:16px}
+  /* Special talas: a section like the others here, the same heading and line, with an arrow to open it */
+.tala-fold .tb-special{border:0;border-radius:0;margin:0 12px}
+.tala-fold>.tb-special>.tb-sec{padding-left:0;padding-right:0}
+.tala-fold>.tb-special>.tb-sec>.tb-lab:first-child{margin-top:4px!important}
+.tala-fold .tb-special>summary{display:block;min-height:0;padding:0;font-size:inherit;font-weight:500;border-radius:6px}
+.tbs-h{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:0 0 7px;border-bottom:3px solid var(--gold)}
+.tbs-h b{flex:1;min-width:0;font-size:20px;font-weight:800;line-height:1.2}
+.tbs-c{flex:none;width:30px;height:30px;margin:-4px 0;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--on-gold);transition:transform .15s}.tbs-c svg{width:18px;height:18px}
+.tb-special[open] .tbs-c{transform:rotate(180deg)}.tb-special[open] .tbs-o{display:none}
+.tbs-l{display:block;padding:8px 0 10px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){ .tbs-c{transition:none} }
 
 /* ---- Tala presets, new look: bold headings with an amber rule, rows with a coloured stripe, the pattern in amber, a tick on the chosen one ---- */
 .tsel-list{border:0;background:transparent;padding:0 0 4px;max-height:min(60vh,440px)}
@@ -4536,7 +4545,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
               <div class="tb-note" id="tbNadaiNote"></div>
             </div>
             <details class="tb-special tb-suladi" id="tbSpecial">
-              <summary><span>Special talas</span><span class="tala-fold-hint" id="tbSpecialHint">Mukhi, Dwi Nadai</span><span class="c" aria-hidden="true">&#9662;</span></summary>
+              <summary><span class="tbs-h"><b>Special talas</b><span class="tbs-c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></span></span><span class="tbs-l"><span id="tbSpecialHint">Mukhi and Dwi Nadai.</span><span class="tbs-o"> Tap to open.</span></span></summary>
               <div class="tb-sec">
               <div class="tb-lab"><span>Mukhi</span><em id="tbMukhiCur"></em></div>
               <div class="tb-hint">Every clap is played in Tishra, Khanda or Mishra nadai; finger counts and waves stay in Chatushra.</div>
@@ -26347,7 +26356,7 @@ function tbSync(){
   note('tbDwiNote', mk ? 'Dwi Nadai is off while Mukhi is on.' : '');
   note('tbMukhiNote', talaDwiNadai ? 'Mukhi is off while Dwi Nadai is on.' : '');
   const sp = $('#tbSpecial'); if(sp && (mk || talaDwiNadai)) sp.open = true;
-  const hint = $('#tbSpecialHint'); if(hint) hint.textContent = mk ? 'Mukhi: '+tbCap(talaMukhi) : talaDwiNadai ? 'Dwi Nadai' : 'Mukhi, Dwi Nadai';
+  const hint = $('#tbSpecialHint'); if(hint) hint.textContent = mk ? tbCap(talaMukhi)+' is on.' : talaDwiNadai ? 'Dwi Nadai is on.' : 'Mukhi and Dwi Nadai.';
 }
 (function tbWire(){
   const fold = $('#talaBuildFold'); if(!fold) return;
@@ -29024,7 +29033,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18w';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18x';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
