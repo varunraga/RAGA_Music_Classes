@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18r -->
+<!-- Build: 2027-01-18s -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -22212,6 +22212,7 @@ $('#smBody').addEventListener('change', e=>{
 /* ---- Tala practice link: a ready-made or saved tala + a tempo. The tanpura follows each student's saved scale. ---- */
 var smTlKey = '', smTlBpm = 80;
 const SM_TL_BASE = 'https://varunraga.github.io/tala-practice/';
+const SM_TL_V = '?2';   // WhatsApp keeps the preview of a link it has seen: raise this number whenever the preview pictures change
 // every ready-made tala has its own page on the practice site (its own preview title and picture); the link only adds tempo, Sa, Pa/Ma and the click
 const SM_TL_SLUG = {'p:adi1': 'adi', 'p:adi2': 'adi-2-kalai', 'p:rupakam': 'rupakam', 'p:rupakam2': 'rupakam-2-kalai', 'p:adiTishra': 'adi-tishra-nadai', 'p:khandaChapu': 'khanda-chapu', 'p:mishraChapu': 'mishra-chapu', 'p:vilomaChapu': 'viloma-chapu', 'p:ataKhanda': 'ata-khanda-2-kalai', 'f:fx:dhruva': 'dhruva', 'f:fx:matya': 'matya', 'f:fx:rupaka': 'rupaka', 'f:fx:jhampa': 'jhampa-mishra', 'f:fx:triputa': 'triputa-tisra', 'f:fx:ata': 'ata-khanda', 'f:fx:eka': 'eka', 'o:jhampa': 'jhampa-chatushra', 'o:triputa': 'triputa-chatushra', 'o:ata': 'ata-chatushra'};
 function smTlOptions(){
@@ -22233,13 +22234,13 @@ function smTlLink(o, bpm, sh){
   const slug = SM_TL_SLUG[o.preset || o.key];
   if(slug){
     const f = [bpm, sa, tu, man ? 'm' : '']; while(f.length>1 && f[f.length-1]==='') f.pop();
-    return SM_TL_BASE+slug+'.html#'+f.join(',');
+    return SM_TL_BASE+slug+'.html'+SM_TL_V+'#'+f.join(',');
   }
   const p = o.p, nm = encodeURIComponent(o.label).replace(/%20/g,'+');
   const ty = p.type==='chapu' ? (SM_TL_C[p.chapuPreset]||'k') : 's';
   const fl = (SM_TL_J[p.jaati]||'c')+(p.kalai===2?'2':'1')+(SM_TL_N[p.nadai]||'n')+(p.dwiNadai?'1':'0')+(SM_TL_M[p.mukhi]||'o');
   const an = p.type==='chapu' ? '' : (p.angas||[]).map(a=>(SM_TL_A[typeof a==='string'?a:a.type]||'l')+(a.kalai===2?'2':'1')+(SM_TL_N[a.nadai]||'n')).join('');
-  return SM_TL_BASE+'tala.html#'+['x', bpm, sa, tu, man?'m':'c', nm, ty, fl, an].join(',');
+  return SM_TL_BASE+'tala.html'+SM_TL_V+'#'+['x', bpm, sa, tu, man?'m':'c', nm, ty, fl, an].join(',');
 }
 function smTlText(o, bpm, sh, url){
   return 'Tala practice: '+o.label+' at '+bpm+' BPM'+(sh ? ', with the tanpura in Sa '+sh.pitch+' ('+(sh.tuning==='ma'?'Ma':'Pa')+')' : '')+'.\n\nOpen this link to practise:\n\n'+url;
@@ -28932,7 +28933,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18r';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18s';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;

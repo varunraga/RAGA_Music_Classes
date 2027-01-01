@@ -8,9 +8,9 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  // every ready-made page opens with its own preview title, picture and the right beats
  const slugs=require(process.env.SLUGS||'/home/claude/tala-build/slugs.json'); let n=0;
  for(const k of Object.keys(slugs)){ const q=await open(slugs[k]+'.html#72,Cs,ma,m'); const s=await state(q); n++;
-   if(s.err||s.bpm!==72||!s.tp||s.sa!=='C#'||s.tu!=='ma'||s.snd!=='manjira'||!s.beats||!/tala practice$/.test(s.ogt)||s.ogi.indexOf('og-'+slugs[k]+'.jpg')<0){ ok(false,'page '+slugs[k],s); } await q.close(); }
+   if(s.err||s.bpm!==72||!s.tp||s.sa!=='C#'||s.tu!=='ma'||s.snd!=='manjira'||!s.beats||!/tala practice$/.test(s.ogt)||s.ogi.indexOf('og-'+slugs[k]+'-v2.jpg')<0){ ok(false,'page '+slugs[k],s); } await q.close(); }
  ok(n===19,'all '+n+' ready-made pages open with tempo, Sa C#, Ma, manjira, own title and picture');
- const need=(await (await fetch(T+'og-adi.jpg')).status); ok(need===200,'picture file served');
+ const need=(await (await fetch(T+'og-adi-v2.jpg')).status); ok(need===200,'picture file served');
  // Adi, no scale, tempo only
  let q=await open('adi.html#80'); let s=await state(q);
  ok(!s.err && s.bpm===80 && !s.tp && s.snd==='classic' && s.beats===8 && /Adi/.test(s.txt) && s.ogt==='Adi tala practice','adi.html#80: tanpura off, classic click, 8 beats',s);
