@@ -28,7 +28,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  const wa=await p.evaluate(()=>window.__wa);
  const u1=wa[0].text.match(/https:\S+/)[0], u2=wa[1].text.match(/https:\S+/)[0];
  const f1=u1.split('#')[1].split(','), f2=u2.split('#')[1].split(',');
- ok(u1.startsWith('https://varunraga.github.io/tala-practice/tala.html?2#x,'),'saved tala: link goes to the general tala page, short code',u1);
+ ok(u1.startsWith('https://varunraga.github.io/tala-practice/tala.html?3#x,'),'saved tala: link goes to the general tala page, short code',u1);
  ok(f1[1]==='90' && f1[2]==='D' && f1[3]==='ma' && f1[4]==='m' && decodeURIComponent(f1[5].replace(/\+/g,' '))==='My Adi Test' && f1[8].length===6,'Anaya: tempo, Sa D Ma, sound, name, 2 angas',f1);
  ok(f2[1]==='90' && f2[2]==='' && f2[3]==='','Ravi has no scale: tanpura off',f2);
  ok(u1.length<110,'link is short ('+u1.length+' characters)');
@@ -40,7 +40,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  await p.selectOption('#smTlSel','p:adi1'); await p.fill('#smTlBpm','80'); await p.dispatchEvent('#smTlBpm','change');
  await p.evaluate(()=>{ window.__wa=[]; }); await p.click('[data-smtl="wa|STUT1"]');
  const u3=(await p.evaluate(()=>window.__wa))[0].text.match(/https:\S+/)[0];
- ok(u3==='https://varunraga.github.io/tala-practice/adi.html?2#80,D,ma','ready-made Adi: its own page, short link',u3);
+ ok(u3==='https://varunraga.github.io/tala-practice/adi.html?3#80,D,ma','ready-made Adi: its own page, short link',u3);
  // the real tala page opens this link
  const q=await ctx.newPage(); const qe=[]; q.on('pageerror',e=>qe.push(String(e)));
  await q.goto('http://localhost:'+tport+'/tala.html#'+u1.split('#')[1]); await q.waitForTimeout(1500);

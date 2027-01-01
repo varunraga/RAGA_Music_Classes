@@ -7,7 +7,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  const state=q=>q.evaluate(()=>({txt:document.body.innerText, err:!document.getElementById('err').hidden, bpm:+document.getElementById('talaTempo').value, tp:tpOn, sa:tpSa, tu:tpTu, snd:talaTickSound, beats:talaCurrentBeats().length, title:document.title, ogt:(document.querySelector('meta[property="og:title"]')||{}).content, ogi:(document.querySelector('meta[property="og:image"]')||{}).content}));
  // every ready-made page opens with its own preview title, picture and the right beats
  const slugs=require(process.env.SLUGS||'/home/claude/tala-build/slugs.json'); let n=0;
- for(const k of Object.keys(slugs)){ const q=await open(slugs[k]+'.html#72,Cs,ma,m'); const s=await state(q); n++;
+ for(const k of Object.keys(slugs)){ const q=await open(slugs[k]+'.html?3#72,Cs,ma,m'); const s=await state(q); n++;
    if(s.err||s.bpm!==72||!s.tp||s.sa!=='C#'||s.tu!=='ma'||s.snd!=='manjira'||!s.beats||!/tala practice$/.test(s.ogt)||s.ogi.indexOf('og-'+slugs[k]+'-v2.jpg')<0){ ok(false,'page '+slugs[k],s); } await q.close(); }
  ok(n===19,'all '+n+' ready-made pages open with tempo, Sa C#, Ma, manjira, own title and picture');
  const pic=await fetch(T+'og-adi-v2.jpg'); await pic.arrayBuffer(); const need=pic.status; ok(need===200,'picture file served');
@@ -15,7 +15,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  let q=await open('adi.html#80'); let s=await state(q);
  ok(!s.err && s.bpm===80 && !s.tp && s.snd==='classic' && s.beats===8 && /Adi/.test(s.txt) && s.ogt==='Adi tala practice','adi.html#80: tanpura off, classic click, 8 beats',s);
  await q.screenshot({path:'/tmp/sl_adi.png'}); await q.close();
- q=await open('khanda-chapu.html#60,D,pa'); s=await state(q); ok(!s.err && s.beats>0 && s.sa==='D' && s.tu==='pa' && s.tp,'chapu page',s); await q.close();
+ q=await open('khanda-chapu.html?3#60,D,pa'); s=await state(q); ok(!s.err && s.beats>0 && s.sa==='D' && s.tu==='pa' && s.tp,'chapu page',s); await q.close();
  // page opened with no tempo still plays at 80; junk in the link is ignored
  q=await open('adi.html'); s=await state(q); ok(!s.err && s.bpm===80,'no code: default tempo'); await q.close();
  q=await open('adi.html#9999,Zs,xx,q'); s=await state(q); ok(!s.err && s.bpm===400 && !s.tp && s.snd==='classic','junk is limited or ignored',s); await q.close();

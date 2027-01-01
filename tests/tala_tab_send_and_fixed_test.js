@@ -29,7 +29,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  await p.fill('#tsBpm','90'); await p.dispatchEvent('#tsBpm','change');
  await p.click('[data-tsend="copy|T1"]'); await p.waitForTimeout(200);
  const txt=await p.evaluate(()=>window.__t), u=txt.match(/https:\S+/)[0];
- ok(u==='https://varunraga.github.io/tala-practice/jhampa-mishra.html?2#90,D,ma','link: Jhampa Mishra has its own page, 90 BPM, Sa D Ma',u);
+ ok(u==='https://varunraga.github.io/tala-practice/jhampa-mishra.html?3#90,D,ma','link: Jhampa Mishra has its own page, 90 BPM, Sa D Ma',u);
  ok(/\n\nOpen this link to practise:\n\nhttps/.test(txt),'blank lines in the message');
  await p.screenshot({path:'/tmp/tt_sheet.png'});
  await p.click('[data-close="m-tala-send"]');
@@ -38,7 +38,7 @@ const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{consol
  await p.click('#talaSendLink'); await p.waitForTimeout(300);
  await p.click('[data-tsend="copy|T2"]'); await p.waitForTimeout(200);
  const u2=(await p.evaluate(()=>window.__t)).match(/https:\S+/)[0], f2=u2.split('#')[1].split(',');
- ok(u2.startsWith('https://varunraga.github.io/tala-practice/tala.html?2#x,') && f2[8].length===9 && f2[4]==='m' && f2[2]==='' ,'unsaved custom tala sends, Manjira, tanpura off for Ravi',u2);
+ ok(u2.startsWith('https://varunraga.github.io/tala-practice/tala.html?3#x,') && f2[8].length===9 && f2[4]==='m' && f2[2]==='' ,'unsaved custom tala sends, Manjira, tanpura off for Ravi',u2);
  await p.click('[data-close="m-tala-send"]');
  // empty pattern
  await p.evaluate(()=>{ talaAngas=[]; renderTalaSequence(); }); await p.click('#talaSendLink'); await p.waitForTimeout(200);
