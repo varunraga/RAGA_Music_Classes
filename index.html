@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18s -->
+<!-- Build: 2027-01-18t -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3679,6 +3679,17 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .tala-layout .tala-stage>.tala-viewsw button{height:auto;align-self:stretch}
 }
 @media (max-width:340px){ .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn>span:first-child,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-fold>summary>span:first-child{font-size:12.5px} }
+/* the card: beat, anga and the tempo with its unit (no cycle number) */
+.tala-status .st-bpm{font-size:13px;white-space:nowrap}
+.tala-status .st-bpm b{display:inline;margin:0 1px 0 0}
+@media (max-width:760px){
+  .tala-layout .tala-stage .tala-status .st-bpm,#talaPv .tala-status .st-bpm{grid-column:2/4;grid-row:2;justify-self:start;text-align:left;padding-left:7px;font-size:12.5px;}
+  .tala-layout .tala-stage .tala-status .st-bpm b,#talaPv .tala-status .st-bpm b{margin:0 1px 0 0;font-size:17px}
+  
+}
+.tala-fold #tbNadai>.tb-chip:first-child{grid-column:1/-1}   /* so Mishra and Viloma stand side by side */
+.tala-fold #tbNadai>.tb-chip:last-child:nth-child(odd){grid-column:auto}
+@media (max-width:380px){ .tala-layout .tala-stage .tala-status .st-bpm,#talaPv .tala-status .st-bpm{padding-left:3px} }
 </style>
 </head>
 <body>
@@ -4487,6 +4498,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
                   <option value="tishra">Tishra Nadai</option>
                   <option value="khanda">Khanda Nadai</option>
                   <option value="mishra">Mishra Nadai</option>
+                  <option value="viloma">Viloma Nadai</option>
                 </select>
               </div>
               <div class="field tala-suladi-field tala-half-pair">
@@ -4551,7 +4563,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           <div class="tala-stage">
             <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on" aria-label="Show the hand" title="Hand"><img class="vsw-ic" src="img/vsw-hand-v2.webp" alt=""><span class="lbl">Hand</span></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><img class="vsw-ic" src="img/vsw-circle-v1.webp" alt=""><span class="lbl">Circle</span></button></div>
             <div class="tala-timeline-wrap"><div class="tala-timeline" id="talaTimeline"></div></div>
-            <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span><div class="st-cyc" id="stCyc">CYCLE &ndash;</div></div><div class="st-bpm">Tempo<b id="stBpm">80</b></div></div>
+            <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span></div><div class="st-bpm"><b id="stBpm">80</b> BPM</div></div>
             <div class="tala-circle-wrap" id="talaCircleWrap" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><div class="tc-name" id="tcName"></div><svg id="talaCircle" viewBox="0 0 400 400" role="img" aria-label="The tala cycle as a circle"></svg></div>
             <div id="talaHandPhoto" class="tala-hand-photo" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><div class="hand-med" aria-hidden="true"><div class="hand-canvas" id="talaHandCanvas"></div></div></div>
             <div class="tala-hbg" id="talaHbg"><button type="button" class="hbg-tog" id="talaHbgTog" aria-expanded="false" aria-label="Change the background of the hand picture"><span class="hbg-cur"></span>Background</button><div class="hbg-opts" id="talaHbgOpts" role="group" aria-label="Background of the hand picture" hidden><button type="button" data-bg="saffron" aria-label="Light saffron background"></button><button type="button" data-bg="sage" aria-label="Soft sage background"></button><button type="button" data-bg="sky" aria-label="Pale sky background"></button><button type="button" data-bg="grey" aria-label="Original grey background"></button></div></div>
@@ -22225,7 +22237,7 @@ function smTlOptions(){
   return out;
 }
 function smTlStudents(){ return smClass ? (smOnlySid ? [smOnlySid] : (smClass.studentIds||[])).map(sById).filter(Boolean) : []; }
-const SM_TL_J = {tishra:'t', chatushra:'c', khanda:'k', mishra:'m', sankeerna:'s'}, SM_TL_N = {normal:'n', tishra:'t', khanda:'k', mishra:'m', sankeerna:'s'},
+const SM_TL_J = {tishra:'t', chatushra:'c', khanda:'k', mishra:'m', sankeerna:'s'}, SM_TL_N = {normal:'n', tishra:'t', khanda:'k', mishra:'m', sankeerna:'s', viloma:'v'},
   SM_TL_M = {off:'o', trimukhi:'t', panchamukhi:'p', saptamukhi:'s'}, SM_TL_A = {laghu:'l', dhruta:'d', anudhruta:'u'}, SM_TL_C = {khanda:'k', mishra:'m', viloma:'v'};
 // Ready-made tala: .../adi.html#80,Cs,pa,m   (tempo, Sa with s for a sharp, Pa or Ma, m = manjira click; left out when not needed)
 // Any other tala: .../tala.html#x,80,Cs,pa,c,Name,type,flags,angas   (the whole pattern in a short code)
@@ -26103,10 +26115,10 @@ function talaLaghuBeats(jaati){
 function talaFullBeatSequence(angas, jaati){
   const beats = [];
   let bn = 0;   // real beat number: the strikes that show one beat's 3 / 5 / 7 aksharas all share it
-  const AK = { normal:4, tishra:3, khanda:5, mishra:7 };   // aksharas in one beat of each nadai
+  const AK = { normal:4, tishra:3, khanda:5, mishra:7, viloma:7 };   // aksharas in one beat of each nadai
   const TALA_MUKHI_NADAI = { trimukhi:'tishra', panchamukhi:'khanda', saptamukhi:'mishra' };
-  const splitsTableMatched = { normal:[4], tishra:[2,4], khanda:[4,2,4], mishra:[2,4,4,4] };
-  const splitsTableCompressed = { tishra:[2,4], khanda:[4,2,4], mishra:[2,4,4,4] }; // no 'normal' entry — stays unsplit
+  const splitsTableMatched = { normal:[4], tishra:[2,4], khanda:[4,2,4], mishra:[2,4,4,4], viloma:[4,4,2,4] };   // mishra = 3+2+2, viloma = 2+2+3, as in the two chapu talas
+  const splitsTableCompressed = { tishra:[2,4], khanda:[4,2,4], mishra:[2,4,4,4], viloma:[4,4,2,4] }; // no 'normal' entry — stays unsplit
   angas.forEach((angaObj, angaIdx)=>{
     const anga = angaObj.type;
     const angaKalai = angaObj.kalai || 1;
@@ -26192,7 +26204,7 @@ function talaAngaAkList(){   // aksharas in each anga of the cycle, counted from
 
 let talaAngas = [], talaJaati = 'chatushra', talaKalai = 1, talaNadai = 'normal', talaDwiNadai = false, talaMukhi = 'off', talaType = 'suladi', talaChapuPreset = 'khanda', talaPlaying = false, talaTimer = null, talaBeatIdx = 0, talaCtx = null;
 
-const TALA_NADAI_AKSHARA_COUNT = { tishra:3, khanda:5, mishra:7 }; // classical akshara (time-value) count per beat, for the displayed total only — matches TALA_JAATI_COUNTS' same values. 'normal' isn't listed here since it's a flat 4 regardless of Nadai/Dwi Nadai (handled directly below). Does not feed into actual playback/hand-animation timing in any way — that stays driven entirely by talaFullBeatSequence/splitsTable, unchanged.
+const TALA_NADAI_AKSHARA_COUNT = { tishra:3, khanda:5, mishra:7, viloma:7 }; // classical akshara (time-value) count per beat, for the displayed total only — matches TALA_JAATI_COUNTS' same values. 'normal' isn't listed here since it's a flat 4 regardless of Nadai/Dwi Nadai (handled directly below). Does not feed into actual playback/hand-animation timing in any way — that stays driven entirely by talaFullBeatSequence/splitsTable, unchanged.
 function talaAngaCount(angaObj){
   const type = angaObj.type, kalai = angaObj.kalai||1, nadai = angaObj.nadai||'normal';
   const base = type==='laghu' ? TALA_JAATI_COUNTS[talaJaati] : (type==='dhruta' ? 2 : 1);
@@ -26258,7 +26270,7 @@ function talaSetTimelineActive(idx){   // idx is the strike that is sounding; th
 let talaMoreOpen = false;   // closed on every visit; only a tap opens it (the button's summary line still shows what is set)
 function talaMoreIsDefault(){ return talaKalai===1 && talaNadai==='normal' && !talaDwiNadai && talaMukhi==='off' && talaAngas.every(a=>(a.kalai||1)===1 && (a.nadai||'normal')==='normal'); }
 function talaMoreSummary(){
-  const nn = {normal:'Chatushra', tishra:'Tishra', khanda:'Khanda', mishra:'Mishra'}, cap = x=>x.charAt(0).toUpperCase()+x.slice(1);
+  const nn = {normal:'Chatushra', tishra:'Tishra', khanda:'Khanda', mishra:'Mishra', viloma:'Viloma'}, cap = x=>x.charAt(0).toUpperCase()+x.slice(1);
   return [talaDwiNadai ? 'Kalai per anga' : 'Kalai '+talaKalai,
           talaMukhi!=='off' ? 'Nadai by Mukhi' : (talaDwiNadai ? 'Nadai per anga' : (nn[talaNadai]||'Chatushra')+' Nadai'),
           'Dwi Nadai '+(talaDwiNadai?'on':'off'), 'Mukhi '+(talaMukhi==='off'?'off':cap(talaMukhi))].join(' \u00b7 ');
@@ -26275,7 +26287,7 @@ $('#talaMoreBtn').addEventListener('click', ()=>{ talaMoreOpen = !talaMoreOpen; 
 /* ---------- Build your own tala: summary, chips (they drive the hidden selects above) ---------- */
 const TB_JAATI = [['tishra','Tishra','3 counts'],['chatushra','Chatushra','4 counts'],['khanda','Khanda','5 counts'],['mishra','Mishra','7 counts'],['sankeerna','Sankeerna','9 counts']];
 const TB_KALAI = [['1','Kalai 1','Each beat once'],['2','Kalai 2','Each beat twice']];
-const TB_NADAI = [['normal','Chatushra','4 per beat'],['tishra','Tishra','3 per beat'],['khanda','Khanda','5 per beat'],['mishra','Mishra','7 per beat']];
+const TB_NADAI = [['normal','Chatushra','4 per beat'],['tishra','Tishra','3 per beat'],['khanda','Khanda','5 per beat'],['mishra','Mishra','7: 3+2+2'],['viloma','Viloma','7: 2+2+3']];
 const TB_DWI = [['no','Off'],['yes','On']];
 const TB_MUKHI = [['off','Off'],['trimukhi','Trimukhi'],['panchamukhi','Panchamukhi'],['saptamukhi','Saptamukhi']];
 function tbCap(x){ return x.charAt(0).toUpperCase()+x.slice(1); }
@@ -26301,7 +26313,7 @@ function tbRenderSummary(){
   const parts = ['<b>'+esc(tbSumName())+'</b>'];
   if(talaAngas.some(a=>a.type==='laghu')) parts.push(tbCap(talaJaati)+' jaati');
   parts.push(talaDwiNadai ? 'Kalai per anga' : 'Kalai '+talaKalai);
-  parts.push(talaMukhi!=='off' ? tbCap(talaMukhi)+' (nadai set by Mukhi)' : talaDwiNadai ? 'Dwi Nadai' : ({normal:'Chatushra',tishra:'Tishra',khanda:'Khanda',mishra:'Mishra'}[talaNadai]||'Chatushra')+' nadai');
+  parts.push(talaMukhi!=='off' ? tbCap(talaMukhi)+' (nadai set by Mukhi)' : talaDwiNadai ? 'Dwi Nadai' : ({normal:'Chatushra',tishra:'Tishra',khanda:'Khanda',mishra:'Mishra',viloma:'Viloma'}[talaNadai]||'Chatushra')+' nadai');
   parts.push(total+' aksharas');
   t.innerHTML = parts.join(' · ');
   const cls = {laghu:'', dhruta:'d', anudhruta:'u'};
@@ -26421,7 +26433,7 @@ function renderTalaSequence(){
       let inner = '<div class="who">'+TALA_ANGA_SYMBOL[a.type]+' '+name+' · '+aksL[talaSel]+' aksharas (number '+(talaSel+1)+' of '+talaAngas.length+')</div>';
       if(talaDwiNadai){
         inner += '<select class="anga-kalai-select" aria-label="Kalai"><option value="1"'+(a.kalai===1?' selected':'')+'>Ekakalai</option><option value="2"'+(a.kalai===2?' selected':'')+'>Eradu Kalai</option></select>'+
-          '<select class="anga-nadai-select" aria-label="Nadai"><option value="normal"'+(a.nadai==='normal'?' selected':'')+'>Chatushra Nadai</option><option value="tishra"'+(a.nadai==='tishra'?' selected':'')+'>Tishra Nadai</option><option value="khanda"'+(a.nadai==='khanda'?' selected':'')+'>Khanda Nadai</option><option value="mishra"'+(a.nadai==='mishra'?' selected':'')+'>Mishra Nadai</option></select>';
+          '<select class="anga-nadai-select" aria-label="Nadai"><option value="normal"'+(a.nadai==='normal'?' selected':'')+'>Chatushra Nadai</option><option value="tishra"'+(a.nadai==='tishra'?' selected':'')+'>Tishra Nadai</option><option value="khanda"'+(a.nadai==='khanda'?' selected':'')+'>Khanda Nadai</option><option value="mishra"'+(a.nadai==='mishra'?' selected':'')+'>Mishra Nadai</option><option value="viloma"'+(a.nadai==='viloma'?' selected':'')+'>Viloma Nadai</option></select>';
       }
       inner += '<button type="button" id="talaAngaLeft" aria-label="Move left">&#8592; Left</button><button type="button" id="talaAngaRight" aria-label="Move right">Right &#8594;</button><button type="button" class="rm" id="talaAngaRemove">Remove</button>';
       bar.innerHTML = inner; wrap.appendChild(bar);
@@ -26532,7 +26544,7 @@ const TALA_SPEEDUP_MULTIPLIER = 3; // Khanda/Mishra Chapu (10/14 aksharas) pack 
 // every anga (including 'normal'), since matching pace across mixed nadais is the entire point of it.
 function talaTempoMs(){
   const base = 60000 / (+$('#talaTempo').value); // slider value IS the BPM (1..500)
-  const needsSpeedup = talaType==='chapu' || talaDwiNadai || talaMukhi!=='off' || talaNadai==='tishra' || talaNadai==='khanda' || talaNadai==='mishra';
+  const needsSpeedup = talaType==='chapu' || talaDwiNadai || talaMukhi!=='off' || talaNadai==='tishra' || talaNadai==='khanda' || talaNadai==='mishra' || talaNadai==='viloma';
   return needsSpeedup ? base/TALA_SPEEDUP_MULTIPLIER : base;
 }
 function talaUpdateBpmLabel(){
@@ -27399,7 +27411,7 @@ function talaAngaWord(beat){
 function talaBeatShort(beat, count){ return 'Beat '+count+' · '+(TALA_GESTURE_WORD[beat.gesture]||beat.gesture); }
 function talaStatusSet(num, total, angaText, hot, cycleText){
   const set = (id,v)=>{ const e = $(id); if(e) e.textContent = v; };
-  set('#stNum', num); set('#stTot', total); set('#stAnga', angaText); set('#stCyc', cycleText);
+  set('#stNum', num); set('#stTot', total); set('#stAnga', angaText);
   const a = $('#stAnga'); if(a) a.classList.toggle('hot', !!hot);
 }
 // before play / after stop: the card shows the first anga and the cycle length, the hand rests closed
@@ -27418,7 +27430,7 @@ const talaPvMQ = window.matchMedia('(max-width:700px)');
 let talaPvIsOpen = false, talaPvMoved = [];
 function talaPvSub(){
   if(talaType==='chapu') return 'Chapu tala';
-  const nn = {normal:'Chatushra', tishra:'Tishra', khanda:'Khanda', mishra:'Mishra'};
+  const nn = {normal:'Chatushra', tishra:'Tishra', khanda:'Khanda', mishra:'Mishra', viloma:'Viloma'};
   if(talaMukhi!=='off') return 'Kalai '+talaKalai+' · Nadai by Mukhi';
   if(talaDwiNadai) return 'Kalai per anga · Nadai per anga';
   return 'Kalai '+talaKalai+' · '+(nn[talaNadai]||'Chatushra')+' nadai';
@@ -28933,7 +28945,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18s';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18t';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
