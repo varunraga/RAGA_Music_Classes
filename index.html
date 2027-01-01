@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18u -->
+<!-- Build: 2027-01-18v -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -3679,6 +3679,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .tala-layout .tala-stage>.tala-viewsw button{height:auto;align-self:stretch}
 }
 @media (max-width:340px){ .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn>span:first-child,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-fold>summary>span:first-child{font-size:12.5px} }
+.tala-tap-hint{font-size:13px;font-weight:500;line-height:1.35;color:var(--muted);text-align:right;margin-top:4px}
 /* the card: beat, anga and the tempo with its unit (no cycle number) */
 .tala-status .st-bpm{font-size:13px;white-space:nowrap}
 .tala-status .st-bpm b{display:inline;margin:0 1px 0 0}
@@ -4590,6 +4591,7 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
                 <button type="button" class="btn tiny" id="talaBpmPlus" aria-label="Increase BPM">+</button>
                 <button type="button" class="btn tiny" id="talaTap" title="Tap this to the beat to set the tempo">Tap</button>
               </div>
+              <div class="tala-tap-hint" id="talaTapHint" hidden></div>
             </div>
             <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div>
               <div class="tala-vol-row"><div class="sl-pm"><button type="button" class="sl-st" data-for="talaVol" data-d="-5" aria-label="Click volume down">&minus;</button><input type="range" id="talaVol" min="0" max="100" value="60" step="1"><button type="button" class="sl-st" data-for="talaVol" data-d="5" aria-label="Click volume up">+</button></div>
@@ -26227,6 +26229,7 @@ function talaBeatText(beat, count, total){
 let talaTlStrikes = [];
 function renderTalaTimeline(){
   try{ if(!talaPlaying) talaStatusIdle(); if(talaPvIsOpen){ talaPvBuildStrip(); talaPvFit(); } }catch(e){ dbgCatch('renderTalaTimeline', e); }
+  try{ talaTaps = []; talaTapHint(); }catch(e){ dbgCatch('renderTalaTimeline', e); }
   try{ renderTalaCircle(); }catch(e){ dbgCatch('renderTalaTimeline', e); }   // the circle redraws whenever the cycle does (Suladi, Chapu or empty)
   const wrap = $('#talaTimeline'); if(!wrap) return;
   const strikes = talaCurrentBeats(), bl = talaBeatList(strikes);
@@ -26565,13 +26568,51 @@ function talaSetBpm(v){
   inp.addEventListener('change', ()=>{ if(inp.value!=='') talaSetBpm(inp.value); inp.value = $('#talaTempo').value; });
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
   inp.addEventListener('blur', ()=>{ inp.value = $('#talaTempo').value; }); }
+/* Tap tempo. Plain Chatushra: one tap is one beat (the last four taps are averaged, a pause of 2 s starts again). In a nadai you may tap every akshara or only the first of
+   each beat; in a chapu tala every akshara, or the claps as they are kept by hand. The two ways are far apart in speed, so the one that gives an ordinary tempo is taken.
+   Dwi Nadai and Mukhi: the Chatushra beats, as in plain Chatushra. */
 let talaTaps = [];
-$('#talaTap').addEventListener('click', ()=>{
-  const now = performance.now();
-  if(talaTaps.length && now-talaTaps[talaTaps.length-1] > 2000) talaTaps = [];   // a pause of 2 s starts a fresh count
-  talaTaps.push(now); if(talaTaps.length>4) talaTaps.shift();                    // the last four taps are averaged
-  if(talaTaps.length>=2) talaSetBpm(60000 / ((talaTaps[talaTaps.length-1]-talaTaps[0])/(talaTaps.length-1)));
-});
+const TALA_TAP_UNITS = {tishra:6, khanda:10, mishra:14, viloma:14};                         // one beat, in quarter beats of plain Adi (an akshara is 2)
+const TALA_TAP_CLAPS = {khanda:[4,6], mishra:[6,4,4], viloma:[4,4,6]};                       // the claps of one chapu cycle
+function talaTapKind(){ return talaType==='chapu' ? 'chapu' : (talaDwiNadai || talaMukhi!=='off') ? 'mixed' : TALA_TAP_UNITS[talaNadai] ? 'nadai' : 'plain'; }
+function talaTapRead(taps, kind){   // the times of the taps (ms) -> {bpm, how} or null when it is too early to tell
+  const g = taps.slice(1).map((t, i)=>t-taps[i]), sum = a=>a.reduce((x, y)=>x+y, 0), beat = (ms, units)=>60000*units/(4*ms);   // ms for so many quarter beats -> BPM
+  if(!g.length) return null;
+  if(kind==='plain' || kind==='mixed'){ const l = g.slice(-3); return {bpm:beat(sum(l)/l.length, 4), how:''}; }
+  const even = g.slice(-6), avg = sum(even)/even.length, off = sum(even.map(x=>Math.abs(x-avg)))/sum(even), list = [];
+  const add = (bpm, err, how)=>list.push({bpm, how, cost:err*4 + 0.35*Math.abs(Math.log(bpm/80))});
+  add(beat(avg, 2), off, 'every akshara');
+  if(kind==='nadai') add(beat(avg, TALA_TAP_UNITS[talaNadai]), off, 'each beat');
+  else {
+    const p = TALA_TAP_CLAPS[talaChapuPreset] || TALA_TAP_CLAPS.khanda, n = p.length, all = sum(p);
+    if(g.length<2) return null;                                                              // one gap can be a clap or an akshara
+    add(beat(avg, all), off, 'each cycle');
+    const l = g.slice(-6);
+    for(let r=0;r<n;r++){                                                                    // the claps, whichever of them came first
+      const want = l.map((_, i)=>p[(r+i)%n]), k = sum(l)/sum(want), err = sum(l.map((x, i)=>Math.abs(x-want[i]*k)))/sum(l);
+      add(beat(k, 1), err, 'the claps');
+    }
+  }
+  return list.reduce((a, b)=>b.cost<a.cost ? b : a);
+}
+function talaTapAdd(now){
+  const kind = talaTapKind(), plain = kind==='plain' || kind==='mixed', last = talaTaps.length ? now-talaTaps[talaTaps.length-1] : 0;
+  if(talaTaps.length && last > (plain ? 2000 : 6000)) talaTaps = [];
+  else if(!plain && talaTaps.length>1){                                                      // a pause, or a change from one way of tapping to the other: count afresh
+    const avg = (talaTaps[talaTaps.length-1]-talaTaps[0])/(talaTaps.length-1); if(last > avg*2.2) talaTaps = []; else if(last < avg/2.2) talaTaps = talaTaps.slice(-1);
+  }
+  talaTaps.push(now); if(talaTaps.length>(plain ? 4 : 7)) talaTaps.shift();
+  const r = talaTaps.length>1 ? talaTapRead(talaTaps, kind) : null;
+  talaTapHint(r && r.how ? 'You are tapping '+r.how : '');
+  return r ? r.bpm : 0;
+}
+let talaTapHintT = 0;
+function talaTapHint(now){   // the small line under Tap: what to tap in this tala; while tapping, how the taps are read
+  const e = $('#talaTapHint'); if(!e) return; clearTimeout(talaTapHintT);
+  const k = talaTapKind(), t = now || ({nadai:'Tap each beat or each akshara', chapu:'Tap each akshara or the claps', mixed:'Tap the Chatushra beats'})[k] || '';
+  e.textContent = t; e.hidden = !t; if(now) talaTapHintT = setTimeout(()=>talaTapHint(), 4000);
+}
+$('#talaTap').addEventListener('click', ()=>{ const b = talaTapAdd(performance.now()); if(b) talaSetBpm(b); });
 // laptop keys on the Tala tab: Space = play/stop, Up/Down = tempo (Shift = 5 at a time)
 document.addEventListener('keydown', e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented) return;
@@ -28971,7 +29012,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18u';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18v';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
