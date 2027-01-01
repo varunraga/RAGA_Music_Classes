@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18p -->
+<!-- Build: 2027-01-18q -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1413,10 +1413,11 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .tala-tile .sy{font-size:1.55rem;font-weight:700;line-height:1.1}
   .tala-tile .nm{font-size:.8rem;font-weight:600}
   .tala-tile .pl{font-size:.7rem;color:var(--muted)}
-  .tala-tile:hover,.tala-tile:active{border-style:solid}
-  .tala-tile.t-laghu:hover,.tala-tile.t-laghu:active{border-color:var(--gold);background:var(--gold-bg-subtle)}
-  .tala-tile.t-dhruta:hover,.tala-tile.t-dhruta:active{border-color:var(--teal);background:var(--teal-bg)}
-  .tala-tile.t-anudhruta:hover,.tala-tile.t-anudhruta:active{border-color:var(--purple);background:var(--purple-bg)}
+  .tala-tile:active{border-style:solid}
+  .tala-tile.t-laghu:active{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  .tala-tile.t-dhruta:active{border-color:var(--teal);background:var(--teal-bg)}
+  .tala-tile.t-anudhruta:active{border-color:var(--purple);background:var(--purple-bg)}
+  @media (hover:hover){.tala-tile:hover{border-style:solid}.tala-tile.t-laghu:hover{border-color:var(--gold);background:var(--gold-bg-subtle)}.tala-tile.t-dhruta:hover{border-color:var(--teal);background:var(--teal-bg)}.tala-tile.t-anudhruta:hover{border-color:var(--purple);background:var(--purple-bg)}}   /* only where there is a mouse: on a phone it would stay after a tap */
   .tala-sequence{margin-top:12px;min-height:20px}
   .tala-seqlab{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
   .tala-strip{display:flex;flex-wrap:wrap;gap:4px}
@@ -1450,7 +1451,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .tala-timeline-beat .tk i.on{opacity:1}
   .tala-quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0}
   .tala-quick button{font:inherit;font-size:.82rem;font-weight:600;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
-  .tala-quick button:hover{background:var(--gold-bg);border-color:var(--gold)}
+  @media (hover:hover){.tala-quick button:hover{background:var(--gold-bg);border-color:var(--gold)}}
   .tala-planlive{text-align:center;font-size:.82rem;font-weight:600;color:var(--muted);margin:6px 0 0}
   .tala-tpstrip{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);width:fit-content;max-width:100%}
   .tala-tpstrip .lab{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -1488,7 +1489,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .tala-train .tp-tile.on{background:var(--gold-bg);border-color:var(--gold)}
   .tala-train .tp-tile.on b{color:var(--gold-ink)}
   .tala-train .tp-addrow{display:block;width:100%;margin:8px 0 2px;padding:10px;border:1.5px dashed var(--gold);border-radius:10px;background:transparent;color:var(--gold-ink);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
-  .tala-train .tp-addrow:hover{background:var(--gold-bg)}
+  @media (hover:hover){.tala-train .tp-addrow:hover{background:var(--gold-bg)}}
   .tala-train .tp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
   .tala-train .tp-chips span{padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:.76rem;font-weight:600}
   .tala-train .tp-prev{font-size:.82rem;font-weight:700;margin:10px 0 2px}
@@ -1582,7 +1583,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   #talaFixedRow{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
   #talaFixedRow .tala-saved-chip{padding:10px}
   .tala-saved-chip{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-width:0}
-  .tala-saved-chip:hover{border-color:var(--gold)}
+  @media (hover:hover){.tala-saved-chip:hover{border-color:var(--gold)}}
   .tala-saved-chip.loaded{border-color:var(--gold);background:var(--gold-bg-subtle)}
   .tsc-top{display:flex;align-items:center;gap:8px;justify-content:space-between}
   .tsc-name{font-weight:800;font-size:.95rem;min-width:0;overflow-wrap:anywhere}
@@ -18124,15 +18125,18 @@ $('#tpLoopFileInput').addEventListener('change', async ()=>{
    while the other is still going. Falls back silently on browsers without the API — the
    loop-safety-net and longer lookahead window below still help in that case.
 ------------------------------------------------------------------------------------------- */
-let appWakeLock = null, appWakeLockCount = 0;
-async function acquireWakeLock(){
-  appWakeLockCount++;
-  if(appWakeLock || !('wakeLock' in navigator)) return;
+let appWakeLock = null, appWakeLockCount = 0, appWakeAsking = false;
+async function requestWakeLock(){
+  if(appWakeLock || appWakeAsking || !('wakeLock' in navigator)) return;
+  appWakeAsking = true;
   try{
-    appWakeLock = await navigator.wakeLock.request('screen');
-    appWakeLock.addEventListener('release', ()=>{ appWakeLock = null; });
+    const l = await navigator.wakeLock.request('screen');
+    if(!appWakeLockCount) l.release().catch(()=>{});   // Stop came before the phone answered: nothing needs the screen any more
+    else { appWakeLock = l; l.addEventListener('release', ()=>{ if(appWakeLock===l) appWakeLock = null; }); }
   }catch(e){ /* denied, or not allowed in this context (e.g. backgrounded tab) — nothing else to do */ }
+  appWakeAsking = false;
 }
+async function acquireWakeLock(){ appWakeLockCount++; await requestWakeLock(); }
 function releaseWakeLock(){
   appWakeLockCount = Math.max(0, appWakeLockCount-1);
   if(appWakeLockCount===0 && appWakeLock){ appWakeLock.release().catch(()=>{}); appWakeLock=null; }
@@ -18141,7 +18145,7 @@ document.addEventListener('visibilitychange', ()=>{
   // The browser auto-releases wake locks when the tab is hidden, and they must be re-requested
   // once visible again — this doesn't help while the screen is actually off, but recovers
   // cleanly the moment the person checks their phone again mid-session.
-  if(!document.hidden && appWakeLockCount>0 && !appWakeLock) acquireWakeLock();
+  if(!document.hidden && appWakeLockCount>0 && !appWakeLock) requestWakeLock();   // ask again without counting one more user of the screen
 });
 
 /* ---------- Tanpura on the lock screen / notification ----------
@@ -28928,7 +28932,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18p';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18q';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
