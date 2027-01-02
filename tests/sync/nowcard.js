@@ -1,0 +1,40 @@
+// What is typed on the Now class card reaches the other device: also while the tanpura / tala plays, with a box left open there, after a save without changes, and with a pop-up opened mid-sync.
+// python3 -m http.server 8767 &  then  node tests/sync/nowcard.js [N1,N2,...]
+const H=require('./harness.js'); let bad=0; const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(c||x===undefined?'':' '+JSON.stringify(x))); if(!c)bad=1;};
+const wait=ms=>new Promise(r=>setTimeout(r,ms)); const pick=(process.argv[2]||'').split(',').filter(Boolean);
+(async()=>{ const b=await H.chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+ const two=async()=>{ const d=new H.FakeDrive(), L=await H.device(b,d,'laptop'), P=await H.device(b,d,'phone'); await H.quiet(L); await H.quiet(P);
+  await L.evaluate(H.seedFn); await L.evaluate(()=>{ const n=new Date(), h=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); const c=S.classes.find(x=>x.cid==='C0002'); c.date=TODAY; c.time=h; c.startedAt=Date.now(); persist(); });
+  await H.connect(L); await wait(400); await H.connect(P); await wait(1200); await H.quiet(L); await H.quiet(P);
+  for(const p of [L,P]) await p.evaluate(()=>{ renderAll(); renderJoinCard(); });
+  return {d,L,P}; };
+ const end=async o=>{ ok(!o.L.errs.length && !o.P.errs.length,'no page errors',o.L.errs.concat(o.P.errs)); await o.L.ctx.close(); await o.P.ctx.close(); };
+ const see=p=>p.evaluate(()=>{ const c=S.classes.find(x=>x.cid==='C0002'); return [c.topic||'-',c.revised||'-',c.hw||'-'].join('|'); });
+ const card=p=>p.evaluate(()=>['cardtopic','cardrev','cardhw'].map(a=>{ const i=document.querySelector('[data-'+a+'="C0002"]'); return i?(i.value||'-'):'none'; }).join('|'));
+ const type=async(p,a,t)=>{ await p.evaluate(([a,t])=>{ const i=document.querySelector('[data-'+a+'="C0002"]'); i.focus(); i.value=t; i.dispatchEvent(new Event('input',{bubbles:true})); },[a,t]); await wait(750); };
+ const all3=async p=>{ await type(p,'cardtopic','Lesson A'); await type(p,'cardrev','Lesson B'); await type(p,'cardhw','Lesson C'); await p.evaluate(()=>document.activeElement.blur()); };
+ const sync=p=>p.evaluate(()=>syncNowManual()); const want='Lesson A|Lesson B|Lesson C';
+ const run=async(n,t,f)=>{ if(pick.length && !pick.includes(n)) return; console.log('\n'+n+' '+t); await f(); };
+
+ await run('N1','tanpura playing on the laptop while the lesson is typed',async()=>{ const o=await two(),{L,P}=o;
+  await L.evaluate(()=>tpPlayShruti('C','pa')); await wait(2000); await all3(L); await wait(6500); await sync(P); await wait(800);
+  ok(await L.evaluate(()=>tpPlaying),'the tanpura is still playing'); ok(await see(P)===want,'the phone has all three',await see(P)); ok(await card(P)===want,'and its Now card shows them',await card(P));
+  const pop=await P.evaluate(()=>{ openClassModal('C0002'); return ['#cTopic','#cRev','#cHw'].map(q=>($(q)||{}).value).join('|'); }); ok(pop===want,'and the Class pop-up shows them',pop); await end(o); });
+ await run('N2','tala playing on the laptop',async()=>{ const o=await two(),{L,P}=o; await L.evaluate(()=>{ talaPlaying=true; }); await all3(L); await wait(6500); await L.evaluate(()=>{ talaPlaying=false; }); await sync(P); await wait(800); ok(await see(P)===want,'the phone has all three',await see(P)); await end(o); });
+ await run('N3','an empty box is open on the phone when the lesson arrives',async()=>{ const o=await two(),{L,P}=o; await P.evaluate(()=>document.querySelector('[data-cardtopic="C0002"]').focus());
+  await all3(L); await wait(6500); await sync(P); await wait(800); ok(await card(P)===want,'the open box shows the new text at once',await card(P));
+  await P.evaluate(()=>document.activeElement.blur()); await wait(6000); await sync(L); await wait(1000); ok(await see(P)===want && await see(L)===want,'leaving the box changes nothing on either',[await see(P),await see(L)]); await end(o); });
+ await run('N4','text being typed on the phone when another one arrives',async()=>{ const o=await two(),{L,P}=o; await all3(L); await wait(5500);
+  await P.evaluate(()=>{ const i=document.querySelector('[data-cardtopic="C0002"]'); i.focus(); i.value='My own words'; }); await sync(P); await wait(600);
+  ok(await card(P)==='My own words|Lesson B|Lesson C','what he is typing stays, the other boxes fill in',await card(P)); await P.evaluate(()=>document.activeElement.blur()); await wait(6000); await sync(L); await wait(900);
+  ok(await see(L)==='My own words|Lesson B|Lesson C','the newest text wins on both',await see(L)); await end(o); });
+ await run('N5','the class is saved on the phone without any change, after the lesson was typed on the laptop',async()=>{ const o=await two(),{L,P}=o; await L.evaluate(()=>{ gToken=null; }); await all3(L);
+  await P.evaluate(()=>{ const c=S.classes.find(x=>x.cid==='C0002'); c.updatedAt=Date.now(); persist(); }); await wait(5500); await L.evaluate(()=>{ gToken='fake'; }); await sync(L); await wait(600); await sync(P); await wait(600); await sync(L); await wait(600);
+  ok(await see(P)===want,'the phone shows the lesson',await see(P)); ok(await see(L)===want,'the laptop keeps it',await see(L)); await end(o); });
+ await run('N6','the Class pop-up is opened on the phone while the lesson is being downloaded, then saved',async()=>{ const o=await two(),{d,L,P}=o; await all3(L); await wait(5500);
+  d.delay.download=1500; const s=sync(P); await wait(500); await P.evaluate(()=>openClassModal('C0002')); await s; d.delay.download=0; await wait(300);
+  const was=await P.evaluate(()=>$('#cTopic').value); await P.evaluate(()=>{ const x=$('#cSave')||$('#clsSave')||[...document.querySelectorAll('#m-class button')].find(b=>/^Save/.test(b.textContent.trim())); x.click(); }); await wait(1500); await H.quiet(P); await wait(9000); await sync(P); await wait(800); await sync(L); await wait(800);
+  ok(await see(P)===want && await see(L)===want,'saving the pop-up does not remove the lesson',[was,await see(P),await see(L)]); await end(o); });
+ await run('N7','Heads Up is open on the phone when the lesson arrives',async()=>{ const o=await two(),{L,P}=o; await P.evaluate(()=>openModal('m-reminder')); await all3(L); await wait(6500); await sync(P); await wait(800);
+  ok(await P.evaluate(()=>$('#m-reminder').classList.contains('open')),'Heads Up is still open'); ok(await see(P)===want,'the lesson comes in behind it',await see(P)); await end(o); });
+ await b.close(); console.log(bad?'\nSOME FAILED':'\nALL PASSED'); process.exit(bad); })().catch(e=>{ console.log('ERR',e.message); process.exit(1); });

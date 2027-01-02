@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18y -->
+<!-- Build: 2027-01-18z -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -6467,10 +6467,11 @@ function persist(){
 }
 /* Instant notice: a real save tells sync straight away (a short pause lets quick changes travel as one upload).
    It only asks scheduleSync() to look — the upload and the Merge pop-up work exactly as before. Background
-   housekeeping saves (persistLazy) stay quiet, and nothing is sent while Tala / Tanpura plays. */
+   housekeeping saves (persistLazy) stay quiet. What you type is sent also while the Tanpura / Tala plays (it used to wait until
+   they stopped, so a topic typed in class stayed on one device); only a running recording makes it wait. */
 function syncNoticeSoon(){
   clearTimeout(_noticeT);
-  _noticeT = setTimeout(()=>{ try{ if(!gToken || tpPlaying || talaPlaying) return; scheduleSync(); }catch(e){ logErr('schedule sync',e); } }, 250);
+  _noticeT = setTimeout(()=>{ try{ if(!gToken || (typeof recIsActive==='function' && recIsActive())) return; scheduleSync(); }catch(e){ logErr('schedule sync',e); } }, 250);
 }
 let _persistLazyTimer = null;
 // A debounced version of persist() for low-priority state changes (last-viewed pane, filter
@@ -7594,7 +7595,7 @@ function closeModal(id, fromPop){
   modalOpenCount = document.querySelectorAll('.modal-backdrop.open').length;
   if(id!=='m-reminder') huAfterClose();
   if(modalOpenCount===0) huAutoSoon(900);
-  if(syncHeld && typeof formOpen==='function' && !formOpen() && !userBusy()){ syncHeld=false; setTimeout(()=>{ try{ syncNow(true); }catch(e){ logErr('sync after closing a pop-up',e); } }, 400); }
+  if(syncHeld && typeof formOpen==='function' && !formOpen() && !userBusy(true)){ syncHeld=false; setTimeout(()=>{ try{ syncNow(true); }catch(e){ logErr('sync after closing a pop-up',e); } }, 400); }
   if(modalOpenCount===0){
     document.body.classList.remove('modal-lock');
     document.body.style.top = '';
@@ -12412,7 +12413,7 @@ function cardLastSync(cid){
 var cardRevT = {};
 function cardRevSave(inp){
   const c=S.classes.find(x=>x.cid===inp.dataset.cardrev); if(!c) return;
-  clearTimeout(cardRevT[c.cid]); const v=inp.value.trim(); if((c.revised||'')===v) return;
+  clearTimeout(cardRevT[c.cid]); const v=inp.value.trim(); if(cardUntouched(inp)) return; inp.defaultValue=v; if((c.revised||'')===v) return;
   c.revised=v; c.updatedAt=Date.now(); persist();
 }
 document.addEventListener('input',e=>{ const i=e.target.closest && e.target.closest('[data-cardrev]'); if(!i) return; const id=i.dataset.cardrev; clearTimeout(cardRevT[id]); cardRevT[id]=setTimeout(()=>cardRevSave(i),600); cardLastSync(id); });
@@ -12426,7 +12427,7 @@ var cardHwT = {};
 function cardHwSave(inp){
   const c=S.classes.find(x=>x.cid===inp.dataset.cardhw); if(!c) return;
   clearTimeout(cardHwT[c.cid]);
-  const v=inp.value.trim(); if((c.hw||'')===v) return;
+  const v=inp.value.trim(); if(cardUntouched(inp)) return; inp.defaultValue=v; if((c.hw||'')===v) return;
   c.hw=v; c.updatedAt=Date.now(); persist();
 }
 document.addEventListener('input',e=>{ const i=e.target.closest && e.target.closest('[data-cardhw]'); if(!i) return; const id=i.dataset.cardhw; clearTimeout(cardHwT[id]); cardHwT[id]=setTimeout(()=>cardHwSave(i),600); });
@@ -12436,7 +12437,7 @@ var cardTopicT = {};
 function cardTopicSave(inp){
   const c=S.classes.find(x=>x.cid===inp.dataset.cardtopic); if(!c) return;
   clearTimeout(cardTopicT[c.cid]);
-  const v=inp.value.trim(); if((c.topic||'')===v) return;
+  const v=inp.value.trim(); if(cardUntouched(inp)) return; inp.defaultValue=v; if((c.topic||'')===v) return;
   c.topic=v;
   // same as saving in Manage class: notations named in the topic get linked to this class (ones you unlinked by hand stay off)
   try{ const found=notDetectInTopic(v,'teaching').filter(id=>notById(id) && !(c.notationOff||[]).includes(id)); if(found.length) c.notationIds=[...new Set([...(c.notationIds||[]),...found])]; }catch(e){ dbgCatch('cardTopicSave', e); }
@@ -12455,6 +12456,17 @@ document.addEventListener('click',e=>{
   cardTopicSave(inp); cardLastSync(c.cid);
 });
 // the cards refresh every 20 s — never while a topic is being typed
+// Each box remembers the text it was drawn with (its defaultValue). Only text you really changed is saved, so a box left open
+// while the other device filled in the topic can never put the old text back; untouched boxes take over the new text.
+function cardUntouched(inp){ return inp.value.trim()===(inp.defaultValue||'').trim(); }
+function cardTakeNew(el){
+  let any=null;
+  [['cardtopic','topic'],['cardrev','revised'],['cardhw','hw']].forEach(([a,f])=>el.querySelectorAll('[data-'+a+']').forEach(inp=>{
+    const c=S.classes.find(x=>x.cid===inp.dataset[a]); if(!c || !cardUntouched(inp)) return;
+    const v=c[f]||''; if(inp.value===v) return;
+    inp.value=v; inp.defaultValue=v; any=c.cid; }));
+  if(any) cardLastSync(any);
+}
 function cardTypingIn(el){ const a=document.activeElement; return !!(el && a && a.matches && a.matches('[data-cardtopic],[data-cardrev],[data-cardhw]') && el.contains(a)); }
 /* scale for one class on the Now cards: starts at the student's saved shruti (or your last scale); stepping it changes only this class */
 var cardScaleMap = {};
@@ -12475,7 +12487,7 @@ const MANAGE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"
 function renderJoinCard(){
   renderLiveCard();
   const el=$('#joinCard'); if(!el) return;
-  if(cardTypingIn(el)) return;
+  if(cardTypingIn(el)){ cardTakeNew(el); return; }
   const list=joinClasses(); if(!list.length){ el.innerHTML=''; return; }
   const now=new Date(), nowMin=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
   el.innerHTML='<div class="join-card">'+list.map(c=>{
@@ -12544,7 +12556,7 @@ function renderLiveCard(){
       toast('5 minutes left \u2014 '+sessionNames(c));
     }
   });
-  if(cardTypingIn(el)) return;
+  if(cardTypingIn(el)){ cardTakeNew(el); return; }
   el.innerHTML=list.map(c=>{
     const startTxt=fmtTime12(hmOf(new Date(c.startedAt).getHours()*60+new Date(c.startedAt).getMinutes()));
     const hw=liveLastHomework(c).map(h=>'<div class="live-hw">&#128221; Homework given last class'+(h.who?' ('+esc(h.who)+')':'')+' &middot; '+fmtD(h.date)+': <b>'+esc(h.hw)+'</b></div>').join('');
@@ -15842,7 +15854,7 @@ function stampChanges(){
           ts=ts||hlcNow();
           if(ft['*']===undefined) ft['*']=prev.updatedAt||0;       // a record from before this version: its untouched fields keep their old time
           ch.forEach(p=>{ ft[p]=ts; }); r.updatedAt=ts; sig=recSig(r);
-        }
+        } else if(prev.updatedAt!==undefined && r.updatedAt!==prev.updatedAt){ r.updatedAt=prev.updatedAt; sig=recSig(r); }   // saved without changing anything: not an edit, so it must never beat a real edit from another device
       } else { ts=ts||hlcNow(); ft['*']=ts; r.updatedAt=ts; sig=recSig(r); }   // a new record
     }
     next.set(k,sig);
@@ -16669,15 +16681,17 @@ async function pushToDrive(){
     // 1. bring in whatever the other devices saved
     const srcs=changedSources(list);
     if(srcs.length){
-      if(formOpen() || userBusy()){ if(!syncHeld) syncLog('Changes from another device are waiting until you finish what you are doing'); syncHeld=true; setDriveStatus('Waiting — finish what you are doing, then it syncs'); }
+      if(formOpen() || userBusy(true)){ if(!syncHeld) syncLog('Changes from another device are waiting until you finish what you are doing'); syncHeld=true; setDriveStatus('Waiting — finish what you are doing, then it syncs'); }
       else{
         setDriveStatus('Syncing…');
-        const canons=[], before=hashStr(syncJSON()), pre=JSON.stringify(S);
+        const canons=[], before=hashStr(syncJSON()), pre=JSON.stringify(S); let heldNow=false;
         for(const sc of srcs){
-          const remote=await driveDownload(sc.f.id); const c=mergeSource(remote, sc);
+          const remote=await driveDownload(sc.f.id);
+          if(formOpen() || userBusy(true)){ heldNow=true; break; }      // a pop-up was opened (or something started) during the download: merging now would change the class under it
+          const c=mergeSource(remote, sc);
           if(c!==null){ canons.push(c); const st=lastMergeStats||{}; syncLog('Merged '+devLabel(sc.f.name)+': '+(st.added||0)+' added, '+(st.updated||0)+' changed'); }
         }
-        stampBaseline(); persist(); syncHeld=false;
+        stampBaseline(); persist(); syncHeld=heldNow; if(heldNow) setDriveStatus('Waiting — finish what you are doing, then it syncs');
         const changed=hashStr(syncJSON())!==before;
         if(changed || canons.length<srcs.length) saveLocalBackup('before sync from another device', pre);   // what this device looked like before: "Undo last sync" and Restore use it
         if(canons.indexOf(canonOf(S))>=0 && list.mine){ setCleanState(syncJSON()); }     // another device already holds everything this one has
@@ -16693,7 +16707,7 @@ async function pushToDrive(){
       peerMod[myFileName()]=res.modifiedTime;
       setCleanState(sent);                         // exactly what was uploaded: an edit typed meanwhile stays "waiting"
       syncLog('Saved this device’s file to Drive ('+Math.max(1,Math.round(body.length/1024))+' KB)');
-      if(LEGACY_DUAL_WRITE && list.legacy){        // keep the old shared file current for a phone still on an older version
+      if(LEGACY_DUAL_WRITE && list.legacy && !(syncHeld && srcs.some(x=>x.kind==='legacy'))){        // keep the old shared file current for a phone still on an older version
         try{ const lr=await driveUpload(list.legacy.id, body); S.meta.driveModified=lr.modifiedTime; persist(); }catch(e){ logErr('update older shared Drive file',e); }
       }
       if(S.meta.pendingDriveDeletes && S.meta.pendingDriveDeletes.length) flushPendingDriveDeletes();
@@ -16757,11 +16771,11 @@ function driveCopyUsable(remote){
 var pullBusy=false, mergeBusy=false, syncHeld=false, lastPullAt=0;
 function formOpen(){ return Array.from(document.querySelectorAll('.modal-backdrop.open')).some(m=>FORM_MODALS.has(m.id)); }
 // True while you are in the middle of something that the screen redraw after a sync would cut off: a tanpura or tala playing, a recording being made or played, any pop-up or viewer (a PDF, a form), the tala play view.
-function userBusy(){
+function userBusy(forSync){
   try{
     if((typeof tpPlaying!=='undefined' && tpPlaying) || (typeof talaPlaying!=='undefined' && talaPlaying)) return true;
     if(typeof recIsActive==='function' && recIsActive()) return true;
-    if(document.querySelector('.modal-backdrop.open')) return true;
+    if(Array.from(document.querySelectorAll('.modal-backdrop.open')).some(m=>!(forSync && m.id==='m-reminder'))) return true;      // Heads Up opens by itself and redraws itself after a sync: it never holds changes back
     const pv = document.getElementById('talaPv'); if(pv && pv.classList.contains('open')) return true;
     for(const m of document.querySelectorAll('audio,video')) if(!m.paused && !m.ended) return true;
   }catch(e){ dbgCatch('userBusy', e); }
@@ -16847,7 +16861,7 @@ async function syncNowManual(){
   if(navigator.onLine===false){ toast('You are offline \u2014 it will sync when you are back online'); return; }
   clearTimeout(syncTimer);
   if(driveBusy || initialSyncBusy){ toast('A sync is already running \u2014 it will check again when it finishes'); pushToDrive(); return; }
-  const formWasOpen = (typeof formOpen==='function' && formOpen()) || userBusy();
+  const formWasOpen = (typeof formOpen==='function' && formOpen()) || userBusy(true);
   await pushToDrive();
   if(syncHeld || formWasOpen){ toast('Finish what you are doing, then changes from other devices will come in'); return; }
   const t=(typeof driveStatusTxt==='string'?driveStatusTxt:'')||'';
@@ -17007,8 +17021,8 @@ function checkDayRollover(){
   if(dayRollDismissed) return;
   if(dstr(new Date())!==TODAY){ $('#dayRollBar').style.display='flex'; updateDaybarStacking(); }
 }
-document.addEventListener('visibilitychange',()=>{ if(document.hidden){ try{ if(gToken && !tpPlaying && !talaPlaying && navigator.onLine!==false){ clearTimeout(_noticeT); scheduleSync(); if(syncPending){ clearTimeout(syncTimer); pushToDrive(); } } }catch(e){ dbgCatch('checkDayRollover', e); } } });
-setInterval(()=>{ try{ if(syncHeld && !driveBusy && !userBusy() && gToken && navigator.onLine!==false){ syncHeld=false; syncNow(true); } }catch(e){ dbgCatch('syncHeld idle retry', e); } }, 4000);   // changes held back while you were busy come in once you are not
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ try{ if(gToken && !recIsActive() && navigator.onLine!==false){ clearTimeout(_noticeT); scheduleSync(); if(syncPending){ clearTimeout(syncTimer); pushToDrive(); } } }catch(e){ dbgCatch('checkDayRollover', e); } } });
+setInterval(()=>{ try{ if(syncHeld && !driveBusy && !userBusy(true) && gToken && navigator.onLine!==false){ syncHeld=false; syncNow(true); } }catch(e){ dbgCatch('syncHeld idle retry', e); } }, 4000);   // changes held back while you were busy come in once you are not
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkDayRollover(); if(gToken && navigator.onLine!==false && typeof syncNow==='function') syncNow(false); if(tpPlaying && tpCtx && tpCtx.state==='suspended') tpCtx.resume(); if(talaPlaying && talaCtx && talaCtx.state==='suspended') talaCtx.resume(); } });
 setInterval(checkDayRollover, 5*60*1000);
 $('#dayRollRefresh').addEventListener('click',()=>location.reload());
@@ -29040,7 +29054,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18y';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18z';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;

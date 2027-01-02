@@ -10,6 +10,7 @@ npm i playwright && npx playwright install chromium
 cd <repo root> && python3 -m http.server 8767 &       # serve index.html
 node tests/sync/scenarios.js            # all scenarios, or: node tests/sync/scenarios.js T1,T6
 node tests/sync/scenarios-phase5.js     # Last synced, Sync details, Undo / Restore, two tabs
+node tests/sync/nowcard.js               # what is typed on the Now class card reaches the other device (tanpura playing, open box, pop-up, Heads Up)
 node tests/sync/fuzz.js 1,2,3 45        # random runs: seeds, steps per run
 ```
 
