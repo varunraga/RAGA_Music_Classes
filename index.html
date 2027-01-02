@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build: 2027-01-18x -->
+<!-- Build: 2027-01-18y -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -1394,7 +1394,7 @@ try{ fetch(window.RAGA_PDF_WORKER,{method:'HEAD'}).then(function(r){ if(!r.ok) w
   .tala-more-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
   .tala-more-grid .tala-half-pair{grid-column:1/-1}
   @media (max-width:760px){ .tala-more-grid{grid-template-columns:1fr} }
-  #talaBpmInput{width:58px;padding:2px 4px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;text-align:center;-moz-appearance:textfield}
+  #talaBpmInput{font-family:inherit;-moz-appearance:textfield}
   #talaBpmInput::-webkit-outer-spin-button,#talaBpmInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .tala-tempo-row #talaTap{width:auto;padding:0 11px;font-size:.78rem}
   #talaDock{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:69;display:none;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:7px 10px}
@@ -3688,7 +3688,14 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
   .tala-layout .tala-stage>.tala-viewsw button{height:auto;align-self:stretch}
 }
 @media (max-width:340px){ .studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tsel-btn>span:first-child,.studio-pane[data-pane="tala"]:not(#_) .tala-layout .tala-fold>summary>span:first-child{font-size:12.5px} }
-.tala-tap-hint{font-size:13px;font-weight:500;line-height:1.35;color:var(--muted);text-align:right;margin-top:4px}
+/* Tempo on the Tala tab: minus, the number, plus and Tap in one row, the slider below; what to tap stands beside the heading */
+.studio-pane[data-pane="tala"] .tala-tempo>.tp-sl{align-items:baseline;gap:8px;margin-bottom:8px}
+.tala-tap-hint{flex:0 1 auto;min-width:0;font-size:13px;font-weight:500;line-height:1.3;letter-spacing:0;text-transform:none;color:var(--muted);text-align:right;padding-bottom:7px} .tala-tap-hint span{white-space:nowrap}   /* the first row stands on the line of the heading, a second row goes under it, never above */
+.studio-pane[data-pane="tala"] .tala-tempo .tala-bpm-box{flex:1 1 0;min-width:0;height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:13px;font-weight:700;cursor:text}
+.studio-pane[data-pane="tala"] .tala-tempo .tala-bpm-box #talaBpmInput{width:2ch;min-width:0;height:40px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;color:inherit;font-size:19px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.studio-pane[data-pane="tala"] .tala-tempo .tala-bpm-box:focus-within{outline:2px solid var(--gold);outline-offset:1px}
+.studio-pane[data-pane="tala"] .tala-tempo .tala-tempo-row #talaTap{margin-left:6px;height:44px;min-width:56px}
+.studio-pane[data-pane="tala"] .tala-tempo>input[type=range]{display:block;width:100%;box-sizing:border-box;margin:10px 0 0}
 /* the card: beat, anga and the tempo with its unit (no cycle number) */
 .tala-status .st-bpm{font-size:13px;white-space:nowrap}
 .tala-status .st-bpm b{display:inline;margin:0 1px 0 0}
@@ -4593,14 +4600,14 @@ body.tpv-lock #sHandle{display:none!important}   /* the page's quick-scroll hand
           </div>
 
           <div class="tp-controls">
-            <div class="field"><div class="tp-sl"><label for="talaTempo">Tempo</label><b id="talaBpmLabel"><input type="number" id="talaBpmInput" inputmode="numeric" min="1" max="500" value="80" aria-label="Tempo in BPM"> BPM</b></div>
+            <div class="field tala-tempo"><div class="tp-sl"><label for="talaTempo">Tempo</label><span class="tala-tap-hint" id="talaTapHint" hidden></span></div>
               <div class="tala-tempo-row">
                 <button type="button" class="btn tiny" id="talaBpmMinus" aria-label="Decrease BPM">&minus;</button>
-                <input type="range" id="talaTempo" min="1" max="500" value="80" step="1">
+                <b class="tala-bpm-box" id="talaBpmLabel"><input type="number" id="talaBpmInput" inputmode="numeric" min="1" max="500" value="80" aria-label="Tempo in BPM"><span>BPM</span></b>
                 <button type="button" class="btn tiny" id="talaBpmPlus" aria-label="Increase BPM">+</button>
                 <button type="button" class="btn tiny" id="talaTap" title="Tap this to the beat to set the tempo">Tap</button>
               </div>
-              <div class="tala-tap-hint" id="talaTapHint" hidden></div>
+              <input type="range" id="talaTempo" min="1" max="500" value="80" step="1">
             </div>
             <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div>
               <div class="tala-vol-row"><div class="sl-pm"><button type="button" class="sl-st" data-for="talaVol" data-d="-5" aria-label="Click volume down">&minus;</button><input type="range" id="talaVol" min="0" max="100" value="60" step="1"><button type="button" class="sl-st" data-for="talaVol" data-d="5" aria-label="Click volume up">+</button></div>
@@ -26564,7 +26571,7 @@ function talaTempoMs(){
 }
 function talaUpdateBpmLabel(){
   const v = $('#talaTempo').value, inp = $('#talaBpmInput');
-  if(inp && document.activeElement!==inp) inp.value = v;
+  if(inp && document.activeElement!==inp){ inp.value = v; talaBpmFit(); }
   if($('#talaDockBpm')) $('#talaDockBpm').textContent = v+' BPM';
   if($('#stBpm')) $('#stBpm').textContent = v;
   { const pi = $('#pvBpmIn'); if(pi && document.activeElement!==pi) pi.value = v; }
@@ -26573,10 +26580,12 @@ function talaSetBpm(v){
   v = Math.round(+v); const s = $('#talaTempo'); if(!isFinite(v)) return;
   s.value = Math.max(+s.min, Math.min(+s.max, v)); s.dispatchEvent(new Event('input', {bubbles:true}));
 }
+function talaBpmFit(){ const e = $('#talaBpmInput'); if(e) e.style.width = Math.max(2, Math.min(4, e.value.length))+'ch'; }   // the box is as wide as its number, so that number and BPM stand in the middle
 { const inp = $('#talaBpmInput');
-  inp.addEventListener('change', ()=>{ if(inp.value!=='') talaSetBpm(inp.value); inp.value = $('#talaTempo').value; });
+  inp.addEventListener('input', talaBpmFit); $('#talaBpmLabel').addEventListener('click', e=>{ if(e.target!==inp) inp.focus(); });
+  inp.addEventListener('change', ()=>{ if(inp.value!=='') talaSetBpm(inp.value); inp.value = $('#talaTempo').value; talaBpmFit(); });
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
-  inp.addEventListener('blur', ()=>{ inp.value = $('#talaTempo').value; }); }
+  inp.addEventListener('blur', ()=>{ inp.value = $('#talaTempo').value; talaBpmFit(); }); }
 /* Tap tempo. Plain Chatushra: one tap is one beat (a pause of 2 s starts again). In a nadai you may tap every akshara or only the first of
    each beat; in a chapu tala every akshara, or the claps as they are kept by hand. The two ways are far apart in speed, so the one that gives an ordinary tempo is taken.
    Dwi Nadai and Mukhi: the Chatushra beats, as in plain Chatushra. */
@@ -26624,14 +26633,12 @@ function talaTapAdd(now){
     const n = talaTaps.length, a = (talaTaps[n-1]-talaTaps[n-4])/3, o = (talaTaps[n-4]-talaTaps[0])/(n-4); if(a>o*1.15 || a<o/1.15) talaTaps = talaTaps.slice(-4);
   }
   const r = talaTaps.length>1 ? talaTapRead(talaTaps, kind) : null;
-  talaTapHint(r && r.how ? 'You are tapping '+r.how : '');
   return r ? r.bpm : 0;
 }
-let talaTapHintT = 0;
-function talaTapHint(now){   // the small line under Tap: what to tap in this tala; while tapping, how the taps are read
-  const e = $('#talaTapHint'); if(!e) return; clearTimeout(talaTapHintT);
-  const k = talaTapKind(), t = now || ({nadai:'Tap each beat or each akshara', chapu:'Tap each akshara or the claps', mixed:'Tap the Chatushra beats'})[k] || '';
-  e.textContent = t; e.hidden = !t; if(now) talaTapHintT = setTimeout(()=>talaTapHint(), 4000);
+function talaTapHint(){   // the line beside the heading Tempo: what to tap in this tala (it stays the same while tapping)
+  const e = $('#talaTapHint'); if(!e) return;
+  const t = ({nadai:'Tap each beat or each akshara', chapu:'Tap each akshara or the claps', mixed:'Tap the Chatushra beats'})[talaTapKind()] || '';
+  e.innerHTML = t ? t+' <span>to set the tempo</span>' : ''; e.hidden = !t;
 }
 talaTapWire($('#talaTap'), talaSetBpm);
 // laptop keys on the Tala tab: Space = play/stop, Up/Down = tempo (Shift = 5 at a time)
@@ -29033,7 +29040,7 @@ updateOfflineBar();
 </script>
 <script>
 /* App version and "Check for updates" (Data & Backup) */
-const RAGA_BUILD = '2027-01-18x';   // keep in step with the Build comment on line 2
+const RAGA_BUILD = '2027-01-18y';   // keep in step with the Build comment on line 2
 (function(){
   const num = document.getElementById('appVerNum'), msg = document.getElementById('appUpdMsg'), btn = document.getElementById('appUpdBtn');
   if(!btn) return; num.textContent = RAGA_BUILD;
